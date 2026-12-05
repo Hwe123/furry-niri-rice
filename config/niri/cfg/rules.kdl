@@ -122,13 +122,21 @@ layer-rule {
     }
 }
 
-// 🪟 Frosted-glass blur on desktop widget cards (cached xray blur, sharp gothic Vendetta corners)
+// 🪟 Frosted-glass blur on desktop widget cards (matches background_radius = 22.0)
 layer-rule {
     match namespace="^noctalia-desktop-widget-(clock|weather|calendar|media_player|sysmon|volume|button|label)-"
-    geometry-corner-radius 12
+    geometry-corner-radius 22
     background-effect {
         blur true
         xray false  // live wallpaper: blur the video itself, no stale still-image ghosts
+    }
+}
+
+// Transparent overlays (audio visualizer, crest sticker): never draw an empty frosted box when idle
+layer-rule {
+    match namespace="^noctalia-desktop-widget-(audio_visualizer|sticker)-"
+    background-effect {
+        blur false
     }
 }
 

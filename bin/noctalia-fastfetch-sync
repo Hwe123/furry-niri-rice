@@ -41,7 +41,7 @@ fi
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}"
 ICONS_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/icons"
-PALETTE_KEY="${PRIMARY_HEX}:${SECONDARY_HEX}:${SURFACE_HEX}"
+PALETTE_KEY="v2:${PRIMARY_HEX}:${SECONDARY_HEX}:${SURFACE_HEX}"
 PREV_KEY="$(cat "$STAMP_FILE" 2>/dev/null || true)"
 
 RELOAD_NOCTALIA=0
@@ -80,9 +80,9 @@ p_light = to_hex(mix(P, (255, 255, 255), 0.42))
 p_soft = to_hex(mix(P, (255, 255, 255), 0.62))
 p_pale = to_hex(mix(P, (255, 255, 255), 0.86))
 txt = to_hex(mix(P, (255, 255, 255), 0.90))
-# Keep card background dark and richly tinted by the wallpaper
+# Keep card background deep obsidian-tinted glass so frosted blur shines cleanly
 surf_lum = (0.299 * SURF[0] + 0.587 * SURF[1] + 0.114 * SURF[2]) / 255.0
-base_dark = SURF if surf_lum < 0.25 else mix(P, (8, 8, 12), 0.88)
+base_dark = mix(SURF, (6, 6, 10), 0.50) if surf_lum < 0.25 else mix(P, (6, 6, 10), 0.90)
 card_bg = to_hex(mix(base_dark, P, 0.08))
 sel_bg = to_hex(mix(base_dark, P, 0.28))
 muted = to_hex(mix(P, (190, 190, 200), 0.55))
@@ -132,6 +132,9 @@ def recolor_widgets_toml(text):
         if cur:
             if re.match(r'^(\s*)background_color\s*=\s*"#[0-9a-fA-F]{6}"', line):
                 line = re.sub(r'"#[0-9a-fA-F]{6}"', f'"{card_bg}"', line, count=1)
+            elif re.match(r'^(\s*)background_opacity\s*=\s*0\.84\b', line):
+                op = "0.42" if "-banner-" in cur else "0.52"
+                line = re.sub(r'0\.84\b', op, line, count=1)
             elif re.match(r'^(\s*)track_color\s*=\s*"#[0-9a-fA-F]{6}"', line):
                 line = re.sub(r'"#[0-9a-fA-F]{6}"', f'"{p1}"', line, count=1)
             elif re.match(r'^(\s*)highlight_color\s*=\s*"#[0-9a-fA-F]{6}"', line):
