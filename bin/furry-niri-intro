@@ -1,59 +1,140 @@
 #!/usr/bin/env python3
-"""✝ Vendetta Niri — V intro: a 3-second crest + title when you log in. Click or any key skips it.
+"""✝ Vendetta Niri — animated V intro when you log in (~4 s). Click or any key skips it.
 
   furry-niri-intro            show it now
   furry-niri-intro login      show it if it is switched on (autostart)
   furry-niri-intro on|off     switch the login intro on / off (also in ✝ Hub)
+
+The crest spins in out of the dark, embers rise, the title types itself in letter by letter with a glitch
+flicker, the slogan follows, a crimson line sweeps — then everything fades into your desktop.
 """
 import datetime
+import math
 import os
+import random
 import sys
 
 CFG = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
 OFF = os.path.join(CFG, "furry-niri", "intro-off")
 CREST = os.path.join(CFG, "noctalia", "stickers", "vendetta-crest.png")
-SECONDS = 3.2
+TITLE = "✝ VENDETTA NIRI ✝"
+TOTAL = 4.2  # seconds, fade-out included
+RED = (1.0, 0.14, 0.26)
+
+
+def ease_out(t):
+    t = max(0.0, min(1.0, t))
+    return 1 - (1 - t) ** 3
 
 
 def show():
     import gi
     gi.require_version("Gtk", "4.0")
     gi.require_version("Gdk", "4.0")
-    from gi.repository import Gdk, GLib, Gtk
+    from gi.repository import Gdk, GdkPixbuf, GLib, Gtk
 
     today = datetime.date.today()
-    line = ("Remember, remember the fifth of November" if (today.month, today.day) == (11, 5)
-            else "IDEAS ARE BULLETPROOF")
-    css = Gtk.CssProvider()
-    css.load_from_data(b"""
-      window { background: radial-gradient(circle at 50% 45%, #2a0610 0%, #0b0204 55%, #000000 100%); }
-      @keyframes rise   { from { opacity: 0; } to { opacity: 1; } }
-      @keyframes spread { from { letter-spacing: 2px; opacity: 0; } to { letter-spacing: 22px; opacity: 1; } }
-      @keyframes glow   { 0% { opacity: 0.35; } 50% { opacity: 1; } 100% { opacity: 0.35; } }
-      .crest { animation: rise 900ms ease-out; }
-      .title { color: #ff2442; font-size: 300%; font-weight: 900; letter-spacing: 22px;
-               text-shadow: 0 0 24px rgba(255, 36, 66, 0.8); animation: spread 1400ms ease-out; }
-      .line  { color: #d9a0a9; font-size: 120%; letter-spacing: 6px; font-style: italic;
-               animation: rise 2000ms ease-in; }
-      .hint  { color: #5c2a33; font-size: 85%; animation: glow 2000ms ease-in-out infinite; }
-    """, -1)
-    Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    slogan = ("REMEMBER, REMEMBER THE FIFTH OF NOVEMBER" if (today.month, today.day) == (11, 5)
+              else "IDEAS ARE BULLETPROOF")
+    try:
+        crest = GdkPixbuf.Pixbuf.new_from_file_at_scale(CREST, 260, 260, True)
+    except (GLib.Error, TypeError):
+        crest = None
+    rnd = random.Random()
+    embers = [[rnd.random(), rnd.random(), 0.3 + rnd.random() * 0.9, 1 + rnd.random() * 2.5, rnd.random() * 6.3]
+              for _ in range(140)]  # x, y (0..1), speed, size, phase
+    glitch = {i: rnd.random() for i in range(len(TITLE))}
     app = Gtk.Application(application_id="io.furryniri.Intro")
 
     def activate(a):
         win = Gtk.ApplicationWindow(application=a, title="Vendetta Niri")
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18, valign=Gtk.Align.CENTER,
-                      halign=Gtk.Align.CENTER)
-        if os.path.exists(CREST):
-            pic = Gtk.Image.new_from_file(CREST)
-            pic.set_pixel_size(220)
-            pic.add_css_class("crest")
-            box.append(pic)
-        for text, cls in (("✝ VENDETTA NIRI ✝", "title"), (line, "line"), ("клик или любая клавиша — пропустить", "hint")):
-            lab = Gtk.Label(label=text)
-            lab.add_css_class(cls)
-            box.append(lab)
-        win.set_child(box)
+        area = Gtk.DrawingArea(hexpand=True, vexpand=True)
+        start = [None]
+
+        def draw(_a, cr, w, h):
+            now = GLib.get_monotonic_time() / 1e6
+            if start[0] is None:
+                start[0] = now
+            t = now - start[0]
+            fade = 1 - ease_out((t - (TOTAL - 0.6)) / 0.6)  # last 0.6 s: everything fades out
+            # background: black with a slow crimson heartbeat in the middle
+            cr.set_source_rgb(0, 0, 0)
+            cr.paint()
+            beat = 0.5 + 0.5 * math.sin(t * 3.2)
+            from cairo import RadialGradient  # python-cairo comes with python-gobject's cairo support
+            g = RadialGradient(w / 2, h * 0.42, 0, w / 2, h * 0.42, max(w, h) * 0.6)
+            g.add_color_stop_rgba(0, 0.35, 0.02, 0.07, (0.55 + 0.25 * beat) * fade * ease_out(t / 0.8))
+            g.add_color_stop_rgba(1, 0, 0, 0, 0)
+            cr.set_source(g)
+            cr.paint()
+            # embers rising
+            for e in embers:
+                y = (e[1] - t * e[2] * 0.12) % 1.0
+                x = e[0] + 0.01 * math.sin(t * 2 + e[4])
+                a = (0.35 + 0.65 * abs(math.sin(t * 3 + e[4]))) * fade * ease_out(t / 0.6)
+                cr.set_source_rgba(1, 0.25 + 0.35 * (e[3] / 3.5), 0.2, a * 0.8)
+                cr.arc(x * w, y * h, e[3], 0, 6.283)
+                cr.fill()
+            cx, cy = w / 2, h * 0.40
+            # crest: spins + grows in, then breathes
+            if crest:
+                p = ease_out(t / 1.1)
+                s = (0.35 + 0.65 * p) * (1 + 0.03 * math.sin(t * 4)) if t > 1.1 else 0.35 + 0.65 * p
+                cr.save()
+                cr.translate(cx, cy)
+                cr.rotate((1 - p) * -2.4)
+                cr.scale(s, s)
+                Gdk.cairo_set_source_pixbuf(cr, crest, -crest.get_width() / 2, -crest.get_height() / 2)
+                cr.paint_with_alpha(p * fade)
+                cr.restore()
+            # title types in, letter by letter, each with a glitch flicker as it lands
+            cr.select_font_face("Sans", 0, 1)
+            fs = max(28, w / 34)
+            cr.set_font_size(fs)
+            spacing = fs * 0.55
+            widths = [cr.text_extents(ch).x_advance + spacing for ch in TITLE]
+            x0 = cx - (sum(widths) - spacing) / 2
+            ty = cy + 200
+            for i, ch in enumerate(TITLE):
+                appear = 0.9 + i * 0.09
+                if t >= appear:
+                    age = t - appear
+                    a = ease_out(age / 0.25) * fade
+                    jit = (rnd.random() - 0.5) * 14 * max(0.0, 0.25 - age) / 0.25 if age < 0.25 else 0
+                    if age < 0.25 and glitch[i] > 0.5:  # chromatic split while it lands
+                        cr.set_source_rgba(0.2, 0.8, 1.0, a * 0.6)
+                        cr.move_to(x0 + jit - 3, ty)
+                        cr.show_text(ch)
+                    cr.set_source_rgba(*RED, a)
+                    cr.move_to(x0 + jit, ty)
+                    cr.show_text(ch)
+                    if age < 0.12:  # white-hot as it appears
+                        cr.set_source_rgba(1, 1, 1, (0.12 - age) / 0.12 * fade)
+                        cr.move_to(x0 + jit, ty)
+                        cr.show_text(ch)
+                x0 += widths[i]
+            # slogan types in after the title
+            st = 0.9 + len(TITLE) * 0.09 + 0.15
+            if t >= st:
+                n = min(len(slogan), int((t - st) / 0.035))
+                cr.select_font_face("Sans", 1, 0)
+                cr.set_font_size(fs * 0.42)
+                txt = " ".join(slogan[:n])
+                ext = cr.text_extents(" ".join(slogan))
+                cr.set_source_rgba(0.85, 0.63, 0.66, fade)
+                cr.move_to(cx - ext.x_advance / 2, ty + fs * 1.1)
+                cr.show_text(txt + ("▌" if n < len(slogan) and int(t * 8) % 2 else ""))
+                # a crimson line sweeps out from the middle
+                lw = ease_out((t - st) / 0.7) * w * 0.32
+                cr.set_source_rgba(*RED, 0.9 * fade)
+                cr.rectangle(cx - lw, ty + fs * 1.55, lw * 2, 2)
+                cr.fill()
+            if t >= TOTAL:
+                win.close()
+
+        area.set_draw_func(draw)
+        area.add_tick_callback(lambda wdg, _clock: (wdg.queue_draw(), True)[1])
+        win.set_child(area)
         close = lambda *_: (win.close(), True)[1]  # noqa: E731
         key = Gtk.EventControllerKey()
         key.connect("key-pressed", close)
@@ -61,7 +142,7 @@ def show():
         click = Gtk.GestureClick()
         click.connect("pressed", close)
         win.add_controller(click)
-        GLib.timeout_add(int(SECONDS * 1000), lambda: (win.close(), False)[1])
+        GLib.timeout_add(int((TOTAL + 1) * 1000), lambda: (win.close(), False)[1])  # safety net
         win.fullscreen()
         win.present()
 
