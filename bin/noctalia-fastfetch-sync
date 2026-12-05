@@ -35,10 +35,10 @@ fi
 # Fallbacks (fresh install, Noctalia not running yet): default wallpaper from the config, then any wallpaper
 if [[ -z "$WALL_IMAGE" ]] || [[ ! -f "$WALL_IMAGE" ]]; then
     NCFG="${XDG_CONFIG_HOME:-$HOME/.config}/noctalia/config.toml"
-    WALL_IMAGE="$(sed -n 's/^path = "\(.*\)"/\1/p' "$NCFG" 2>/dev/null | head -1)"
+    WALL_IMAGE="$(sed -n 's/^path = "\(.*\)"/\1/p' "$NCFG" 2>/dev/null | head -1 || true)"
 fi
 if [[ -z "$WALL_IMAGE" ]] || [[ ! -f "$WALL_IMAGE" ]]; then
-    WALL_IMAGE="$(find "$HOME/Pictures/Wallpapers/Furry" -maxdepth 1 -type f \( -iname '*.png' -o -iname '*.jpg' \) 2>/dev/null | sort | head -1)"
+    WALL_IMAGE="$(find "$HOME/Pictures/Wallpapers/Furry" -maxdepth 1 -type f \( -iname '*.png' -o -iname '*.jpg' \) 2>/dev/null | sort | head -1 || true)"
 fi
 
 if [[ -z "$WALL_IMAGE" ]] || [[ ! -f "$WALL_IMAGE" ]]; then

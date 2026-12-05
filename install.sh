@@ -36,7 +36,7 @@ for a in "$@"; do
     --dry-run) DRY=1 ;;
     --update) UPDATE=1 ;;
     --no-autoupdate) AUTOUPDATE=0 ;;
-    -h|--help) sed -n '2,10p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
     *) echo "unknown option: $a"; exit 1 ;;
   esac
 done
@@ -145,13 +145,9 @@ run mkdir -p "$CFG" "$BIN" "$APPS" "$WALL_DIR"
 # personal files survive updates: monitor setup, own binds
 KEEP=(niri/cfg/display.kdl niri/cfg/user.kdl niri/cfg/keyboard.kdl)
 KEEP_TMP="$(mktemp -d)"
-OLD_WALL=""
 for k in "${KEEP[@]}"; do
   if [[ -f "$CFG/$k" ]]; then mkdir -p "$KEEP_TMP/$(dirname "$k")"; cp -a "$CFG/$k" "$KEEP_TMP/$k"; fi
 done
-if ((UPDATE)); then
-  OLD_WALL="$(grep -m1 '^path = ' "$CFG/noctalia/config.toml" 2>/dev/null || true)"
-fi
 for d in niri noctalia kitty alacritty fastfetch fuzzel; do
   run rm -rf "$CFG/$d"
   run cp -a "$SRC/config/$d" "$CFG/$d"
@@ -166,7 +162,7 @@ run mkdir -p "$CFG/kitty/themes" "$CFG/alacritty/themes"
              [[ -f "$CFG/alacritty/themes/noctalia.toml" ]] || : > "$CFG/alacritty/themes/noctalia.toml"; }
 
 hack_progress "Скрипты и программы"
-for f in "$SRC"/bin/*; do run install -m755 "$f" "$BIN/"; done
+for f in "$SRC"/bin/*; do if [[ -f "$f" ]]; then run install -m755 "$f" "$BIN/"; fi; done
 for f in "$SRC"/applications/*.desktop; do
   ((DRY)) || sed "s#@HOME@#$HOME#g" "$f" > "$APPS/$(basename "$f")"
 done

@@ -132,7 +132,10 @@ def set_theme(source, palette):
     """Write the choice into config.toml (survives restarts/updates) and apply it live."""
     try:
         s = open(TOML).read()
-        m = re.search(r"(?ms)^\[theme\]\n(.*?)(?=^\[)", s)
+        m = re.search(r"(?ms)^\[theme\][ \t]*\n(.*?)(?=^\[|\Z)", s)
+        if not m:  # no [theme] section yet — add one
+            s = s.rstrip("\n") + "\n\n[theme]\n"
+            m = re.search(r"(?ms)^\[theme\][ \t]*\n(.*?)(?=^\[|\Z)", s)
         body = re.sub(r"(?m)^(source|custom_palette)\s*=.*\n", "", m.group(1))
         body = f'source            = "{source}"\n' + (f'custom_palette    = "{palette}"\n' if palette else "") + body
         open(TOML, "w").write(s[: m.start(1)] + body + s[m.end(1):])

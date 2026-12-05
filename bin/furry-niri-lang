@@ -89,7 +89,12 @@ def write_layouts(codes):
     s = open(KB).read() if os.path.exists(KB) else (
         'input {\n    keyboard {\n        xkb {\n            layout "us"\n'
         '            options "grp:alt_shift_toggle"\n        }\n    }\n}\n')
-    s = re.sub(r'layout\s+"[^"]*"', f'layout "{",".join(lays)}"', s, count=1)
+    if re.search(r'layout\s+"[^"]*"', s):
+        s = re.sub(r'layout\s+"[^"]*"', f'layout "{",".join(lays)}"', s, count=1)
+    elif re.search(r'xkb\s*\{', s):
+        s = re.sub(r'(\n([ \t]*)xkb\s*\{)', lambda m: f'{m.group(1)}\n{m.group(2)}    layout "{",".join(lays)}"', s, count=1)
+    else:
+        s += f'\ninput {{\n    keyboard {{\n        xkb {{\n            layout "{",".join(lays)}"\n        }}\n    }}\n}}\n'
     s = re.sub(r'\n[ \t]*variant\s+"[^"]*"', "", s)
     if any(vars_):
         s = re.sub(r'(\n([ \t]*)layout\s+"[^"]*")', lambda m: f'{m.group(1)}\n{m.group(2)}variant "{",".join(vars_)}"', s, count=1)
