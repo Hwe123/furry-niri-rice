@@ -1,0 +1,80 @@
+// Generated from ~/.config/niri/fx/glitch-anim.kdl.in by noctalia-fastfetch-sync
+// on every wallpaper change — the glow takes the wallpaper accent color.
+// Hacker window animations: windows dissolve into glitching pixel blocks when
+// closing and assemble from them when opening.
+animations {
+    window-open {
+        duration-ms 340
+        curve "ease-out-quad"
+        custom-shader r"
+float fx_hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+
+vec4 fx_sample(vec3 g) {
+    vec3 t = niri_geo_to_tex * g;
+    if (t.x < 0.0 || t.x > 1.0 || t.y < 0.0 || t.y > 1.0) return vec4(0.0);
+    return texture2D(niri_tex, t.st);
+}
+
+vec4 fx_glitch(vec3 g, vec3 size, float p) {
+    vec3 accent = vec3(@R@, @G@, @B@);
+    float seed = niri_random_seed * 97.0;
+    float band = floor(g.y * size.y / 14.0);
+    float r = fx_hash(vec2(band, seed));
+    float shift = (r - 0.5) * 0.4 * p * p * step(0.5, r);
+    vec3 c = g + vec3(shift, 0.0, 0.0);
+    float ab = 0.015 * p;
+    vec4 base = fx_sample(c);
+    vec4 col = vec4(fx_sample(c + vec3(ab, 0.0, 0.0)).r, base.g, fx_sample(c - vec3(ab, 0.0, 0.0)).b, base.a);
+    vec2 cell = floor(g.xy * size.xy / 7.0);
+    float v = fx_hash(cell + seed) * 0.8 + (1.0 - g.y) * 0.2;
+    if (v < p) return vec4(0.0);
+    float edge = 1.0 - smoothstep(0.0, 0.12, v - p);
+    col.rgb = mix(col.rgb, accent * col.a, edge * step(0.01, p));
+    float scan = step(0.5, fract(g.y * size.y / 3.0));
+    col.rgb *= 1.0 - 0.3 * p * scan;
+    return col;
+}
+
+vec4 open_color(vec3 coords_geo, vec3 size_geo) {
+    return fx_glitch(coords_geo, size_geo, 1.0 - niri_clamped_progress);
+}
+"
+    }
+    window-close {
+        duration-ms 420
+        curve "ease-out-quad"
+        custom-shader r"
+float fx_hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+
+vec4 fx_sample(vec3 g) {
+    vec3 t = niri_geo_to_tex * g;
+    if (t.x < 0.0 || t.x > 1.0 || t.y < 0.0 || t.y > 1.0) return vec4(0.0);
+    return texture2D(niri_tex, t.st);
+}
+
+vec4 fx_glitch(vec3 g, vec3 size, float p) {
+    vec3 accent = vec3(@R@, @G@, @B@);
+    float seed = niri_random_seed * 97.0;
+    float band = floor(g.y * size.y / 14.0);
+    float r = fx_hash(vec2(band, seed));
+    float shift = (r - 0.5) * 0.4 * p * p * step(0.5, r);
+    vec3 c = g + vec3(shift, 0.0, 0.0);
+    float ab = 0.015 * p;
+    vec4 base = fx_sample(c);
+    vec4 col = vec4(fx_sample(c + vec3(ab, 0.0, 0.0)).r, base.g, fx_sample(c - vec3(ab, 0.0, 0.0)).b, base.a);
+    vec2 cell = floor(g.xy * size.xy / 7.0);
+    float v = fx_hash(cell + seed) * 0.8 + (1.0 - g.y) * 0.2;
+    if (v < p) return vec4(0.0);
+    float edge = 1.0 - smoothstep(0.0, 0.12, v - p);
+    col.rgb = mix(col.rgb, accent * col.a, edge * step(0.01, p));
+    float scan = step(0.5, fract(g.y * size.y / 3.0));
+    col.rgb *= 1.0 - 0.3 * p * scan;
+    return col;
+}
+
+vec4 close_color(vec3 coords_geo, vec3 size_geo) {
+    return fx_glitch(coords_geo, size_geo, niri_clamped_progress);
+}
+"
+    }
+}

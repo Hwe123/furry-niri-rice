@@ -17,6 +17,7 @@ for f in "$CFG"/niri/cfg/*.kdl; do
   case "$(basename "$f")" in display.kdl|user.kdl) continue ;; esac
   cp "$f" config/niri/cfg/
 done
+rm -rf config/niri/fx; [[ -d "$CFG/niri/fx" ]] && cp -a "$CFG/niri/fx" config/niri/
 # noctalia
 cp "$CFG/noctalia/config.toml" config/noctalia/config.toml
 rm -rf config/noctalia/templates; cp -a "$CFG/noctalia/templates" config/noctalia/

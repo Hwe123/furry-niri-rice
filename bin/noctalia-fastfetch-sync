@@ -18,6 +18,16 @@ if [[ -f "$META_FILE" ]]; then
     source "$META_FILE"
 fi
 
+# ── niri glitch window animation in the wallpaper accent color ──
+FX_IN="${XDG_CONFIG_HOME:-$HOME/.config}/niri/fx/glitch-anim.kdl.in"
+FX_OUT="${XDG_CONFIG_HOME:-$HOME/.config}/niri/cfg/glitch-anim.kdl"
+if [[ -f "$FX_IN" ]]; then
+    hex="${PRIMARY_HEX#\#}"
+    to_f() { awk -v v="$((16#$1))" 'BEGIN { printf "%.3f", v / 255 }'; }
+    R="$(to_f "${hex:0:2}")"; G="$(to_f "${hex:2:2}")"; B="$(to_f "${hex:4:2}")"
+    sed "s/@R@/$R/g; s/@G@/$G/g; s/@B@/$B/g" "$FX_IN" > "$FX_OUT.tmp" && mv -f "$FX_OUT.tmp" "$FX_OUT"
+fi
+
 if [[ -z "$WALL_IMAGE" ]] || [[ ! -f "$WALL_IMAGE" ]]; then
     WALL_IMAGE="$(noctalia msg wallpaper-get 2>/dev/null || true)"
 fi
