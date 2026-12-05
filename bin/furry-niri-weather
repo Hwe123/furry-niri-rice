@@ -51,7 +51,7 @@ def set_keys(section, values):
     for k, v in values.items():
         line = f"{k} = {toml_str(v)}"
         if re.search(rf"(?m)^{re.escape(k)}\s*=", body):
-            body = re.sub(rf"(?m)^{re.escape(k)}\s*=.*$", lambda _: line, body, count=1)
+            body = re.sub(rf"(?m)^{re.escape(k)}\s*=.*$", lambda _, line=line: line, body, count=1)
         else:
             body = line + "\n" + body
     if not body.endswith("\n\n") and m.end(1) < len(s):

@@ -18,7 +18,7 @@ if [[ -z "${DBUS_SESSION_BUS_ADDRESS:-}" && -S "$RT/bus" ]]; then
 fi
 if [[ -z "${WAYLAND_DISPLAY:-}" ]]; then
   for w in "$RT"/wayland-[0-9]*; do
-    [[ -S "$w" && "$w" != *.lock ]] && { export WAYLAND_DISPLAY="$(basename "$w")"; break; }
+    [[ -S "$w" && "$w" != *.lock ]] && { WAYLAND_DISPLAY="$(basename "$w")"; export WAYLAND_DISPLAY; break; }
   done
 fi
 if [[ -z "${NIRI_SOCKET:-}" ]]; then
