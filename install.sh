@@ -145,6 +145,8 @@ run mkdir -p "$CFG" "$BIN" "$APPS" "$WALL_DIR"
 # personal files survive updates: monitor setup, own binds
 KEEP=(niri/cfg/display.kdl niri/cfg/user.kdl niri/cfg/keyboard.kdl)
 KEEP_TMP="$(mktemp -d)"
+# your weather city / °C°F live in noctalia/config.toml: carry them over too
+OLD_PLACE="$(awk '/^\[/{p=($0=="[location]"||$0=="[weather]")} p' "$CFG/noctalia/config.toml" 2>/dev/null || true)"
 for k in "${KEEP[@]}"; do
   if [[ -f "$CFG/$k" ]]; then mkdir -p "$KEEP_TMP/$(dirname "$k")"; cp -a "$CFG/$k" "$KEEP_TMP/$k"; fi
 done
@@ -156,6 +158,9 @@ if ((!DRY)); then
   cp -a "$KEEP_TMP/." "$CFG/" 2>/dev/null || true
 fi
 rm -rf "$KEEP_TMP"
+if ((!DRY)) && [[ -n "$OLD_PLACE" ]]; then
+  printf '\n%s\n' "$OLD_PLACE" >> "$CFG/noctalia/config.toml"
+fi
 run mkdir -p "$CFG/kitty/themes" "$CFG/alacritty/themes"
 # empty theme stubs so kitty/alacritty start before noctalia generates colors
 ((DRY)) || { [[ -f "$CFG/kitty/themes/noctalia.conf" ]] || : > "$CFG/kitty/themes/noctalia.conf"
@@ -255,6 +260,7 @@ if ((!DRY)) && command -v niri >/dev/null; then
   fi
   if [[ -n "${NIRI_SOCKET:-}" ]] && pgrep -x noctalia >/dev/null; then
     # the config folder was replaced, so make Noctalia re-read everything now
+    "$BIN/furry-niri-widgets" fit >/dev/null 2>&1 || true   # bar fits this screen, nothing under the clock
     noctalia msg config-reload >/dev/null 2>&1 || true
     sleep 1
     noctalia msg wallpaper-set "$DEFAULT_WALL" >/dev/null 2>&1 || true

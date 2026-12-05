@@ -5,9 +5,11 @@
   furry-niri-widgets on cpu     enable one
   furry-niri-widgets off cpu    disable one
   furry-niri-widgets list       show what is enabled
+  furry-niri-widgets fit        re-fit the bar to this screen (nothing runs under the clock)
 The choice is stored in ~/.config/noctalia/config.toml (bar start = [...]) and applied instantly.
 """
 import os
+import json
 import re
 import subprocess
 import sys
@@ -50,20 +52,82 @@ def read():
     return s, m, (re.findall(r'"([^"]+)"', m.group(1)) if m else [])
 
 
-def write(enabled):
+# approximate pill widths on the bar (px, incl. the gap) — used to keep the left side
+# from running under the clock
+WIDTH = {"cpu": 82, "ram": 100, "temp": 84, "network_rx": 120, "network_tx": 120, "date": 100,
+         "lock_keys": 64, "weather": 140, "battery": 80, "keyboard_layout": 68, "workspaces": 120}
+ICON = 40          # a one-icon pill (launcher, 🎨, 🌐, 🧩, caffeine…)
+TITLE_MIN, TITLE_MAX = 90, 260   # active window title pill
+
+
+def screen_width():
+    try:
+        outs = json.loads(run("niri", "msg", "-j", "outputs") or "{}")
+        ws = [o["logical"]["width"] for o in outs.values() if o.get("logical")]
+        return min(ws) if ws else 1920
+    except (ValueError, KeyError, TypeError):
+        return 1920
+
+
+def set_title_width(s, px):
+    """max_length of the active-window title pill in [widget.active_window]."""
+    m = re.search(r"(?ms)^\[widget\.active_window\][ \t]*\n(.*?)(?=^\[|\Z)", s)
+    if not m:
+        return s.rstrip("\n") + f"\n\n[widget.active_window]\nmax_length = {px}.0\n"
+    body = m.group(1)
+    if re.search(r"(?m)^max_length\s*=", body):
+        body = re.sub(r"(?m)^max_length\s*=.*$", f"max_length = {px}.0", body, count=1)
+    else:
+        body = f"max_length = {px}.0\n" + body
+    return s[: m.start(1)] + body + s[m.end(1):]
+
+
+def layout(fixed, chosen):
+    pos = fixed.index(ANCHOR) + 1 if ANCHOR in fixed else len(fixed)
+    return fixed[:pos] + chosen + fixed[pos:]
+
+
+def write(enabled, just=None):
     s, m, start = read()
     if not m:
         return False
     fixed = [w for w in start if w not in IDS]
-    pos = fixed.index(ANCHOR) + 1 if ANCHOR in fixed else len(fixed)
-    if pos < len(fixed) and fixed[pos] == "keyboard_layout":
-        pos += 1  # keep the layout indicator glued to 🌐
-    new = fixed[:pos] + [w for w in IDS if w in enabled] + fixed[pos:]
+    chosen = [w for w in IDS if w in enabled]
+    budget = screen_width() // 2 - 36 - 30      # half the bar minus half the clock and margins
+    wide = dict(WIDTH, weather=WIDTH["weather"] if has_location() else 190)  # "Нет местоположения"
+    used = lambda ws: sum(wide.get(w, ICON) for w in ws if w != "active_window")
+    dropped = []
+    if just in chosen and used(layout(fixed, chosen)) + TITLE_MIN > budget:
+        chosen.remove(just)                      # the one just switched on doesn't fit: keep the rest
+        dropped.append(just)
+    while chosen and used(layout(fixed, chosen)) + TITLE_MIN > budget:
+        dropped.insert(0, chosen.pop())          # does not fit: drop the last ones
+    if dropped:
+        notify("Не помещается на панели", "Не влезли: " + ", ".join(dropped) + ". Выключи что-нибудь в 🧩.")
+    new = layout(fixed, chosen)
+    title = max(TITLE_MIN, min(TITLE_MAX, budget - used(new)))
     line = "start  = [" + ", ".join(f'"{w}"' for w in new) + "]"
-    open(TOML, "w").write(s[:m.start()] + line + s[m.end():])
+    s = set_title_width(s[:m.start()] + line + s[m.end():], title)
+    open(TOML, "w").write(s)
     if run("pgrep", "-x", "noctalia"):
         run("noctalia", "msg", "config-reload")
     return True
+
+
+def notify(t, b=""):
+    run("notify-send", "-a", "Furry Niri", t, b)
+
+
+def has_location():
+    s = open(TOML).read()
+    m = re.search(r"(?ms)^\[location\][ \t]*\n(.*?)(?=^\[|\Z)", s)
+    body = m.group(1) if m else ""
+    return bool(re.search(r'(?m)^address\s*=\s*"[^"]+"', body) or re.search(r"(?m)^auto_locate\s*=\s*true", body))
+
+
+def weather_cmd(*args):
+    w = os.path.join(os.path.dirname(os.path.realpath(__file__)), "furry-niri-weather")
+    subprocess.Popen([w if os.access(w, os.X_OK) else "furry-niri-weather", *args])
 
 
 def enabled():
@@ -92,10 +156,12 @@ def menu(items, prompt):
 def main_menu():
     on = set(enabled())
     items = [("✅ " if w in on else "⬜ ") + label for w, label in WIDGETS]
-    items += ["⚡ Включить все", "🧹 Выключить все"]
+    items += ["📍 Город для погоды…", "⚡ Включить все", "🧹 Выключить все"]
     ch = menu(items, "Виджеты — нажми, чтобы вкл/выкл")
     if not ch:
         return
+    if ch.startswith("📍"):
+        return weather_cmd()
     if ch.startswith("⚡"):
         on = set(IDS) - {"battery"} if not os.path.exists("/sys/class/power_supply/BAT0") else set(IDS)
     elif ch.startswith("🧹"):
@@ -106,7 +172,9 @@ def main_menu():
         if not w:
             return
         on ^= {w}
-    write(on)
+    write(on, just=w)
+    if "weather" in on and not has_location():
+        weather_cmd()  # weather without a city shows "no location": ask for the city right away
 
 
 def main():
@@ -114,12 +182,14 @@ def main():
     if not a:
         _lock = single_menu()
         return main_menu()
+    if a[0] == "fit":  # re-fit the bar to this screen (installer / monitor change)
+        return write(set(enabled()))
     if a[0] == "list":
         return print(" ".join(enabled()) or "-")
     if a[0] in ("on", "off") and len(a) > 1 and a[1] in IDS:
         on = set(enabled())
         on = on | {a[1]} if a[0] == "on" else on - {a[1]}
-        return write(on)
+        return write(on, just=a[1])
     print(__doc__)
     sys.exit(1)
 

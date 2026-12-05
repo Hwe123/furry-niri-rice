@@ -95,7 +95,7 @@ capsule_border_width = 1.0
 color                = "on_surface"
 icon_color           = "primary"
 
-start  = ["launcher", "wallpaper", "colorpick", "lang", "keyboard_layout", "widgets", "cpu", "ram", "temp", "workspaces", "active_window"]
+start  = ["launcher", "wallpaper", "colorpick", "lang", "keyboard_layout", "widgets", "cpu", "ram", "temp", "weather", "workspaces", "active_window"]
 center = ["clock"]
 end    = ["audio_visualizer", "media", "tray", "notifications", "clipboard", "network", "volume", "control-center", "session"]
 
@@ -126,6 +126,14 @@ icon_color  = "primary"
     [widget.widgets.actions]
     left  = "exec furry-niri-widgets"
     right = "exec furry-niri-widgets"
+
+# ☁ weather: left click = forecast, right click = choose your city / °C °F
+[widget.weather]
+type        = "weather"
+
+    [widget.weather.actions]
+    left  = "panel-toggle control-center weather"
+    right = "exec furry-niri-weather"
 
 [widget.lang]
 type        = "custom_button"
@@ -164,3 +172,7 @@ path = "@HOME@/Pictures/Wallpapers/Furry/01-twilight-furry-street.png"
 # ✝ new wallpaper -> matching style and colors (☢ nuclear wallpapers -> Nuclear Red)
 [hooks]
 wallpaper_changed = "@HOME@/.local/bin/furry-niri-color follow"
+
+[widget.active_window]
+max_length = 100.0
+
