@@ -7,6 +7,8 @@
 #   ./install.sh --furry       furry skin, no questions
 #   ./install.sh --no-packages only copy configs
 #   ./install.sh --dry-run     show what would happen, change nothing
+#   ./install.sh --update      used by furry-niri-update: same skin, keeps display.kdl/user.kdl
+#   ./install.sh --no-autoupdate  don't enable the update checker
 
 set -euo pipefail
 
@@ -16,16 +18,22 @@ BIN="$HOME/.local/bin"
 APPS="$HOME/.local/share/applications"
 WALL_DIR="$HOME/Pictures/Wallpapers/Furry"
 BACKUP="$HOME/.config-backup-furry-niri-$(date +%Y%m%d-%H%M%S)"
+[[ " $* " == *" --update "* ]] && BACKUP="$HOME/.config-backup-furry-niri-before-update"
 
 SKIN=""
 DO_PKGS=1
 DRY=0
+UPDATE=0
+AUTOUPDATE=1
+STATE_DIR="$CFG/furry-niri"
 for a in "$@"; do
   case "$a" in
     --hacker) SKIN=hacker ;;
     --furry) SKIN=furry ;;
     --no-packages) DO_PKGS=0 ;;
     --dry-run) DRY=1 ;;
+    --update) UPDATE=1 ;;
+    --no-autoupdate) AUTOUPDATE=0 ;;
     -h|--help) sed -n '2,10p' "$0"; exit 0 ;;
     *) echo "unknown option: $a"; exit 1 ;;
   esac
@@ -82,7 +90,13 @@ hack_progress() {
 }
 
 # ── checks ──────────────────────────────────────────────────
-banner
+if ((UPDATE)); then
+  printf '%s✚ ━━━━━━━━  FURRY NIRI RICE · UPDATE  ━━━━━━━━ ✚%s\n\n' "$R" "$N"
+  [[ -z "$SKIN" && -f "$STATE_DIR/skin" ]] && SKIN="$(cat "$STATE_DIR/skin")"
+  [[ -z "$SKIN" ]] && SKIN=furry
+else
+  banner
+fi
 if [[ $EUID -eq 0 ]]; then warn "Запускай НЕ от root (без sudo) — пароль спросят сами."; exit 1; fi
 command -v pacman >/dev/null || { warn "Нужен CachyOS / Arch (pacman)."; exit 1; }
 
@@ -105,13 +119,17 @@ PKGS=(
   hyprpicker wf-recorder slurp grim wl-clipboard cliphist brightnessctl playerctl
 )
 if ((DO_PKGS)); then
-  log "Ставлю пакеты (pacman спросит пароль)…"
-  run sudo pacman -S --needed --noconfirm "${PKGS[@]}"
+  mapfile -t MISSING < <(pacman -T "${PKGS[@]}" || true)
+  if ((${#MISSING[@]})); then
+    log "Ставлю пакеты: ${MISSING[*]} (pacman спросит пароль)…"
+    run sudo pacman -S --needed --noconfirm "${MISSING[@]}"
+  fi
   ok "Пакеты на месте"
 fi
 
 # ── backup ──────────────────────────────────────────────────
 hack_progress "Бэкап старых конфигов"
+if ((UPDATE)) && ((!DRY)); then rm -rf "$BACKUP"; fi
 run mkdir -p "$BACKUP"
 for d in niri noctalia kitty alacritty fastfetch fuzzel; do
   if [[ -e "$CFG/$d" ]]; then run cp -a "$CFG/$d" "$BACKUP/"; fi
@@ -121,10 +139,24 @@ ok "Бэкап: $BACKUP"
 # ── configs ─────────────────────────────────────────────────
 hack_progress "Внедряю конфиги"
 run mkdir -p "$CFG" "$BIN" "$APPS" "$WALL_DIR"
+# personal files survive updates: monitor setup, own binds
+KEEP=(niri/cfg/display.kdl niri/cfg/user.kdl)
+KEEP_TMP="$(mktemp -d)"
+OLD_WALL=""
+if ((UPDATE)); then
+  for k in "${KEEP[@]}"; do
+    if [[ -f "$CFG/$k" ]]; then mkdir -p "$KEEP_TMP/$(dirname "$k")"; cp -a "$CFG/$k" "$KEEP_TMP/$k"; fi
+  done
+  OLD_WALL="$(grep -m1 '^path = ' "$CFG/noctalia/config.toml" 2>/dev/null || true)"
+fi
 for d in niri noctalia kitty alacritty fastfetch fuzzel; do
   run rm -rf "$CFG/$d"
   run cp -a "$SRC/config/$d" "$CFG/$d"
 done
+if ((UPDATE)) && ((!DRY)); then
+  cp -a "$KEEP_TMP/." "$CFG/" 2>/dev/null || true
+fi
+rm -rf "$KEEP_TMP"
 run mkdir -p "$CFG/kitty/themes" "$CFG/alacritty/themes"
 # empty theme stubs so kitty/alacritty start before noctalia generates colors
 ((DRY)) || { [[ -f "$CFG/kitty/themes/noctalia.conf" ]] || : > "$CFG/kitty/themes/noctalia.conf"
@@ -156,8 +188,26 @@ fi
 if ((!DRY)); then
   sed -i "s#@HOME@#$HOME#g" "$CFG/noctalia/config.toml"
   sed -i "s#^path = \".*\"#path = \"$DEFAULT_WALL\"#" "$CFG/noctalia/config.toml"
+  if [[ -n "$OLD_WALL" ]]; then sed -i "s#^path = \".*\"#${OLD_WALL//#/\\#}#" "$CFG/noctalia/config.toml"; fi
+  mkdir -p "$STATE_DIR"; echo "$SKIN" > "$STATE_DIR/skin"
 fi
 ok "Обои по умолчанию: $(basename "$DEFAULT_WALL")"
+
+# ── auto-update ────────────────────────────────────────────
+REAL_HOME="$(getent passwd "$(id -un)" | cut -d: -f6)"
+if ((AUTOUPDATE)) && ((!DRY)) && [[ "$HOME" == "$REAL_HOME" ]] && command -v systemctl >/dev/null; then
+  UNIT_DIR="$CFG/systemd/user"; mkdir -p "$UNIT_DIR"
+  cp "$SRC"/systemd/furry-niri-update.{service,timer} "$UNIT_DIR/"
+  # keep a git copy of the rice for updates
+  DATA="${XDG_DATA_HOME:-$HOME/.local/share}/furry-niri-rice"
+  if [[ "$SRC" != "$DATA" && ! -d "$DATA/.git" ]]; then
+    git clone -q --depth 1 https://github.com/Hwe123/furry-niri-rice.git "$DATA" 2>/dev/null || true
+  fi
+  systemctl --user daemon-reload 2>/dev/null || true
+  if systemctl --user enable --now furry-niri-update.timer >/dev/null 2>&1; then
+    ok "Автообновления: проверка каждые 3 часа (furry-niri-update)"
+  fi
+fi
 
 # ── validate / reload ──────────────────────────────────────
 if ((!DRY)) && command -v niri >/dev/null; then
@@ -185,5 +235,6 @@ ${W}Главные клавиши${N} (Mod = Win):
   ${G}Mod+S${N}      центр управления ${G}Mod+Shift+S${N} скриншот  ${G}Mod+Alt+L${N} блокировка
   ${G}Mod+/${N}      все клавиши
   Картинки: ПКМ по файлу в Dolphin → «Скопировать изображение», ${G}Mod+V${N} — история (и картинки)
+  Обновить вручную: ${G}furry-niri-update${N}
   Загрузчик видео: в лаунчере ищи «${G}FFmpeg Загрузчик${N}»
 EOF

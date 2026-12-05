@@ -1,0 +1,7 @@
+[Unit]
+Description=Furry Niri Rice — check for updates
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/furry-niri-update --check

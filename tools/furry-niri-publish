@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# ✝ Furry Niri Rice — publish YOUR current setup to GitHub (owner only).
+#   furry-niri-publish ["что изменил"]
+# Copies your live configs into the repo, strips personal paths, commits, pushes.
+# Friends get it through furry-niri-update (notification within ~3 hours).
+set -euo pipefail
+REPO="${XDG_DATA_HOME:-$HOME/.local/share}/furry-niri-rice"
+CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
+MSG="${1:-Обновление $(date '+%Y-%m-%d %H:%M')}"
+[[ -d "$REPO/.git" ]] || { echo "Нет репозитория в $REPO"; exit 1; }
+cd "$REPO"
+git pull -q --ff-only || true
+
+# niri (your monitor + personal binds stay private)
+for f in "$CFG"/niri/config.kdl "$CFG"/niri/noctalia.kdl; do cp "$f" config/niri/; done
+for f in "$CFG"/niri/cfg/*.kdl; do
+  case "$(basename "$f")" in display.kdl|user.kdl) continue ;; esac
+  cp "$f" config/niri/cfg/
+done
+# noctalia
+cp "$CFG/noctalia/config.toml" config/noctalia/config.toml
+rm -rf config/noctalia/templates; cp -a "$CFG/noctalia/templates" config/noctalia/
+sed -i 's#^path = ".*"#path = "@HOME@/Pictures/Wallpapers/Furry/01-twilight-furry-street.png"#' config/noctalia/config.toml
+# terminals & tools
+cp "$CFG/kitty/kitty.conf" config/kitty/
+cp "$CFG/alacritty/alacritty.toml" config/alacritty/
+rm -rf config/fastfetch config/fuzzel
+cp -a "$CFG/fastfetch" "$CFG/fuzzel" config/
+# scripts that live in the repo, updated from ~/.local/bin
+for f in bin/*; do
+  n="$(basename "$f")"; [[ "$n" == furry-niri-update ]] && continue
+  [[ -f "$HOME/.local/bin/$n" ]] && cp "$HOME/.local/bin/$n" "bin/$n"
+done
+for f in servicemenus/*.desktop; do
+  src="$HOME/.local/share/kio/servicemenus/$(basename "$f")"
+  [[ -f "$src" ]] && cp "$src" "$f"
+done
+
+# strip personal paths
+grep -rlI --exclude-dir=.git -F "$HOME" . | xargs -r sed -i "s#$HOME#@HOME@#g"
+if grep -rIn --exclude-dir=.git -e "/home/$(id -un)" . ; then
+  echo "✗ В файлах остался твой путь — публикация остановлена"; exit 1
+fi
+
+if [[ -z "$(git status --porcelain)" ]]; then echo "Нечего публиковать — всё уже на GitHub."; exit 0; fi
+git status --short
+git add -A
+git commit -q -m "$MSG"
+git push -q
+echo "✝ Опубликовано: $MSG"
+notify-send -a "Furry Niri" "✝ Рис опубликован" "$MSG — у друзей придёт обновление" 2>/dev/null || true

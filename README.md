@@ -30,3 +30,17 @@ cd furry-niri-rice
 Старые конфиги сохраняются в `~/.config-backup-furry-niri-<дата>`.
 После установки: выйти из сессии → выбрать **Niri** на экране входа.
 Монитор настраивается в `~/.config/niri/cfg/display.kdl`.
+
+## Обновления
+
+После установки рис сам проверяет GitHub каждые 3 часа. Если есть новая версия,
+придёт уведомление с кнопкой **«Обновить»**. Обновить вручную:
+
+```bash
+furry-niri-update
+```
+
+Твои личные настройки при обновлении не трогаются:
+`~/.config/niri/cfg/display.kdl` (монитор), `~/.config/niri/cfg/user.kdl` (свои бинды),
+выбранные обои и скин. Перед обновлением сохраняется копия в `~/.config-backup-furry-niri-before-update`.
+Выключить автопроверку: `systemctl --user disable --now furry-niri-update.timer`.

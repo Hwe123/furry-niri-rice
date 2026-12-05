@@ -4,7 +4,7 @@
 #   with flags:  curl -fsSL https://raw.githubusercontent.com/Hwe123/furry-niri-rice/main/bootstrap.sh | bash -s -- --hacker
 set -euo pipefail
 REPO="https://github.com/Hwe123/furry-niri-rice.git"
-DIR="${XDG_CACHE_HOME:-$HOME/.cache}/furry-niri-rice"
+DIR="${XDG_DATA_HOME:-$HOME/.local/share}/furry-niri-rice"
 command -v git >/dev/null || sudo pacman -S --needed --noconfirm git
 if [[ -d "$DIR/.git" ]]; then
   git -C "$DIR" pull --ff-only

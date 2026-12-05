@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# ✝ Furry Niri Rice — updater
+#   furry-niri-update           download the newest rice from GitHub and apply it
+#   furry-niri-update --check   only check; if there is an update, show a notification
+#                               with an "Обновить" button (run by the systemd timer)
+# Your own monitor settings (cfg/display.kdl) and binds (cfg/user.kdl) are kept.
+set -euo pipefail
+
+REPO_URL="https://github.com/Hwe123/furry-niri-rice.git"
+DIR="${XDG_DATA_HOME:-$HOME/.local/share}/furry-niri-rice"
+
+if [[ ! -d "$DIR/.git" ]]; then
+  git clone -q --depth 1 "$REPO_URL" "$DIR"
+fi
+
+behind() {
+  git -C "$DIR" fetch -q origin main
+  [[ "$(git -C "$DIR" rev-parse HEAD)" != "$(git -C "$DIR" rev-parse origin/main)" ]]
+}
+
+changes() {
+  git -C "$DIR" log --format='• %s' HEAD..origin/main | head -6
+}
+
+if [[ "${1:-}" == "--check" ]]; then
+  behind || exit 0
+  answer="$(notify-send -a "Furry Niri" -i system-software-update -w -t 0 \
+    --action=update="Обновить" --action=later="Позже" \
+    "✝ Есть обновление рисa" "$(changes)" || true)"
+  if [[ "$answer" == update ]]; then
+    exec kitty --class furry-niri-update --title "Furry Niri — обновление" -e "$0"
+  fi
+  exit 0
+fi
+
+echo "✝ Проверяю обновления…"
+if ! behind && [[ "${1:-}" != "--force" ]]; then
+  echo "Уже последняя версия."
+  [[ -t 0 ]] && read -rp "Enter — закрыть" _
+  exit 0
+fi
+changes
+git -C "$DIR" reset -q --hard origin/main
+"$DIR/install.sh" --update
+notify-send -a "Furry Niri" -i system-software-update "✝ Рис обновлён" "Изменения уже применены" || true
+[[ -t 0 ]] && read -rp "Готово. Enter — закрыть" _
+exit 0
