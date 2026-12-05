@@ -3,7 +3,8 @@
 // ✝ V intro first, before anything else draws (off: ✝ Hub → ✝ Интро)
 spawn-sh-at-startup "~/.local/bin/furry-niri-intro login"
 
-spawn-at-startup "noctalia"
+// Noctalia (bar, wallpaper) waits until the intro covers the screen (max 3 s), so the desktop never flashes first
+spawn-sh-at-startup "[ -e ~/.config/furry-niri/intro-off ] || for i in $(seq 30); do niri msg layers | grep -q vendetta-intro && break; sleep 0.1; done; exec noctalia"
 
 // 🎞 live (video) wallpaper, if one was chosen
 spawn-sh-at-startup "~/.local/bin/furry-niri-live restore"
