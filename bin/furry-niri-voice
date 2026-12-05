@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Offline Russian dictation. Run without arguments to start/stop recording."""
+"""Offline Russian dictation. Run without arguments to start/stop recording.
+
+  furry-niri-voice setup   install the recognizer once: Whisper (accurate, with punctuation) + Vosk as a fallback
+Everything runs on this computer: no audio leaves it."""
 
 import fcntl
 import json
@@ -17,6 +20,7 @@ import zipfile
 
 DATA = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "furry-niri-voice"
 MODEL = "vosk-model-small-ru-0.22"
+WHISPER = "small"  # ≈460 MB, good Russian, ~1 s per phrase on a normal CPU
 PYTHON = DATA / "venv/bin/python"
 SCRIPT = Path(__file__).resolve()
 UI = SCRIPT.with_name("furry-niri-voice-ui")  # 🎙 the animated bubble on screen while you dictate
@@ -61,11 +65,20 @@ def setup():
                     model.extractall(tmp)
                 (Path(tmp) / MODEL).rename(DATA / MODEL)
         (DATA / "ready").touch()
+        try:  # Whisper: much better Russian than the small Vosk model (punctuation, capitals, real words)
+            subprocess.run([PYTHON, "-m", "pip", "install", "faster-whisper==1.2.1"], check=True)
+            subprocess.run([PYTHON, "-c", "import os,sys\nfrom faster_whisper import WhisperModel\n"
+                            f"WhisperModel({WHISPER!r}, device='cpu', compute_type='int8', download_root=sys.argv[1])",
+                            str(DATA / "whisper")], check=True)
+            (DATA / "engine").write_text("whisper\n")
+        except (OSError, subprocess.CalledProcessError) as error:
+            print("Whisper не установился, остаётся Vosk:", error, file=sys.stderr)
     except (OSError, ValueError, subprocess.CalledProcessError, zipfile.BadZipFile) as error:
         print(error, file=sys.stderr)
         notify("Установка не удалась. Запусти furry-niri-voice setup в терминале для диагностики.")
         return 1
-    notify("Русская модель готова. Mod+Ctrl+M начинает запись.")
+    notify(("Whisper готов — точное распознавание." if (DATA / "engine").exists() else "Русская модель готова.")
+           + " Mod+Ctrl+M начинает запись.")
     return 0
 
 
@@ -78,6 +91,11 @@ def focused_window():
 
 
 def transcribe(path):
+    if (DATA / "engine").exists():
+        try:
+            return transcribe_whisper(path)
+        except ImportError:
+            pass  # Whisper half-installed: Vosk still works
     from vosk import KaldiRecognizer, Model, SetLogLevel
 
     SetLogLevel(-1)
@@ -90,6 +108,21 @@ def transcribe(path):
                 segments.append(json.loads(recognizer.Result())["text"])
         segments.append(json.loads(recognizer.FinalResult())["text"])
     return " ".join(filter(None, segments))
+
+
+def transcribe_whisper(path):
+    import numpy
+    from faster_whisper import WhisperModel
+
+    with wave.open(str(path), "rb") as audio:  # 16 kHz mono s16 from pw-record -> float samples (no ffmpeg needed)
+        samples = numpy.frombuffer(audio.readframes(audio.getnframes()), dtype=numpy.int16).astype(numpy.float32) / 32768
+    if not len(samples):
+        return ""
+    model = WhisperModel(WHISPER, device="cpu", compute_type="int8", download_root=str(DATA / "whisper"),
+                         cpu_threads=os.cpu_count() or 4)
+    segments, _ = model.transcribe(samples, language="ru", beam_size=5, vad_filter=True,
+                                   condition_on_previous_text=False)
+    return " ".join(seg.text.strip() for seg in segments).strip()
 
 
 def record(fd, runtime):
