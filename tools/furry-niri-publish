@@ -67,7 +67,6 @@ done
 for f in "$HOME"/Pictures/Wallpapers/Furry/*; do
   [[ -f "$f" ]] || continue
   n="$(basename "$f")"
-  [[ "$n" == *.local.* ]] && continue   # personal wallpapers (e.g. film stills) stay on this computer
   [[ -f "wallpapers/$n" || -f "wallpapers-hacker/$n" ]] && continue
   cp "$f" "wallpapers/$n"
 done
@@ -76,7 +75,7 @@ done
 mkdir -p wallpapers-live
 for f in "$HOME"/Pictures/Wallpapers/Live/*; do
   [[ -f "$f" ]] || continue
-  n="$(basename "$f")"; [[ "$n" == *.local.* ]] && continue
+  n="$(basename "$f")"
   [[ -f "wallpapers-live/$n" ]] || cp "$f" "wallpapers-live/$n"
 done
 

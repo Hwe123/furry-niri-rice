@@ -11,4 +11,4 @@ Wikimedia Commons. Each edited wallpaper is shared under the same license as its
 - **30-v-neon.png** — «Guy Fawkes Mask Image.jpg» by Vectorportal, CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Guy_Fawkes_Mask_Image.jpg
 - **31-v-exhibit.png** — «ExpoSYFY - V for Vendetta - Da Vinci Code (10773001116).jpg» by Urko Dorronsoro from Donostia - San Sebastian, Euskal Herria (Basque Country), CC BY-SA 2.0 — https://commons.wikimedia.org/wiki/File:ExpoSYFY_-_V_for_Vendetta_-_Da_Vinci_Code_(10773001116).jpg
 
-Personal wallpapers named `*.local.png` never leave the author's computer (the publisher skips them).
+Wallpapers 32–36 are fan edits made from V for Vendetta film stills (© Warner Bros.), for personal, non-commercial use.

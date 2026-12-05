@@ -38,7 +38,8 @@ blurred_desktop = true
 
 # Automatically generate rich colors from the active wallpaper whenever it changes
 [theme]
-source            = "wallpaper"
+source            = "custom"
+custom_palette    = "Custom"
 mode              = "dark"
 shell_mode        = "follow"
 wallpaper_scheme  = "vibrant"
