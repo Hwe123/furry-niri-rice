@@ -1,3 +1,6 @@
 // ────────────── Startup Applications ──────────────
 
 spawn-at-startup "noctalia"
+
+// 🎞 live (video) wallpaper, if one was chosen
+spawn-sh-at-startup "~/.local/bin/furry-niri-live restore"

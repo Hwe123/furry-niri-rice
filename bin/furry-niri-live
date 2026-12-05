@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""✝ Furry Niri Rice — live (video) wallpapers.
+
+  furry-niri-live              menu: pick a live wallpaper / turn it off   (🧩 → 🎞, Mod+Ctrl+V)
+  furry-niri-live <file.mp4>   play this video as the wallpaper
+  furry-niri-live off          back to normal (changing) wallpapers
+  furry-niri-live restore      used at login: bring back the last choice
+Light on resources: hardware decoding, no sound, 30 fps, and it PAUSES whenever windows cover the desktop.
+The matching still (same name .png) becomes the "real" wallpaper, so the system colors fit the video.
+"""
+import os
+import re
+import subprocess
+import sys
+import time
+
+HOME = os.path.expanduser("~")
+CFG = os.environ.get("XDG_CONFIG_HOME") or os.path.join(HOME, ".config")
+LIVE_DIR = os.path.join(HOME, "Pictures", "Wallpapers", "Live")
+STATE = os.path.join(CFG, "furry-niri", "live")
+PREV = os.path.join(CFG, "furry-niri", "live-prev-wallpaper")
+TOML = os.path.join(CFG, "noctalia", "config.toml")
+MPV_OPTS = "no-audio loop-file=inf hwdec=auto-safe panscan=1.0 vf=fps=30 profile=fast"
+
+
+def run(*cmd, inp=None, timeout=300):
+    try:
+        r = subprocess.run(cmd, input=inp, capture_output=True, text=True, timeout=timeout)
+        return r.stdout.strip() if r.returncode == 0 else ""
+    except (FileNotFoundError, subprocess.TimeoutExpired):
+        return ""
+
+
+def notify(t, b=""):
+    run("notify-send", "-a", "Furry Niri", t, b)
+
+
+def videos():
+    try:
+        return sorted(os.path.join(LIVE_DIR, f) for f in os.listdir(LIVE_DIR)
+                      if f.lower().endswith((".mp4", ".webm", ".mkv", ".mov")))
+    except OSError:
+        return []
+
+
+def automation(on):
+    """Pause Noctalia's wallpaper slideshow while a video plays (it would change colors under it)."""
+    try:
+        s = open(TOML).read()
+    except OSError:
+        return
+    m = re.search(r"(?ms)^\[wallpaper\.automation\][ \t]*\n(.*?)(?=^\[|\Z)", s)
+    if not m:
+        return
+    body = re.sub(r"(?m)^enabled\s*=.*$", f"enabled            = {'true' if on else 'false'}", m.group(1), count=1)
+    open(TOML, "w").write(s[: m.start(1)] + body + s[m.end(1):])
+    if run("pgrep", "-x", "noctalia"):
+        run("noctalia", "msg", "config-reload")
+
+
+def stop():
+    run("pkill", "-x", "mpvpaper")
+
+
+def play(video, quiet=False):
+    if not run("sh", "-c", "command -v mpvpaper"):
+        notify("Нужен mpvpaper", "Установи: sudo pacman -S mpvpaper (или обнови рис)")
+        return False
+    stop()
+    poster = os.path.splitext(video)[0] + ".png"
+    if os.path.exists(poster) and run("pgrep", "-x", "noctalia"):
+        if not os.path.exists(STATE):
+            cur = run("noctalia", "msg", "wallpaper-get")
+            if cur:
+                os.makedirs(os.path.dirname(PREV), exist_ok=True)
+                open(PREV, "w").write(cur + "\n")
+        run("noctalia", "msg", "wallpaper-set", poster)  # colors follow the video
+    automation(False)
+    subprocess.Popen(["mpvpaper", "-f", "-p", "-o", MPV_OPTS, "ALL", video],
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    os.makedirs(os.path.dirname(STATE), exist_ok=True)
+    open(STATE, "w").write(video + "\n")
+    if not quiet:
+        notify("🎞 Живые обои: " + pretty(video), "Ставятся на паузу, когда окна закрывают рабочий стол")
+    return True
+
+
+def off():
+    stop()
+    try:
+        os.remove(STATE)
+    except OSError:
+        pass
+    automation(True)
+    try:
+        prev = open(PREV).read().strip()
+        os.remove(PREV)
+    except OSError:
+        prev = ""
+    if prev and os.path.exists(prev) and run("pgrep", "-x", "noctalia"):
+        run("noctalia", "msg", "wallpaper-set", prev)
+    notify("🎞 Живые обои выключены", "Снова обычные обои со сменой")
+
+
+def pretty(p):
+    n = os.path.splitext(os.path.basename(p))[0]
+    return n.replace("live-", "").replace("-", " ")
+
+
+def menu():
+    vids = videos()
+    cur = ""
+    try:
+        cur = open(STATE).read().strip()
+    except OSError:
+        pass
+    items = [("▶ " if v == cur else "🎞 ") + pretty(v) for v in vids]
+    items.append("⏹  Выключить живые обои")
+    if run("pgrep", "-x", "noctalia"):
+        ch = run("noctalia", "dmenu", "-p", "Живые обои", inp="\n".join(items))
+    else:
+        ch = run("fuzzel", "--dmenu", "-p", "Живые обои: ", inp="\n".join(items))
+    if not ch:
+        return
+    if ch.startswith("⏹"):
+        return off()
+    for v, label in zip(vids, items):
+        if label == ch:
+            return play(v)
+
+
+def single():
+    import fcntl
+    f = open(os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/tmp", "furry-niri-menu.lock"), "w")
+    try:
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        sys.exit(0)
+    return f
+
+
+def main():
+    a = sys.argv[1] if len(sys.argv) > 1 else ""
+    if not a:
+        _l = single()
+        return menu()
+    if a == "off":
+        return off()
+    if a == "restore":
+        try:
+            v = open(STATE).read().strip()
+        except OSError:
+            return
+        if os.path.exists(v):
+            for _ in range(20):  # wait for the session / Noctalia
+                if run("pgrep", "-x", "noctalia"):
+                    break
+                time.sleep(1)
+            play(v, quiet=True)
+        return
+    if os.path.exists(a):
+        return play(os.path.abspath(a))
+    print(__doc__)
+
+
+if __name__ == "__main__":
+    main()

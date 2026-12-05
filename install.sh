@@ -119,7 +119,7 @@ PKGS=(
   kitty alacritty fuzzel fastfetch btop cava dolphin firefox
   ttf-jetbrains-mono-nerd noto-fonts-cjk breeze-icons adw-gtk-theme
   imagemagick yt-dlp ffmpeg python-gobject gtk4 libadwaita libnotify
-  zenity hyprpicker wf-recorder slurp grim wl-clipboard cliphist brightnessctl playerctl
+  zenity hyprpicker mpvpaper wf-recorder slurp grim wl-clipboard cliphist brightnessctl playerctl
 )
 if ((DO_PKGS)); then
   mapfile -t MISSING < <(pacman -T "${PKGS[@]}" || true)
@@ -216,6 +216,7 @@ if [[ -f "$SRC/state/current.env" ]]; then
       ((DRY)) || sed -i "s#^path = \".*\"#path = \"$DEFAULT_WALL\"#" "$CFG/noctalia/config.toml"
     fi
     OWNER_STYLE="${OWNER_STYLE_VALUE:-}"
+    OWNER_LIVE_FILE="${OWNER_LIVE:-}"
   fi
 fi
 ok "Обои: $(basename "$DEFAULT_WALL")"
@@ -224,6 +225,12 @@ ok "Обои: $(basename "$DEFAULT_WALL")"
 if ((!DRY)) && [[ ! -f "$CFG/cava/config" ]]; then
   mkdir -p "$CFG/cava"
   printf '[general]\nbars = 0\n\n[color]\ntheme = "noctalia"\n' > "$CFG/cava/config"
+fi
+
+# ── live (video) wallpapers ──
+if [[ -d "$SRC/wallpapers-live" ]]; then
+  run mkdir -p "$HOME/Pictures/Wallpapers/Live"
+  ((DRY)) || cp -r --update=none "$SRC/wallpapers-live/." "$HOME/Pictures/Wallpapers/Live/"
 fi
 
 # ── system color style ──────────────────────────────────
@@ -276,6 +283,12 @@ if ((!DRY)) && command -v niri >/dev/null; then
     [[ -f "$STATE_DIR/style" ]] && "$BIN/furry-niri-color" apply >/dev/null 2>&1 || true
     noctalia msg templates-apply >/dev/null 2>&1 || true
     pkill -USR1 -x kitty 2>/dev/null || true
+    # same live wallpaper as the owner (or none)
+    if [[ -n "${OWNER_LIVE_FILE:-}" && -f "$HOME/Pictures/Wallpapers/Live/$OWNER_LIVE_FILE" ]]; then
+      "$BIN/furry-niri-live" "$HOME/Pictures/Wallpapers/Live/$OWNER_LIVE_FILE" >/dev/null 2>&1 || true
+    elif [[ -f "$STATE_DIR/live" ]] && ((UPDATE)); then
+      "$BIN/furry-niri-live" off >/dev/null 2>&1 || true
+    fi
     ok "Изменения применены сразу — перезаходить не нужно"
   fi
 fi

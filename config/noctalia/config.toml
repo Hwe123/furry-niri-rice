@@ -38,8 +38,7 @@ blurred_desktop = true
 
 # Automatically generate rich colors from the active wallpaper whenever it changes
 [theme]
-source            = "custom"
-custom_palette    = "Custom"
+source            = "wallpaper"
 mode              = "dark"
 shell_mode        = "follow"
 wallpaper_scheme  = "vibrant"
@@ -98,7 +97,7 @@ icon_color           = "primary"
 
 start  = ["launcher", "wallpaper", "colorpick", "lang", "keyboard_layout", "widgets", "weather", "workspaces", "active_window"]
 center = ["clock"]
-end    = ["audio_visualizer", "media", "tray", "notifications", "clipboard", "network", "volume", "control-center", "session"]
+end    = ["media", "tray", "notifications", "clipboard", "network", "volume", "control-center", "session"]
 
 [widget.launcher]
 capsule_fill       = "primary"
@@ -165,7 +164,17 @@ icon_color   = "secondary"
 enabled             = true
 fill_mode           = "crop"
 directory           = "@HOME@/Pictures/Wallpapers/Furry"
-transition_duration = 900
+transition_duration = 1400
+transition_on_startup = true
+# all 12 animated transitions, a random one each time
+transition = [ "fade", "wipe", "disc", "stripes", "zoom", "honeycomb", "vortex", "pixel", "diamond", "golden", "melt", "crt" ]
+
+# 🔄 dynamic wallpapers: a new one every 10 min with an animated transition (paused in fullscreen games/videos)
+[wallpaper.automation]
+enabled            = true
+interval_seconds   = 600
+order              = "random"
+pause_on_fullscreen = true
 
 [wallpaper.default]
 path = "@HOME@/Pictures/Wallpapers/Furry/01-twilight-furry-street.png"
@@ -177,3 +186,5 @@ wallpaper_changed = "@HOME@/.local/bin/furry-niri-color follow"
 [widget.active_window]
 max_length = 260.0
 
+[audio]
+spectrum_frame_rate = 30

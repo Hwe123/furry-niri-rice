@@ -34,6 +34,7 @@ WIDGETS = [
     ("bluetooth", "󰂯  Bluetooth"),
     ("brightness", "󰃠  Яркость"),
     ("battery", "󰁹  Батарея (ноутбук)"),
+    ("audio_visualizer", "󰎈  Визуализатор звука (+~5% CPU, когда играет музыка)"),
 ]
 IDS = [w for w, _ in WIDGETS]
 ANCHOR = "widgets"  # widgets go right after the 🧩 button
@@ -56,7 +57,7 @@ def read():
 # approximate pill widths on the bar (px, incl. the gap) — used to keep the left side
 # from running under the clock
 WIDTH = {"cpu": 76, "ram": 100, "temp": 78, "network_rx": 112, "network_tx": 112, "date": 96,
-         "lock_keys": 58, "weather": 136, "battery": 76, "keyboard_layout": 60, "workspaces": 112}
+         "lock_keys": 58, "weather": 136, "audio_visualizer": 70, "battery": 76, "keyboard_layout": 60, "workspaces": 112}
 ICON = 36          # a one-icon pill (launcher, 🎨, 🌐, 🧩, caffeine…)
 TITLE_MIN, TITLE_MAX = 80, 260   # active window title pill
 
@@ -185,6 +186,7 @@ def main_menu():
     items += [("✅ " if title_on else "⬜ ") + "🪟  Название окна",
               "🖐 Виджеты на рабочем столе — двигать, добавлять, менять размер",
               "👁 Виджеты на рабочем столе — показать / спрятать",
+              "🎞 Живые обои (видео)…",
               "📍 Город для погоды…", "⚡ Включить все", "🧹 Выключить все"]
     ch = menu(items, "Виджеты — нажми, чтобы вкл/выкл")
     if not ch:
@@ -192,6 +194,10 @@ def main_menu():
     if ch.startswith("📍"):
         return weather_cmd()
     w = None
+    if ch.startswith("🎞"):
+        live = os.path.join(os.path.dirname(os.path.realpath(__file__)), "furry-niri-live")
+        subprocess.Popen([live if os.access(live, os.X_OK) else "furry-niri-live"])
+        return
     if ch.startswith("🖐"):
         return desk_edit()
     if ch.startswith("👁"):
@@ -201,6 +207,7 @@ def main_menu():
     if ch.startswith("⚡"):
         import glob
         on = set(IDS) if glob.glob("/sys/class/power_supply/BAT*") else set(IDS) - {"battery"}
+        on -= {"audio_visualizer"}  # heavy: only on purpose
     elif ch.startswith("🧹"):
         return write(set(), title=True)
     else:

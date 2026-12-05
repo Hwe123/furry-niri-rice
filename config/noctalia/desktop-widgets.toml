@@ -7,8 +7,7 @@ widget_order = [
     "furry-weather-1@@OUTPUT@",
     "furry-sysmon-2@@OUTPUT@",
     "furry-sysmon-3@@OUTPUT@",
-    "furry-media-player-4@@OUTPUT@",
-    "furry-fancy-audio-visualizer-5@@OUTPUT@"
+    "furry-media-player-4@@OUTPUT@"
 ]
 
     [desktop_widgets.grid]
@@ -29,20 +28,6 @@ widget_order = [
 
         [desktop_widgets.widget."furry-clock-0@@OUTPUT@".settings]
         clock_style = "digital"
-
-    [desktop_widgets.widget."furry-fancy-audio-visualizer-5@@OUTPUT@"]
-    box_height = 170.0
-    box_width = 760.0
-    cx = 960.0
-    cy = 950.0
-    output = "@OUTPUT@"
-    placement_height = 1080.0
-    placement_width = 1920.0
-    rotation = 0.0
-    type = "fancy_audio_visualizer"
-
-        [desktop_widgets.widget."furry-fancy-audio-visualizer-5@@OUTPUT@".settings]
-        visualization_mode = "bars"
 
     [desktop_widgets.widget."furry-media-player-4@@OUTPUT@"]
     box_height = 150.0

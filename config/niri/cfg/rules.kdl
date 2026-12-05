@@ -5,10 +5,12 @@ window-rule {
     clip-to-geometry true
 }
 
+// ⚡ xray blur: the blurred wallpaper is computed once and reused, instead of re-blurring
+// everything behind every window on every frame. Looks the same, a lot cheaper.
 window-rule {
     background-effect {
         blur true
-        xray false
+        xray true
     }
 }
 
@@ -111,7 +113,7 @@ layer-rule {
 layer-rule {
     match namespace="^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd)$"
     background-effect {
-        xray false
+        xray true   // ⚡ blurred wallpaper is cached: no re-blur every frame
     }
 }
 
