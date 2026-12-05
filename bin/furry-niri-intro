@@ -19,7 +19,21 @@ OFF = os.path.join(CFG, "furry-niri", "intro-off")
 CREST = os.path.join(CFG, "noctalia", "stickers", "vendetta-crest.png")
 TITLE = "† VENDETTA NIRI †"  # † (dagger) exists in every font, ✝ does not
 TOTAL = 4.2  # seconds, fade-out included
-RED = (1.0, 0.14, 0.26)
+def accent_color():
+    meta = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"),
+                        "noctalia-fastfetch-meta.env")
+    try:
+        for line in open(meta, encoding="utf-8"):
+            if line.startswith("PRIMARY_HEX="):
+                h = line.split("=", 1)[1].strip().strip('"').strip("'").lstrip("#")
+                if len(h) == 6:
+                    return tuple(int(h[i:i + 2], 16) / 255.0 for i in (0, 2, 4))
+    except (OSError, ValueError):
+        pass
+    return (1.0, 0.14, 0.26)
+
+
+RED = accent_color()
 
 
 def ease_out(t):
@@ -76,7 +90,7 @@ def show():
             beat = 0.5 + 0.5 * math.sin(t * 3.2)
             from cairo import RadialGradient  # python-cairo comes with python-gobject's cairo support
             g = RadialGradient(w / 2, h * 0.42, 0, w / 2, h * 0.42, max(w, h) * 0.6)
-            g.add_color_stop_rgba(0, 0.35, 0.02, 0.07, (0.55 + 0.25 * beat) * fade * ease_out(t / 0.8))
+            g.add_color_stop_rgba(0, RED[0] * 0.35, RED[1] * 0.35, RED[2] * 0.35, (0.55 + 0.25 * beat) * fade * ease_out(t / 0.8))
             g.add_color_stop_rgba(1, 0, 0, 0, 0)
             cr.set_source(g)
             cr.paint()
@@ -85,7 +99,8 @@ def show():
                 y = (e[1] - t * e[2] * 0.12) % 1.0
                 x = e[0] + 0.01 * math.sin(t * 2 + e[4])
                 a = (0.35 + 0.65 * abs(math.sin(t * 3 + e[4]))) * fade * ease_out(t / 0.6)
-                cr.set_source_rgba(1, 0.25 + 0.35 * (e[3] / 3.5), 0.2, a * 0.8)
+                lift = 0.35 * (e[3] / 3.5)
+                cr.set_source_rgba(min(1.0, RED[0] + lift), min(1.0, RED[1] + lift), min(1.0, RED[2] + lift), a * 0.8)
                 cr.arc(x * w, y * h, e[3], 0, 6.283)
                 cr.fill()
             cx, cy = w / 2, h * 0.40

@@ -16,9 +16,23 @@ import socket
 import struct
 import sys
 
+def accent_color():
+    meta = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"),
+                        "noctalia-fastfetch-meta.env")
+    try:
+        for line in open(meta, encoding="utf-8"):
+            if line.startswith("PRIMARY_HEX="):
+                h = line.split("=", 1)[1].strip().strip('"').strip("'").lstrip("#")
+                if len(h) == 6:
+                    return tuple(int(h[i:i + 2], 16) / 255.0 for i in (0, 2, 4))
+    except (OSError, ValueError):
+        pass
+    return (1.0, 0.14, 0.26)
+
+
 LAYER_LIB = "/usr/lib/libgtk4-layer-shell.so"
 W, H = 460, 92
-RED = (1.0, 0.14, 0.26)
+RED = accent_color()
 BARS = 34
 
 
@@ -118,8 +132,8 @@ def main():
         # body
         rounded(cr, x, y, bw, bh, bh / 2)
         g = cairo.LinearGradient(0, y, 0, y + bh)
-        g.add_color_stop_rgba(0, 0.11, 0.03, 0.06, 0.94 * a)
-        g.add_color_stop_rgba(1, 0.05, 0.01, 0.03, 0.94 * a)
+        g.add_color_stop_rgba(0, RED[0] * 0.12 + 0.02, RED[1] * 0.12 + 0.02, RED[2] * 0.12 + 0.02, 0.94 * a)
+        g.add_color_stop_rgba(1, RED[0] * 0.05 + 0.01, RED[1] * 0.05 + 0.01, RED[2] * 0.05 + 0.01, 0.94 * a)
         cr.set_source(g)
         cr.fill_preserve()
         cr.set_source_rgba(*RED, (0.55 + 0.4 * glow) * a)
@@ -170,7 +184,7 @@ def main():
                 else:
                     v = 0.25 + 0.25 * math.sin(t * 7 - i * 0.45)
                 bhh = 4 + v * (bh - 30)
-                cr.set_source_rgba(1, 0.2 + 0.5 * v, 0.3 + 0.2 * v, (0.55 + 0.45 * v) * a)
+                cr.set_source_rgba(min(1.0, RED[0] + 0.35 * v), min(1.0, RED[1] + 0.35 * v), min(1.0, RED[2] + 0.35 * v), (0.55 + 0.45 * v) * a)
                 rounded(cr, tx + i * step + step * 0.2, cy - bhh / 2, max(2, step * 0.6), bhh, min(step * 0.3, bhh / 2))
                 cr.fill()
             cr.set_font_size(15)

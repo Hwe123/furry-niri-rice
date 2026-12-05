@@ -155,6 +155,13 @@ window-rule {
     // size: the Hub picks it itself (1320×820, smaller on small screens)
 }
 
+// ✨ Wallpaper & Effects Studio (✝ Hub → ✨ Студия обоев, Mod+Ctrl+A)
+window-rule {
+    match app-id=r#"^io\.furryniri\.WallFX$"#
+    open-floating true
+    opacity 0.97
+}
+
 // Desktop widget layout picker (▦ on the bar, right click)
 window-rule {
     match app-id=r#"^io\.furryniri\.Widgets$"#

@@ -56,6 +56,7 @@ def tiles():
               ("⬆", "Обновить", "Скачать новую версию с GitHub", ["kitty", "--hold", b("furry-niri-update")]))
     return [
         ("🖼", "Обои", wall, ["noctalia", "msg", "panel-toggle", "wallpaper"]),
+        ("✨", "Студия обоев", "любые обои + эффекты, фильтры, анимация", [b("furry-niri-wallfx")]),
         ("🎞", "Живые обои", "включены — нажми, чтобы выключить" if live else "выключены — нажми, чтобы включить",
          [b("furry-niri-live"), "toggle"]),
         ("📼", "Выбрать видео", "конкретные живые обои / перемешать", [b("furry-niri-live")]),
@@ -136,6 +137,73 @@ def poke():
         return False
 
 
+def dynamic_css():
+    """Build Hub CSS from the active wallpaper palette (~/.cache/noctalia-fastfetch-meta.env)."""
+    meta = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.join(HOME, ".cache"), "noctalia-fastfetch-meta.env")
+    vals = {}
+    try:
+        for line in open(meta, encoding="utf-8"):
+            if "=" in line:
+                k, v = line.strip().split("=", 1)
+                vals[k.strip()] = v.strip().strip('"').strip("'")
+    except OSError:
+        pass
+
+    def rgb(h, fb):
+        h = (h or "").lstrip("#")
+        if len(h) == 6:
+            try:
+                return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+            except ValueError:
+                pass
+        return fb
+
+    def mix(a, b, k):
+        return tuple(round(x + (y - x) * k) for x, y in zip(a, b))
+
+    def hx(c):
+        return "#%02x%02x%02x" % tuple(max(0, min(255, int(x))) for x in c)
+
+    p = rgb(vals.get("PRIMARY_HEX"), (255, 36, 66))
+    s = rgb(vals.get("SECONDARY_HEX"), (200, 16, 46))
+    surf = rgb(vals.get("SURFACE_HEX"), (16, 11, 16))
+    lum = (0.299 * surf[0] + 0.587 * surf[1] + 0.114 * surf[2]) / 255.0
+    base = surf if lum < 0.22 else mix(p, (10, 10, 14), 0.90)
+    bg1 = hx(mix(base, p, 0.08))
+    bg2 = hx(mix(base, (0, 0, 0), 0.35))
+    bg3 = hx(mix(base, s, 0.14))
+    tile_bg = mix(base, p, 0.10)
+    tile_hov = mix(base, p, 0.22)
+    card_bg = mix(base, p, 0.07)
+    mode_bg = mix(base, p, 0.14)
+    brd = hx(mix(base, p, 0.30))
+    p_hex = hx(p)
+    txt = hx(mix(p, (248, 248, 252), 0.90))
+    sub = hx(mix(p, (205, 200, 210), 0.65))
+    quote = hx(mix(p, (220, 215, 225), 0.72))
+    foot = hx(mix(p, (140, 135, 145), 0.55))
+    on_p = "#0b0507" if (0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2]) > 120 else "#ffffff"
+    return f"""
+      window {{ background: linear-gradient(160deg, {bg1} 0%, {bg2} 55%, {bg3} 100%); }}
+      .title {{ color: {p_hex}; font-size: 220%; font-weight: 900; letter-spacing: 10px; }}
+      .quote {{ color: {quote}; font-style: italic; letter-spacing: 2px; }}
+      .tile {{ background: rgba({tile_bg[0]}, {tile_bg[1]}, {tile_bg[2]}, 0.86); border: 1px solid {brd}; border-radius: 14px; padding: 9px; }}
+      .tile:hover {{ border-color: {p_hex}; background: rgba({tile_hov[0]}, {tile_hov[1]}, {tile_hov[2]}, 0.92); box-shadow: 0 0 18px rgba({p[0]}, {p[1]}, {p[2]}, 0.35); }}
+      .tile.on {{ border-color: {p_hex}; box-shadow: inset 0 0 0 1px {p_hex}; }}
+      .ico {{ font-size: 200%; }}
+      .name {{ color: {txt}; font-weight: bold; font-size: 115%; }}
+      .sub {{ color: {sub}; font-size: 88%; }}
+      .card {{ background: rgba({card_bg[0]}, {card_bg[1]}, {card_bg[2]}, 0.90); border: 1px solid {brd}; border-radius: 16px; padding: 12px; }}
+      .thumb {{ border-radius: 10px; }}
+      .stats {{ color: {txt}; font-family: monospace; font-size: 105%; }}
+      .wall {{ color: {p_hex}; font-weight: bold; font-size: 120%; }}
+      .mode {{ background: rgba({mode_bg[0]}, {mode_bg[1]}, {mode_bg[2]}, 0.90); color: {txt}; border: 1px solid {brd}; border-radius: 10px; padding: 6px 14px; }}
+      .mode:hover {{ border-color: {p_hex}; }}
+      .mode.on {{ background: {p_hex}; color: {on_p}; font-weight: bold; }}
+      .foot {{ color: {foot}; font-size: 85%; }}
+    """.encode("utf-8")
+
+
 def main(mode="toggle"):
     """The Hub stays in the background after the first start (Gtk is loaded once), so ✝ / Mod+X open it instantly.
     mode: toggle (✝ / Mod+X), daemon (start hidden, at login), show (internal: restart after an update)."""
@@ -160,25 +228,7 @@ def main(mode="toggle"):
     from gi.repository import Gdk, GdkPixbuf, GLib, Gtk
 
     css = Gtk.CssProvider()
-    css.load_from_data(b"""
-      window { background: linear-gradient(160deg, #12060a 0%, #0b0507 55%, #1d0710 100%); }
-      .title { color: #ff2442; font-size: 220%; font-weight: 900; letter-spacing: 10px; }
-      .quote { color: #c98a94; font-style: italic; letter-spacing: 2px; }
-      .tile { background: rgba(30, 10, 15, 0.85); border: 1px solid #3a1018; border-radius: 14px; padding: 9px; }
-      .tile:hover { border-color: #ff1f3d; background: rgba(60, 10, 22, 0.9); box-shadow: 0 0 18px rgba(255, 31, 61, 0.35); }
-      .tile.on { border-color: #ff1f3d; box-shadow: inset 0 0 0 1px #ff1f3d; }
-      .ico { font-size: 200%; }
-      .name { color: #f2e9eb; font-weight: bold; font-size: 115%; }
-      .sub { color: #b47a84; font-size: 88%; }
-      .card { background: rgba(25, 6, 11, 0.9); border: 1px solid #3a1018; border-radius: 16px; padding: 12px; }
-      .thumb { border-radius: 10px; }
-      .stats { color: #f2e9eb; font-family: monospace; font-size: 105%; }
-      .wall { color: #ff2442; font-weight: bold; font-size: 120%; }
-      .mode { background: rgba(40, 10, 16, 0.9); color: #f2e9eb; border: 1px solid #3a1018; border-radius: 10px; padding: 6px 14px; }
-      .mode:hover { border-color: #ff1f3d; }
-      .mode.on { background: #ff1f3d; color: #0b0507; font-weight: bold; }
-      .foot { color: #6d3a44; font-size: 85%; }
-    """, -1)
+    css.load_from_data(dynamic_css(), -1)
     Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
     app = Gtk.Application(application_id="io.furryniri.Hub")
     hub = {"win": None, "shown": 0.0, "timer": 0}
@@ -292,6 +342,7 @@ def main(mode="toggle"):
 
     def show():
         win = hub["win"]
+        css.load_from_data(dynamic_css(), -1)  # always matches the active wallpaper colors
         build(win)  # fresh: tiles show the current state (live on/off, game mode, …)
         fit(win)
         stats()

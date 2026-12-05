@@ -427,9 +427,59 @@ def active_desk_ids():
         return list(VARIANT_MAP["11"][2])
 
 
+def theme_palette():
+    """Active wallpaper palette from Noctalia's cache (falls back to Vendetta crimson)."""
+    meta = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"),
+                        "noctalia-fastfetch-meta.env")
+    vals = {}
+    try:
+        for line in open(meta, encoding="utf-8"):
+            if "=" in line:
+                k, v = line.strip().split("=", 1)
+                vals[k.strip()] = v.strip().strip('"').strip("'")
+    except OSError:
+        pass
+
+    def rgb(h, fb):
+        h = (h or "").lstrip("#")
+        if len(h) == 6:
+            try:
+                return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+            except ValueError:
+                pass
+        return fb
+
+    def mix(a, b, k):
+        return tuple(round(x + (y - x) * k) for x, y in zip(a, b))
+
+    def hx(c):
+        return "#%02x%02x%02x" % tuple(max(0, min(255, int(x))) for x in c)
+
+    p = rgb(vals.get("PRIMARY_HEX"), (255, 36, 66))
+    s = rgb(vals.get("SECONDARY_HEX"), (200, 16, 46))
+    surf = rgb(vals.get("SURFACE_HEX"), (16, 11, 16))
+    lum = (0.299 * surf[0] + 0.587 * surf[1] + 0.114 * surf[2]) / 255.0
+    base = surf if lum < 0.25 else mix(p, (8, 8, 12), 0.88)
+    return {
+        "p_rgb": p,
+        "p1": hx(p),
+        "p2": hx(s),
+        "p3": hx(mix(p, s, 0.5)),
+        "p4": hx(mix(p, (255, 255, 255), 0.28)),
+        "bg": hx(mix(base, p, 0.08)),
+        "win_bg": hx(mix(base, (0, 0, 0), 0.35)),
+        "tile_bg": hx(mix(base, p, 0.10)),
+        "tile_hov": hx(mix(base, p, 0.20)),
+        "brd": hx(mix(base, p, 0.30)),
+        "txt": hx(mix(p, (255, 255, 255), 0.90)),
+        "sub": hx(mix(p, (205, 200, 210), 0.65)),
+    }
+
+
 def write_desk_widgets(widget_ids, overrides=None, preset_name=None, quiet=False):
     overrides = overrides or {}
     out = primary_output()
+    pal = theme_palette()
     order_ids = [w for w in widget_ids if w in DESK_MAP]
 
     lines = [
@@ -466,7 +516,16 @@ def write_desk_widgets(widget_ids, overrides=None, preset_name=None, quiet=False
     ]
 
     for name, wid, (cx, cy, bw, bh) in entries:
-        _, _, wtype, _, settings = DESK_MAP[wid]
+        _, _, wtype, _, base_settings = DESK_MAP[wid]
+        settings = dict(base_settings)
+        if "background_color" in settings:
+            settings["background_color"] = pal["bg"]
+        if "track_color" in settings:
+            settings["track_color"] = pal["p1"]
+        if "highlight_color" in settings:
+            settings["highlight_color"] = {"cpu": pal["p1"], "gpu": pal["p2"], "mem": pal["p3"], "net": pal["p4"]}.get(wid, pal["p1"])
+        if "color" in settings:
+            settings["color"] = pal["txt"] if wid == "clock" else pal["p1"]
         lines += [
             "",
             f'    [desktop_widgets.widget."{name}"]',
@@ -627,17 +686,19 @@ def pick_window():
     except GLib.Error:
         pix = None
     cur = set(active_desk_ids())
+    pal = theme_palette()
+    pr, pg, pb = (c / 255.0 for c in pal["p_rgb"])
     css = Gtk.CssProvider()
-    css.load_from_data(b"""
-      window { background: #0b0507; }
-      .tile { background: #160a0d; border: 2px solid #3a1018; border-radius: 12px; padding: 8px; }
-      .tile:hover { border-color: #ff1f3d; background: #22090f; }
-      .tile.on { border-color: #ff1f3d; }
-      .cap { color: #f2e9eb; font-weight: bold; }
-      .sub { color: #c98a94; font-size: 85%; }
-      .head { color: #ff2442; font-size: 140%; font-weight: bold; letter-spacing: 3px; }
-      .tool { background: #22090f; color: #f2e9eb; border: 1px solid #ff1f3d; border-radius: 10px; padding: 6px 14px; }
-    """, -1)
+    css.load_from_data(f"""
+      window {{ background: {pal['win_bg']}; }}
+      .tile {{ background: {pal['tile_bg']}; border: 2px solid {pal['brd']}; border-radius: 12px; padding: 8px; }}
+      .tile:hover {{ border-color: {pal['p1']}; background: {pal['tile_hov']}; }}
+      .tile.on {{ border-color: {pal['p1']}; }}
+      .cap {{ color: {pal['txt']}; font-weight: bold; }}
+      .sub {{ color: {pal['sub']}; font-size: 85%; }}
+      .head {{ color: {pal['p1']}; font-size: 140%; font-weight: bold; letter-spacing: 3px; }}
+      .tool {{ background: {pal['tile_hov']}; color: {pal['txt']}; border: 1px solid {pal['p1']}; border-radius: 10px; padding: 6px 14px; }}
+    """.encode("utf-8"), -1)
     Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
     app = Gtk.Application(application_id="io.furryniri.Widgets")
     after = [None]
@@ -650,12 +711,12 @@ def pick_window():
                 cr.set_source_rgba(0, 0, 0, 0.35)
                 cr.paint()
             else:
-                cr.set_source_rgb(0.12, 0.03, 0.05)
+                cr.set_source_rgb(pr * 0.12, pg * 0.12, pb * 0.12)
                 cr.paint()
             for wid, (cx, cy, bw, bh) in boxes(wids, overrides):
                 x, y, bw, bh = (cx - bw / 2) * k, (cy - bh / 2) * k, bw * k, bh * k
                 if wid == "visualizer":
-                    cr.set_source_rgba(1, 0.12, 0.24, 0.9)
+                    cr.set_source_rgba(pr, pg, pb, 0.9)
                     n = 9
                     for i in range(n):
                         bar = bh * (0.25 + 0.75 * abs(((i * 37) % 10) / 10.0))
@@ -671,7 +732,7 @@ def pick_window():
                 cr.close_path()
                 cr.set_source_rgba(0.04, 0.02, 0.03, 0.78)
                 cr.fill_preserve()
-                cr.set_source_rgba(1, 0.12, 0.24, 0.9)
+                cr.set_source_rgba(pr, pg, pb, 0.9)
                 cr.set_line_width(1.2)
                 cr.stroke()
                 cr.set_font_size(8.5 if bw > 40 else 7)
