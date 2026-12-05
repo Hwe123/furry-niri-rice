@@ -27,11 +27,24 @@ def ease_out(t):
     return 1 - (1 - t) ** 3
 
 
+LAYER_LIB = "/usr/lib/libgtk4-layer-shell.so"
+
+
 def show():
+    # gtk4-layer-shell: the intro is a screen layer above everything (bar included), shown instantly with no
+    # window animation. It must be loaded before Wayland, so the script restarts itself with it preloaded once.
+    if os.path.exists(LAYER_LIB) and LAYER_LIB not in os.environ.get("LD_PRELOAD", ""):
+        env = dict(os.environ, LD_PRELOAD=(LAYER_LIB + " " + os.environ.get("LD_PRELOAD", "")).strip())
+        os.execve(sys.executable, [sys.executable, os.path.abspath(__file__), "show"], env)
     import gi
     gi.require_version("Gtk", "4.0")
     gi.require_version("Gdk", "4.0")
     from gi.repository import Gdk, GdkPixbuf, GLib, Gtk
+    try:
+        gi.require_version("Gtk4LayerShell", "1.0")
+        from gi.repository import Gtk4LayerShell as LS
+    except (ImportError, ValueError):
+        LS = None
 
     today = datetime.date.today()
     slogan = ("REMEMBER, REMEMBER THE FIFTH OF NOVEMBER" if (today.month, today.day) == (11, 5)
@@ -144,7 +157,16 @@ def show():
         click.connect("pressed", close)
         win.add_controller(click)
         GLib.timeout_add(int((TOTAL + 1) * 1000), lambda: (win.close(), False)[1])  # safety net
-        win.fullscreen()
+        if LS and LS.is_supported():
+            LS.init_for_window(win)
+            LS.set_namespace(win, "vendetta-intro")
+            LS.set_layer(win, LS.Layer.OVERLAY)
+            for edge in (LS.Edge.TOP, LS.Edge.BOTTOM, LS.Edge.LEFT, LS.Edge.RIGHT):
+                LS.set_anchor(win, edge, True)
+            LS.set_exclusive_zone(win, -1)
+            LS.set_keyboard_mode(win, LS.KeyboardMode.EXCLUSIVE)
+        else:  # no gtk4-layer-shell: a fullscreen window (has niri's open animation)
+            win.fullscreen()
         win.present()
 
     app.connect("activate", activate)

@@ -120,7 +120,7 @@ PKGS=(
   niri noctalia xwayland-satellite xdg-desktop-portal-gnome xdg-desktop-portal-gtk
   kitty alacritty fuzzel fastfetch btop cava dolphin firefox
   ttf-jetbrains-mono-nerd noto-fonts-cjk breeze-icons adw-gtk-theme
-  imagemagick yt-dlp ffmpeg python-gobject python-cairo gtk4 libadwaita libnotify
+  imagemagick yt-dlp ffmpeg python-gobject python-cairo gtk4 gtk4-layer-shell libadwaita libnotify
   zenity hyprpicker mpvpaper wf-recorder slurp grim wl-clipboard cliphist brightnessctl playerctl
 )
 if ((DO_PKGS)); then
@@ -149,6 +149,11 @@ if ((!DRY)) && ((!AUTO)) && [[ -t 0 ]] && [[ -f "$SRC/state/current.env" ]]; the
   fi
 fi
 
+# the V intro covers the screen at once as a layer above everything with gtk4-layer-shell (without it: a window)
+if ((!DRY)) && ((!AUTO)) && [[ -t 0 ]] && [[ ! -e /usr/lib/libgtk4-layer-shell.so ]]; then
+  log "Ставлю gtk4-layer-shell для V-интро (нужен пароль)…"
+  sudo pacman -S --needed --noconfirm gtk4-layer-shell || warn "gtk4-layer-shell не поставился — интро будет обычным окном"
+fi
 # live wallpapers need mpvpaper: always make sure it's there (even with --no-packages)
 if ((!DRY)) && ((!AUTO)) && [[ -t 0 ]] && ! command -v mpvpaper >/dev/null; then
   log "Ставлю mpvpaper для живых обоев (нужен пароль)…"

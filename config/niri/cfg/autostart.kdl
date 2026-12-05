@@ -1,5 +1,8 @@
 // ────────────── Startup Applications ──────────────
 
+// ✝ V intro first, before anything else draws (off: ✝ Hub → ✝ Интро)
+spawn-sh-at-startup "~/.local/bin/furry-niri-intro login"
+
 spawn-at-startup "noctalia"
 
 // 🎞 live (video) wallpaper, if one was chosen
@@ -8,6 +11,5 @@ spawn-sh-at-startup "~/.local/bin/furry-niri-live restore"
 // 🎮 game mode switches on by itself while a game is open
 spawn-sh-at-startup "~/.local/bin/furry-niri-game watch"
 
-// ✝ V intro (off: ✝ Hub → ✝ Интро) and 📅 wallpaper of the day (if switched on)
-spawn-sh-at-startup "sleep 1; ~/.local/bin/furry-niri-intro login"
+// 📅 wallpaper of the day (if switched on)
 spawn-sh-at-startup "~/.local/bin/furry-niri-daily login"
