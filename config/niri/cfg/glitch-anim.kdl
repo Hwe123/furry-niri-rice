@@ -16,7 +16,7 @@ vec4 fx_sample(vec3 g) {
 }
 
 vec4 fx_glitch(vec3 g, vec3 size, float p) {
-    vec3 accent = vec3(0.894, 0.404, 0.439);
+    vec3 accent = vec3(0.894, 0.404, 0.404);
     float seed = niri_random_seed * 97.0;
     float band = floor(g.y * size.y / 14.0);
     float r = fx_hash(vec2(band, seed));
@@ -53,7 +53,7 @@ vec4 fx_sample(vec3 g) {
 }
 
 vec4 fx_glitch(vec3 g, vec3 size, float p) {
-    vec3 accent = vec3(0.894, 0.404, 0.439);
+    vec3 accent = vec3(0.894, 0.404, 0.404);
     float seed = niri_random_seed * 97.0;
     float band = floor(g.y * size.y / 14.0);
     float r = fx_hash(vec2(band, seed));

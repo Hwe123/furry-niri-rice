@@ -183,6 +183,9 @@ def follow():
     wall = os.environ.get("NOCTALIA_WALLPAPER_PATH") or run("noctalia", "msg", "wallpaper-get")
     if not wall:
         return
+    if os.path.exists(os.path.join(CFG, "furry-niri", "live")):  # live wallpaper on: switch the video to this wallpaper
+        subprocess.Popen([os.path.expanduser("~/.local/bin/furry-niri-live"), "follow", wall], start_new_session=True,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         last = open(LAST_WALL).read().strip()
     except OSError:

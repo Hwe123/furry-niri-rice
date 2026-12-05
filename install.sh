@@ -132,6 +132,11 @@ if ((DO_PKGS)); then
   fi
   ok "Пакеты: готово"
 fi
+# live wallpapers need mpvpaper: always make sure it's there (even with --no-packages)
+if ((!DRY)) && ! command -v mpvpaper >/dev/null; then
+  log "Ставлю mpvpaper для живых обоев (нужен пароль)…"
+  sudo pacman -S --needed --noconfirm mpvpaper || warn "mpvpaper не поставился — живые обои не будут работать. Вручную: sudo pacman -S --needed --noconfirm mpvpaper"
+fi
 
 # ── backup ──────────────────────────────────────────────────
 hack_progress "Бэкап старых конфигов"
