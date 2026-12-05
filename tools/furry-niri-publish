@@ -37,6 +37,14 @@ for f in servicemenus/*.desktop; do
   [[ -f "$src" ]] && cp "$src" "$f"
 done
 
+# all your wallpapers (new ones go to wallpapers/)
+for f in "$HOME"/Pictures/Wallpapers/Furry/*; do
+  [[ -f "$f" ]] || continue
+  n="$(basename "$f")"
+  [[ -f "wallpapers/$n" || -f "wallpapers-hacker/$n" ]] && continue
+  cp "$f" "wallpapers/$n"
+done
+
 # strip personal paths
 grep -rlI --exclude-dir=.git -F "$HOME" . | xargs -r sed -i "s#$HOME#@HOME@#g"
 if grep -rIn --exclude-dir=.git -e "/home/$(id -un)" . ; then
