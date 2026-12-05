@@ -12,6 +12,9 @@
 #   ./install.sh --no-autoupdate  don't enable the update checker
 
 set -euo pipefail
+# fd 9 is furry-niri-update's lock: never hand it to the background helpers we start (Hub, game watcher, …),
+# or they keep the lock forever and every later update silently skips / hangs
+exec 9>&- 2>/dev/null || true
 
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"

@@ -27,11 +27,17 @@ if [[ -z "${NIRI_SOCKET:-}" ]]; then
   done
 fi
 
+[[ "${1:-}" == "--auto" || "${1:-}" == "--check" ]] || echo "✝ Проверяю обновления…"
 exec 9>"$LOCK"
-if [[ "${1:-}" == "--auto" || "${1:-}" == "--check" ]]; then
-  flock -n 9 || exit 0
-else
-  flock 9
+# is a real update running right now? (not just a background helper that inherited the lock from an old version)
+updating() { pgrep -f "install\.sh --update" >/dev/null 2>&1; }
+if ! flock -n 9; then
+  if updating; then
+    [[ "${1:-}" == "--auto" || "${1:-}" == "--check" ]] && exit 0
+    echo "Уже идёт обновление — жду, пока оно закончится…"
+    flock -w 600 9 || { echo "Обновление не закончилось за 10 минут. Перезайди в систему и попробуй снова."; exit 1; }
+  fi
+  # else: a stale lock held by a helper (Hub / game watcher) started by an older updater -> just go on
 fi
 
 if [[ ! -d "$DIR/.git" ]]; then
@@ -53,7 +59,7 @@ if [[ "${1:-}" == "--auto" ]]; then
   behind || exit 0
   LOG="$(changes)"
   git -C "$DIR" reset -q --hard origin/main
-  "$DIR/install.sh" --update --auto >/dev/null 2>&1 || true
+  "$DIR/install.sh" --update --auto >/dev/null 2>&1 9>&- || true
   notify-send -a "Vendetta Niri" -i "$HOME/.local/share/icons/hicolor/256x256/apps/vendetta-niri.png" \
     "✝ Автообновление с GitHub" "${LOG:-Изменения применены автоматически}" 2>/dev/null || true
   exit 0
@@ -70,7 +76,6 @@ if [[ "${1:-}" == "--check" ]]; then
   exit 0
 fi
 
-echo "✝ Проверяю обновления…"
 if ! behind && [[ "${1:-}" != "--force" ]]; then
   echo "Уже последняя версия."
   [[ -t 0 ]] && read -rp "Enter — закрыть" _
@@ -78,7 +83,7 @@ if ! behind && [[ "${1:-}" != "--force" ]]; then
 fi
 changes
 git -C "$DIR" reset -q --hard origin/main
-"$DIR/install.sh" --update
+"$DIR/install.sh" --update 9>&-
 notify-send -a "Vendetta Niri" -i "$HOME/.local/share/icons/hicolor/256x256/apps/vendetta-niri.png" "✝ Рис обновлён" "Изменения уже применены" || true
 [[ -t 0 ]] && read -rp "Готово. Enter — закрыть" _
 exit 0
