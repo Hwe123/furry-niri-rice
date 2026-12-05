@@ -46,7 +46,7 @@ curl -fsSL https://raw.githubusercontent.com/Hwe123/furry-niri-rice/main/bootstr
 | `Mod + T` | Терминал (Kitty) |
 | `Mod + Shift + T` | Терминал с fastfetch |
 | `Mod + B` | Браузер (Firefox) |
-| `Mod + E` | Файлы (Dolphin) |
+| `Mod + E` | Файлы (Nautilus) |
 | `Mod + D` | Загрузчик видео (YouTube/VK/Twitch/m3u8 без терминала) |
 | `Mod + Q` / `Alt + F4` | Закрыть окно |
 | `Alt + Tab` / `Alt + Shift + Tab` | Переключение окон (карусель в цвет обоев) |
@@ -133,7 +133,7 @@ curl -fsSL https://raw.githubusercontent.com/Hwe123/furry-niri-rice/main/bootstr
 
 Свои клавиши добавляй в `~/.config/niri/cfg/user.kdl` — обновления их не трогают.
 
-**Картинки:** ПКМ по файлу в Dolphin → «Скопировать изображение» — копирует саму картинку, вставляй через Ctrl+V куда угодно.
+**Картинки:** ПКМ по файлу в Nautilus → «Сценарии» → «Скопировать изображение» — копирует саму картинку, вставляй через Ctrl+V куда угодно.
 
 
 ## 🎨 Цвет системы

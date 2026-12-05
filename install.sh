@@ -121,7 +121,7 @@ if ((DRY)); then warn "DRY-RUN: ничего не меняется"; fi
 # ── packages ────────────────────────────────────────────────
 PKGS=(
   niri noctalia xwayland-satellite xdg-desktop-portal-gnome xdg-desktop-portal-gtk
-  kitty alacritty fuzzel fastfetch btop cava dolphin firefox
+  kitty alacritty fuzzel fastfetch btop cava nautilus firefox qt6ct
   ttf-jetbrains-mono-nerd noto-fonts-cjk breeze-icons adw-gtk-theme wl-clipboard wtype
   imagemagick yt-dlp ffmpeg python-gobject python-cairo gtk4 gtk4-layer-shell libadwaita libnotify
   zenity hyprpicker mpvpaper wf-recorder slurp grim wl-clipboard cliphist brightnessctl playerctl
@@ -249,6 +249,12 @@ if ((!DRY)); then
   "$BIN/furry-niri-glass" init >/dev/null 2>&1 || true
   [[ -f "$CFG/niri/cfg/gamemode.kdl" ]] || echo "// 🎮 Vendetta Niri game mode is off" > "$CFG/niri/cfg/gamemode.kdl"
 fi
+# Qt apps (KDE Connect, …) without KDE: qt6ct, colored by Noctalia's "qt" template, breeze-dark icons
+if ((!DRY)) && [[ ! -f "$CFG/qt6ct/qt6ct.conf" ]]; then
+  mkdir -p "$CFG/qt6ct"
+  printf '[Appearance]\ncolor_scheme_path=%s\ncustom_palette=true\nicon_theme=breeze-dark\nstandard_dialogs=xdgdesktopportal\nstyle=Fusion\n' \
+    "$CFG/qt6ct/colors/noctalia.conf" > "$CFG/qt6ct/qt6ct.conf"
+fi
 # 📞 Telegram calls crash on niri's Wayland (OpenGL/EGL): Telegram starts through XWayland (furry-niri-telegram off = undo)
 if ((!DRY)); then "$BIN/furry-niri-telegram" --quiet || true; fi
 # ✝ the Vendetta crest: icon of every rice notification
@@ -257,6 +263,13 @@ for f in "$SRC"/applications/*.desktop; do
   ((DRY)) || sed "s#@HOME@#$HOME#g" "$f" > "$APPS/$(basename "$f")"
 done
 
+# Nautilus: right click → Scripts → «Скопировать изображение» (the same as the old Dolphin menu)
+if ((!DRY)); then
+  mkdir -p "$HOME/.local/share/nautilus/scripts"
+  printf '#!/bin/sh\n# Vendetta Niri: copy the picture itself into the clipboard (paste with Ctrl+V anywhere)\nIFS=\x27\n\x27\nfor f in $NAUTILUS_SCRIPT_SELECTED_FILE_PATHS; do exec "%s/.local/bin/copy-image" "$f"; done\n' "$HOME" \
+    > "$HOME/.local/share/nautilus/scripts/Скопировать изображение"
+  chmod +x "$HOME/.local/share/nautilus/scripts/Скопировать изображение"
+fi
 run mkdir -p "$HOME/.local/share/kio/servicemenus"
 for f in "$SRC"/servicemenus/*.desktop; do
   if ((!DRY)); then
@@ -434,7 +447,7 @@ ${W}Главные клавиши${N} (Mod = Win):
   ${G}Mod+Ctrl+W${N} выбор обоев (цвета системы подстроятся)  ${G}Mod+V${N} буфер обмена
   ${G}Mod+S${N}      центр управления ${G}Mod+Shift+S${N} скриншот  ${G}Mod+Alt+L${N} блокировка
   ${G}Mod+/${N}      все клавиши
-  Картинки: ПКМ по файлу в Dolphin → «Скопировать изображение», ${G}Mod+V${N} — история (и картинки)
+  Картинки: ПКМ по файлу в Nautilus → Сценарии → «Скопировать изображение», ${G}Mod+V${N} — история (и картинки)
   ${G}Mod+Ctrl+P${N} / кнопка 🎨 на панели — цвет системы (любой, пипетка с обоев)
   ${G}Mod+Ctrl+N${N} — ☢ Nuclear Red ↔ цвета из обоев
   ${G}🌐 на панели${N} — языки: переключить, добавить любой, убрать (Alt+Shift — переключение)
