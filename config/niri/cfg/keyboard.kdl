@@ -1,0 +1,13 @@
+// ────────────── Keyboard & languages ──────────────
+// Managed by furry-niri-lang (🌐 on the bar). Updates never overwrite this file.
+input {
+    keyboard {
+        xkb {
+            layout "us,ru"
+            options "grp:alt_shift_toggle"
+        }
+        repeat-delay 250
+        repeat-rate 45
+        numlock
+    }
+}

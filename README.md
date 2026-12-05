@@ -47,6 +47,8 @@ curl -fsSL https://raw.githubusercontent.com/Hwe123/furry-niri-rice/main/bootstr
 | `Mod + Ctrl + P` или кнопка 🎨 на панели | **Цвет системы**: готовые цвета, пипетка с обоев/экрана, любой цвет |
 | ПКМ по 🎨 на панели | Сразу пипетка — ткни в любой цвет на обоях |
 | `Mod + Ctrl + N` | ☢ Nuclear Red ↔ цвета из обоев |
+| кнопка 🌐 на панели | **Языки**: переключить, добавить любой (100+ языков с поиском), убрать |
+| ПКМ по 🌐 / `Alt + Shift` | Следующий язык |
 | `Mod + Alt + T` | Светлая / тёмная тема |
 
 ### Буфер, скриншоты, запись
@@ -130,7 +132,8 @@ furry-niri-color wallpaper    # снова цвета из обоев
 furry-niri-update
 ```
 
-Твои личные настройки при обновлении не трогаются:
-`~/.config/niri/cfg/display.kdl` (монитор), `~/.config/niri/cfg/user.kdl` (свои бинды),
-выбранные обои и скин. Перед обновлением сохраняется копия в `~/.config-backup-furry-niri-before-update`.
+Обновление делает систему **такой же, как у автора рисa**: те же обои, тот же цвет/стиль,
+все настройки, и применяет это сразу, без перезахода.
+Не трогаются только личные вещи: `~/.config/niri/cfg/display.kdl` (монитор),
+`~/.config/niri/cfg/user.kdl` (свои бинды) и `~/.config/niri/cfg/keyboard.kdl` (языки). Перед обновлением сохраняется копия в `~/.config-backup-furry-niri-before-update`.
 Выключить автопроверку: `systemctl --user disable --now furry-niri-update.timer`.

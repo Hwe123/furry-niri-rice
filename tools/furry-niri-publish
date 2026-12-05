@@ -50,6 +50,14 @@ for f in "$HOME"/Pictures/Wallpapers/Furry/*; do
   cp "$f" "wallpapers/$n"
 done
 
+# your current look: friends get the same wallpaper + color style on update
+mkdir -p state
+cur="$(noctalia msg wallpaper-get 2>/dev/null || true)"
+{
+  echo "OWNER_WALLPAPER=\"$(basename "${cur:-}")\""
+  echo "OWNER_STYLE_VALUE=\"$(cat "$CFG/furry-niri/style" 2>/dev/null || echo wallpaper)\""
+} > state/current.env
+
 # strip personal paths
 grep -rlI --exclude-dir=.git -F "$HOME" . | xargs -r sed -i "s#$HOME#@HOME@#g"
 if grep -rIn --exclude-dir=.git -e "/home/$(id -un)" . ; then

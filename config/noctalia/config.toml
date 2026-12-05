@@ -39,7 +39,7 @@ blurred_desktop = true
 # Automatically generate rich colors from the active wallpaper whenever it changes
 [theme]
 source            = "custom"
-custom_palette    = "NuclearRed"
+custom_palette    = "Custom"
 mode              = "dark"
 shell_mode        = "follow"
 wallpaper_scheme  = "vibrant"
@@ -96,9 +96,9 @@ capsule_border_width = 1.0
 color                = "on_surface"
 icon_color           = "primary"
 
-start  = ["launcher", "wallpaper", "colorpick", "workspaces", "active_window"]
+start  = ["launcher", "wallpaper", "colorpick", "lang", "keyboard_layout", "workspaces", "active_window"]
 center = ["clock"]
-end    = ["audio_visualizer", "media", "tray", "notifications", "clipboard", "keyboard_layout", "network", "volume", "control-center", "session"]
+end    = ["audio_visualizer", "media", "tray", "notifications", "clipboard", "network", "volume", "control-center", "session"]
 
 [widget.launcher]
 capsule_fill       = "primary"
@@ -115,6 +115,17 @@ icon_color  = "primary"
     [widget.colorpick.actions]
     left  = "exec furry-niri-color"
     right = "exec furry-niri-color pick"
+
+# 🌐 languages: left = menu (switch / add any language / remove), right = next language
+[widget.lang]
+type        = "custom_button"
+glyph       = "language"
+tooltip     = "Языки: переключить, добавить любой, убрать (ПКМ — следующий)"
+icon_color  = "primary"
+
+    [widget.lang.actions]
+    left  = "exec furry-niri-lang"
+    right = "exec furry-niri-lang next"
 
 [widget.clock]
 capsule_fill = "primary_container"

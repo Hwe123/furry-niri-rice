@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""✝ Furry Niri Rice — keyboard languages (🌐 on the bar).
+
+  furry-niri-lang            menu: switch / add any language / remove
+  furry-niri-lang next       switch to the next language
+  furry-niri-lang add de     add a language by xkb code
+  furry-niri-lang remove de  remove one
+Languages live in ~/.config/niri/cfg/keyboard.kdl (niri reloads it instantly; updates keep it).
+"""
+import os
+import re
+import subprocess
+import sys
+
+CFG = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+KB = os.path.join(CFG, "niri", "cfg", "keyboard.kdl")
+EVDEV = "/usr/share/X11/xkb/rules/evdev.lst"
+
+FLAGS = {
+    "us": "🇺🇸", "gb": "🇬🇧", "ru": "🇷🇺", "ua": "🇺🇦", "by": "🇧🇾", "kz": "🇰🇿", "de": "🇩🇪", "fr": "🇫🇷",
+    "es": "🇪🇸", "it": "🇮🇹", "pt": "🇵🇹", "br": "🇧🇷", "pl": "🇵🇱", "cz": "🇨🇿", "sk": "🇸🇰", "tr": "🇹🇷",
+    "jp": "🇯🇵", "kr": "🇰🇷", "cn": "🇨🇳", "tw": "🇹🇼", "ara": "🇸🇦", "il": "🇮🇱", "gr": "🇬🇷", "se": "🇸🇪",
+    "no": "🇳🇴", "fi": "🇫🇮", "dk": "🇩🇰", "nl": "🇳🇱", "be": "🇧🇪", "ch": "🇨🇭", "at": "🇦🇹", "hu": "🇭🇺",
+    "ro": "🇷🇴", "bg": "🇧🇬", "rs": "🇷🇸", "hr": "🇭🇷", "si": "🇸🇮", "lt": "🇱🇹", "lv": "🇱🇻", "ee": "🇪🇪",
+    "ge": "🇬🇪", "am": "🇦🇲", "az": "🇦🇿", "uz": "🇺🇿", "kg": "🇰🇬", "tj": "🇹🇯", "tm": "🇹🇲", "mn": "🇲🇳",
+    "ir": "🇮🇷", "in": "🇮🇳", "pk": "🇵🇰", "th": "🇹🇭", "vn": "🇻🇳", "id": "🇮🇩", "ca": "🇨🇦", "latam": "🌎",
+    "ie": "🇮🇪", "is": "🇮🇸", "md": "🇲🇩", "mk": "🇲🇰", "al": "🇦🇱", "ba": "🇧🇦", "me": "🇲🇪", "af": "🇦🇫",
+    "eg": "🇪🇬", "ma": "🇲🇦", "dz": "🇩🇿", "et": "🇪🇹", "ke": "🇰🇪", "ng": "🇳🇬", "za": "🇿🇦", "au": "🇦🇺",
+}
+
+
+def run(*cmd, inp=None):
+    try:
+        r = subprocess.run(cmd, input=inp, capture_output=True, text=True, timeout=300)
+        return r.stdout.strip() if r.returncode == 0 else ""
+    except (FileNotFoundError, subprocess.TimeoutExpired):
+        return ""
+
+
+def notify(t, b=""):
+    run("notify-send", "-a", "Furry Niri", t, b)
+
+
+def all_layouts():
+    out, on = [], False
+    try:
+        for line in open(EVDEV, encoding="utf-8"):
+            if line.startswith("! "):
+                on = line.strip() == "! layout"
+                continue
+            if on and line.strip():
+                code, name = line.strip().split(None, 1)
+                out.append((code, name))
+    except OSError:
+        pass
+    return out
+
+
+NAMES = dict(all_layouts())
+
+
+def label(code):
+    return f"{FLAGS.get(code, '🌐')}  {NAMES.get(code, code)}  [{code}]"
+
+
+def read_layouts():
+    try:
+        m = re.search(r'layout\s+"([^"]*)"', open(KB).read())
+        return [x for x in m.group(1).split(",") if x] if m else ["us"]
+    except OSError:
+        return ["us"]
+
+
+def write_layouts(codes):
+    codes = list(dict.fromkeys(codes))[:4] if len(codes) > 4 else list(dict.fromkeys(codes))
+    s = open(KB).read() if os.path.exists(KB) else (
+        'input {\n    keyboard {\n        xkb {\n            layout "us"\n'
+        '            options "grp:alt_shift_toggle"\n        }\n    }\n}\n')
+    s = re.sub(r'layout\s+"[^"]*"', f'layout "{",".join(codes)}"', s, count=1)
+    os.makedirs(os.path.dirname(KB), exist_ok=True)
+    open(KB, "w").write(s)
+    return codes
+
+
+def menu(items, prompt):
+    c = run("noctalia", "dmenu", "-p", prompt, inp="\n".join(items))
+    return c or run("fuzzel", "--dmenu", "-p", prompt + ": ", inp="\n".join(items))
+
+
+def code_of(choice):
+    m = re.search(r"\[([^\]]+)\]\s*$", choice or "")
+    return m.group(1) if m else None
+
+
+def add(code):
+    cur = read_layouts()
+    if code in cur:
+        return switch_to(cur.index(code))
+    if len(cur) >= 4:
+        notify("Максимум 4 языка одновременно", "Сначала убери один (🌐 → Убрать язык)")
+        return
+    cur = write_layouts(cur + [code])
+    notify("Язык добавлен: " + NAMES.get(code, code), "Переключение: Alt+Shift или ПКМ по 🌐")
+    import time
+    time.sleep(0.6)
+    switch_to(cur.index(code))
+
+
+def remove(code):
+    cur = [c for c in read_layouts() if c != code]
+    if not cur:
+        notify("Нельзя убрать последний язык")
+        return
+    write_layouts(cur)
+    notify("Язык убран: " + NAMES.get(code, code))
+
+
+def switch_to(i):
+    run("niri", "msg", "action", "switch-layout", str(i))
+
+
+def main_menu():
+    cur = read_layouts()
+    items = [label(c) for c in cur] + ["➕  Добавить язык…", "➖  Убрать язык…"]
+    ch = menu(items, "Язык")
+    if not ch:
+        return
+    if ch.startswith("➕"):
+        cur_set = set(cur)
+        allx = [label(c) for c, _ in sorted(all_layouts(), key=lambda x: x[1]) if c not in cur_set]
+        c = code_of(menu(allx, "Добавить язык"))
+        if c:
+            add(c)
+    elif ch.startswith("➖"):
+        c = code_of(menu([label(c) for c in cur], "Убрать язык"))
+        if c:
+            remove(c)
+    else:
+        c = code_of(ch)
+        if c in cur:
+            switch_to(cur.index(c))
+
+
+def main():
+    a = sys.argv[1:]
+    if not a:
+        return main_menu()
+    if a[0] == "next":
+        return run("niri", "msg", "action", "switch-layout", "next")
+    if a[0] == "add" and len(a) > 1:
+        return add(a[1])
+    if a[0] == "remove" and len(a) > 1:
+        return remove(a[1])
+    print(__doc__)
+
+
+if __name__ == "__main__":
+    main()

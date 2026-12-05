@@ -29,9 +29,9 @@ AUTOUPDATE=1
 STATE_DIR="$CFG/furry-niri"
 for a in "$@"; do
   case "$a" in
-    --hacker) SKIN=hacker ;;
-    --furry) SKIN=furry ;;
-    --nuclear) SKIN=nuclear ;;
+    --hacker) SKIN=hacker; SKIN_FROM_FLAG=1 ;;
+    --furry) SKIN=furry; SKIN_FROM_FLAG=1 ;;
+    --nuclear) SKIN=nuclear; SKIN_FROM_FLAG=1 ;;
     --no-packages) DO_PKGS=0 ;;
     --dry-run) DRY=1 ;;
     --update) UPDATE=1 ;;
@@ -143,7 +143,7 @@ ok "Бэкап: $BACKUP"
 hack_progress "Внедряю конфиги"
 run mkdir -p "$CFG" "$BIN" "$APPS" "$WALL_DIR"
 # personal files survive updates: monitor setup, own binds
-KEEP=(niri/cfg/display.kdl niri/cfg/user.kdl)
+KEEP=(niri/cfg/display.kdl niri/cfg/user.kdl niri/cfg/keyboard.kdl)
 KEEP_TMP="$(mktemp -d)"
 OLD_WALL=""
 for k in "${KEEP[@]}"; do
@@ -193,19 +193,31 @@ fi
 if ((!DRY)); then
   sed -i "s#@HOME@#$HOME#g" "$CFG/noctalia/config.toml"
   sed -i "s#^path = \".*\"#path = \"$DEFAULT_WALL\"#" "$CFG/noctalia/config.toml"
-  if [[ -n "$OLD_WALL" ]]; then sed -i "s#^path = \".*\"#${OLD_WALL//#/\\#}#" "$CFG/noctalia/config.toml"; fi
   mkdir -p "$STATE_DIR"; echo "$SKIN" > "$STATE_DIR/skin"
 fi
-ok "Обои по умолчанию: $(basename "$DEFAULT_WALL")"
+# ── same look as the rice owner: wallpaper + color style (state/current.env) ──
+OWNER_STYLE=""
+if [[ -f "$SRC/state/current.env" ]]; then
+  # shellcheck disable=SC1091
+  source "$SRC/state/current.env"
+  if ((UPDATE)) || [[ -z "${SKIN_FROM_FLAG:-}" ]]; then
+    if [[ -n "${OWNER_WALLPAPER:-}" && -f "$WALL_DIR/$OWNER_WALLPAPER" ]]; then
+      DEFAULT_WALL="$WALL_DIR/$OWNER_WALLPAPER"
+      ((DRY)) || sed -i "s#^path = \".*\"#path = \"$DEFAULT_WALL\"#" "$CFG/noctalia/config.toml"
+    fi
+    OWNER_STYLE="${OWNER_STYLE_VALUE:-}"
+  fi
+fi
+ok "Обои: $(basename "$DEFAULT_WALL")"
 
 # ── system color style ──────────────────────────────────
 if ((!DRY)); then
-  if ((UPDATE)) && [[ -f "$STATE_DIR/style" ]]; then
+  mkdir -p "$STATE_DIR"
+  if [[ -n "$OWNER_STYLE" ]]; then
+    echo "$OWNER_STYLE" > "$STATE_DIR/style"
     "$BIN/furry-niri-color" apply >/dev/null 2>&1 || true
-  elif ((!UPDATE)); then
-    if [[ "$SKIN" == nuclear ]]; then "$BIN/furry-niri-color" nuclear >/dev/null 2>&1 || true
-    else "$BIN/furry-niri-color" wallpaper >/dev/null 2>&1 || true; fi
-  fi
+  elif [[ "$SKIN" == nuclear ]]; then "$BIN/furry-niri-color" nuclear >/dev/null 2>&1 || true
+  else "$BIN/furry-niri-color" wallpaper >/dev/null 2>&1 || true; fi
 fi
 
 # ── fastfetch picture right away (otherwise fastfetch shows the plain distro logo) ──
@@ -238,7 +250,14 @@ if ((!DRY)) && command -v niri >/dev/null; then
     warn "niri validate нашёл ошибку:"; niri validate -c "$CFG/niri/config.kdl" || true
   fi
   if [[ -n "${NIRI_SOCKET:-}" ]] && pgrep -x noctalia >/dev/null; then
+    # the config folder was replaced, so make Noctalia re-read everything now
+    noctalia msg config-reload >/dev/null 2>&1 || true
+    sleep 1
     noctalia msg wallpaper-set "$DEFAULT_WALL" >/dev/null 2>&1 || true
+    [[ -f "$STATE_DIR/style" ]] && "$BIN/furry-niri-color" apply >/dev/null 2>&1 || true
+    noctalia msg templates-apply >/dev/null 2>&1 || true
+    pkill -USR1 -x kitty 2>/dev/null || true
+    ok "Изменения применены сразу — перезаходить не нужно"
   fi
 fi
 
@@ -258,6 +277,7 @@ ${W}Главные клавиши${N} (Mod = Win):
   Картинки: ПКМ по файлу в Dolphin → «Скопировать изображение», ${G}Mod+V${N} — история (и картинки)
   ${G}Mod+Ctrl+P${N} / кнопка 🎨 на панели — цвет системы (любой, пипетка с обоев)
   ${G}Mod+Ctrl+N${N} — ☢ Nuclear Red ↔ цвета из обоев
+  ${G}🌐 на панели${N} — языки: переключить, добавить любой, убрать (Alt+Shift — переключение)
   Обновить вручную: ${G}furry-niri-update${N}
   Загрузчик видео: в лаунчере ищи «${G}FFmpeg Загрузчик${N}»
 EOF

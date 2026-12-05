@@ -1,15 +1,7 @@
 // ────────────── Input Configuration ──────────────
 
 input {
-    keyboard {
-        xkb {
-            layout "us,ru"
-            options "grp:alt_shift_toggle"
-        }
-        repeat-delay 250
-        repeat-rate 45
-        numlock
-    }
+    // keyboard (languages, repeat): cfg/keyboard.kdl — your own, updates keep it
 
     touchpad {
         tap
