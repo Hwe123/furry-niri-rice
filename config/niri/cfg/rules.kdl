@@ -123,7 +123,7 @@ layer-rule {
     geometry-corner-radius 12
     background-effect {
         blur true
-        xray true
+        xray false  // live wallpaper: blur the video itself, no stale still-image ghosts
     }
 }
 

@@ -1,6 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <!-- Crimson Neon Glow -->
     <filter id="crimsonGlow" x="-30%" y="-30%" width="160%" height="160%">
       <feGaussianBlur stdDeviation="7" result="blur1"/>
       <feGaussianBlur stdDeviation="16" result="blur2"/>
@@ -17,43 +16,28 @@
         <feMergeNode in="SourceGraphic"/>
       </feMerge>
     </filter>
-    <!-- Blood Crimson Gradient -->
     <linearGradient id="crimsonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#ff2e4c"/>
       <stop offset="50%" stop-color="#d41036"/>
       <stop offset="100%" stop-color="#7c0018"/>
     </linearGradient>
-    <!-- Gothic Blade Silver-Ivory Gradient -->
     <linearGradient id="ivoryBlade" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="#ffffff"/>
       <stop offset="50%" stop-color="#efe3e6"/>
       <stop offset="100%" stop-color="#b898a1"/>
     </linearGradient>
-    <!-- Smooth Dark Obsidian Glow Disc (no hard outer edge) -->
-    <radialGradient id="obsidianDisc" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#1a060b" stop-opacity="0.72"/>
-      <stop offset="55%" stop-color="#0b0305" stop-opacity="0.50"/>
-      <stop offset="78%" stop-color="#060203" stop-opacity="0.18"/>
-      <stop offset="100%" stop-color="#060203" stop-opacity="0.0"/>
-    </radialGradient>
   </defs>
 
-  <!-- Soft obsidian backing so crimson & ivory read crisply over any wallpaper -->
-  <circle cx="256" cy="256" r="244" fill="url(#obsidianDisc)"/>
-
-  <!-- Outer fine crimson arcane ring -->
-  <g stroke="#ff1f3d" fill="none" opacity="0.62">
-    <circle cx="256" cy="256" r="204" stroke-width="1.6" stroke-dasharray="14 8 3 8"/>
-    <circle cx="256" cy="256" r="188" stroke-width="1" opacity="0.45"/>
+  <!-- Outer fine crimson arcane ring (100% transparent background) -->
+  <g stroke="#ff1f3d" fill="none" opacity="0.72">
+    <circle cx="256" cy="256" r="204" stroke-width="1.8" stroke-dasharray="14 8 3 8"/>
+    <circle cx="256" cy="256" r="188" stroke-width="1.1" opacity="0.5"/>
   </g>
 
   <!-- Cardinal Mini Gothic Crosses (Left, Right, Bottom) -->
   <g fill="#ff2442" filter="url(#softGlow)" opacity="0.95">
-    <!-- Left -->
     <path d="M40 254 L64 254 L64 258 L40 258 Z M50 242 L54 242 L54 270 L50 270 Z"/>
-    <!-- Right -->
     <path d="M448 254 L472 254 L472 258 L448 258 Z M458 242 L462 242 L462 270 L458 270 Z"/>
-    <!-- Bottom -->
     <path d="M244 470 L268 470 L268 474 L244 474 Z M254 460 L258 460 L258 488 L254 488 Z"/>
   </g>
 
@@ -63,13 +47,10 @@
 
   <!-- Tall Gothic Cross rising through the crest -->
   <g filter="url(#softGlow)">
-    <!-- Vertical Gothic Blade -->
     <path d="M256 22 L268 78 L263 228 L261 360 L256 384 L251 360 L249 228 L244 78 Z"
           fill="url(#ivoryBlade)" stroke="#ff1f3d" stroke-width="2.4"/>
-    <!-- Horizontal Gothic Crossbar -->
     <path d="M164 126 L208 118 L304 118 L348 126 L304 136 L208 136 Z"
           fill="url(#ivoryBlade)" stroke="#ff1f3d" stroke-width="2.4"/>
-    <!-- Center Cross Crimson Diamond -->
     <polygon points="256,109 271,127 256,145 241,127" fill="#ff1f3d" stroke="#ffffff" stroke-width="2"/>
   </g>
 
@@ -77,7 +58,6 @@
   <g filter="url(#crimsonGlow)">
     <path d="M122 114 L166 114 L256 356 L346 114 L390 114 L256 446 Z"
           fill="url(#crimsonGrad)" stroke="#ff8fa3" stroke-width="2.4" stroke-linejoin="miter"/>
-    <!-- Inner sharp metallic highlight -->
     <path d="M140 122 L156 122 L256 388 L356 122 L372 122 L256 422 Z"
           fill="none" stroke="#ffe5ea" stroke-width="1.5" opacity="0.75"/>
   </g>
