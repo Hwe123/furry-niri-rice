@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Generates a rounded, wallpaper-accent-framed portrait card for Fastfetch (Kitty graphics)
+# Triggered automatically by Noctalia whenever the wallpaper or theme changes.
+
+set -euo pipefail
+
+META_FILE="${XDG_CACHE_HOME:-$HOME/.cache}/noctalia-fastfetch-meta.env"
+OUT_IMG="${XDG_CACHE_HOME:-$HOME/.cache}/noctalia-fastfetch-logo.png"
+OUT_NAME="${XDG_CACHE_HOME:-$HOME/.cache}/noctalia-wall-name.txt"
+TMP_IMG="${OUT_IMG}.tmp.png"
+
+WALL_IMAGE=""
+PRIMARY_HEX="#c467e4"
+SECONDARY_HEX="#ff7eb6"
+
+if [[ -f "$META_FILE" ]]; then
+    # shellcheck disable=SC1090
+    source "$META_FILE"
+fi
+
+if [[ -z "$WALL_IMAGE" ]] || [[ ! -f "$WALL_IMAGE" ]]; then
+    WALL_IMAGE="$(noctalia msg wallpaper-get 2>/dev/null || true)"
+fi
+
+if [[ -z "$WALL_IMAGE" ]] || [[ ! -f "$WALL_IMAGE" ]]; then
+    exit 0
+fi
+
+# Save pretty wallpaper name for Fastfetch
+base="$(basename "$WALL_IMAGE")"
+pretty="${base%.*}"
+pretty="${pretty#[0-9][0-9]-}"
+printf '%s\n' "$pretty" > "$OUT_NAME"
+
+# Build a crisp 512x512 rounded-corner card with a subtle glowing accent frame
+SIZE=500
+PAD=6
+TOTAL=$((SIZE + PAD * 2))
+RADIUS=36
+OUTER_RADIUS=42
+
+magick \
+    \( -size "${TOTAL}x${TOTAL}" xc:none \
+       -fill "$PRIMARY_HEX" \
+       -draw "roundrectangle 0,0 $((TOTAL-1)),$((TOTAL-1)) ${OUTER_RADIUS},${OUTER_RADIUS}" \) \
+    \( "$WALL_IMAGE" -auto-orient -gravity center -resize "${SIZE}x${SIZE}^" -extent "${SIZE}x${SIZE}" \
+       \( -size "${SIZE}x${SIZE}" xc:none -fill white \
+          -draw "roundrectangle 0,0 $((SIZE-1)),$((SIZE-1)) ${RADIUS},${RADIUS}" \) \
+       -alpha set -compose DstIn -composite \) \
+    -gravity center -compose Over -composite \
+    "$TMP_IMG"
+
+mv -f "$TMP_IMG" "$OUT_IMG"

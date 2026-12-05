@@ -1,0 +1,700 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+FFmpeg & Stream Downloader — Native GTK4 / Libadwaita GUI
+Supports direct HLS (.m3u8/.mpd) streams via ffmpeg, pasted `ffmpeg ...` commands,
+and web videos (YouTube, Twitch, VK, TikTok, etc.) via yt-dlp + ffmpeg.
+Automatically styled by Noctalia's GTK4 wallpaper theme.
+"""
+
+import os
+import re
+import shlex
+import signal
+import subprocess
+import threading
+import time
+from datetime import datetime
+from pathlib import Path
+from urllib.parse import urlparse, unquote
+
+import gi
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Adw, Gio, GLib, Gdk, Gtk  # noqa: E402
+
+
+APP_ID = "io.furryniri.FFmpegDownloader"
+
+DURATION_RE = re.compile(r"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)")
+TIME_RE = re.compile(r"time=\s*(\d+):(\d+):(\d+(?:\.\d+)?)")
+SPEED_RE = re.compile(r"speed=\s*([\d.]+x)")
+SIZE_RE = re.compile(r"size=\s*(\S+)")
+YTDLP_PCT_RE = re.compile(r"\[download\]\s+(\d+(?:\.\d+)?)%\s+of\s+~?(\S+)(?:\s+at\s+(\S+))?(?:\s+ETA\s+(\S+))?")
+
+
+def hms_to_seconds(h: str, m: str, s: str) -> float:
+    return int(h) * 3600 + int(m) * 60 + float(s)
+
+
+def default_save_dir() -> str:
+    dl = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DOWNLOAD)
+    vid = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_VIDEOS)
+    for candidate in (dl, vid, str(Path.home() / "Загрузки"), str(Path.home() / "Downloads"), str(Path.home())):
+        if candidate and os.path.isdir(candidate):
+            return candidate
+    fallback = str(Path.home() / "Downloads")
+    os.makedirs(fallback, exist_ok=True)
+    return fallback
+
+
+def unique_path(directory: str, stem: str, ext: str) -> str:
+    ext = ext if ext.startswith(".") else f".{ext}"
+    clean_stem = re.sub(r'[\\/:*?"<>|]+', "_", stem).strip() or f"video_{datetime.now():%Y-%m-%d_%H-%M-%S}"
+    candidate = os.path.join(directory, f"{clean_stem}{ext}")
+    idx = 1
+    while os.path.exists(candidate):
+        candidate = os.path.join(directory, f"{clean_stem} ({idx}){ext}")
+        idx += 1
+    return candidate
+
+
+def parse_ffmpeg_command_or_url(raw: str) -> dict:
+    """
+    Accepts either a plain URL or a full `ffmpeg ... -i <url> ... [out.mp4]` command
+    copied from browser extensions / DevTools.
+    """
+    text = raw.strip()
+    result = {
+        "url": text,
+        "referer": "",
+        "user_agent": "",
+        "extra_headers": [],
+        "suggested_name": "",
+        "from_cmd": False,
+    }
+    if not text:
+        return result
+
+    # Check if user pasted a full ffmpeg command
+    if re.match(r"^(sudo\s+)?ffmpeg\b", text):
+        result["from_cmd"] = True
+        try:
+            tokens = shlex.split(text)
+        except ValueError:
+            tokens = text.split()
+
+        url = ""
+        out_name = ""
+        i = 1
+        while i < len(tokens):
+            tok = tokens[i]
+            if tok == "-i" and i + 1 < len(tokens):
+                url = tokens[i + 1]
+                i += 2
+                continue
+            if tok in ("-referer", "--referer") and i + 1 < len(tokens):
+                result["referer"] = tokens[i + 1]
+                i += 2
+                continue
+            if tok in ("-user_agent", "-user-agent") and i + 1 < len(tokens):
+                result["user_agent"] = tokens[i + 1]
+                i += 2
+                continue
+            if tok == "-headers" and i + 1 < len(tokens):
+                hdr_block = tokens[i + 1].replace("\\r\\n", "\n")
+                for line in hdr_block.splitlines():
+                    line = line.strip()
+                    if not line:
+                        continue
+                    if line.lower().startswith("referer:"):
+                        result["referer"] = line.split(":", 1)[1].strip()
+                    elif line.lower().startswith("user-agent:"):
+                        result["user_agent"] = line.split(":", 1)[1].strip()
+                    else:
+                        result["extra_headers"].append(line)
+                i += 2
+                continue
+            # Skip known 2-arg flags
+            if tok.startswith("-") and i + 1 < len(tokens) and not tokens[i + 1].startswith("-") and tok not in ("-y", "-n", "-vn", "-an", "-sn"):
+                # Could be last positional output if tok is e.g. -c copy -> handled below
+                if tok in ("-c", "-codec", "-c:v", "-c:a", "-vcodec", "-acodec", "-bsf:a", "-bsf:v", "-f", "-ss", "-to", "-t", "-map", "-loglevel", "-protocol_whitelist"):
+                    i += 2
+                    continue
+            if not tok.startswith("-") and tok != "ffmpeg":
+                out_name = tok
+            i += 1
+
+        if url:
+            result["url"] = url
+        if out_name:
+            base = os.path.basename(out_name)
+            stem, _ = os.path.splitext(base)
+            result["suggested_name"] = stem
+
+    # Guess name from URL if none
+    if not result["suggested_name"] and result["url"].startswith(("http://", "https://")):
+        parsed = urlparse(result["url"])
+        leaf = unquote(os.path.basename(parsed.path.rstrip("/")))
+        stem, ext = os.path.splitext(leaf)
+        if stem and stem.lower() not in ("index", "master", "playlist", "manifest", "chunklist", "video", "stream"):
+            result["suggested_name"] = stem
+
+    return result
+
+
+def is_direct_stream_url(url: str) -> bool:
+    low = url.lower().split("?", 1)[0]
+    if low.endswith((".m3u8", ".mpd", ".ts", ".mp4", ".mkv", ".webm", ".mov", ".mp3", ".m4a", ".aac", ".flac")):
+        return True
+    if ".m3u8" in url.lower() or ".mpd" in url.lower():
+        return True
+    return False
+
+
+class DownloaderWindow(Adw.ApplicationWindow):
+    def __init__(self, app: Adw.Application):
+        super().__init__(application=app, title="FFmpeg Загрузчик")
+        self.set_default_size(640, 560)
+
+        self.proc: subprocess.Popen | None = None
+        self.cancelled = False
+        self.last_output_file: str | None = None
+        self.save_dir = default_save_dir()
+
+        self.toast_overlay = Adw.ToastOverlay()
+        self.set_content(self.toast_overlay)
+
+        toolbar_view = Adw.ToolbarView()
+        self.toast_overlay.set_child(toolbar_view)
+
+        header = Adw.HeaderBar()
+        title_widget = Adw.WindowTitle(
+            title="FFmpeg Загрузчик",
+            subtitle="Потоки .m3u8, команды ffmpeg и видео с сайтов",
+        )
+        header.set_title_widget(title_widget)
+
+        open_dir_btn = Gtk.Button(icon_name="folder-open-symbolic", tooltip_text="Открыть папку загрузок")
+        open_dir_btn.connect("clicked", self.on_open_folder)
+        header.pack_end(open_dir_btn)
+        toolbar_view.add_top_bar(header)
+
+        scrolled = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
+        toolbar_view.set_content(scrolled)
+
+        clamp = Adw.Clamp(maximum_size=600, margin_top=16, margin_bottom=20, margin_start=16, margin_end=16)
+        scrolled.set_child(clamp)
+
+        main_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
+        clamp.set_child(main_box)
+
+        # ─── Group 1: Source URL / FFmpeg Command ───
+        src_group = Adw.PreferencesGroup(
+            title="Источник",
+            description="Вставьте ссылку (.m3u8, YouTube, VK, Twitch и др.) или готовую команду ffmpeg",
+        )
+        main_box.append(src_group)
+
+        self.url_row = Adw.EntryRow(title="Ссылка или команда ffmpeg")
+        self.url_row.connect("changed", self.on_url_changed)
+        paste_btn = Gtk.Button(
+            icon_name="edit-paste-symbolic",
+            valign=Gtk.Align.CENTER,
+            tooltip_text="Вставить из буфера обмена",
+        )
+        paste_btn.add_css_class("flat")
+        paste_btn.connect("clicked", self.on_paste_clicked)
+        clear_btn = Gtk.Button(
+            icon_name="edit-clear-symbolic",
+            valign=Gtk.Align.CENTER,
+            tooltip_text="Очистить",
+        )
+        clear_btn.add_css_class("flat")
+        clear_btn.connect("clicked", lambda *_: self.url_row.set_text(""))
+        self.url_row.add_suffix(paste_btn)
+        self.url_row.add_suffix(clear_btn)
+        src_group.add(self.url_row)
+
+        self.name_row = Adw.EntryRow(title="Имя файла (необязательно)")
+        src_group.add(self.name_row)
+
+        # ─── Group 2: Format & Folder ───
+        opt_group = Adw.PreferencesGroup(title="Параметры сохранения")
+        main_box.append(opt_group)
+
+        self.mode_model = Gtk.StringList.new([
+            "Авто (.m3u8 через FFmpeg / сайты через yt-dlp)",
+            "FFmpeg напрямую (-c copy, без перекодирования)",
+            "FFmpeg перекодирование в MP4 (H.264 + AAC)",
+            "Только аудио (MP3 320 kbps)",
+        ])
+        self.mode_row = Adw.ComboRow(title="Режим", model=self.mode_model)
+        opt_group.add(self.mode_row)
+
+        self.quality_model = Gtk.StringList.new([
+            "Максимальное качество",
+            "1080p (Full HD)",
+            "720p (HD)",
+            "480p",
+        ])
+        self.quality_row = Adw.ComboRow(title="Качество (для сайтов)", model=self.quality_model)
+        opt_group.add(self.quality_row)
+
+        self.folder_row = Adw.ActionRow(title="Папка сохранения", subtitle=self.save_dir)
+        choose_btn = Gtk.Button(label="Выбрать…", valign=Gtk.Align.CENTER)
+        choose_btn.connect("clicked", self.on_choose_folder)
+        self.folder_row.add_suffix(choose_btn)
+        opt_group.add(self.folder_row)
+
+        # ─── Group 3: Advanced (Time trim & Headers) ───
+        adv_group = Adw.PreferencesGroup()
+        main_box.append(adv_group)
+
+        self.adv_expander = Adw.ExpanderRow(
+            title="Дополнительно",
+            subtitle="Обрезка по времени (таймкоды), Referer и User-Agent",
+        )
+        adv_group.add(self.adv_expander)
+
+        self.start_row = Adw.EntryRow(title="Начало (например 00:01:30)")
+        self.end_row = Adw.EntryRow(title="Конец (например 00:05:00)")
+        self.referer_row = Adw.EntryRow(title="Referer (для защищённых плееров)")
+        self.ua_row = Adw.EntryRow(title="User-Agent (необязательно)")
+        self.adv_expander.add_row(self.start_row)
+        self.adv_expander.add_row(self.end_row)
+        self.adv_expander.add_row(self.referer_row)
+        self.adv_expander.add_row(self.ua_row)
+
+        # ─── Action Buttons ───
+        btn_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12, halign=Gtk.Align.CENTER)
+        main_box.append(btn_box)
+
+        self.download_btn = Gtk.Button(label="Скачать")
+        self.download_btn.add_css_class("suggested-action")
+        self.download_btn.add_css_class("pill")
+        self.download_btn.set_size_request(190, 44)
+        self.download_btn.connect("clicked", self.on_start_download)
+        btn_box.append(self.download_btn)
+
+        self.cancel_btn = Gtk.Button(label="Остановить")
+        self.cancel_btn.add_css_class("destructive-action")
+        self.cancel_btn.add_css_class("pill")
+        self.cancel_btn.set_size_request(150, 44)
+        self.cancel_btn.set_visible(False)
+        self.cancel_btn.connect("clicked", self.on_cancel_download)
+        btn_box.append(self.cancel_btn)
+
+        self.open_file_btn = Gtk.Button(label="Открыть видео")
+        self.open_file_btn.add_css_class("pill")
+        self.open_file_btn.set_visible(False)
+        self.open_file_btn.connect("clicked", self.on_open_file)
+        btn_box.append(self.open_file_btn)
+
+        # ─── Progress & Live Log ───
+        self.status_group = Adw.PreferencesGroup(title="Статус")
+        main_box.append(self.status_group)
+
+        prog_box = Gtk.Box(
+            orientation=Gtk.Orientation.VERTICAL,
+            spacing=8,
+            margin_top=12,
+            margin_bottom=12,
+            margin_start=12,
+            margin_end=12,
+        )
+        self.status_label = Gtk.Label(label="Готов к загрузке", xalign=0)
+        self.status_label.add_css_class("dim-label")
+        self.status_label.set_ellipsize(3)  # END
+        prog_box.append(self.status_label)
+
+        self.progress_bar = Gtk.ProgressBar(show_text=True)
+        self.progress_bar.set_fraction(0.0)
+        self.progress_bar.set_text("0%")
+        prog_box.append(self.progress_bar)
+        prog_row = Gtk.ListBoxRow(activatable=False, selectable=False, child=prog_box)
+        self.status_group.add(prog_row)
+
+        log_expander = Adw.ExpanderRow(title="Журнал FFmpeg / yt-dlp")
+        self.status_group.add(log_expander)
+
+        log_scroll = Gtk.ScrolledWindow(min_content_height=140, max_content_height=220)
+        self.log_view = Gtk.TextView(editable=False, monospace=True, wrap_mode=Gtk.WrapMode.WORD_CHAR)
+        self.log_view.set_top_margin(8)
+        self.log_view.set_bottom_margin(8)
+        self.log_view.set_left_margin(8)
+        self.log_view.set_right_margin(8)
+        log_scroll.set_child(self.log_view)
+        log_row = Gtk.ListBoxRow(activatable=False, selectable=False, child=log_scroll)
+        log_expander.add_row(log_row)
+
+        self._extra_headers: list[str] = []
+
+    def toast(self, msg: str) -> None:
+        self.toast_overlay.add_toast(Adw.Toast.new(msg))
+
+    def append_log(self, line: str) -> None:
+        buf = self.log_view.get_buffer()
+        end_iter = buf.get_end_iter()
+        buf.insert(end_iter, line + "\n")
+        mark = buf.create_mark(None, buf.get_end_iter(), False)
+        self.log_view.scroll_to_mark(mark, 0.0, True, 0.0, 1.0)
+
+    def on_paste_clicked(self, _btn: Gtk.Button) -> None:
+        clipboard = Gdk.Display.get_default().get_clipboard()
+        clipboard.read_text_async(None, self._on_clipboard_text)
+
+    def _on_clipboard_text(self, clipboard, result) -> None:
+        try:
+            text = clipboard.read_text_finish(result)
+            if text:
+                self.url_row.set_text(text.strip())
+        except GLib.Error:
+            pass
+
+    def on_url_changed(self, row: Adw.EntryRow) -> None:
+        raw = row.get_text().strip()
+        if not raw:
+            self._extra_headers = []
+            return
+        parsed = parse_ffmpeg_command_or_url(raw)
+        self._extra_headers = parsed["extra_headers"]
+        if parsed["from_cmd"]:
+            if parsed["url"] != raw:
+                row.set_text(parsed["url"])
+            if parsed["referer"] and not self.referer_row.get_text().strip():
+                self.referer_row.set_text(parsed["referer"])
+            if parsed["user_agent"] and not self.ua_row.get_text().strip():
+                self.ua_row.set_text(parsed["user_agent"])
+            if parsed["suggested_name"] and not self.name_row.get_text().strip():
+                self.name_row.set_text(parsed["suggested_name"])
+            self.mode_row.set_selected(1)  # Direct FFmpeg -c copy
+            self.toast("Команда ffmpeg распознана автоматически!")
+        elif parsed["suggested_name"] and not self.name_row.get_text().strip():
+            self.name_row.set_text(parsed["suggested_name"])
+
+    def on_choose_folder(self, _btn: Gtk.Button) -> None:
+        dialog = Gtk.FileDialog(title="Выберите папку сохранения")
+        dialog.select_folder(self, None, self._on_folder_selected)
+
+    def _on_folder_selected(self, dialog: Gtk.FileDialog, result) -> None:
+        try:
+            folder = dialog.select_folder_finish(result)
+            if folder:
+                path = folder.get_path()
+                if path:
+                    self.save_dir = path
+                    self.folder_row.set_subtitle(path)
+        except GLib.Error:
+            pass
+
+    def on_open_folder(self, *_args) -> None:
+        Gio.AppInfo.launch_default_for_uri(Path(self.save_dir).as_uri(), None)
+
+    def on_open_file(self, *_args) -> None:
+        if self.last_output_file and os.path.exists(self.last_output_file):
+            Gio.AppInfo.launch_default_for_uri(Path(self.last_output_file).as_uri(), None)
+        else:
+            self.on_open_folder()
+
+    def on_cancel_download(self, *_args) -> None:
+        self.cancelled = True
+        if self.proc and self.proc.poll() is None:
+            try:
+                # SIGINT lets ffmpeg cleanly write the MP4 trailer (moov atom)
+                self.proc.send_signal(signal.SIGINT)
+            except ProcessLookupError:
+                pass
+
+    def on_start_download(self, *_args) -> None:
+        raw = self.url_row.get_text().strip()
+        if not raw:
+            self.toast("Сначала вставьте ссылку или команду ffmpeg")
+            return
+
+        parsed = parse_ffmpeg_command_or_url(raw)
+        url = parsed["url"]
+        name_input = self.name_row.get_text().strip() or parsed["suggested_name"]
+        mode_idx = self.mode_row.get_selected()
+        qual_idx = self.quality_row.get_selected()
+        start_tc = self.start_row.get_text().strip()
+        end_tc = self.end_row.get_text().strip()
+        referer = self.referer_row.get_text().strip() or parsed["referer"]
+        user_agent = self.ua_row.get_text().strip() or parsed["user_agent"]
+        extra_headers = list(self._extra_headers)
+
+        os.makedirs(self.save_dir, exist_ok=True)
+
+        use_ffmpeg = (
+            mode_idx in (1, 2)
+            or (mode_idx == 0 and is_direct_stream_url(url))
+        )
+        audio_only = (mode_idx == 3)
+
+        if audio_only and is_direct_stream_url(url):
+            use_ffmpeg = True
+
+        self.cancelled = False
+        self.open_file_btn.set_visible(False)
+        self.download_btn.set_sensitive(False)
+        self.cancel_btn.set_visible(True)
+        self.progress_bar.set_fraction(0.0)
+        self.progress_bar.set_text("Подключение…")
+        self.status_label.set_text("Запуск загрузки…")
+        self.log_view.get_buffer().set_text("")
+
+        thread = threading.Thread(
+            target=self._worker_run,
+            args=(url, name_input, use_ffmpeg, mode_idx, qual_idx, audio_only, start_tc, end_tc, referer, user_agent, extra_headers),
+            daemon=True,
+        )
+        thread.start()
+
+    def _worker_run(
+        self,
+        url: str,
+        name_input: str,
+        use_ffmpeg: bool,
+        mode_idx: int,
+        qual_idx: int,
+        audio_only: bool,
+        start_tc: str,
+        end_tc: str,
+        referer: str,
+        user_agent: str,
+        extra_headers: list[str],
+    ) -> None:
+        if use_ffmpeg:
+            ext = ".mp3" if audio_only else ".mp4"
+            out_path = unique_path(self.save_dir, name_input, ext)
+            cmd = ["ffmpeg", "-y", "-hide_banner"]
+
+            hdr_lines = []
+            if referer:
+                hdr_lines.append(f"Referer: {referer}")
+            hdr_lines.extend(extra_headers)
+            if hdr_lines:
+                cmd += ["-headers", "\r\n".join(hdr_lines) + "\r\n"]
+            if user_agent:
+                cmd += ["-user_agent", user_agent]
+            if start_tc:
+                cmd += ["-ss", start_tc]
+            if end_tc:
+                cmd += ["-to", end_tc]
+
+            cmd += ["-i", url]
+
+            if audio_only:
+                cmd += ["-vn", "-c:a", "libmp3lame", "-b:a", "320k"]
+            elif mode_idx == 2:
+                cmd += ["-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart"]
+            else:
+                cmd += ["-c", "copy", "-bsf:a", "aac_adtstoasc", "-movflags", "+faststart"]
+
+            cmd.append(out_path)
+            self._run_ffmpeg(cmd, out_path)
+        else:
+            self._run_ytdlp(url, name_input, qual_idx, audio_only, start_tc, end_tc, referer, user_agent)
+
+    def _run_ffmpeg(self, cmd: list[str], out_path: str) -> None:
+        GLib.idle_add(self.append_log, "$ " + shlex.join(cmd))
+        total_dur: float | None = None
+        last_pulse = 0.0
+
+        try:
+            self.proc = subprocess.Popen(
+                cmd,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                bufsize=1,
+                universal_newlines=True,
+            )
+        except Exception as exc:
+            GLib.idle_add(self._finish, False, f"Ошибка запуска ffmpeg: {exc}", None)
+            return
+
+        buf = ""
+        assert self.proc.stdout is not None
+        while True:
+            ch = self.proc.stdout.read(1)
+            if not ch:
+                break
+            if ch in ("\r", "\n"):
+                line = buf.strip()
+                buf = ""
+                if not line:
+                    continue
+                if ch == "\n":
+                    GLib.idle_add(self.append_log, line)
+
+                m_dur = DURATION_RE.search(line)
+                if m_dur:
+                    total_dur = hms_to_seconds(*m_dur.groups())
+
+                m_time = TIME_RE.search(line)
+                if m_time:
+                    cur_sec = hms_to_seconds(*m_time.groups())
+                    spd = SPEED_RE.search(line)
+                    sz = SIZE_RE.search(line)
+                    spd_txt = spd.group(1) if spd else ""
+                    sz_txt = sz.group(1) if sz else ""
+                    info = " • ".join(x for x in (sz_txt, spd_txt) if x)
+
+                    if total_dur and total_dur > 0:
+                        frac = min(max(cur_sec / total_dur, 0.0), 1.0)
+                        GLib.idle_add(self._update_progress, frac, f"{frac * 100:.1f}%  ({info})", f"FFmpeg: {os.path.basename(out_path)}")
+                    else:
+                        now = time.monotonic()
+                        if now - last_pulse > 0.15:
+                            last_pulse = now
+                            GLib.idle_add(self._pulse_progress, f"{int(cur_sec)} сек  ({info})", f"Поток FFmpeg: {os.path.basename(out_path)}")
+            else:
+                buf += ch
+
+        rc = self.proc.wait()
+        self.proc = None
+        if self.cancelled:
+            exists = os.path.exists(out_path) and os.path.getsize(out_path) > 0
+            GLib.idle_add(self._finish, False, "Остановлено пользователем (часть видео сохранена)" if exists else "Загрузка отменена", out_path if exists else None)
+        elif rc == 0 and os.path.exists(out_path):
+            GLib.idle_add(self._finish, True, f"Готово: {os.path.basename(out_path)}", out_path)
+        else:
+            GLib.idle_add(self._finish, False, f"Ошибка FFmpeg (код {rc}) — см. журнал ниже", None)
+
+    def _run_ytdlp(
+        self,
+        url: str,
+        name_input: str,
+        qual_idx: int,
+        audio_only: bool,
+        start_tc: str,
+        end_tc: str,
+        referer: str,
+        user_agent: str,
+    ) -> None:
+        if name_input:
+            clean = re.sub(r'[\\/:*?"<>|]+', "_", name_input).strip()
+            tmpl = os.path.join(self.save_dir, f"{clean}.%(ext)s")
+        else:
+            tmpl = os.path.join(self.save_dir, "%(title).120B.%(ext)s")
+
+        cmd = ["yt-dlp", "--newline", "--no-playlist", "-o", tmpl]
+
+        if audio_only:
+            cmd += ["-x", "--audio-format", "mp3", "--audio-quality", "0"]
+        else:
+            heights = {0: None, 1: 1080, 2: 720, 3: 480}
+            h = heights.get(qual_idx)
+            if h:
+                cmd += ["-f", f"bv*[height<={h}]+ba/b[height<={h}]/b", "--merge-output-format", "mp4"]
+            else:
+                cmd += ["-f", "bv*+ba/b", "--merge-output-format", "mp4"]
+
+        if start_tc or end_tc:
+            s = start_tc or "0"
+            e = end_tc or "inf"
+            cmd += ["--download-sections", f"*{s}-{e}"]
+        if referer:
+            cmd += ["--referer", referer]
+        if user_agent:
+            cmd += ["--user-agent", user_agent]
+
+        cmd += ["--print", "after_move:filepath", url]
+        GLib.idle_add(self.append_log, "$ " + shlex.join(cmd))
+
+        try:
+            self.proc = subprocess.Popen(
+                cmd,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                bufsize=1,
+            )
+        except Exception as exc:
+            GLib.idle_add(self._finish, False, f"Ошибка запуска yt-dlp: {exc}", None)
+            return
+
+        final_file: str | None = None
+        assert self.proc.stdout is not None
+        for raw_line in self.proc.stdout:
+            line = raw_line.strip()
+            if not line:
+                continue
+            GLib.idle_add(self.append_log, line)
+
+            if line.startswith("/") and os.path.exists(line):
+                final_file = line
+
+            m_pct = YTDLP_PCT_RE.search(line)
+            if m_pct:
+                pct = float(m_pct.group(1))
+                total_sz = m_pct.group(2) or ""
+                spd = m_pct.group(3) or ""
+                eta = m_pct.group(4) or ""
+                details = " • ".join(x for x in (total_sz, spd, f"ETA {eta}" if eta else "") if x)
+                GLib.idle_add(self._update_progress, min(pct / 100.0, 1.0), f"{pct:.1f}%  ({details})", "Скачивание через yt-dlp + FFmpeg…")
+            elif "[Merger]" in line or "[ExtractAudio]" in line:
+                GLib.idle_add(self._pulse_progress, "Сборка файла через FFmpeg…", "Финализация медиафайла…")
+
+        rc = self.proc.wait()
+        self.proc = None
+        if self.cancelled:
+            GLib.idle_add(self._finish, False, "Загрузка остановлена", final_file)
+        elif rc == 0:
+            shown = os.path.basename(final_file) if final_file else "файл сохранён"
+            GLib.idle_add(self._finish, True, f"Готово: {shown}", final_file)
+        else:
+            GLib.idle_add(self._finish, False, f"Ошибка загрузки (код {rc}) — проверьте журнал", None)
+
+    def _update_progress(self, frac: float, bar_text: str, status_text: str) -> bool:
+        self.progress_bar.set_fraction(frac)
+        self.progress_bar.set_text(bar_text)
+        self.status_label.set_text(status_text)
+        return False
+
+    def _pulse_progress(self, bar_text: str, status_text: str) -> bool:
+        self.progress_bar.pulse()
+        self.progress_bar.set_text(bar_text)
+        self.status_label.set_text(status_text)
+        return False
+
+    def _finish(self, ok: bool, msg: str, filepath: str | None) -> bool:
+        self.download_btn.set_sensitive(True)
+        self.cancel_btn.set_visible(False)
+        self.status_label.set_text(msg)
+        self.last_output_file = filepath
+
+        if ok:
+            self.progress_bar.set_fraction(1.0)
+            self.progress_bar.set_text("100% — Завершено")
+            self.open_file_btn.set_visible(True)
+            self.toast("Загрузка завершена!")
+            subprocess.Popen(
+                ["notify-send", "-a", "FFmpeg Загрузчик", "Загрузка завершена", msg],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+        else:
+            self.progress_bar.set_text("Остановлено" if self.cancelled else "Ошибка")
+            if filepath and os.path.exists(filepath):
+                self.open_file_btn.set_visible(True)
+            self.toast(msg)
+        return False
+
+
+class DownloaderApp(Adw.Application):
+    def __init__(self):
+        super().__init__(application_id=APP_ID, flags=Gio.ApplicationFlags.FLAGS_NONE)
+
+    def do_activate(self):
+        win = self.props.active_window
+        if not win:
+            win = DownloaderWindow(self)
+        win.present()
+
+
+if __name__ == "__main__":
+    app = DownloaderApp()
+    raise SystemExit(app.run(None))

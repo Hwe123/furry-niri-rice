@@ -1,0 +1,23 @@
+// ────────────── Input Configuration ──────────────
+
+input {
+    keyboard {
+        xkb {
+            layout "us,ru"
+            options "grp:alt_shift_toggle"
+        }
+        repeat-delay 250
+        repeat-rate 45
+        numlock
+    }
+
+    touchpad {
+        tap
+        natural-scroll
+        drag-lock
+    }
+
+    // Сразу переключает фокус (и плавно докручивает ленту) просто при наведении мыши без клика
+    focus-follows-mouse
+    workspace-auto-back-and-forth
+}

@@ -1,0 +1,15 @@
+// ────────────── CachyOS Niri + Noctalia Rice ──────────────
+// Based on https://github.com/cachyos/cachyos-niri-noctalia
+// Keybinds adapted from https://github.com/MixaDoDs/AngelOS-Dotfiles
+
+include "./cfg/animation.kdl"
+include "./cfg/autostart.kdl"
+include "./cfg/keybinds.kdl"
+include "./cfg/input.kdl"
+include "./cfg/display.kdl"
+include "./cfg/layout.kdl"
+include "./cfg/rules.kdl"
+include "./cfg/misc.kdl"
+include optional=true "./cfg/user.kdl"
+
+include "noctalia.kdl"

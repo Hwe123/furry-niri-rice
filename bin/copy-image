@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Copy an image FILE's picture into the clipboard (paste it anywhere as an image).
+# Usage: copy-image file.png   (no args: copies the newest screenshot)
+set -euo pipefail
+img="${1:-}"
+if [[ -z "$img" ]]; then
+  img="$(ls -t "$HOME"/Pictures/Screenshots/* 2>/dev/null | head -1 || true)"
+fi
+[[ -f "$img" ]] || { notify-send -a "Clipboard" "Нет картинки" "${img:-скриншотов нет}"; exit 1; }
+mime="$(file -b --mime-type "$img")"
+case "$mime" in
+  image/png) wl-copy --type image/png < "$img" ;;
+  image/*)   magick "$img" png:- | wl-copy --type image/png ;;
+  *) notify-send -a "Clipboard" "Это не картинка" "$(basename "$img")"; exit 1 ;;
+esac
+notify-send -a "Clipboard" -i "$img" "Картинка скопирована" "$(basename "$img") — вставляй Ctrl+V"

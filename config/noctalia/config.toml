@@ -1,0 +1,99 @@
+# ────────────── Noctalia v5 — Full Dynamic Wallpaper Styling ──────────────
+
+[shell]
+polkit_agent = true
+
+# Clipboard: images + text history, copied stuff survives closing the source app,
+# picking an entry in Mod+V pastes it right away
+clipboard_enabled               = true
+clipboard_keep_from_closed_apps = true
+clipboard_history_max_entries   = 200
+clipboard_auto_paste            = "auto"
+
+# Automatically generate rich colors from the active wallpaper whenever it changes
+[theme]
+mode              = "dark"
+shell_mode        = "follow"
+source            = "wallpaper"
+wallpaper_scheme  = "vibrant"
+terminal_colors   = "palette"
+sync_color_scheme = true
+
+# Automatically re-theme Niri, Kitty, Alacritty, GTK3/4, KDE/Qt, Btop & Cava on every wallpaper change
+[theme.templates]
+enable_builtin_templates = true
+builtin_ids = [
+    "niri",
+    "kitty",
+    "alacritty",
+    "gtk3",
+    "gtk4",
+    "kcolorscheme",
+    "qt",
+    "btop",
+    "cava",
+]
+
+[theme.templates.user.fastfetch_card]
+input_path  = "$XDG_CONFIG_HOME/noctalia/templates/fastfetch-meta.env"
+output_path = "$XDG_CACHE_HOME/noctalia-fastfetch-meta.env"
+post_hook   = "bash @HOME@/.local/bin/noctalia-fastfetch-sync"
+
+# Floating translucent glass panel styled dynamically from the active wallpaper
+[bar.default]
+position             = "top"
+enabled              = true
+thickness            = 38
+margin_edge          = 6
+margin_ends          = 12
+radius               = 16
+concave_edge_corners = false
+padding              = 10
+widget_spacing       = 6
+background_opacity   = 0.58
+compositor_blur      = true
+border               = "primary"
+border_width         = 1.0
+shadow               = true
+
+# Wallpaper-tinted pills on all bar widgets
+capsule              = true
+capsule_fill         = "surface_container_high"
+capsule_opacity      = 0.84
+capsule_border       = "outline_variant"
+capsule_border_width = 1.0
+color                = "on_surface"
+icon_color           = "primary"
+
+start  = ["launcher", "wallpaper", "workspaces", "active-window"]
+center = ["clock"]
+end    = ["audio-visualizer", "media", "tray", "notifications", "clipboard", "keyboard-layout", "network", "volume", "control-center", "session"]
+
+[widget.launcher]
+capsule_fill       = "primary"
+capsule_foreground = "on_primary"
+icon_color         = "on_primary"
+
+[widget.clock]
+capsule_fill = "primary_container"
+color        = "on_primary_container"
+icon_color   = "primary"
+
+[widget.workspaces]
+style          = "regular"
+focused_color  = "primary"
+occupied_color = "secondary"
+empty_color    = "surface_container"
+
+[widget.session]
+capsule_fill = "secondary_container"
+icon_color   = "secondary"
+
+[wallpaper]
+enabled             = true
+fill_mode           = "crop"
+directory           = "@HOME@/Pictures/Wallpapers/Furry"
+transition_duration = 900
+
+[wallpaper.default]
+path = "@HOME@/Pictures/Wallpapers/Furry/01-twilight-furry-street.png"
