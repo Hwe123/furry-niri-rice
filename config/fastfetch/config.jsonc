@@ -3,12 +3,12 @@
   "logo": {
     "type": "kitty-direct",
     "source": "~/.cache/noctalia-fastfetch-logo.png",
-    "width": 36,
+    "width": 44,
     "height": 17,
     "padding": {
       "top": 0,
       "left": 2,
-      "right": 3
+      "right": 1
     }
   },
   "display": {
@@ -57,7 +57,7 @@
     },
     {
       "type": "wm",
-      "key": "{#35}│ {#36} wm     ",
+      "key": "{#35}│ {#36}󰍹 wm     ",
       "format": "{pretty-name} {version}"
     },
     {

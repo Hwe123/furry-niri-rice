@@ -32,28 +32,21 @@ pretty="${base%.*}"
 pretty="${pretty#[0-9][0-9]-}"
 printf '%s\n' "$pretty" > "$OUT_NAME"
 
-# Portrait card sized to the terminal cell grid (36 cols x 17 rows of a ~1:2.2 cell),
-# so kitty shows it without stretching. Gradient frame in the wallpaper accent colors.
-W=582; H=600; F=7; R=34
-TW=$((W + F * 2)); TH=$((H + F * 2)); OR=$((R + F))
+# Wide frameless card sized to the terminal cell grid (44 cols x 17 rows of a ~1:2.2 cell),
+# so kitty shows it without stretching. Edges fade to transparent — the picture melts into the console.
+W=708; H=600
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 
-# 1. photo: centered portrait crop, a bit more saturated, darker bottom
+# 1. photo: centered crop, a bit more saturated
 magick "$WALL_IMAGE" -auto-orient -gravity center -resize "${W}x${H}^" -extent "${W}x${H}" \
     -modulate 100,115 "$T/photo.png"
-magick -size "${W}x${H}" gradient:"rgba(0,0,0,0)-rgba(0,0,0,0.6)" "$T/shade.png"
-magick "$T/photo.png" "$T/shade.png" -compose Over -composite "$T/photo.png"
-# 2. thin inner highlight line
-magick "$T/photo.png" -fill none -stroke "rgba(255,255,255,0.35)" -strokewidth 2 \
-    -draw "roundrectangle 1,1 $((W-2)),$((H-2)) ${R},${R}" "$T/photo.png"
-# 3. round the photo
-magick -size "${W}x${H}" xc:black -fill white -draw "roundrectangle 0,0 $((W-1)),$((H-1)) ${R},${R}" "$T/m1.png"
-magick "$T/photo.png" "$T/m1.png" -alpha off -compose CopyOpacity -composite "$T/photo.png"
-# 4. gradient frame (accent colors), rounded
-magick -size "${TW}x${TH}" gradient:"${PRIMARY_HEX}-${SECONDARY_HEX}" "$T/frame.png"
-magick -size "${TW}x${TH}" xc:black -fill white -draw "roundrectangle 0,0 $((TW-1)),$((TH-1)) ${OR},${OR}" "$T/m2.png"
-magick "$T/frame.png" "$T/m2.png" -alpha off -compose CopyOpacity -composite "$T/frame.png"
-# 5. photo on frame
-magick "$T/frame.png" "$T/photo.png" -gravity center -compose Over -composite "$TMP_IMG"
+# 2. alpha: soft feather on every edge…
+magick -size "${W}x${H}" xc:black -fill white -draw "rectangle 46,46 $((W-47)),$((H-47))" \
+    -blur 0x34 "$T/edge.png"
+# …plus a long fade towards the text on the right
+magick -size "${W}x${H}" -define gradient:direction=east gradient:white-black -level 0%,55% "$T/side.png"
+magick "$T/edge.png" "$T/side.png" -compose Multiply -composite "$T/mask.png"
+# 3. apply
+magick "$T/photo.png" "$T/mask.png" -alpha off -compose CopyOpacity -composite "$TMP_IMG"
 
 mv -f "$TMP_IMG" "$OUT_IMG"
