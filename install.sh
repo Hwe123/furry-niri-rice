@@ -143,17 +143,17 @@ run mkdir -p "$CFG" "$BIN" "$APPS" "$WALL_DIR"
 KEEP=(niri/cfg/display.kdl niri/cfg/user.kdl)
 KEEP_TMP="$(mktemp -d)"
 OLD_WALL=""
+for k in "${KEEP[@]}"; do
+  if [[ -f "$CFG/$k" ]]; then mkdir -p "$KEEP_TMP/$(dirname "$k")"; cp -a "$CFG/$k" "$KEEP_TMP/$k"; fi
+done
 if ((UPDATE)); then
-  for k in "${KEEP[@]}"; do
-    if [[ -f "$CFG/$k" ]]; then mkdir -p "$KEEP_TMP/$(dirname "$k")"; cp -a "$CFG/$k" "$KEEP_TMP/$k"; fi
-  done
   OLD_WALL="$(grep -m1 '^path = ' "$CFG/noctalia/config.toml" 2>/dev/null || true)"
 fi
 for d in niri noctalia kitty alacritty fastfetch fuzzel; do
   run rm -rf "$CFG/$d"
   run cp -a "$SRC/config/$d" "$CFG/$d"
 done
-if ((UPDATE)) && ((!DRY)); then
+if ((!DRY)); then
   cp -a "$KEEP_TMP/." "$CFG/" 2>/dev/null || true
 fi
 rm -rf "$KEEP_TMP"
