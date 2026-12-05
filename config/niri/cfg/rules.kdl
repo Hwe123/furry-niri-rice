@@ -119,7 +119,7 @@ layer-rule {
 
 // 🪟 Frosted-glass blur on desktop widget cards (cached xray blur, sharp gothic Vendetta corners)
 layer-rule {
-    match namespace="^noctalia-desktop-widget-(clock|weather|calendar|media_player|sysmon|volume|button)-"
+    match namespace="^noctalia-desktop-widget-(clock|weather|calendar|media_player|sysmon|volume|button|label)-"
     geometry-corner-radius 12
     background-effect {
         blur true

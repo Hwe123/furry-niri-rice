@@ -8,9 +8,8 @@ widget_order = [
     "furry-calendar-2@@OUTPUT@",
     "furry-media-3@@OUTPUT@",
     "furry-volume-4@@OUTPUT@",
-    "furry-banner-5@@OUTPUT@",
-    "furry-visualizer-6@@OUTPUT@",
-    "furry-visualizer-6r@@OUTPUT@",
+    "furry-visualizer-5@@OUTPUT@",
+    "furry-banner-6@@OUTPUT@",
     "furry-cpu-7@@OUTPUT@",
     "furry-gpu-8@@OUTPUT@",
     "furry-mem-9@@OUTPUT@",
@@ -129,7 +128,27 @@ widget_order = [
         background_radius = 12.0
         background_padding = 12.0
 
-    [desktop_widgets.widget."furry-banner-5@@OUTPUT@"]
+    [desktop_widgets.widget."furry-visualizer-5@@OUTPUT@"]
+    type = "audio_visualizer"
+    output = "@OUTPUT@"
+    cx = 960.0
+    cy = 1004.0
+    box_width = 900.0
+    box_height = 136.0
+    placement_width = 1920.0
+    placement_height = 1080.0
+    rotation = 0.0
+
+        [desktop_widgets.widget."furry-visualizer-5@@OUTPUT@".settings]
+        mirrored = true
+        show_wave = false
+        show_when_idle = false
+        color_1 = "#ff1f3d"
+        color_2 = "#8a0a22"
+        background_opacity = 0.0
+        background_padding = 0.0
+
+    [desktop_widgets.widget."furry-banner-6@@OUTPUT@"]
     type = "label"
     output = "@OUTPUT@"
     cx = 960.0
@@ -140,55 +159,16 @@ widget_order = [
     placement_height = 1080.0
     rotation = 0.0
 
-        [desktop_widgets.widget."furry-banner-5@@OUTPUT@".settings]
+        [desktop_widgets.widget."furry-banner-6@@OUTPUT@".settings]
         title = "✝   V   ·   V E N D E T T A   ·   V   ✝"
         description = "IDEAS ARE BULLETPROOF"
+        center_text = true
         color = "#ff2442"
         shadow = true
         background_color = "#0b0507"
-        background_opacity = 0.58
+        background_opacity = 0.72
         background_radius = 12.0
         background_padding = 10.0
-
-    [desktop_widgets.widget."furry-visualizer-6@@OUTPUT@"]
-    type = "audio_visualizer"
-    output = "@OUTPUT@"
-    cx = 564.0
-    cy = 1004.0
-    box_width = 300.0
-    box_height = 56.0
-    placement_width = 1920.0
-    placement_height = 1080.0
-    rotation = 0.0
-
-        [desktop_widgets.widget."furry-visualizer-6@@OUTPUT@".settings]
-        mirrored = true
-        show_wave = false
-        show_when_idle = false
-        color_1 = "#ff1f3d"
-        color_2 = "#8a0a22"
-        background_opacity = 0.0
-        background_padding = 0.0
-
-    [desktop_widgets.widget."furry-visualizer-6r@@OUTPUT@"]
-    type = "audio_visualizer"
-    output = "@OUTPUT@"
-    cx = 1356.0
-    cy = 1004.0
-    box_width = 300.0
-    box_height = 56.0
-    placement_width = 1920.0
-    placement_height = 1080.0
-    rotation = 0.0
-
-        [desktop_widgets.widget."furry-visualizer-6r@@OUTPUT@".settings]
-        mirrored = true
-        show_wave = false
-        show_when_idle = false
-        color_1 = "#ff1f3d"
-        color_2 = "#8a0a22"
-        background_opacity = 0.0
-        background_padding = 0.0
 
     [desktop_widgets.widget."furry-cpu-7@@OUTPUT@"]
     type = "sysmon"

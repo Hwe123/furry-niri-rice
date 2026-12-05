@@ -159,10 +159,11 @@ DESK_CATALOG = [
         {
             "title": "✝   V   ·   V E N D E T T A   ·   V   ✝",
             "description": "IDEAS ARE BULLETPROOF",
+            "center_text": True,
             "color": "#ff2442",
             "shadow": True,
             "background_color": "#0b0507",
-            "background_opacity": 0.0,
+            "background_opacity": 0.72,
             "background_radius": 12.0,
             "background_padding": 10.0,
         },
@@ -183,7 +184,7 @@ DESK_CATALOG = [
         "visualizer",
         "✝  Алый эквалайзер вокруг надписи V · VENDETTA · V",
         "audio_visualizer",
-        (960.0, 1004.0, 980.0, 84.0),
+        (960.0, 1004.0, 900.0, 136.0),
         {
             "mirrored": True,
             "show_wave": False,

@@ -65,12 +65,6 @@ builtin_ids = [
 input_path  = "$XDG_CONFIG_HOME/noctalia/templates/niri-switcher-glow.kdl"
 output_path = "$XDG_CONFIG_HOME/niri/cfg/switcher-glow.kdl"
 
-# ✝ notifications (mako) in the wallpaper's colors
-[theme.templates.user.mako_vendetta]
-input_path  = "$XDG_CONFIG_HOME/noctalia/templates/mako-vendetta.conf"
-output_path = "$XDG_CONFIG_HOME/mako/config"
-post_hook   = "makoctl reload"
-
 [theme.templates.user.fastfetch_card]
 input_path  = "$XDG_CONFIG_HOME/noctalia/templates/fastfetch-meta.env"
 output_path = "$XDG_CACHE_HOME/noctalia-fastfetch-meta.env"
