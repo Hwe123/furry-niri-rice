@@ -125,9 +125,12 @@ if ((DO_PKGS)); then
   mapfile -t MISSING < <(pacman -T "${PKGS[@]}" || true)
   if ((${#MISSING[@]})); then
     log "Ставлю пакеты: ${MISSING[*]} (pacman спросит пароль)…"
-    run sudo pacman -S --needed --noconfirm "${MISSING[@]}"
+    # a package problem (no password, cancelled, not in repos) must never stop the update: wallpapers & configs still go on
+    if ! run sudo pacman -S --needed --noconfirm "${MISSING[@]}"; then
+      for p in "${MISSING[@]}"; do run sudo pacman -S --needed --noconfirm "$p" || warn "Не удалось поставить $p — пропускаю"; done
+    fi
   fi
-  ok "Пакеты на месте"
+  ok "Пакеты: готово"
 fi
 
 # ── backup ──────────────────────────────────────────────────
@@ -192,6 +195,12 @@ done
 hack_progress "Загружаю обои"
 run cp --update=none "$SRC"/wallpapers/* "$WALL_DIR/"
 run cp --update=none "$SRC"/wallpapers-hacker/* "$WALL_DIR/"
+# every picture shows in the picker: forget a wallpaper folder the GUI may have saved over ours
+ST="${XDG_STATE_HOME:-$HOME/.local/state}/noctalia/settings.toml"
+if ((!DRY)) && [[ -f "$ST" ]]; then
+  awk '/^\[/{w=($0=="[wallpaper]")} !(w && /^[ \t]*directory[ \t]*=/)' "$ST" > "$ST.tmp" && mv "$ST.tmp" "$ST"
+fi
+echo "  обоев: $(find "$WALL_DIR" -maxdepth 1 -type f \( -name '*.png' -o -name '*.jpg' \) | wc -l)"
 
 if [[ "$SKIN" == nuclear ]]; then
   DEFAULT_WALL="$WALL_DIR/18-nuclear-core.png"
