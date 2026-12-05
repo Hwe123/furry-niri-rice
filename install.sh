@@ -25,6 +25,7 @@ SKIN=""
 DO_PKGS=1
 DRY=0
 UPDATE=0
+AUTO=0
 AUTOUPDATE=1
 STATE_DIR="$CFG/furry-niri"
 for a in "$@"; do
@@ -35,6 +36,7 @@ for a in "$@"; do
     --no-packages) DO_PKGS=0 ;;
     --dry-run) DRY=1 ;;
     --update) UPDATE=1 ;;
+    --auto) AUTO=1; DO_PKGS=0 ;;
     --no-autoupdate) AUTOUPDATE=0 ;;
     -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
     *) echo "unknown option: $a"; exit 1 ;;
@@ -134,7 +136,7 @@ if ((DO_PKGS)); then
 fi
 # niri / Noctalia at least as new as the rice owner's: older ones don't know the newer effects and settings
 # (niri even ignores the whole config then). Full system upgrade = the safe way on Arch (no partial upgrades).
-if ((!DRY)) && [[ -f "$SRC/state/current.env" ]]; then
+if ((!DRY)) && ((!AUTO)) && [[ -t 0 ]] && [[ -f "$SRC/state/current.env" ]]; then
   NEED_UP=()
   for pk in niri noctalia; do
     want="$(sed -n "s/^OWNER_${pk^^}=\"\(.*\)\"/\1/p" "$SRC/state/current.env")"
@@ -148,7 +150,7 @@ if ((!DRY)) && [[ -f "$SRC/state/current.env" ]]; then
 fi
 
 # live wallpapers need mpvpaper: always make sure it's there (even with --no-packages)
-if ((!DRY)) && ! command -v mpvpaper >/dev/null; then
+if ((!DRY)) && ((!AUTO)) && [[ -t 0 ]] && ! command -v mpvpaper >/dev/null; then
   log "Ставлю mpvpaper для живых обоев (нужен пароль)…"
   # CachyOS has it in its repo; on plain Arch / EndeavourOS it's in the AUR
   sudo pacman -S --needed --noconfirm mpvpaper \
@@ -188,12 +190,20 @@ rm -rf "$KEEP_TMP"
 # Noctalia Settings-window overrides (state dir) win over config.toml: drop the bar/widget/theme ones,
 # otherwise an update can't make the bar and colors look like the rice
 if ((!DRY)); then "$SRC/bin/furry-niri-state-clean" --all >/dev/null 2>&1 || true; fi
-# desktop widgets: put this machine's monitor name in (or drop the file if we can't tell)
+# desktop widgets: put this machine's monitor name and $HOME in (or drop the file if we can't tell)
+if [[ -z "${NIRI_SOCKET:-}" ]]; then
+  for _s in "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"/niri.*.sock; do
+    [[ -S "$_s" ]] && { export NIRI_SOCKET="$_s"; break; }
+  done
+fi
 MON="$(niri msg -j outputs 2>/dev/null | python3 -c 'import json,sys; o=json.load(sys.stdin); print(next(iter(o)) if o else "")' 2>/dev/null || true)"
 for DW in "$CFG/noctalia/desktop-widgets.toml" "$CFG/noctalia/owner-settings.toml"; do
-  if ((!DRY)) && [[ -f "$DW" ]] && grep -q "@OUTPUT@" "$DW"; then
-    if [[ -n "$MON" ]]; then sed -i "s/@OUTPUT@/$MON/g" "$DW"
-    else rm -f "$DW"; fi
+  if ((!DRY)) && [[ -f "$DW" ]]; then
+    sed -i "s#@HOME@#$HOME#g" "$DW"
+    if grep -q "@OUTPUT@" "$DW"; then
+      if [[ -n "$MON" ]]; then sed -i "s/@OUTPUT@/$MON/g" "$DW"
+      else rm -f "$DW"; fi
+    fi
   fi
 done
 if ((!DRY)) && [[ -n "$OLD_PLACE" ]]; then
@@ -298,7 +308,7 @@ if ((AUTOUPDATE)) && ((!DRY)) && [[ "$HOME" == "$REAL_HOME" ]] && command -v sys
   fi
   systemctl --user daemon-reload 2>/dev/null || true
   if systemctl --user enable --now furry-niri-update.timer >/dev/null 2>&1; then
-    ok "Автообновления: проверка каждые 3 часа (furry-niri-update)"
+    ok "Автообновления с GitHub: проверка каждые 2 минуты (furry-niri-update --auto)"
   fi
 fi
 

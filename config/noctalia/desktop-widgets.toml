@@ -1,13 +1,20 @@
-# ✝ desktop widgets of the rice (move them: right click 🧩 or Mod+Ctrl+E)
+# ✝ Vendetta Crosses desktop widgets (сменить сколько: Mod+Ctrl+D / 🧩, двигать: Mod+Ctrl+E)
 [desktop_widgets]
 enabled = true
 schema_version = 2
 widget_order = [
     "furry-clock-0@@OUTPUT@",
     "furry-weather-1@@OUTPUT@",
-    "furry-sysmon-2@@OUTPUT@",
-    "furry-sysmon-3@@OUTPUT@",
-    "furry-media-player-4@@OUTPUT@"
+    "furry-calendar-2@@OUTPUT@",
+    "furry-media-3@@OUTPUT@",
+    "furry-volume-4@@OUTPUT@",
+    "furry-banner-5@@OUTPUT@",
+    "furry-visualizer-6@@OUTPUT@",
+    "furry-crest-7@@OUTPUT@",
+    "furry-cpu-8@@OUTPUT@",
+    "furry-gpu-9@@OUTPUT@",
+    "furry-mem-10@@OUTPUT@",
+    "furry-net-11@@OUTPUT@",
 ]
 
     [desktop_widgets.grid]
@@ -16,65 +23,249 @@ widget_order = [
     visible = true
 
     [desktop_widgets.widget."furry-clock-0@@OUTPUT@"]
-    box_height = 170.0
-    box_width = 380.0
-    cx = 1650.0
-    cy = 190.0
-    output = "@OUTPUT@"
-    placement_height = 1080.0
-    placement_width = 1920.0
-    rotation = 0.0
     type = "clock"
+    output = "@OUTPUT@"
+    cx = 216.0
+    cy = 148.0
+    box_width = 384.0
+    box_height = 148.0
+    placement_width = 1920.0
+    placement_height = 1080.0
+    rotation = 0.0
 
         [desktop_widgets.widget."furry-clock-0@@OUTPUT@".settings]
         clock_style = "digital"
-
-    [desktop_widgets.widget."furry-media-player-4@@OUTPUT@"]
-    box_height = 150.0
-    box_width = 400.0
-    cx = 1650.0
-    cy = 730.0
-    output = "@OUTPUT@"
-    placement_height = 1080.0
-    placement_width = 1920.0
-    rotation = 0.0
-    type = "media_player"
-
-    [desktop_widgets.widget."furry-sysmon-2@@OUTPUT@"]
-    box_height = 160.0
-    box_width = 160.0
-    cx = 1560.0
-    cy = 540.0
-    output = "@OUTPUT@"
-    placement_height = 1080.0
-    placement_width = 1920.0
-    rotation = 0.0
-    type = "sysmon"
-
-        [desktop_widgets.widget."furry-sysmon-2@@OUTPUT@".settings]
-        stat = "cpu_usage"
-
-    [desktop_widgets.widget."furry-sysmon-3@@OUTPUT@"]
-    box_height = 160.0
-    box_width = 160.0
-    cx = 1740.0
-    cy = 540.0
-    output = "@OUTPUT@"
-    placement_height = 1080.0
-    placement_width = 1920.0
-    rotation = 0.0
-    type = "sysmon"
-
-        [desktop_widgets.widget."furry-sysmon-3@@OUTPUT@".settings]
-        stat = "ram_pct"
+        format = "{:%H:%M:%S}"
+        center_text = true
+        color = "#f5edf0"
+        shadow = true
+        background_color = "#0b0507"
+        background_opacity = 0.66
+        background_radius = 12.0
+        background_padding = 14.0
 
     [desktop_widgets.widget."furry-weather-1@@OUTPUT@"]
-    box_height = 130.0
-    box_width = 340.0
-    cx = 1650.0
-    cy = 370.0
-    output = "@OUTPUT@"
-    placement_height = 1080.0
-    placement_width = 1920.0
-    rotation = 0.0
     type = "weather"
+    output = "@OUTPUT@"
+    cx = 216.0
+    cy = 342.0
+    box_width = 384.0
+    box_height = 208.0
+    placement_width = 1920.0
+    placement_height = 1080.0
+    rotation = 0.0
+
+        [desktop_widgets.widget."furry-weather-1@@OUTPUT@".settings]
+        show_forecast = true
+        forecast_days = 3
+        shadow = true
+        background_color = "#0b0507"
+        background_opacity = 0.62
+        background_radius = 12.0
+        background_padding = 14.0
+
+    [desktop_widgets.widget."furry-calendar-2@@OUTPUT@"]
+    type = "calendar"
+    output = "@OUTPUT@"
+    cx = 216.0
+    cy = 598.0
+    box_width = 384.0
+    box_height = 272.0
+    placement_width = 1920.0
+    placement_height = 1080.0
+    rotation = 0.0
+
+        [desktop_widgets.widget."furry-calendar-2@@OUTPUT@".settings]
+        show_events = true
+        show_week_numbers = false
+        background_color = "#0b0507"
+        background_opacity = 0.58
+        background_radius = 12.0
+        background_padding = 14.0
+
+    [desktop_widgets.widget."furry-media-3@@OUTPUT@"]
+    type = "media_player"
+    output = "@OUTPUT@"
+    cx = 216.0
+    cy = 840.0
+    box_width = 384.0
+    box_height = 180.0
+    placement_width = 1920.0
+    placement_height = 1080.0
+    rotation = 0.0
+
+        [desktop_widgets.widget."furry-media-3@@OUTPUT@".settings]
+        layout = "horizontal"
+        album_art_background = true
+        album_art_blur = 24
+        audio_visualizer = true
+        hide_when_no_media = false
+        shadow = true
+        background_color = "#0b0507"
+        background_opacity = 0.66
+        background_radius = 12.0
+        background_padding = 14.0
+
+    [desktop_widgets.widget."furry-volume-4@@OUTPUT@"]
+    type = "volume"
+    output = "@OUTPUT@"
+    cx = 216.0
+    cy = 994.0
+    box_width = 384.0
+    box_height = 96.0
+    placement_width = 1920.0
+    placement_height = 1080.0
+    rotation = 0.0
+
+        [desktop_widgets.widget."furry-volume-4@@OUTPUT@".settings]
+        show_device = true
+        track_color = "#ff1f3d"
+        background_color = "#0b0507"
+        background_opacity = 0.62
+        background_radius = 12.0
+        background_padding = 12.0
+
+    [desktop_widgets.widget."furry-banner-5@@OUTPUT@"]
+    type = "label"
+    output = "@OUTPUT@"
+    cx = 960.0
+    cy = 1018.0
+    box_width = 460.0
+    box_height = 64.0
+    placement_width = 1920.0
+    placement_height = 1080.0
+    rotation = 0.0
+
+        [desktop_widgets.widget."furry-banner-5@@OUTPUT@".settings]
+        title = "✝   V   ·   V E N D E T T A   ·   V   ✝"
+        description = "IDEAS ARE BULLETPROOF"
+        color = "#ff2442"
+        shadow = true
+        background_color = "#0b0507"
+        background_opacity = 0.58
+        background_radius = 12.0
+        background_padding = 10.0
+
+    [desktop_widgets.widget."furry-visualizer-6@@OUTPUT@"]
+    type = "fancy_audio_visualizer"
+    output = "@OUTPUT@"
+    cx = 960.0
+    cy = 838.0
+    box_width = 286.0
+    box_height = 286.0
+    placement_width = 1920.0
+    placement_height = 1080.0
+    rotation = 0.0
+
+        [desktop_widgets.widget."furry-visualizer-6@@OUTPUT@".settings]
+        visualization_mode = "bars_rings"
+        primary_color = "#ff1f3d"
+        secondary_color = "#f2e9eb"
+        inner_diameter = 0.56
+        ring_opacity = 0.85
+        bloom_intensity = 1.3
+        rotation_speed = 0.35
+        fade_when_idle = true
+        background_opacity = 0.0
+
+    [desktop_widgets.widget."furry-crest-7@@OUTPUT@"]
+    type = "sticker"
+    output = "@OUTPUT@"
+    cx = 960.0
+    cy = 838.0
+    box_width = 154.0
+    box_height = 154.0
+    placement_width = 1920.0
+    placement_height = 1080.0
+    rotation = 0.0
+
+        [desktop_widgets.widget."furry-crest-7@@OUTPUT@".settings]
+        image_path = "@HOME@/.config/noctalia/stickers/vendetta-crest.png"
+        opacity = 0.96
+        background_opacity = 0.0
+
+    [desktop_widgets.widget."furry-cpu-8@@OUTPUT@"]
+    type = "sysmon"
+    output = "@OUTPUT@"
+    cx = 1716.0
+    cy = 189.0
+    box_width = 360.0
+    box_height = 230.0
+    placement_width = 1920.0
+    placement_height = 1080.0
+    rotation = 0.0
+
+        [desktop_widgets.widget."furry-cpu-8@@OUTPUT@".settings]
+        display = "graph"
+        stat = "cpu_usage"
+        stat2 = "cpu_temp"
+        highlight_color = "#ff1f3d"
+        background_color = "#0b0507"
+        background_opacity = 0.64
+        background_radius = 12.0
+        background_padding = 14.0
+
+    [desktop_widgets.widget."furry-gpu-9@@OUTPUT@"]
+    type = "sysmon"
+    output = "@OUTPUT@"
+    cx = 1716.0
+    cy = 435.0
+    box_width = 360.0
+    box_height = 230.0
+    placement_width = 1920.0
+    placement_height = 1080.0
+    rotation = 0.0
+
+        [desktop_widgets.widget."furry-gpu-9@@OUTPUT@".settings]
+        display = "graph"
+        stat = "gpu_usage"
+        stat2 = "gpu_temp"
+        highlight_color = "#c8102e"
+        background_color = "#0b0507"
+        background_opacity = 0.64
+        background_radius = 12.0
+        background_padding = 14.0
+
+    [desktop_widgets.widget."furry-mem-10@@OUTPUT@"]
+    type = "sysmon"
+    output = "@OUTPUT@"
+    cx = 1716.0
+    cy = 681.0
+    box_width = 360.0
+    box_height = 230.0
+    placement_width = 1920.0
+    placement_height = 1080.0
+    rotation = 0.0
+
+        [desktop_widgets.widget."furry-mem-10@@OUTPUT@".settings]
+        display = "graph"
+        stat = "ram_pct"
+        stat2 = "gpu_vram"
+        highlight_color = "#e63956"
+        background_color = "#0b0507"
+        background_opacity = 0.64
+        background_radius = 12.0
+        background_padding = 14.0
+
+    [desktop_widgets.widget."furry-net-11@@OUTPUT@"]
+    type = "sysmon"
+    output = "@OUTPUT@"
+    cx = 1716.0
+    cy = 927.0
+    box_width = 360.0
+    box_height = 230.0
+    placement_width = 1920.0
+    placement_height = 1080.0
+    rotation = 0.0
+
+        [desktop_widgets.widget."furry-net-11@@OUTPUT@".settings]
+        display = "graph"
+        stat = "net_rx"
+        stat2 = "net_tx"
+        network_speed_unit = "auto"
+        network_speed_compact = true
+        highlight_color = "#ff4d6d"
+        background_color = "#0b0507"
+        background_opacity = 0.64
+        background_radius = 12.0
+        background_padding = 14.0

@@ -2,19 +2,39 @@
 # ✝ Furry Niri Rice — publish YOUR current setup to GitHub (owner only).
 #   furry-niri-publish ["что изменил"]
 #   furry-niri-publish --auto      run by a timer every 15 min on the owner's PC: publishes only when you really
-#                                  changed something (a wallpaper switching by itself alone doesn't count)
+#                                  changed something (and if GitHub is ahead, pulls & applies GitHub first!)
 # Copies your live configs into the repo, strips personal paths, commits, pushes.
-# Friends get it through furry-niri-update (notification within ~3 hours).
 set -euo pipefail
 REPO="${XDG_DATA_HOME:-$HOME/.local/share}/furry-niri-rice"
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
+RT="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+LOCK="$RT/furry-niri-sync.lock"
 AUTO=0
 if [[ "${1:-}" == --auto ]]; then AUTO=1; shift; fi
 MSG="${1:-Обновление $(date '+%Y-%m-%d %H:%M')}"
 ((AUTO)) && MSG="Авто-обновление $(date '+%Y-%m-%d %H:%M')"
 [[ -d "$REPO/.git" ]] || { echo "Нет репозитория в $REPO"; exit 1; }
+
+exec 9>"$LOCK"
+if ((AUTO)); then
+  flock -n 9 || exit 0
+else
+  flock 9
+fi
+
 cd "$REPO"
-git pull -q --ff-only || true
+git fetch -q origin main || true
+BEHIND="$(git rev-list --count HEAD..origin/main 2>/dev/null || echo 0)"
+if [[ "$BEHIND" -gt 0 ]]; then
+  if ((AUTO)); then
+    # Remote GitHub has new commits! Never overwrite them with stale local configs: apply GitHub first!
+    exec 9>&-
+    "$HOME/.local/bin/furry-niri-update" --auto || true
+    exit 0
+  else
+    git pull -q --ff-only || true
+  fi
+fi
 
 # niri (your monitor + personal binds stay private)
 for f in "$CFG"/niri/config.kdl "$CFG"/niri/noctalia.kdl; do cp "$f" config/niri/; done
@@ -23,36 +43,46 @@ for f in "$CFG"/niri/cfg/*.kdl; do
   cp "$f" config/niri/cfg/
 done
 rm -rf config/niri/fx; [[ -d "$CFG/niri/fx" ]] && cp -a "$CFG/niri/fx" config/niri/
+
 # noctalia
 cp "$CFG/noctalia/config.toml" config/noctalia/config.toml
 rm -rf config/noctalia/templates; cp -a "$CFG/noctalia/templates" config/noctalia/
 rm -rf config/noctalia/palettes; [[ -d "$CFG/noctalia/palettes" ]] && cp -a "$CFG/noctalia/palettes" config/noctalia/
+rm -rf config/noctalia/stickers; [[ -d "$CFG/noctalia/stickers" ]] && cp -a "$CFG/noctalia/stickers" config/noctalia/
 sed -i 's#^path = ".*"#path = "@HOME@/Pictures/Wallpapers/Furry/01-twilight-furry-street.png"#' config/noctalia/config.toml
-# desktop widgets (dragged around in Noctalia's editor, saved in its state file) -> rice file,
-# the monitor name becomes @OUTPUT@ and the installer puts the friend's monitor there
-python3 - "${XDG_STATE_HOME:-$HOME/.local/state}/noctalia/settings.toml" config/noctalia/desktop-widgets.toml <<'PY'
+
+# desktop widgets: prefer Noctalia GUI editor state (settings.toml), else ~/.config/noctalia/desktop-widgets.toml
+python3 - "${XDG_STATE_HOME:-$HOME/.local/state}/noctalia/settings.toml" "$CFG/noctalia/desktop-widgets.toml" config/noctalia/desktop-widgets.toml <<'PY'
 import re, sys
-src, dst = sys.argv[1:]
-try:
-    s = open(src).read()
-except OSError:
+state_src, cfg_src, dst = sys.argv[1:]
+sec = ""
+for src in (state_src, cfg_src):
+    try:
+        s = open(src, encoding="utf-8").read()
+    except OSError:
+        continue
+    m = re.search(r"(?ms)^\[desktop_widgets\]\n.*?(?=^\[(?!desktop_widgets)|\Z)", s)
+    if m:
+        sec = m.group(0)
+        break
+if not sec:
     sys.exit(0)
-m = re.search(r"(?ms)^\[desktop_widgets\]\n.*?(?=^\[(?!desktop_widgets)|\Z)", s)
-if not m:
-    sys.exit(0)
-sec = m.group(0)
 outs = set(re.findall(r'(?m)^\s*output\s*=\s*"([^"]+)"', sec))
 for o in outs:
-    sec = sec.replace(f'@{o}"', '@@OUTPUT@"').replace(f'output = "{o}"', 'output = "@OUTPUT@"')
-open(dst, "w").write("# ✝ desktop widgets of the rice (move them: right click 🧩 or Mod+Ctrl+E)\n" + sec.rstrip() + "\n")
+    if o != "@OUTPUT@":
+        sec = sec.replace(f'@{o}"', '@@OUTPUT@"').replace(f'output = "{o}"', 'output = "@OUTPUT@"')
+open(dst, "w", encoding="utf-8").write(
+    "# ✝ Vendetta Crosses desktop widgets (сменить сколько: Mod+Ctrl+D / 🧩, двигать: Mod+Ctrl+E)\n"
+    + sec.rstrip() + "\n"
+)
 PY
-# everything else you changed in Noctalia's Settings window (lock screen, …) -> owner-settings.toml,
-# so friends get it too. Not: per-machine wallpaper paths, city, weather, theme (that's the color style), desktop widgets (above)
+
+# everything else you changed in Noctalia's Settings window (lock screen, …) -> owner-settings.toml
 python3 - "${XDG_STATE_HOME:-$HOME/.local/state}/noctalia/settings.toml" config/noctalia/owner-settings.toml <<'PY'
 import re, sys
 src, dst = sys.argv[1:]
 try:
-    lines = open(src).read().splitlines(keepends=True)
+    lines = open(src, encoding="utf-8").read().splitlines(keepends=True)
 except OSError:
     sys.exit(0)
 SKIP = ("wallpaper.default", "wallpaper.last", "wallpaper.monitors", "location", "weather", "theme", "desktop_widgets")
@@ -69,16 +99,19 @@ sec = "".join(out)
 for o in set(re.findall(r'(?m)^\s*output\s*=\s*"([^"]+)"', sec)):
     sec = sec.replace(f'@{o}"', '@@OUTPUT@"').replace(f'output = "{o}"', 'output = "@OUTPUT@"')
 if sec.strip():
-    open(dst, "w").write("# ✝ the rice owner's own Noctalia settings (from its Settings window)\n" + sec.rstrip() + "\n")
+    open(dst, "w", encoding="utf-8").write("# ✝ the rice owner's own Noctalia settings (from its Settings window)\n" + sec.rstrip() + "\n")
 PY
+
 # your city / units are personal: never publish them (each machine keeps its own)
 awk '/^\[/{skip=($0=="[location]"||$0=="[weather]")} !skip' config/noctalia/config.toml > config/noctalia/config.toml.tmp \
   && mv config/noctalia/config.toml.tmp config/noctalia/config.toml
+
 # terminals & tools
 cp "$CFG/kitty/kitty.conf" config/kitty/
 cp "$CFG/alacritty/alacritty.toml" config/alacritty/
 rm -rf config/fastfetch config/fuzzel
 cp -a "$CFG/fastfetch" "$CFG/fuzzel" config/
+
 # scripts that live in the repo, updated from ~/.local/bin
 for f in bin/*; do
   n="$(basename "$f")"; [[ "$n" == furry-niri-update ]] && continue
@@ -117,7 +150,6 @@ cur="$(noctalia msg wallpaper-get 2>/dev/null || true)"
   live="$(cat "$CFG/furry-niri/live" 2>/dev/null || true)"
   echo "OWNER_LIVE=\"${live#"$HOME"/Pictures/Wallpapers/Live/}\""
   echo "OWNER_STYLE_VALUE=\"$(cat "$CFG/furry-niri/style" 2>/dev/null || echo wallpaper)\""
-  # friends need at least these versions, or newer effects/settings silently don't work
   echo "OWNER_NIRI=\"$(pacman -Q niri 2>/dev/null | awk '{print $2}')\""
   echo "OWNER_NOCTALIA=\"$(pacman -Q noctalia 2>/dev/null | awk '{print $2}')\""
 } > state/current.env
@@ -130,7 +162,7 @@ fi
 
 if [[ -z "$(git status --porcelain)" ]]; then echo "Нечего публиковать — всё уже на GitHub."; exit 0; fi
 if ((AUTO)) && [[ -z "$(git status --porcelain | grep -v ' state/current.env$')" ]]; then
-  git checkout -q -- state/current.env 2>/dev/null || true   # only the wallpaper changed by itself: not worth an update
+  git checkout -q -- state/current.env 2>/dev/null || true
   echo "Изменений нет (только сменились обои) — пропускаю."; exit 0
 fi
 git status --short
