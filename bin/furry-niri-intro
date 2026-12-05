@@ -17,7 +17,7 @@ import sys
 CFG = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
 OFF = os.path.join(CFG, "furry-niri", "intro-off")
 CREST = os.path.join(CFG, "noctalia", "stickers", "vendetta-crest.png")
-TITLE = "✝ VENDETTA NIRI ✝"
+TITLE = "† VENDETTA NIRI †"  # † (dagger) exists in every font, ✝ does not
 TOTAL = 4.2  # seconds, fade-out included
 RED = (1.0, 0.14, 0.26)
 
@@ -123,14 +123,15 @@ def show():
                 ext = cr.text_extents(" ".join(slogan))
                 cr.set_source_rgba(0.85, 0.63, 0.66, fade)
                 cr.move_to(cx - ext.x_advance / 2, ty + fs * 1.1)
-                cr.show_text(txt + ("▌" if n < len(slogan) and int(t * 8) % 2 else ""))
+                cr.show_text(txt + ("|" if n < len(slogan) and int(t * 8) % 2 else ""))
                 # a crimson line sweeps out from the middle
                 lw = ease_out((t - st) / 0.7) * w * 0.32
                 cr.set_source_rgba(*RED, 0.9 * fade)
                 cr.rectangle(cx - lw, ty + fs * 1.55, lw * 2, 2)
                 cr.fill()
-            if t >= TOTAL:
-                win.close()
+            if t >= TOTAL and not start[1:]:
+                start.append("closing")
+                GLib.idle_add(lambda: (win.close(), False)[1])  # close after this frame, not inside it
 
         area.set_draw_func(draw)
         area.add_tick_callback(lambda wdg, _clock: (wdg.queue_draw(), True)[1])
