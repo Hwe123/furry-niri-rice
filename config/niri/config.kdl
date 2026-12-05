@@ -11,11 +11,13 @@ include "./cfg/display.kdl"
 include "./cfg/layout.kdl"
 include "./cfg/rules.kdl"
 include "./cfg/misc.kdl"
-include optional=true "./cfg/switcher-glow.kdl"
 include optional=true "./cfg/glitch-anim.kdl"
 include optional=true "./cfg/user.kdl"
 
 include "noctalia.kdl"
+
+// ✝ glow, glass hover ring (from the wallpaper colors) — after noctalia.kdl so it wins
+include optional=true "./cfg/switcher-glow.kdl"
 
 // 🎮 game mode (Mod+G / auto when a game starts): written by furry-niri-game, absent otherwise
 include optional=true "./cfg/gamemode.kdl"

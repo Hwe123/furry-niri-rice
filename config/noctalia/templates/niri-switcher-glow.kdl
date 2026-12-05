@@ -46,7 +46,7 @@ layer-rule {
 layout {
     focus-ring {
         width 4
-        active-gradient from="{{ colors.primary.default.hex }}d0" to="{{ colors.primary.default.hex }}26" angle=135
+        active-gradient from="{{ colors.primary.default.hex }}8c" to="{{ colors.primary.default.hex }}1f" angle=135
         inactive-color "#00000000"
     }
 }

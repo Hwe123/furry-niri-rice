@@ -16,12 +16,12 @@ window-rule {
 
 // Transparency: every window is see-through glass (blur behind), unfocused ones a bit more
 window-rule {
-    opacity 0.9
+    opacity 0.86
 }
 
 window-rule {
     match is-active=false
-    opacity 0.82
+    opacity 0.76
 }
 
 // Terminals are already transparent themselves (kitty/alacritty background_opacity)
