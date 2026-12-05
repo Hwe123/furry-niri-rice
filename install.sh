@@ -193,6 +193,12 @@ if ((!DRY)); then
 fi
 ok "Обои по умолчанию: $(basename "$DEFAULT_WALL")"
 
+# ── fastfetch picture right away (otherwise fastfetch shows the plain distro logo) ──
+if ((!DRY)); then
+  mkdir -p "${XDG_CACHE_HOME:-$HOME/.cache}"
+  if bash "$BIN/noctalia-fastfetch-sync" >/dev/null 2>&1; then ok "Картинка для fastfetch готова"; fi
+fi
+
 # ── auto-update ────────────────────────────────────────────
 REAL_HOME="$(getent passwd "$(id -un)" | cut -d: -f6)"
 if ((AUTOUPDATE)) && ((!DRY)) && [[ "$HOME" == "$REAL_HOME" ]] && command -v systemctl >/dev/null; then

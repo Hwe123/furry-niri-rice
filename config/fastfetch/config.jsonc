@@ -52,8 +52,8 @@
     },
     {
       "type": "kernel",
-      "key": "{#35}│ {#36}󰌽 {#37}kernel ",
-      "format": "{release}"
+      "key": "{#35}│ {#1;31}󰌽 {#1;31}kernel ",
+      "format": "{#1;31}{release}"
     },
     {
       "type": "wm",
