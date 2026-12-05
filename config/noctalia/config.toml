@@ -96,7 +96,7 @@ capsule_border_width = 1.0
 color                = "on_surface"
 icon_color           = "primary"
 
-start  = ["launcher", "hub", "wallpaper", "livewall", "colorpick", "lang", "keyboard_layout", "widgets", "deskwidgets", "date", "weather", "workspaces", "active_window"]
+start  = ["launcher", "hub", "keyboard_layout", "date", "weather", "workspaces", "active_window"]
 center = ["clock"]
 end    = ["media", "tray", "notifications", "clipboard", "network", "volume", "control-center", "session"]
 
@@ -133,7 +133,7 @@ icon_color  = "primary"
 [widget.hub]
 type        = "custom_button"
 glyph       = "cross-filled"
-tooltip     = "✝ Vendetta Hub — всё управление рисом в одном окне (Mod+X). ПКМ — игровой режим"
+tooltip     = "✝ Vendetta Hub — обои, живые обои, виджеты, цвета, панель, языки, игровой режим… (Mod+X). ПКМ — игровой режим"
 icon_color  = "primary"
 
     [widget.hub.actions]

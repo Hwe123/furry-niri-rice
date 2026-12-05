@@ -140,7 +140,7 @@ window-rule {
     match app-id=r#"^io\.furryniri\.Hub$"#
     open-floating true
     default-column-width { fixed 1180; }
-    default-window-height { fixed 500; }
+    default-window-height { fixed 680; }
 }
 
 // Desktop widget layout picker (▦ on the bar, right click)
