@@ -38,8 +38,7 @@ blurred_desktop = true
 
 # Automatically generate rich colors from the active wallpaper whenever it changes
 [theme]
-source            = "custom"
-custom_palette    = "NuclearRed"
+source            = "wallpaper"
 mode              = "dark"
 shell_mode        = "follow"
 wallpaper_scheme  = "vibrant"
@@ -222,3 +221,4 @@ max_length = 260.0
 
 [audio]
 spectrum_frame_rate = 30
+
