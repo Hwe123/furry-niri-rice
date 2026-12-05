@@ -228,6 +228,7 @@ def main():
                 if run("pgrep", "-x", "noctalia"):
                     break
                 time.sleep(1)
+            time.sleep(4)  # let Noctalia map its still wallpaper first, so the video lands on top of it
             if v == "shuffle":
                 return start_shuffle(quiet=True)
             play(v, quiet=True)

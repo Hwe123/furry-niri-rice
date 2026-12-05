@@ -171,7 +171,7 @@ transition = [ "fade", "wipe", "disc", "stripes", "zoom", "honeycomb", "vortex",
 
 # 🔄 dynamic wallpapers: a new one every 10 min with an animated transition (paused in fullscreen games/videos)
 [wallpaper.automation]
-enabled            = true
+enabled            = false
 interval_seconds   = 600
 order              = "random"
 pause_on_fullscreen = true
