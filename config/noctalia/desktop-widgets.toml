@@ -1,4 +1,7 @@
-# ✝ Vendetta Crosses desktop widgets (сменить сколько: Mod+Ctrl+D / 🧩, двигать: Mod+Ctrl+E)
+# ✝ Furry Niri Rice — Vendetta Crosses Desktop Widgets
+# Сменить количество: Mod+Ctrl+D или 🧩 → ✝ Виджеты рабочего стола
+# Передвинуть вручную: ПКМ по 🧩 или Mod+Ctrl+E
+
 [desktop_widgets]
 enabled = true
 schema_version = 2
@@ -34,14 +37,14 @@ widget_order = [
 
         [desktop_widgets.widget."furry-clock-0@@OUTPUT@".settings]
         clock_style = "digital"
-        format = "{:%H:%M:%S}\n{:%A, %d %B}"
+        format = "{:%H:%M}\n{:%a, %d %B}"
         center_text = true
         color = "#f5edf0"
         shadow = true
-        background_color = "#0b0507"
-        background_opacity = 0.66
-        background_radius = 12.0
-        background_padding = 14.0
+        background_color = "#100b10"
+        background_opacity = 0.84
+        background_radius = 22.0
+        background_padding = 20.0
 
     [desktop_widgets.widget."furry-weather-1@@OUTPUT@"]
     type = "weather"
@@ -58,10 +61,10 @@ widget_order = [
         show_forecast = true
         forecast_days = 5
         shadow = true
-        background_color = "#0b0507"
-        background_opacity = 0.62
-        background_radius = 12.0
-        background_padding = 14.0
+        background_color = "#100b10"
+        background_opacity = 0.84
+        background_radius = 22.0
+        background_padding = 20.0
 
     [desktop_widgets.widget."furry-calendar-2@@OUTPUT@"]
     type = "calendar"
@@ -77,10 +80,10 @@ widget_order = [
         [desktop_widgets.widget."furry-calendar-2@@OUTPUT@".settings]
         show_events = false
         show_week_numbers = false
-        background_color = "#0b0507"
-        background_opacity = 0.58
-        background_radius = 12.0
-        background_padding = 14.0
+        background_color = "#100b10"
+        background_opacity = 0.84
+        background_radius = 22.0
+        background_padding = 20.0
 
     [desktop_widgets.widget."furry-media-3@@OUTPUT@"]
     type = "media_player"
@@ -100,10 +103,10 @@ widget_order = [
         audio_visualizer = true
         hide_when_no_media = false
         shadow = true
-        background_color = "#0b0507"
-        background_opacity = 0.66
-        background_radius = 12.0
-        background_padding = 14.0
+        background_color = "#100b10"
+        background_opacity = 0.84
+        background_radius = 22.0
+        background_padding = 20.0
 
     [desktop_widgets.widget."furry-volume-4@@OUTPUT@"]
     type = "volume"
@@ -119,18 +122,18 @@ widget_order = [
         [desktop_widgets.widget."furry-volume-4@@OUTPUT@".settings]
         show_device = true
         track_color = "#ff1f3d"
-        background_color = "#0b0507"
-        background_opacity = 0.62
-        background_radius = 12.0
+        background_color = "#100b10"
+        background_opacity = 0.84
+        background_radius = 22.0
         background_padding = 12.0
 
     [desktop_widgets.widget."furry-visualizer-5@@OUTPUT@"]
     type = "audio_visualizer"
     output = "@OUTPUT@"
     cx = 960.0
-    cy = 1004.0
-    box_width = 900.0
-    box_height = 136.0
+    cy = 958.0
+    box_width = 680.0
+    box_height = 80.0
     placement_width = 1920.0
     placement_height = 1080.0
     rotation = 0.0
@@ -157,18 +160,18 @@ widget_order = [
         title = "✝  V · V E N D E T T A · V  ✝"
         color = "#ff2442"
         shadow = true
-        background_color = "#0b0507"
-        background_opacity = 0.72
-        background_radius = 12.0
+        background_color = "#100b10"
+        background_opacity = 0.84
+        background_radius = 22.0
         background_padding = 10.0
 
     [desktop_widgets.widget."furry-cpu-7@@OUTPUT@"]
     type = "sysmon"
     output = "@OUTPUT@"
-    cx = 1716.0
-    cy = 189.0
-    box_width = 360.0
-    box_height = 230.0
+    cx = 1732.0
+    cy = 170.0
+    box_width = 328.0
+    box_height = 192.0
     placement_width = 1920.0
     placement_height = 1080.0
     rotation = 0.0
@@ -178,18 +181,18 @@ widget_order = [
         stat = "cpu_usage"
         stat2 = "cpu_temp"
         highlight_color = "#ff1f3d"
-        background_color = "#0b0507"
-        background_opacity = 0.64
-        background_radius = 12.0
-        background_padding = 14.0
+        background_color = "#100b10"
+        background_opacity = 0.84
+        background_radius = 22.0
+        background_padding = 20.0
 
     [desktop_widgets.widget."furry-gpu-8@@OUTPUT@"]
     type = "sysmon"
     output = "@OUTPUT@"
-    cx = 1716.0
-    cy = 435.0
-    box_width = 360.0
-    box_height = 230.0
+    cx = 1732.0
+    cy = 382.0
+    box_width = 328.0
+    box_height = 192.0
     placement_width = 1920.0
     placement_height = 1080.0
     rotation = 0.0
@@ -199,18 +202,18 @@ widget_order = [
         stat = "gpu_usage"
         stat2 = "gpu_temp"
         highlight_color = "#c8102e"
-        background_color = "#0b0507"
-        background_opacity = 0.64
-        background_radius = 12.0
-        background_padding = 14.0
+        background_color = "#100b10"
+        background_opacity = 0.84
+        background_radius = 22.0
+        background_padding = 20.0
 
     [desktop_widgets.widget."furry-mem-9@@OUTPUT@"]
     type = "sysmon"
     output = "@OUTPUT@"
-    cx = 1716.0
-    cy = 681.0
-    box_width = 360.0
-    box_height = 230.0
+    cx = 1732.0
+    cy = 594.0
+    box_width = 328.0
+    box_height = 192.0
     placement_width = 1920.0
     placement_height = 1080.0
     rotation = 0.0
@@ -220,18 +223,18 @@ widget_order = [
         stat = "ram_pct"
         stat2 = "gpu_vram"
         highlight_color = "#e63956"
-        background_color = "#0b0507"
-        background_opacity = 0.64
-        background_radius = 12.0
-        background_padding = 14.0
+        background_color = "#100b10"
+        background_opacity = 0.84
+        background_radius = 22.0
+        background_padding = 20.0
 
     [desktop_widgets.widget."furry-net-10@@OUTPUT@"]
     type = "sysmon"
     output = "@OUTPUT@"
-    cx = 1716.0
-    cy = 927.0
-    box_width = 360.0
-    box_height = 230.0
+    cx = 1732.0
+    cy = 806.0
+    box_width = 328.0
+    box_height = 192.0
     placement_width = 1920.0
     placement_height = 1080.0
     rotation = 0.0
@@ -243,7 +246,7 @@ widget_order = [
         network_speed_unit = "auto"
         network_speed_compact = true
         highlight_color = "#ff4d6d"
-        background_color = "#0b0507"
-        background_opacity = 0.64
-        background_radius = 12.0
-        background_padding = 14.0
+        background_color = "#100b10"
+        background_opacity = 0.84
+        background_radius = 22.0
+        background_padding = 20.0
