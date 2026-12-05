@@ -148,8 +148,7 @@ window-rule {
     match app-id=r#"^io\.furryniri\.Hub$"#
     open-floating true
     opacity 0.97
-    default-column-width { fixed 1320; }
-    default-window-height { fixed 820; }
+    // size: the Hub picks it itself (1320×820, smaller on small screens)
 }
 
 // Desktop widget layout picker (▦ on the bar, right click)

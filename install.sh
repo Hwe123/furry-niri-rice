@@ -229,6 +229,8 @@ if ((!DRY)); then
   "$BIN/furry-niri-glass" init >/dev/null 2>&1 || true
   [[ -f "$CFG/niri/cfg/gamemode.kdl" ]] || echo "// 🎮 Vendetta Niri game mode is off" > "$CFG/niri/cfg/gamemode.kdl"
 fi
+# 📞 Telegram calls crash on niri's Wayland (OpenGL/EGL): Telegram starts through XWayland (furry-niri-telegram off = undo)
+if ((!DRY)); then "$BIN/furry-niri-telegram" --quiet || true; fi
 # ✝ the Vendetta crest: icon of every rice notification
 run install -Dm644 "$SRC/assets/icons/vendetta-niri.png" "$HOME/.local/share/icons/hicolor/256x256/apps/vendetta-niri.png"
 for f in "$SRC"/applications/*.desktop; do
@@ -371,6 +373,11 @@ if ((!DRY)); then setsid -f "$BIN/furry-niri-animate" >/dev/null 2>&1 < /dev/nul
 if ((!DRY)) && [[ -S "${NIRI_SOCKET:-}" ]]; then
   pkill -f "furry-niri-game watch" >/dev/null 2>&1 || true
   setsid -f "$BIN/furry-niri-game" watch >/dev/null 2>&1 < /dev/null || true
+fi
+# ✝ the Hub waits in the background (opens instantly): restart it with the new code
+if ((!DRY)) && [[ -S "${NIRI_SOCKET:-}" ]]; then
+  pkill -f "bin/furry-niri-h[u]b" >/dev/null 2>&1 || true
+  setsid -f "$BIN/furry-niri-hub" daemon >/dev/null 2>&1 < /dev/null || true
 fi
 
 cat <<EOF

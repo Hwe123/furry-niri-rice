@@ -3,6 +3,7 @@
 
   furry-niri-live              menu: pick a live wallpaper / turn it off   (🧩 → 🎞, Mod+Ctrl+V)
   furry-niri-live <file.mp4>   play this video as the wallpaper
+  furry-niri-live add [file]   ➕ add your OWN video (file picker without a file): copied to Live, then played
   furry-niri-live off          back to normal (changing) wallpapers
   furry-niri-live toggle       animation on/off for the current wallpaper   (🎞 button on the bar)
   furry-niri-live shuffle      a random live wallpaper every 10 minutes
@@ -32,6 +33,7 @@ STATE = os.path.join(CFG, "furry-niri", "live")
 PREV = os.path.join(CFG, "furry-niri", "live-prev-wallpaper")
 CUR = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/tmp", "furry-niri-live.playing")  # the video on screen now
 TOML = os.path.join(CFG, "noctalia", "config.toml")
+VIDEO_EXT = (".mp4", ".webm", ".mkv", ".mov", ".avi", ".m4v", ".gif")
 MPV_OPTS = "no-audio loop-file=inf hwdec=auto-safe panscan=1.0 vf=fps=30 profile=fast"
 
 
@@ -50,7 +52,7 @@ def notify(t, b=""):
 def _vids(d):
     try:
         return sorted(os.path.join(d, f) for f in os.listdir(d)
-                      if f.lower().endswith((".mp4", ".webm", ".mkv", ".mov")) and ".part." not in f)
+                      if f.lower().endswith(VIDEO_EXT) and ".part." not in f)
     except OSError:
         return []
 
@@ -247,7 +249,7 @@ def toggle():
 
 def pretty(p):
     n = os.path.splitext(os.path.basename(p))[0]
-    return n.replace("live-", "").replace("-", " ").lstrip("0123456789 ")
+    return re.sub(r"^(live|my)-", "", n).replace("-", " ").lstrip("0123456789 ")
 
 
 def menu():
@@ -259,7 +261,8 @@ def menu():
         pass
     shuffling = cur == "shuffle"
     items = [("▶ " if v == cur else ("🎞 " if os.path.dirname(v) == LIVE_DIR else "🖼 ")) + pretty(v) for v in vids]
-    head = [("✅ " if shuffling else "🔀 ") + "Перемешать: новые живые обои каждые 10 мин"]
+    head = ["➕ Добавить своё видео (Add video as live wallpaper)",
+            ("✅ " if shuffling else "🔀 ") + "Перемешать: новые живые обои каждые 10 мин"]
     if len(_vids(ANIM_DIR)) < len([f for f in os.listdir(WALLS) if f.lower().endswith((".png", ".jpg", ".jpeg", ".webp"))]
                                   if os.path.isdir(WALLS) else []):
         head.append("⏳ Анимировать все обои (≈2 мин, в фоне)")
@@ -274,6 +277,8 @@ def menu():
         return
     if ch.startswith("⏹"):
         return off()
+    if ch.startswith("➕"):
+        return add()
     if ch.startswith(("🔀", "✅")):
         return start_shuffle()
     if ch.startswith("⏳"):
@@ -284,6 +289,54 @@ def menu():
         if label == ch and v:
             stop_shuffle()
             return play(v)
+
+
+def add(src=""):
+    """➕ Add video as live wallpaper: pick any video on the computer, keep a copy in ~/Pictures/Wallpapers/Live
+    (so it stays in the menu even if the original is moved), make a still from it (system colors follow it), play it."""
+    import shutil
+    if not src:
+        src = run("zenity", "--file-selection", "--title=➕ Своё видео на живые обои",
+                  "--file-filter=Видео | " + " ".join("*" + e for e in VIDEO_EXT) + " " +
+                  " ".join("*" + e.upper() for e in VIDEO_EXT), timeout=3600)
+        if not src:
+            return
+    src = os.path.abspath(os.path.expanduser(src))
+    if not os.path.isfile(src) or not src.lower().endswith(VIDEO_EXT):
+        return notify("➕ Это не видео", os.path.basename(src) + "\nПодойдут: " + " ".join(VIDEO_EXT))
+    os.makedirs(LIVE_DIR, exist_ok=True)
+    if os.path.dirname(src) == LIVE_DIR:
+        dst = src
+    else:
+        base = re.sub(r"[^\w.-]+", "-", stem(src)).strip("-.") or "video"
+        ext = os.path.splitext(src)[1].lower()
+        same = [v for v in _vids(LIVE_DIR) if os.path.basename(v).startswith("my-" + base)
+                and os.path.getsize(v) == os.path.getsize(src)]
+        if same:  # added before: just play it again
+            stop_shuffle()
+            return play(same[0])
+        dst, i = os.path.join(LIVE_DIR, "my-" + base + ext), 2
+        while os.path.exists(dst):
+            dst, i = os.path.join(LIVE_DIR, f"my-{base}-{i}{ext}"), i + 1
+        notify("➕ Добавляю видео", pretty(src) + " — копирую в Живые обои…")
+        try:
+            os.link(src, dst)  # same disk: instant, no extra space
+        except OSError:
+            try:
+                shutil.copy2(src, dst + ".part.tmp")
+                os.replace(dst + ".part.tmp", dst)
+            except OSError as e:
+                return notify("➕ Не получилось скопировать", str(e))
+    poster = os.path.splitext(dst)[0] + ".png"
+    if not os.path.exists(poster):  # a still from the video: Noctalia takes the system colors from it
+        for at in ("1", "0"):
+            run("ffmpeg", "-y", "-loglevel", "error", "-ss", at, "-i", dst, "-frames:v", "1",
+                "-vf", "scale='min(1920,iw)':-2", poster, timeout=60)
+            if os.path.exists(poster) and os.path.getsize(poster):
+                break
+    stop_shuffle()
+    if play(dst, quiet=True):
+        notify("🎞 Твоё видео на обоях: " + pretty(dst), "Оно теперь всегда в меню 📼 Живые обои (✝ Hub)")
 
 
 def stem(p):
@@ -364,6 +417,9 @@ def main():
         return menu()
     if a == "off":
         return off()
+    if a == "add":
+        globals()["_menu_lock"] = single()  # one picker at a time
+        return add(sys.argv[2] if len(sys.argv) > 2 else "")
     if a == "shuffle":
         return start_shuffle()
     if a == "shuffle-loop":

@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """✝ Vendetta Niri — Hub: one window for the whole rice (Mod+X, or ✝ on the bar).
 
+  furry-niri-hub          show / hide (stays in the background after the first start: opens instantly)
+  furry-niri-hub daemon   start hidden in the background (at login)
+
 Tiles: wallpapers, live wallpaper on/off, desktop widget layouts, game mode, auto game mode, colors,
 bar widgets, weather city, languages, hotkeys, update from GitHub.
 """
 import datetime
 import fcntl
 import os
+import signal
 import subprocess
 import sys
 
@@ -55,6 +59,7 @@ def tiles():
         ("🎞", "Живые обои", "включены — нажми, чтобы выключить" if live else "выключены — нажми, чтобы включить",
          [b("furry-niri-live"), "toggle"]),
         ("📼", "Выбрать видео", "конкретные живые обои / перемешать", [b("furry-niri-live")]),
+        ("➕", "Своё видео", "Add video as live wallpaper — любое видео с компьютера", [b("furry-niri-live"), "add"]),
         ("▦", "Виджеты", (f"на столе: {n} — выбрать раскладку" if n is not None else "выбрать раскладку"),
          [b("furry-niri-widgets"), "pick"]),
         ("🎮", "Игровой режим", "ВКЛ — всё лишнее выключено" if game else "выкл · Mod+G", [b("furry-niri-game"), "toggle"]),
@@ -116,16 +121,39 @@ def stats():
     return "   ·   ".join(out)
 
 
-def main():
+PIDF = os.path.join(RT, "furry-niri-hub.pid")
+
+
+def poke():
+    """Fast path (no GTK import): the Hub already runs in the background -> just tell it to show / hide."""
+    try:
+        pid = int(open(PIDF).read().split()[0])
+        if "furry-niri-hub" not in open(f"/proc/{pid}/cmdline").read():
+            return False
+        os.kill(pid, signal.SIGUSR1)
+        return True
+    except (OSError, ValueError, IndexError):
+        return False
+
+
+def main(mode="toggle"):
+    """The Hub stays in the background after the first start (Gtk is loaded once), so ✝ / Mod+X open it instantly.
+    mode: toggle (✝ / Mod+X), daemon (start hidden, at login), show (internal: restart after an update)."""
+    if mode == "toggle" and poke():
+        return
+    hidden = mode == "daemon"
     lock = open(os.path.join(RT, "furry-niri-hub.lock"), "w")
     try:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except OSError:  # already open -> close it (the key toggles the Hub)
-        pids = subprocess.run(["pgrep", "-f", "furry-niri-hub$"], capture_output=True, text=True).stdout.split()
-        for pid in pids:
-            if int(pid) != os.getpid():
-                os.kill(int(pid), 15)
+    except OSError:  # another Hub is just starting: it will show itself
         return
+    early = []  # a ✝ click while Gtk is still loading: remember it instead of dying from the signal
+    signal.signal(signal.SIGUSR1, lambda *_: early.append(1))
+    open(PIDF, "w").write(f"{os.getpid()}\n")
+    me = os.path.realpath(__file__)
+    born = os.path.getmtime(me)
+    import warnings
+    warnings.filterwarnings("ignore", category=DeprecationWarning)  # quiet log: old/new Gtk names both work
     import gi
     gi.require_version("Gtk", "4.0")
     gi.require_version("Gdk", "4.0")
@@ -153,9 +181,29 @@ def main():
     """, -1)
     Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
     app = Gtk.Application(application_id="io.furryniri.Hub")
+    hub = {"win": None, "shown": 0.0, "timer": 0}
 
-    def activate(a):
-        win = Gtk.ApplicationWindow(application=a, title="✝ Vendetta Niri")
+    def go(_b, cmd):
+        hide()
+        subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+
+    def tick():
+        if hub.get("stats"):
+            hub["stats"].set_label(stats())
+        return True
+
+    def fit(win):
+        """Never bigger than the screen (1366×768 laptops too)."""
+        w, h = 1320, 820
+        try:
+            mons = Gdk.Display.get_default().get_monitors()
+            g = mons.get_item(0).get_geometry()
+            w, h = min(w, int(g.width * 0.94)), min(h, int(g.height * 0.88))
+        except (AttributeError, TypeError):
+            pass
+        win.set_default_size(w, h)
+
+    def build(win):
         root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
         for m in ("top", "bottom", "start", "end"):
             getattr(root, "set_margin_" + m)(22)
@@ -173,7 +221,8 @@ def main():
         card.add_css_class("card")
         try:
             wp = open(os.path.join(ST, "last-wallpaper")).read().strip()
-            pic = Gtk.Picture.new_for_pixbuf(GdkPixbuf.Pixbuf.new_from_file_at_scale(wp, 240, 135, False))
+            pic = Gtk.Picture.new_for_paintable(Gdk.Texture.new_for_pixbuf(
+                GdkPixbuf.Pixbuf.new_from_file_at_scale(wp, 240, 135, False)))
             pic.add_css_class("thumb")
             pic.set_size_request(240, 135)
             card.append(pic)
@@ -187,11 +236,7 @@ def main():
         sl.add_css_class("stats")
         info.append(sl)
 
-        def tick():
-            sl.set_label(stats())
-            return True
-        stats()
-        GLib.timeout_add(1500, tick)
+        hub["stats"] = sl
         row = Gtk.Box(spacing=8)
         try:
             cur = open(os.path.join(RT, "furry-niri-mode")).read().strip()
@@ -215,10 +260,6 @@ def main():
                            column_spacing=12, row_spacing=12, homogeneous=True)
         live, game, auto, _, _ = state()
 
-        def go(_b, cmd):
-            win.close()
-            subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
-
         for ico, name, sub, cmd in tiles():
             btn = Gtk.Button()
             btn.add_css_class("tile")
@@ -240,10 +281,52 @@ def main():
         f.add_css_class("foot")
         root.append(f)
         win.set_child(root)
-        key = Gtk.EventControllerKey()
-        key.connect("key-pressed", lambda _c, kv, *_: (win.close(), True)[1] if kv == Gdk.KEY_Escape else False)
-        win.add_controller(key)
+
+    def hide():
+        win = hub["win"]
+        if win and win.get_visible():
+            win.set_visible(False)
+        if hub["timer"]:
+            GLib.source_remove(hub["timer"])
+            hub["timer"] = 0
+
+    def show():
+        win = hub["win"]
+        build(win)  # fresh: tiles show the current state (live on/off, game mode, …)
+        fit(win)
+        stats()
+        hub["timer"] = GLib.timeout_add(1500, tick)
+        hub["shown"] = GLib.get_monotonic_time() / 1e6
         win.present()
+
+    def toggle():
+        if os.path.exists(me) and os.path.getmtime(me) != born:  # the rice was updated: restart with the new code
+            os.execv(sys.executable, [sys.executable, me, "show"])
+        win = hub["win"]
+        if win.get_visible():
+            if GLib.get_monotonic_time() / 1e6 - hub["shown"] > 0.4:  # a double click doesn't close it right away
+                hide()
+        else:
+            show()
+        return True
+
+    def activate(a):
+        if hub["win"]:
+            return
+        win = Gtk.ApplicationWindow(application=a, title="✝ Vendetta Niri")
+        hub["win"] = win
+        win.connect("close-request", lambda *_: (hide(), True)[1])  # hide, stay in the background
+        key = Gtk.EventControllerKey()
+        key.connect("key-pressed", lambda _c, kv, *_: (hide(), True)[1] if kv == Gdk.KEY_Escape else False)
+        win.add_controller(key)
+        a.hold()  # keep running with the window hidden
+        try:
+            from gi.repository import GLibUnix
+            GLibUnix.signal_add(GLib.PRIORITY_DEFAULT, signal.SIGUSR1, toggle)
+        except ImportError:
+            GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGUSR1, toggle)
+        if not hidden or early:
+            show()
 
     app.connect("activate", activate)
     app.run([])
@@ -253,4 +336,4 @@ if __name__ == "__main__":
     if sys.argv[1:2] in (["-h"], ["--help"]):
         print(__doc__)
     else:
-        main()
+        main(sys.argv[1] if sys.argv[1:2] in (["daemon"], ["show"]) else "toggle")

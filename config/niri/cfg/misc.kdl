@@ -5,7 +5,7 @@ screenshot-path "~/Pictures/Screenshots/Screenshot-%Y-%m-%d_%H-%M-%S.png"
 
 environment {
     ELECTRON_OZONE_PLATFORM_HINT "auto"
-    QT_QPA_PLATFORM "wayland"
+    QT_QPA_PLATFORM "wayland;xcb"
     QT_QPA_PLATFORMTHEME "kde"
     QT_WAYLAND_DISABLE_WINDOWDECORATION "1"
     XDG_MENU_PREFIX "plasma-"

@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# ✝ Vendetta Niri — 📞 Telegram calls fix
+#   furry-niri-telegram          (= fix) Telegram starts through XWayland: calls / video stop crashing it
+#   furry-niri-telegram off      back to native Wayland Telegram
+#   furry-niri-telegram status
+#   furry-niri-telegram log      start Telegram from here and save its output to ~/telegram-log.txt (to send in an Issue)
+# Why: Telegram Desktop's call window (OpenGL video) crashes on niri's Wayland (EGL). Under XWayland it is stable.
+# Works for the pacman package (telegram-desktop / -bin) and the Flatpak. Restart Telegram after switching.
+set -uo pipefail
+APPS="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+OUT="$APPS/org.telegram.desktop.desktop"
+MARK="X-Vendetta-Niri=telegram-xcb"
+ICON="$HOME/.local/share/icons/hicolor/256x256/apps/vendetta-niri.png"
+
+find_src() {
+  local d
+  for d in /usr/share/applications /usr/local/share/applications \
+           "${XDG_DATA_HOME:-$HOME/.local/share}/flatpak/exports/share/applications" \
+           /var/lib/flatpak/exports/share/applications; do
+    [[ -f "$d/org.telegram.desktop.desktop" ]] && { echo "$d/org.telegram.desktop.desktop"; return 0; }
+  done
+  return 1
+}
+
+ours() { [[ -f "$OUT" ]] && grep -q "$MARK" "$OUT"; }
+
+say() { notify-send -a "Vendetta Niri" -i "$ICON" "$@" 2>/dev/null || true; }
+
+fix() {
+  local src quiet=${1:-}
+  src=$(find_src) || { [[ -n "$quiet" ]] || echo "Telegram не установлен — нечего чинить"; return 0; }
+  if [[ -f "$OUT" ]] && ! ours; then
+    [[ -n "$quiet" ]] || echo "Есть свой $OUT — не трогаю"
+    return 0
+  fi
+  mkdir -p "$APPS"
+  # every Exec= line gets QT_QPA_PLATFORM=xcb (env works for Flatpak too: flatpak passes it into the sandbox)
+  sed -E -e '/^Exec=/{s/^Exec=(env QT_QPA_PLATFORM=xcb )?/Exec=env QT_QPA_PLATFORM=xcb /}' \
+      -e '/^\[Desktop Entry\]$/a '"$MARK" "$src" > "$OUT.tmp" && mv "$OUT.tmp" "$OUT"
+  update-desktop-database "$APPS" >/dev/null 2>&1 || true
+  if [[ -z "$quiet" ]]; then
+    echo "📞 Telegram: звонки через XWayland (стабильно). Перезапусти Telegram."
+    pgrep -x 'Telegram|telegram-deskto' >/dev/null && say "📞 Telegram: фикс звонков включён" "Перезапусти Telegram, чтобы он заработал"
+  fi
+}
+
+case "${1:-fix}" in
+  fix) fix ;;
+  --quiet) fix quiet ;;
+  off)
+    if ours; then rm -f "$OUT"; update-desktop-database "$APPS" >/dev/null 2>&1 || true; echo "Telegram снова на Wayland. Перезапусти его."
+    else echo "Фикс и так выключен"; fi ;;
+  status) ours && echo "fix on (XWayland)" || echo "off" ;;
+  log)
+    src=$(find_src) || { echo "Telegram не установлен"; exit 1; }
+    exe=$(sed -n 's/^Exec=//p' "$src" | head -1 | sed -E 's/ (--? )?%[uUfF].*$//; s/ -- *$//')
+    echo "Запускаю: $exe   (лог: ~/telegram-log.txt). Позвони, дождись вылета, потом приложи файл к Issue."
+    # shellcheck disable=SC2086
+    QT_QPA_PLATFORM=${QT_QPA_PLATFORM_FOR_LOG:-wayland} $exe 2>&1 | tee "$HOME/telegram-log.txt"
+    coredumpctl info -1 --no-pager 2>/dev/null | head -60 >> "$HOME/telegram-log.txt" ;;
+  *) sed -n '2,8p' "$0"; exit 1 ;;
+esac

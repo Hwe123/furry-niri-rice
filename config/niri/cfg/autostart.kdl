@@ -14,3 +14,5 @@ spawn-sh-at-startup "~/.local/bin/furry-niri-game watch"
 
 // 📅 wallpaper of the day (if switched on)
 spawn-sh-at-startup "~/.local/bin/furry-niri-daily login"
+// ✝ Hub waits in the background, so ✝ / Mod+X open it instantly
+spawn-sh-at-startup "sleep 6; exec ~/.local/bin/furry-niri-hub daemon"
