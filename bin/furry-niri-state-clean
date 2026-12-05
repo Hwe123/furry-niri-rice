@@ -8,6 +8,8 @@ make the bar look different from the rice and make 🧩 toggles do nothing.
   furry-niri-state-clean                 remove [bar…] [widget…] [theme…] overrides
   furry-niri-state-clean desktop_widgets  drop your own desktop-widget layout (the rice one shows)
   furry-niri-state-clean bar widget      remove only these tables
+  furry-niri-state-clean --all           remove ALL overrides (the rice + owner settings show exactly), keeping only
+                                         this computer's wallpaper per monitor, city and weather units
 Everything else (lock screen, wallpapers per monitor, city…) is kept. A backup is written next to it.
 """
 import os
@@ -20,7 +22,14 @@ STATE = os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.
 HEADER = re.compile(r"^\s*\[\[?\s*([^\]]+?)\s*\]\]?\s*(#.*)?$")
 
 
-def clean(prefixes):
+KEEP = ("wallpaper.default", "wallpaper.last", "wallpaper.monitors", "location", "weather")
+
+
+def name_of(m):
+    return ".".join(x.strip().strip('"') for x in m.group(1).split("."))
+
+
+def clean(prefixes, everything=False):
     try:
         lines = open(STATE, encoding="utf-8").read().splitlines(keepends=True)
     except OSError:
@@ -29,8 +38,11 @@ def clean(prefixes):
     for line in lines:
         m = HEADER.match(line)
         if m:
-            root = m.group(1).split(".")[0].strip('"')
-            skip = root in prefixes
+            name = name_of(m)
+            if everything:
+                skip = not any(name == k or name.startswith(k + ".") for k in KEEP)
+            else:
+                skip = name.split(".")[0] in prefixes
             removed += skip
         if not skip:
             out.append(line)
@@ -47,6 +59,6 @@ if __name__ == "__main__":
     if any(a in ("-h", "--help") for a in sys.argv[1:]):
         print(__doc__)
         sys.exit(0)
-    n = clean(set(args) or {"bar", "widget", "theme"})
+    n = clean(set(args) or {"bar", "widget", "theme"}, everything="--all" in sys.argv[1:])
     if n:
         print(f"removed {n} override table(s) from {STATE}")

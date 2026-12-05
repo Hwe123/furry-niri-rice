@@ -170,9 +170,18 @@ def main():
         if "--force" in args or not os.path.exists(dst) or os.path.getmtime(dst) < os.path.getmtime(src):
             todo.append((src, dst))
     done = 0
+    rt = os.environ.get("XDG_RUNTIME_DIR") or "/tmp"
+    try:
+        playing = open(os.path.join(rt, "furry-niri-live.playing")).read().strip()
+    except OSError:
+        playing = ""
     for i, (src, dst) in enumerate(todo, 1):
         print(f"[{i}/{len(todo)}] {os.path.basename(src)}", flush=True)
-        done += make(src, dst)
+        ok = make(src, dst)
+        done += ok
+        if ok and dst == playing:  # the wallpaper on screen got its new animation: switch to it right away
+            subprocess.run([os.path.join(HOME, ".local", "bin", "furry-niri-live"), "reload"],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     if not only:
         open(vfile, "w").write(VERSION + "\n")
     if done and "--quiet" not in args:

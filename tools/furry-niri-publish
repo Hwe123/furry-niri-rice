@@ -41,6 +41,31 @@ for o in outs:
     sec = sec.replace(f'@{o}"', '@@OUTPUT@"').replace(f'output = "{o}"', 'output = "@OUTPUT@"')
 open(dst, "w").write("# ✝ desktop widgets of the rice (move them: right click 🧩 or Mod+Ctrl+E)\n" + sec.rstrip() + "\n")
 PY
+# everything else you changed in Noctalia's Settings window (lock screen, …) -> owner-settings.toml,
+# so friends get it too. Not: per-machine wallpaper paths, city, weather, theme (that's the color style), desktop widgets (above)
+python3 - "${XDG_STATE_HOME:-$HOME/.local/state}/noctalia/settings.toml" config/noctalia/owner-settings.toml <<'PY'
+import re, sys
+src, dst = sys.argv[1:]
+try:
+    lines = open(src).read().splitlines(keepends=True)
+except OSError:
+    sys.exit(0)
+SKIP = ("wallpaper.default", "wallpaper.last", "wallpaper.monitors", "location", "weather", "theme", "desktop_widgets")
+hdr = re.compile(r"^\s*\[\[?\s*([^\]]+?)\s*\]\]?\s*(#.*)?$")
+out, keep = [], False
+for line in lines:
+    m = hdr.match(line)
+    if m:
+        name = ".".join(x.strip().strip('"') for x in m.group(1).split("."))
+        keep = not any(name == k or name.startswith(k + ".") for k in SKIP)
+    if keep:
+        out.append(line)
+sec = "".join(out)
+for o in set(re.findall(r'(?m)^\s*output\s*=\s*"([^"]+)"', sec)):
+    sec = sec.replace(f'@{o}"', '@@OUTPUT@"').replace(f'output = "{o}"', 'output = "@OUTPUT@"')
+if sec.strip():
+    open(dst, "w").write("# ✝ the rice owner's own Noctalia settings (from its Settings window)\n" + sec.rstrip() + "\n")
+PY
 # your city / units are personal: never publish them (each machine keeps its own)
 awk '/^\[/{skip=($0=="[location]"||$0=="[weather]")} !skip' config/noctalia/config.toml > config/noctalia/config.toml.tmp \
   && mv config/noctalia/config.toml.tmp config/noctalia/config.toml
@@ -87,6 +112,9 @@ cur="$(noctalia msg wallpaper-get 2>/dev/null || true)"
   live="$(cat "$CFG/furry-niri/live" 2>/dev/null || true)"
   echo "OWNER_LIVE=\"${live#"$HOME"/Pictures/Wallpapers/Live/}\""
   echo "OWNER_STYLE_VALUE=\"$(cat "$CFG/furry-niri/style" 2>/dev/null || echo wallpaper)\""
+  # friends need at least these versions, or newer effects/settings silently don't work
+  echo "OWNER_NIRI=\"$(pacman -Q niri 2>/dev/null | awk '{print $2}')\""
+  echo "OWNER_NOCTALIA=\"$(pacman -Q noctalia 2>/dev/null | awk '{print $2}')\""
 } > state/current.env
 
 # strip personal paths

@@ -369,6 +369,14 @@ def main():
     if a == "toggle":
         _l = single()
         return toggle()
+    if a == "reload":  # the playing video file was remade: show the new version
+        try:
+            v = open(CUR).read().strip()
+        except OSError:
+            return
+        if os.path.exists(STATE) and os.path.exists(v) and not os.path.exists(GAME_FLAG):
+            launch(v)
+        return
     if a == "guard":
         return guard()
     if a == "follow":

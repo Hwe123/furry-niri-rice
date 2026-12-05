@@ -132,6 +132,21 @@ if ((DO_PKGS)); then
   fi
   ok "Пакеты: готово"
 fi
+# niri / Noctalia at least as new as the rice owner's: older ones don't know the newer effects and settings
+# (niri even ignores the whole config then). Full system upgrade = the safe way on Arch (no partial upgrades).
+if ((!DRY)) && [[ -f "$SRC/state/current.env" ]]; then
+  NEED_UP=()
+  for pk in niri noctalia; do
+    want="$(sed -n "s/^OWNER_${pk^^}=\"\(.*\)\"/\1/p" "$SRC/state/current.env")"
+    have="$(pacman -Q "$pk" 2>/dev/null | awk '{print $2}')"
+    if [[ -n "$want" && -n "$have" ]] && (( $(vercmp "$have" "$want") < 0 )); then NEED_UP+=("$pk $have → $want"); fi
+  done
+  if ((${#NEED_UP[@]})); then
+    log "Устарели: ${NEED_UP[*]} — обновляю систему (sudo pacman -Syu), иначе не все эффекты заработают…"
+    sudo pacman -Syu --noconfirm || warn "Обновление системы не прошло. Сделай вручную: sudo pacman -Syu — и потом furry-niri-update --force"
+  fi
+fi
+
 # live wallpapers need mpvpaper: always make sure it's there (even with --no-packages)
 if ((!DRY)) && ! command -v mpvpaper >/dev/null; then
   log "Ставлю mpvpaper для живых обоев (нужен пароль)…"
@@ -172,13 +187,15 @@ fi
 rm -rf "$KEEP_TMP"
 # Noctalia Settings-window overrides (state dir) win over config.toml: drop the bar/widget/theme ones,
 # otherwise an update can't make the bar and colors look like the rice
-if ((!DRY)); then "$SRC/bin/furry-niri-state-clean" bar widget theme desktop_widgets >/dev/null 2>&1 || true; fi
+if ((!DRY)); then "$SRC/bin/furry-niri-state-clean" --all >/dev/null 2>&1 || true; fi
 # desktop widgets: put this machine's monitor name in (or drop the file if we can't tell)
-DW="$CFG/noctalia/desktop-widgets.toml"
-if ((!DRY)) && [[ -f "$DW" ]]; then
-  MON="$(niri msg -j outputs 2>/dev/null | python3 -c 'import json,sys; o=json.load(sys.stdin); print(next(iter(o)) if o else "")' 2>/dev/null || true)"
-  if [[ -n "$MON" ]]; then sed -i "s/@OUTPUT@/$MON/g" "$DW"; else rm -f "$DW"; fi
-fi
+MON="$(niri msg -j outputs 2>/dev/null | python3 -c 'import json,sys; o=json.load(sys.stdin); print(next(iter(o)) if o else "")' 2>/dev/null || true)"
+for DW in "$CFG/noctalia/desktop-widgets.toml" "$CFG/noctalia/owner-settings.toml"; do
+  if ((!DRY)) && [[ -f "$DW" ]] && grep -q "@OUTPUT@" "$DW"; then
+    if [[ -n "$MON" ]]; then sed -i "s/@OUTPUT@/$MON/g" "$DW"
+    else rm -f "$DW"; fi
+  fi
+done
 if ((!DRY)) && [[ -n "$OLD_PLACE" ]]; then
   printf '\n%s\n' "$OLD_PLACE" >> "$CFG/noctalia/config.toml"
 fi
