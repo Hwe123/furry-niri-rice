@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""✝ Vendetta Niri — 🎭 modes: the whole desktop changes its mood in one click (✝ Hub, top row, or Mod+Shift+X).
+
+  furry-niri-mode                 next mode (Обычный → Кино → Ночь → Фокус → Обычный)
+  furry-niri-mode normal|film|night|focus
+  furry-niri-mode status          prints the current mode
+
+  ✝ normal  everything as usual
+  🎬 film   no notifications, desktop widgets hidden — just the picture (watch a film / stream)
+  🌙 night  warm night light, no notifications
+  🧘 focus  no notifications, desktop widgets hidden, the screen never sleeps
+Every mode is undone exactly when you switch to another one. Nothing is saved over a reboot: you log in in normal mode.
+"""
+import os
+import subprocess
+import sys
+
+RT = os.environ.get("XDG_RUNTIME_DIR") or "/tmp"
+STATE = os.path.join(RT, "furry-niri-mode")
+ICON = os.path.expanduser("~/.local/share/icons/hicolor/256x256/apps/vendetta-niri.png")
+ORDER = ["normal", "film", "night", "focus"]
+NAMES = {"normal": "✝ Обычный", "film": "🎬 Кино", "night": "🌙 Ночь", "focus": "🧘 Фокус"}
+ABOUT = {
+    "normal": "Всё как обычно",
+    "film": "Уведомления молчат, виджеты спрятаны — только картинка",
+    "night": "Тёплый ночной свет, уведомления молчат",
+    "focus": "Уведомления молчат, виджеты спрятаны, экран не гаснет",
+}
+# what each mode turns on: (on command, off command)
+PARTS = {
+    "dnd": (["notification-dnd-set", "on"], ["notification-dnd-set", "off"]),
+    "widgets": (["desktop-widgets-hide"], ["desktop-widgets-show"]),
+    "night": (["nightlight-force-toggle"], ["nightlight-force-toggle"]),
+    "caffeine": (["caffeine-enable"], ["caffeine-disable"]),
+}
+MODES = {"normal": [], "film": ["dnd", "widgets"], "night": ["night", "dnd"], "focus": ["dnd", "widgets", "caffeine"]}
+
+
+def msg(*a):
+    try:
+        subprocess.run(["noctalia", "msg", *a], capture_output=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+
+
+def current():
+    try:
+        m = open(STATE).read().strip()
+        return m if m in MODES else "normal"
+    except OSError:
+        return "normal"
+
+
+def set_mode(new):
+    old = current()
+    if new == old:
+        return
+    for part in MODES[old]:  # undo the old mode first
+        if part not in MODES[new]:
+            msg(*PARTS[part][1])
+    for part in MODES[new]:
+        if part not in MODES[old]:
+            msg(*PARTS[part][0])
+    if new == "normal":
+        try:
+            os.remove(STATE)
+        except OSError:
+            pass
+    else:
+        open(STATE, "w").write(new + "\n")
+    # announce through notify-send while DND is still off, or right after it was switched off
+    subprocess.run(["notify-send", "-a", "Vendetta Niri", "-i", ICON, "-u", "critical" if "dnd" in MODES[new] else "normal",
+                    "-t", "3000", "Режим: " + NAMES[new], ABOUT[new]], capture_output=True)
+
+
+def main():
+    a = sys.argv[1:]
+    cmd = a[0] if a else "next"
+    if cmd in ("-h", "--help", "help"):
+        return print(__doc__)
+    if cmd == "status":
+        return print(current())
+    if cmd == "next":
+        return set_mode(ORDER[(ORDER.index(current()) + 1) % len(ORDER)])
+    if cmd in MODES:
+        return set_mode(cmd)
+    print(__doc__)
+    sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

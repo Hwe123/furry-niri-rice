@@ -7,3 +7,7 @@ spawn-sh-at-startup "~/.local/bin/furry-niri-live restore"
 
 // 🎮 game mode switches on by itself while a game is open
 spawn-sh-at-startup "~/.local/bin/furry-niri-game watch"
+
+// ✝ V intro (off: ✝ Hub → ✝ Интро) and 📅 wallpaper of the day (if switched on)
+spawn-sh-at-startup "sleep 1; ~/.local/bin/furry-niri-intro login"
+spawn-sh-at-startup "~/.local/bin/furry-niri-daily login"

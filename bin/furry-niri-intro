@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""✝ Vendetta Niri — V intro: a 3-second crest + title when you log in. Click or any key skips it.
+
+  furry-niri-intro            show it now
+  furry-niri-intro login      show it if it is switched on (autostart)
+  furry-niri-intro on|off     switch the login intro on / off (also in ✝ Hub)
+"""
+import datetime
+import os
+import sys
+
+CFG = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+OFF = os.path.join(CFG, "furry-niri", "intro-off")
+CREST = os.path.join(CFG, "noctalia", "stickers", "vendetta-crest.png")
+SECONDS = 3.2
+
+
+def show():
+    import gi
+    gi.require_version("Gtk", "4.0")
+    gi.require_version("Gdk", "4.0")
+    from gi.repository import Gdk, GLib, Gtk
+
+    today = datetime.date.today()
+    line = ("Remember, remember the fifth of November" if (today.month, today.day) == (11, 5)
+            else "IDEAS ARE BULLETPROOF")
+    css = Gtk.CssProvider()
+    css.load_from_data(b"""
+      window { background: radial-gradient(circle at 50% 45%, #2a0610 0%, #0b0204 55%, #000000 100%); }
+      @keyframes rise   { from { opacity: 0; } to { opacity: 1; } }
+      @keyframes spread { from { letter-spacing: 2px; opacity: 0; } to { letter-spacing: 22px; opacity: 1; } }
+      @keyframes glow   { 0% { opacity: 0.35; } 50% { opacity: 1; } 100% { opacity: 0.35; } }
+      .crest { animation: rise 900ms ease-out; }
+      .title { color: #ff2442; font-size: 300%; font-weight: 900; letter-spacing: 22px;
+               text-shadow: 0 0 24px rgba(255, 36, 66, 0.8); animation: spread 1400ms ease-out; }
+      .line  { color: #d9a0a9; font-size: 120%; letter-spacing: 6px; font-style: italic;
+               animation: rise 2000ms ease-in; }
+      .hint  { color: #5c2a33; font-size: 85%; animation: glow 2000ms ease-in-out infinite; }
+    """, -1)
+    Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    app = Gtk.Application(application_id="io.furryniri.Intro")
+
+    def activate(a):
+        win = Gtk.ApplicationWindow(application=a, title="Vendetta Niri")
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18, valign=Gtk.Align.CENTER,
+                      halign=Gtk.Align.CENTER)
+        if os.path.exists(CREST):
+            pic = Gtk.Image.new_from_file(CREST)
+            pic.set_pixel_size(220)
+            pic.add_css_class("crest")
+            box.append(pic)
+        for text, cls in (("✝ VENDETTA NIRI ✝", "title"), (line, "line"), ("клик или любая клавиша — пропустить", "hint")):
+            lab = Gtk.Label(label=text)
+            lab.add_css_class(cls)
+            box.append(lab)
+        win.set_child(box)
+        close = lambda *_: (win.close(), True)[1]  # noqa: E731
+        key = Gtk.EventControllerKey()
+        key.connect("key-pressed", close)
+        win.add_controller(key)
+        click = Gtk.GestureClick()
+        click.connect("pressed", close)
+        win.add_controller(click)
+        GLib.timeout_add(int(SECONDS * 1000), lambda: (win.close(), False)[1])
+        win.fullscreen()
+        win.present()
+
+    app.connect("activate", activate)
+    app.run([])
+
+
+def main():
+    a = sys.argv[1:]
+    cmd = a[0] if a else "show"
+    if cmd in ("-h", "--help", "help"):
+        return print(__doc__)
+    if cmd in ("on", "off"):
+        os.makedirs(os.path.dirname(OFF), exist_ok=True)
+        if cmd == "off":
+            open(OFF, "w").close()
+        elif os.path.exists(OFF):
+            os.remove(OFF)
+        return
+    if cmd == "login" and os.path.exists(OFF):
+        return
+    show()
+
+
+if __name__ == "__main__":
+    main()

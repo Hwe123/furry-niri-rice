@@ -39,7 +39,7 @@ fi
 # niri (your monitor + personal binds stay private)
 for f in "$CFG"/niri/config.kdl "$CFG"/niri/noctalia.kdl; do cp "$f" config/niri/; done
 for f in "$CFG"/niri/cfg/*.kdl; do
-  case "$(basename "$f")" in display.kdl|user.kdl|gamemode.kdl) continue ;; esac
+  case "$(basename "$f")" in display.kdl|user.kdl|gamemode.kdl|solid.kdl) continue ;; esac
   cp "$f" config/niri/cfg/
 done
 rm -rf config/niri/fx; [[ -d "$CFG/niri/fx" ]] && cp -a "$CFG/niri/fx" config/niri/

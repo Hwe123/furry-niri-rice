@@ -41,6 +41,12 @@ def state():
 
 def tiles():
     live, game, auto, n, wall = state()
+    try:
+        solid = "opacity" in open(os.path.join(CFG, "niri", "cfg", "solid.kdl")).read()
+    except OSError:
+        solid = False
+    daily = os.path.exists(os.path.join(ST, "daily-on"))
+    intro = not os.path.exists(os.path.join(ST, "intro-off"))
     update = (("📤", "Опубликовать", "Отправить мои изменения другу на GitHub", [b("furry-niri-publish"), "--auto"])
               if OWNER else
               ("⬆", "Обновить", "Скачать новую версию с GitHub", ["kitty", "--hold", b("furry-niri-update")]))
@@ -62,9 +68,52 @@ def tiles():
         ("☁", "Погода", "свой город, °C / °F", [b("furry-niri-weather")]),
         ("🌐", "Языки", "раскладки клавиатуры", [b("furry-niri-lang")]),
         ("⌨", "Клавиши", "шпаргалка всех горячих клавиш", ["niri", "msg", "action", "show-hotkey-overlay"]),
+        ("🪟", "Окна", "обычные, без прозрачности — нажми для стекла" if solid else "стеклянные — нажми для обычных",
+         [b("furry-niri-glass"), "toggle"]),
+        ("📅", "Обои дня", "вкл — каждый день новые" if daily else "выкл — нажми, чтобы включить",
+         [b("furry-niri-daily"), "off" if daily else "on"]),
+        ("✝", "Интро", "V-заставка при входе: вкл" if intro else "V-заставка при входе: выкл",
+         [b("furry-niri-intro"), "off" if intro else "on"]),
         ("⚙", "Настройки", "Noctalia: всё остальное", ["noctalia", "msg", "settings-toggle"]),
         update,
     ]
+
+
+MODES = [("normal", "✝ Обычный"), ("film", "🎬 Кино"), ("night", "🌙 Ночь"), ("focus", "🧘 Фокус")]
+_cpu = [0, 0]
+
+
+def stats():
+    """CPU %, RAM, CPU temperature, uptime — read straight from /proc and /sys (no tools needed)."""
+    out = []
+    try:
+        v = list(map(int, open("/proc/stat").readline().split()[1:]))
+        idle, tot = v[3] + v[4], sum(v)
+        d_idle, d_tot = idle - _cpu[0], tot - _cpu[1]
+        _cpu[:] = [idle, tot]
+        if d_tot > 0 and d_tot != tot:
+            out.append(f"CPU {100 * (1 - d_idle / d_tot):.0f}%")
+    except (OSError, ValueError, IndexError):
+        pass
+    try:
+        m = {l.split(":")[0]: int(l.split()[1]) for l in open("/proc/meminfo")}
+        out.append(f"RAM {(m['MemTotal'] - m['MemAvailable']) / 1048576:.1f} / {m['MemTotal'] / 1048576:.0f} GiB")
+    except (OSError, KeyError, ValueError):
+        pass
+    try:
+        import glob
+        for h in glob.glob("/sys/class/hwmon/hwmon*"):
+            if open(h + "/name").read().strip() in ("k10temp", "coretemp", "zenpower"):
+                out.append(f"🌡 {int(open(h + '/temp1_input').read()) / 1000:.0f}°C")
+                break
+    except (OSError, ValueError):
+        pass
+    try:
+        up = int(float(open("/proc/uptime").read().split()[0]))
+        out.append(f"⏱ {up // 3600} ч {up % 3600 // 60} мин")
+    except (OSError, ValueError):
+        pass
+    return "   ·   ".join(out)
 
 
 def main():
@@ -80,19 +129,26 @@ def main():
     import gi
     gi.require_version("Gtk", "4.0")
     gi.require_version("Gdk", "4.0")
-    from gi.repository import Gdk, Gtk
+    from gi.repository import Gdk, GdkPixbuf, GLib, Gtk
 
     css = Gtk.CssProvider()
     css.load_from_data(b"""
       window { background: linear-gradient(160deg, #12060a 0%, #0b0507 55%, #1d0710 100%); }
       .title { color: #ff2442; font-size: 220%; font-weight: 900; letter-spacing: 10px; }
       .quote { color: #c98a94; font-style: italic; letter-spacing: 2px; }
-      .tile { background: rgba(30, 10, 15, 0.85); border: 1px solid #3a1018; border-radius: 14px; padding: 14px; }
+      .tile { background: rgba(30, 10, 15, 0.85); border: 1px solid #3a1018; border-radius: 14px; padding: 9px; }
       .tile:hover { border-color: #ff1f3d; background: rgba(60, 10, 22, 0.9); box-shadow: 0 0 18px rgba(255, 31, 61, 0.35); }
       .tile.on { border-color: #ff1f3d; box-shadow: inset 0 0 0 1px #ff1f3d; }
-      .ico { font-size: 260%; }
+      .ico { font-size: 200%; }
       .name { color: #f2e9eb; font-weight: bold; font-size: 115%; }
       .sub { color: #b47a84; font-size: 88%; }
+      .card { background: rgba(25, 6, 11, 0.9); border: 1px solid #3a1018; border-radius: 16px; padding: 12px; }
+      .thumb { border-radius: 10px; }
+      .stats { color: #f2e9eb; font-family: monospace; font-size: 105%; }
+      .wall { color: #ff2442; font-weight: bold; font-size: 120%; }
+      .mode { background: rgba(40, 10, 16, 0.9); color: #f2e9eb; border: 1px solid #3a1018; border-radius: 10px; padding: 6px 14px; }
+      .mode:hover { border-color: #ff1f3d; }
+      .mode.on { background: #ff1f3d; color: #0b0507; font-weight: bold; }
       .foot { color: #6d3a44; font-size: 85%; }
     """, -1)
     Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
@@ -112,7 +168,50 @@ def main():
         ql = Gtk.Label(label=q)
         ql.add_css_class("quote")
         root.append(ql)
-        grid = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, max_children_per_line=5, min_children_per_line=3,
+        # ── live card: today's wallpaper, the machine, and the mood ──
+        card = Gtk.Box(spacing=16)
+        card.add_css_class("card")
+        try:
+            wp = open(os.path.join(ST, "last-wallpaper")).read().strip()
+            pic = Gtk.Picture.new_for_pixbuf(GdkPixbuf.Pixbuf.new_from_file_at_scale(wp, 240, 135, False))
+            pic.add_css_class("thumb")
+            pic.set_size_request(240, 135)
+            card.append(pic)
+        except (OSError, GLib.Error):
+            pass
+        info = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, valign=Gtk.Align.CENTER, hexpand=True)
+        wl = Gtk.Label(label="🖼  " + state()[4], xalign=0)
+        wl.add_css_class("wall")
+        info.append(wl)
+        sl = Gtk.Label(label=stats() or "…", xalign=0)
+        sl.add_css_class("stats")
+        info.append(sl)
+
+        def tick():
+            sl.set_label(stats())
+            return True
+        stats()
+        GLib.timeout_add(1500, tick)
+        row = Gtk.Box(spacing=8)
+        try:
+            cur = open(os.path.join(RT, "furry-niri-mode")).read().strip()
+        except OSError:
+            cur = "normal"
+        for key, label in MODES:
+            mb = Gtk.Button(label=label)
+            mb.add_css_class("mode")
+            if key == cur:
+                mb.add_css_class("on")
+            mb.connect("clicked", lambda _b, k=key: go(_b, [b("furry-niri-mode"), k]))
+            row.append(mb)
+        hint = Gtk.Label(label="Mod+Shift+X — следующий режим", xalign=0)
+        hint.add_css_class("foot")
+        row.append(hint)
+        info.append(row)
+        card.append(info)
+        root.append(card)
+
+        grid = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, max_children_per_line=6, min_children_per_line=3,
                            column_spacing=12, row_spacing=12, homogeneous=True)
         live, game, auto, _, _ = state()
 
@@ -123,7 +222,8 @@ def main():
         for ico, name, sub, cmd in tiles():
             btn = Gtk.Button()
             btn.add_css_class("tile")
-            if (name == "Игровой режим" and game) or (name == "Живые обои" and live) or (name == "Авто-игры" and auto):
+            if (name == "Игровой режим" and game) or (name == "Живые обои" and live) or (name == "Авто-игры" and auto) \
+                    or (name in ("Обои дня", "Интро") and "вкл" in sub and "выкл" not in sub):
                 btn.add_css_class("on")
             v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
             for text, cls in ((ico, "ico"), (name, "name"), (sub, "sub")):
@@ -133,8 +233,10 @@ def main():
             btn.set_child(v)
             btn.connect("clicked", go, cmd)
             grid.append(btn)
-        root.append(grid)
-        f = Gtk.Label(label="Mod+X — открыть / закрыть  ·  Esc — закрыть")
+        sc = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
+        sc.set_child(grid)
+        root.append(sc)
+        f = Gtk.Label(label="Mod+X — открыть / закрыть  ·  Esc — закрыть  ·  Mod+G — игровой режим")
         f.add_css_class("foot")
         root.append(f)
         win.set_child(root)

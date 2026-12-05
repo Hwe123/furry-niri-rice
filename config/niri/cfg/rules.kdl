@@ -107,11 +107,12 @@ window-rule {
 // Stationary Noctalia wallpaper visible on all workspaces + Overview
 layer-rule {
     match namespace="^noctalia-wallpaper"
+    match namespace="^mpvpaper$"
     place-within-backdrop true
 }
 
 layer-rule {
-    match namespace="^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd)$"
+    match namespace="^noctalia-(bar-[^\"]+|dock|panel|attached-panel)$"  // not osd / notification: their surface is bigger than the card -> a dark box
     background-effect {
         xray true   // ⚡ blurred wallpaper is cached: no re-blur every frame
     }
@@ -135,12 +136,20 @@ layer-rule {
     }
 }
 
+// ✝ V intro at login: solid, fullscreen
+window-rule {
+    match app-id=r#"^io\.furryniri\.Intro$"#
+    open-fullscreen true
+    opacity 1.0
+}
+
 // ✝ Vendetta Hub (Mod+X)
 window-rule {
     match app-id=r#"^io\.furryniri\.Hub$"#
     open-floating true
-    default-column-width { fixed 1180; }
-    default-window-height { fixed 680; }
+    opacity 0.97
+    default-column-width { fixed 1320; }
+    default-window-height { fixed 820; }
 }
 
 // Desktop widget layout picker (▦ on the bar, right click)

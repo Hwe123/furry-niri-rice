@@ -219,6 +219,11 @@ for f in "$SRC"/bin/*; do if [[ -f "$f" ]]; then run install -m755 "$f" "$BIN/";
 # ✝ notifications are Noctalia's own (animated, wallpaper colors): mako must not grab them at login
 run install -Dm644 "$SRC/config/dbus/fr.emersion.mako.service" "$HOME/.local/share/dbus-1/services/fr.emersion.mako.service"
 if ((!DRY)) && pgrep -x mako >/dev/null 2>&1; then pkill -x mako || true; fi
+# empty mode files, so niri never warns about its optional includes
+if ((!DRY)); then
+  "$BIN/furry-niri-glass" init >/dev/null 2>&1 || true
+  [[ -f "$CFG/niri/cfg/gamemode.kdl" ]] || echo "// 🎮 Vendetta Niri game mode is off" > "$CFG/niri/cfg/gamemode.kdl"
+fi
 # ✝ the Vendetta crest: icon of every rice notification
 run install -Dm644 "$SRC/assets/icons/vendetta-niri.png" "$HOME/.local/share/icons/hicolor/256x256/apps/vendetta-niri.png"
 for f in "$SRC"/applications/*.desktop; do

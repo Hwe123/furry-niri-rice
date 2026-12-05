@@ -35,7 +35,6 @@ widget_order = [
         [desktop_widgets.widget."furry-clock-0@@OUTPUT@".settings]
         clock_style = "digital"
         format = "{:%H:%M:%S}\n{:%A, %d %B}"
-        font_weight = 800
         center_text = true
         color = "#f5edf0"
         shadow = true
@@ -58,7 +57,6 @@ widget_order = [
         [desktop_widgets.widget."furry-weather-1@@OUTPUT@".settings]
         show_forecast = true
         forecast_days = 5
-        show_location = false
         shadow = true
         background_color = "#0b0507"
         background_opacity = 0.62
@@ -100,8 +98,6 @@ widget_order = [
         album_art_background = true
         album_art_blur = 24
         audio_visualizer = true
-        show_progress_bar = true
-        show_progress = true
         hide_when_no_media = false
         shadow = true
         background_color = "#0b0507"
@@ -143,8 +139,6 @@ widget_order = [
         mirrored = true
         show_wave = false
         show_when_idle = false
-        color_1 = "#ff1f3d"
-        color_2 = "#8a0a22"
         background_opacity = 0.0
         background_padding = 0.0
 
@@ -154,15 +148,13 @@ widget_order = [
     cx = 960.0
     cy = 1004.0
     box_width = 460.0
-    box_height = 62.0
+    box_height = 50.0
     placement_width = 1920.0
     placement_height = 1080.0
     rotation = 0.0
 
         [desktop_widgets.widget."furry-banner-6@@OUTPUT@".settings]
-        title = "✝   V   ·   V E N D E T T A   ·   V   ✝"
-        description = "IDEAS ARE BULLETPROOF"
-        center_text = true
+        title = "✝  V · V E N D E T T A · V  ✝"
         color = "#ff2442"
         shadow = true
         background_color = "#0b0507"

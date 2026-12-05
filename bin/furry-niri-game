@@ -30,6 +30,7 @@ WIDGETS_SAVED = os.path.join(RT, "furry-niri-gamemode.widgets")
 GAME_RE = re.compile(r"^(steam_app_\d+|gamescope|.*\.exe|minecraft.*|com\.mojang\..*|cs2|dota2|factorio|osu!?|"
                      r"hl2_linux|.*\.x86_64|RobloxPlayer.*|org\.vinegarhq\.Sober|retroarch|steam_proton)$", re.I)
 
+NIRI_IDLE = "// 🎮 Vendetta Niri game mode is off (furry-niri-game / Mod+G writes its rules here)\n"
 NIRI_GAME = """// 🎮 Vendetta Niri game mode (furry-niri-game) — removed again when game mode is turned off.
 animations {
     off
@@ -103,10 +104,7 @@ def off(quiet=False):
         return
     how = open(ON).read().strip()
     os.remove(ON)
-    try:
-        os.remove(NIRI_FILE)
-    except OSError:
-        pass
+    open(NIRI_FILE, "w").write(NIRI_IDLE)  # kept (empty), so niri never warns about a missing include
     try:
         saved = json.load(open(WIDGETS_SAVED))
         os.remove(WIDGETS_SAVED)
@@ -142,10 +140,12 @@ def watch():
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
         return
-    if is_on() and not os.path.exists(NIRI_FILE):  # stale flag from a crash
+    active = os.path.exists(NIRI_FILE) and "animations" in open(NIRI_FILE).read()
+    if is_on() and not active:  # stale flag from a crash
         os.remove(ON)
-    if not is_on() and os.path.exists(NIRI_FILE):  # left over from before a reboot
-        os.remove(NIRI_FILE)
+    if not is_on():  # left over from before a reboot / first start: an empty file, no warnings
+        os.makedirs(os.path.dirname(NIRI_FILE), exist_ok=True)
+        open(NIRI_FILE, "w").write(NIRI_IDLE)
     while True:
         time.sleep(3)
         if os.path.exists(AUTO_OFF):

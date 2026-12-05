@@ -60,7 +60,6 @@ DESK_CATALOG = [
         {
             "clock_style": "digital",
             "format": "{:%H:%M:%S}\n{:%A, %d %B}",
-            "font_weight": 800,
             "center_text": True,
             "color": "#f5edf0",
             "shadow": True,
@@ -95,7 +94,6 @@ DESK_CATALOG = [
         {
             "show_forecast": True,
             "forecast_days": 5,
-            "show_location": False,  # your city never shows on screenshots
             "shadow": True,
             "background_color": "#0b0507",
             "background_opacity": 0.62,
@@ -127,8 +125,6 @@ DESK_CATALOG = [
             "album_art_background": True,
             "album_art_blur": 24,
             "audio_visualizer": True,
-            "show_progress_bar": True,
-            "show_progress": True,
             "hide_when_no_media": False,
             "shadow": True,
             "background_color": "#0b0507",
@@ -155,11 +151,9 @@ DESK_CATALOG = [
         "banner",
         "✝  Баннер Вендетты (✝ V · VENDETTA · V ✝)",
         "label",
-        (960.0, 1004.0, 460.0, 62.0),
+        (960.0, 1004.0, 460.0, 50.0),
         {
-            "title": "✝   V   ·   V E N D E T T A   ·   V   ✝",
-            "description": "IDEAS ARE BULLETPROOF",
-            "center_text": True,
+            "title": "✝  V · V E N D E T T A · V  ✝",
             "color": "#ff2442",
             "shadow": True,
             "background_color": "#0b0507",
@@ -189,8 +183,6 @@ DESK_CATALOG = [
             "mirrored": True,
             "show_wave": False,
             "show_when_idle": False,
-            "color_1": "#ff1f3d",
-            "color_2": "#8a0a22",
             "background_opacity": 0.0,
             "background_padding": 0.0,
         },
