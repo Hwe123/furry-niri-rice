@@ -440,6 +440,12 @@ if ((!DRY)) && [[ -S "${NIRI_SOCKET:-}" ]]; then
   pkill -f "furry-niri-game watch" >/dev/null 2>&1 || true
   setsid -f "$BIN/furry-niri-game" watch >/dev/null 2>&1 < /dev/null || true
 fi
+# 🎞 clean up any stacked/zombie mpvpaper and restart live-wallpaper guard with the new code
+if ((!DRY)) && [[ -S "${NIRI_SOCKET:-}" ]] && [[ -f "$STATE_DIR/live" ]]; then
+  pkill -f "furry-niri-live guard" >/dev/null 2>&1 || true
+  setsid -f "$BIN/furry-niri-live" reload >/dev/null 2>&1 < /dev/null || true
+  setsid -f "$BIN/furry-niri-live" guard >/dev/null 2>&1 < /dev/null || true
+fi
 # ✝ the Hub waits in the background (opens instantly): restart it with the new code
 if ((!DRY)) && [[ -S "${NIRI_SOCKET:-}" ]]; then
   pkill -f "bin/furry-niri-h[u]b" >/dev/null 2>&1 || true

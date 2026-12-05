@@ -28,7 +28,8 @@ ON = os.path.join(RT, "furry-niri-gamemode")          # exists while game mode i
 AUTO_OFF = os.path.join(CFG, "furry-niri", "game-auto-off")  # exists -> no automatic game mode
 WIDGETS_SAVED = os.path.join(RT, "furry-niri-gamemode.widgets")
 GAME_RE = re.compile(r"^(steam_app_\d+|gamescope|.*\.exe|minecraft.*|com\.mojang\..*|cs2|dota2|factorio|osu!?|"
-                     r"hl2_linux|.*\.x86_64|Roblox.*|org\.vinegarhq\.(Sober|Vinegar)|io\.github\.catpieleaf\.stud\..+|retroarch|steam_proton)$", re.I)
+                     r"hl2_linux|.*\.x86_64|Roblox.*|org\.vinegarhq\.(Sober|Vinegar)|io\.github\.catpieleaf\.stud\..+|retroarch|steam_proton|lutris|heroic)$", re.I)
+GAME_TITLE_RE = re.compile(r"(roblox|studstrap|\bsober\b|counter-strike|dota 2|minecraft|valorant|genshin)", re.I)
 
 NIRI_IDLE = "// 🎮 Vendetta Niri game mode is off (furry-niri-game / Mod+G writes its rules here)\n"
 NIRI_GAME = """// 🎮 Vendetta Niri game mode (furry-niri-game) — removed again when game mode is turned off.
@@ -40,8 +41,11 @@ blur {
 }
 window-rule {
     opacity 1.0
+    geometry-corner-radius 0
+    clip-to-geometry false
     background-effect {
         blur false
+        xray false
     }
     shadow {
         off
@@ -86,6 +90,27 @@ def read_mode():
         return ""
 
 
+def kill_mpvpaper():
+    """Force-stop ALL mpvpaper instances so 0 GPU/VRAM is wasted while gaming."""
+    if not run("pgrep", "-x", "mpvpaper"):
+        return
+    run("pkill", "-x", "mpvpaper")
+    for _ in range(8):
+        if not run("pgrep", "-x", "mpvpaper"):
+            return
+        time.sleep(0.05)
+    run("pkill", "-9", "-x", "mpvpaper")
+
+
+def signal_animator(sig):
+    """Pause (STOP) or resume (CONT) background wallpaper encoder and its ffmpeg children."""
+    pids = run("pgrep", "-f", "furry-niri-animate").splitlines()
+    for p in pids:
+        if p.isdigit():
+            run("pkill", f"-{sig}", "-P", p)
+            run("kill", f"-{sig}", p)
+
+
 def on(how="manual", quiet=False):
     if is_on():
         return
@@ -94,11 +119,11 @@ def on(how="manual", quiet=False):
     open(NIRI_FILE, "w").write(NIRI_GAME)  # niri reloads its config by itself
     # hide desktop widgets for now only: nothing saved, so a publish during the game never ships an empty desktop
     run("noctalia", "msg", "desktop-widgets-hide")
-    if how == "manual":  # (auto mode: the live wallpaper's own guard already stops the video for the game)
-        open(os.path.join(RT, "furry-niri-live.game"), "w").write("1")
-        run("pkill", "-x", "mpvpaper")
+    open(os.path.join(RT, "furry-niri-live.game"), "w").write("1")
+    kill_mpvpaper()
+    signal_animator("STOP")
     if not quiet:
-        notify("🎮 Игровой режим включён", "Анимации, размытие, виджеты и видео-обои выключены. Выключить: Mod+G")
+        notify("🎮 Игровой режим включён", "Анимации, размытие, виджеты, видео-обои и фоновый рендер выключены. Выключить: Mod+G")
 
 
 def off(quiet=False):
@@ -110,6 +135,7 @@ def off(quiet=False):
     except OSError:
         return
     open(NIRI_FILE, "w").write(NIRI_IDLE)  # kept (empty), so niri never warns about a missing include
+    signal_animator("CONT")
     try:  # an older version saved the widgets to a file: put them back
         saved = json.load(open(WIDGETS_SAVED))
         os.remove(WIDGETS_SAVED)
@@ -123,15 +149,14 @@ def off(quiet=False):
         mode = "normal"
     if mode not in ("film", "focus"):  # those modes keep the widgets hidden themselves
         run("noctalia", "msg", "desktop-widgets-show")
-    if how == "manual":
-        try:
-            os.remove(os.path.join(RT, "furry-niri-live.game"))
-        except OSError:
-            pass
-        live = os.path.join(CFG, "furry-niri", "live")
-        if os.path.exists(live):  # bring the video back
-            subprocess.Popen([os.path.join(BIN, "furry-niri-live"), "reload"],
-                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    try:
+        os.remove(os.path.join(RT, "furry-niri-live.game"))
+    except OSError:
+        pass
+    live = os.path.join(CFG, "furry-niri", "live")
+    if os.path.exists(live):  # bring the video back cleanly
+        subprocess.Popen([os.path.join(BIN, "furry-niri-live"), "reload"],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     if not quiet:
         notify("✝ Игровой режим выключен", "Всё вернулось как было")
 
@@ -141,7 +166,7 @@ def game_open():
         wins = json.loads(run("niri", "msg", "-j", "windows") or "[]")
     except ValueError:
         return False
-    return any(GAME_RE.match(w.get("app_id") or "") for w in wins)
+    return any(GAME_RE.match(w.get("app_id") or "") or GAME_TITLE_RE.search(w.get("title") or "") for w in wins)
 
 
 def watch():

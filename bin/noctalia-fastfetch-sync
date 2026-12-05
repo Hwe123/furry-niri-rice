@@ -11,6 +11,11 @@
 
 set -euo pipefail
 
+# Serialize concurrent Noctalia hooks so rapid wallpaper changes never race
+RT="${XDG_RUNTIME_DIR:-/tmp}"
+exec 8>"$RT/furry-niri-theme-sync.lock"
+flock 8
+
 META_FILE="${XDG_CACHE_HOME:-$HOME/.cache}/noctalia-fastfetch-meta.env"
 OUT_IMG="${XDG_CACHE_HOME:-$HOME/.cache}/noctalia-fastfetch-logo.png"
 OUT_NAME="${XDG_CACHE_HOME:-$HOME/.cache}/noctalia-wall-name.txt"

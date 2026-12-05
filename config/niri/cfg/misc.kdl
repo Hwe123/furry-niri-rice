@@ -19,10 +19,10 @@ cursor {
 }
 
 blur {
-    passes 3
-    offset 3.5
+    passes 2
+    offset 3.0
     noise 0.02
-    saturation 1.25
+    saturation 1.15
 }
 
 overview {

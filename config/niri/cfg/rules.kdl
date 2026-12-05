@@ -39,6 +39,7 @@ window-rule {
     match app-id=r#"^io\.github\.catpieleaf\.[Ss]tud"#
     match app-id=r#"^org\.vinegarhq\.(Sober|Vinegar)$"#
     match app-id=r#"^[Rr]oblox"#
+    match title=r#"(?i)(roblox|studstrap|\bsober\b)"#
     geometry-corner-radius 0
     clip-to-geometry false
     background-effect {
@@ -122,13 +123,13 @@ layer-rule {
     }
 }
 
-// 🪟 Frosted-glass blur on desktop widget cards (matches background_radius = 22.0)
+// 🪟 Frosted-glass blur on desktop widget cards (cached xray blur = low GPU load, matches background_radius = 22.0)
 layer-rule {
     match namespace="^noctalia-desktop-widget-(clock|weather|calendar|media_player|sysmon|volume|button|label)-"
     geometry-corner-radius 22
     background-effect {
         blur true
-        xray false  // live wallpaper: blur the video itself, no stale still-image ghosts
+        xray true
     }
 }
 

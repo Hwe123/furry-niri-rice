@@ -13,8 +13,10 @@ Videos go to ~/Pictures/Wallpapers/Live/anim (≈2 MB each, 8 s seamless loop). 
 import colorsys
 import fcntl
 import os
+import shutil
 import subprocess
 import sys
+import time
 
 HOME = os.path.expanduser("~")
 DATA = os.environ.get("XDG_DATA_HOME") or os.path.join(HOME, ".local", "share")
@@ -120,21 +122,23 @@ def accent(path):
     return tuple(round(0.25 + 0.75 * x, 3) for x in c)  # a bit of white so sparks still glow on dark colors
 
 
-def make(still, dst):
+def make(still, dst, threads=2, low_io=True):
     fx, cam, light = style(os.path.splitext(os.path.basename(dst))[0])
     k = GAIN.get(fx, 1.0)
     r, g, b = (round(c * k, 3) for c in accent(still))
     tmp = dst + ".part.mp4"
     base = CAMERA[cam] + LIGHT[light]
     fxfile = os.path.join(ASSETS, f"fx-{fx}.mp4") if ASSETS else ""
-    cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-loop", "1", "-framerate", "30", "-t", "8", "-i", still]
+    cmd = (["ionice", "-c", "3"] if (low_io and shutil.which("ionice")) else []) + [
+        "ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-loop", "1", "-framerate", "30", "-t", "8", "-i", still
+    ]
     if fxfile and os.path.exists(fxfile):
         cmd += ["-i", fxfile, "-filter_complex",
                 f"[0:v]{base},format=gbrp[bg];[1:v]format=gbrp,colorchannelmixer=rr={r}:rg=0:rb=0:gr=0:gg={g}:gb=0:"
                 f"br=0:bg=0:bb={b}[fx];[bg][fx]blend=all_mode=screen,format=yuv420p"]
     else:
         cmd += ["-vf", base + ",format=yuv420p"]
-    cmd += ["-t", "8", "-r", "30", "-threads", "4", "-c:v", "libx264", "-crf", "26", "-preset", "veryfast",
+    cmd += ["-t", "8", "-r", "30", "-threads", str(threads), "-c:v", "libx264", "-crf", "26", "-preset", "veryfast",
             "-movflags", "+faststart", tmp]
     ok = subprocess.run(cmd).returncode == 0 and os.path.exists(tmp) and os.path.getsize(tmp) > 10000
     if ok:
@@ -144,6 +148,12 @@ def make(still, dst):
     return ok
 
 
+def wait_if_gaming(rt):
+    """Never burn CPU encoding background wallpapers while a game is running."""
+    while os.path.exists(os.path.join(rt, "furry-niri-gamemode")) or os.path.exists(os.path.join(rt, "furry-niri-live.game")):
+        time.sleep(5)
+
+
 def main():
     argv = sys.argv[1:]
     only = argv[argv.index("--only") + 1] if "--only" in argv[:-1] else ""
@@ -151,7 +161,9 @@ def main():
     if args & {"-h", "--help", "help"}:
         return print(__doc__)
     os.makedirs(OUT, exist_ok=True)
-    lock = open(os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/tmp", "furry-niri-animate.lock"), "w")
+    rt = os.environ.get("XDG_RUNTIME_DIR") or "/tmp"
+    lock_name = "furry-niri-animate-only.lock" if only else "furry-niri-animate.lock"
+    lock = open(os.path.join(rt, lock_name), "w")
     try:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
@@ -172,7 +184,7 @@ def main():
         old = open(vfile).read().strip()
     except OSError:
         old = ""
-    if old != VERSION:  # new animation styles -> remake everything once
+    if old != VERSION and not only:  # new animation styles -> remake everything once
         args.add("--force")
     todo = []
     for f in stills:
@@ -180,14 +192,15 @@ def main():
         if "--force" in args or not os.path.exists(dst) or os.path.getmtime(dst) < os.path.getmtime(src):
             todo.append((src, dst))
     done = 0
-    rt = os.environ.get("XDG_RUNTIME_DIR") or "/tmp"
     try:
         playing = open(os.path.join(rt, "furry-niri-live.playing")).read().strip()
     except OSError:
         playing = ""
     for i, (src, dst) in enumerate(todo, 1):
+        if not only:
+            wait_if_gaming(rt)
         print(f"[{i}/{len(todo)}] {os.path.basename(src)}", flush=True)
-        ok = make(src, dst)
+        ok = make(src, dst, threads=4 if only else 2, low_io=not only)
         done += ok
         if ok and dst == playing:  # the wallpaper on screen got its new animation: switch to it right away
             subprocess.run([os.path.join(HOME, ".local", "bin", "furry-niri-live"), "reload"],
