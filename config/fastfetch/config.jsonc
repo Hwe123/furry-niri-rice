@@ -3,17 +3,16 @@
   "logo": {
     "type": "kitty-direct",
     "source": "~/.cache/noctalia-fastfetch-logo.png",
-    "width": 30,
-    "height": 15,
-    "preserveAspectRatio": true,
+    "width": 36,
+    "height": 17,
     "padding": {
-      "top": 1,
+      "top": 0,
       "left": 2,
       "right": 3
     }
   },
   "display": {
-    "separator": " │ ",
+    "separator": "  ",
     "color": {
       "keys": "magenta",
       "title": "cyan",
@@ -21,10 +20,10 @@
     },
     "bar": {
       "char": {
-        "elapsed": "━",
-        "total": "─"
+        "elapsed": "■",
+        "total": "·"
       },
-      "width": 10,
+      "width": 12,
       "border": null
     },
     "percent": {
@@ -38,81 +37,78 @@
   },
   "modules": [
     {
-      "type": "custom",
-      "format": "{#35}╭────────────────── {#1;36}🐾 Furry Niri {#0;35}──────────────────╮"
+      "type": "title",
+      "key": "{#1;31}✝",
+      "format": "{#1;35}{user-name}{#0;90} @ {#1;36}{host-name}"
     },
     {
-      "type": "title",
-      "key": "{#35}│ {#36}󰀄 User  ",
-      "format": "{#1;35}{user-name}{#37}@{#1;36}{host-name}"
+      "type": "custom",
+      "format": "{#35}╭─── {#1;36}system {#0;90}──────────────────────────────"
     },
     {
       "type": "os",
-      "key": "{#35}│ {#35}󰣇 OS    ",
-      "format": "{pretty-name} {arch}"
+      "key": "{#35}│ {#36}󰣇 os     ",
+      "format": "{pretty-name}"
     },
     {
       "type": "kernel",
-      "key": "{#35}│ {#35}󰌽 Kernel",
+      "key": "{#35}│ {#36}󰌽 kernel ",
       "format": "{release}"
     },
     {
       "type": "wm",
-      "key": "{#35}│ {#35} WM    ",
-      "format": "{pretty-name} {version} ({protocol-name})"
+      "key": "{#35}│ {#36} wm     ",
+      "format": "{pretty-name} {version}"
     },
     {
       "type": "terminal",
-      "key": "{#35}│ {#35}󰆍 Term  ",
+      "key": "{#35}│ {#36}󰆍 term   ",
       "format": "{pretty-name} {version}"
     },
     {
       "type": "shell",
-      "key": "{#35}│ {#35}󰈺 Shell ",
+      "key": "{#35}│ {#36}󰈺 shell  ",
       "format": "{pretty-name} {version}"
     },
     {
+      "type": "uptime",
+      "key": "{#35}│ {#36}󰥔 uptime ",
+      "format": "{formatted}"
+    },
+    {
       "type": "custom",
-      "format": "{#35}├─────────────────────────────────────────────────────┤"
+      "format": "{#35}├─── {#1;36}hardware {#0;90}────────────────────────────"
     },
     {
       "type": "cpu",
-      "key": "{#35}│ {#36}󰻠 CPU   ",
-      "format": "{name} ({cores-logical}) @ {freq-max}"
+      "key": "{#35}│ {#36}󰻠 cpu    ",
+      "format": "{name} ({cores-logical})"
     },
     {
       "type": "gpu",
-      "key": "{#35}│ {#36}󰢮 GPU   ",
+      "key": "{#35}│ {#36}󰢮 gpu    ",
       "format": "{name}"
     },
     {
       "type": "memory",
-      "key": "{#35}│ {#36}󰍛 RAM   ",
-      "format": "{used} / {total}  {percentage-bar} {percentage}"
+      "key": "{#35}│ {#36}󰍛 ram    ",
+      "format": "{percentage-bar} {used} / {total}"
     },
     {
       "type": "disk",
-      "key": "{#35}│ {#36}󰋊 Disk  ",
+      "key": "{#35}│ {#36}󰋊 disk   ",
       "folders": "/",
-      "format": "{size-used} / {size-total}  {size-percentage-bar} {size-percentage}"
-    },
-    {
-      "type": "uptime",
-      "key": "{#35}│ {#36}󰥔 Uptime",
-      "format": "{formatted}"
+      "format": "{size-percentage-bar} {size-used} / {size-total}"
     },
     {
       "type": "command",
-      "key": "{#35}│ {#35}󰸉 Wall  ",
+      "key": "{#35}╰─── {#31}✝ {#36}󰸉 wall  ",
       "text": "cat ~/.cache/noctalia-wall-name.txt 2>/dev/null || echo default"
     },
-    {
-      "type": "custom",
-      "format": "{#35}╰─────────────────────────────────────────────────────╯"
-    },
+    "break",
     {
       "type": "colors",
-      "paddingLeft": 4,
+      "paddingLeft": 2,
       "symbol": "circle"
     }
   ]

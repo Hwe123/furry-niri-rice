@@ -10,6 +10,21 @@ clipboard_keep_from_closed_apps = true
 clipboard_history_max_entries   = 200
 clipboard_auto_paste            = "auto"
 
+# Transparent glass look everywhere
+settings_window_translucent     = true
+
+[shell.panel]
+transparency_mode = "glass"
+
+[notification]
+background_opacity = 0.72
+
+[osd]
+background_opacity = 0.7
+
+[lockscreen]
+blurred_desktop = true
+
 # Automatically generate rich colors from the active wallpaper whenever it changes
 [theme]
 mode              = "dark"
@@ -50,7 +65,7 @@ radius               = 16
 concave_edge_corners = false
 padding              = 10
 widget_spacing       = 6
-background_opacity   = 0.58
+background_opacity   = 0.38
 compositor_blur      = true
 border               = "primary"
 border_width         = 1.0
@@ -59,7 +74,7 @@ shadow               = true
 # Wallpaper-tinted pills on all bar widgets
 capsule              = true
 capsule_fill         = "surface_container_high"
-capsule_opacity      = 0.84
+capsule_opacity      = 0.62
 capsule_border       = "outline_variant"
 capsule_border_width = 1.0
 color                = "on_surface"

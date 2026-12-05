@@ -12,6 +12,22 @@ window-rule {
     }
 }
 
+// Transparency: every window is see-through glass (blur behind), unfocused ones a bit more
+window-rule {
+    opacity 0.9
+}
+
+window-rule {
+    match is-active=false
+    opacity 0.82
+}
+
+// Terminals are already transparent themselves (kitty/alacritty background_opacity)
+window-rule {
+    match app-id=r#"^(kitty|Alacritty|btop-float)$"#
+    opacity 1.0
+}
+
 // Games: no rounded clipping, no blur overhead, no focus ring
 window-rule {
     match app-id=r#"^steam_app_"#
@@ -24,6 +40,15 @@ window-rule {
         xray false
     }
     focus-ring { off; }
+    opacity 1.0
+}
+
+// Video players & picture-in-picture stay solid
+window-rule {
+    match app-id=r#"^(mpv|vlc|io\.github\.celluloid_player\.Celluloid|org\.kde\.haruna)$"#
+    match title="^Picture-in-Picture$"
+    match title=r#"^Картинка в картинке$"#
+    opacity 1.0
 }
 
 // Floating Noctalia settings window
