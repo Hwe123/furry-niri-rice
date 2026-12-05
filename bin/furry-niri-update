@@ -1,26 +1,61 @@
 #!/usr/bin/env bash
 # ✝ Furry Niri Rice — updater
 #   furry-niri-update           download the newest rice from GitHub and apply it
-#   furry-niri-update --check   only check; if there is an update, show a notification
-#                               with an "Обновить" button (run by the systemd timer)
+#   furry-niri-update --auto    silent auto-update when GitHub has new commits (systemd timer)
+#   furry-niri-update --check   check only; show notification with "Обновить" button
 # Your own monitor settings (cfg/display.kdl) and binds (cfg/user.kdl) are kept.
 set -euo pipefail
 
 REPO_URL="https://github.com/Hwe123/furry-niri-rice.git"
 DIR="${XDG_DATA_HOME:-$HOME/.local/share}/furry-niri-rice"
+RT="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+LOCK="$RT/furry-niri-sync.lock"
+
+# Ensure Wayland / Niri / D-Bus env vars are set when launched from a systemd user timer
+export XDG_RUNTIME_DIR="$RT"
+if [[ -z "${DBUS_SESSION_BUS_ADDRESS:-}" && -S "$RT/bus" ]]; then
+  export DBUS_SESSION_BUS_ADDRESS="unix:path=$RT/bus"
+fi
+if [[ -z "${WAYLAND_DISPLAY:-}" ]]; then
+  for w in "$RT"/wayland-[0-9]*; do
+    [[ -S "$w" && "$w" != *.lock ]] && { export WAYLAND_DISPLAY="$(basename "$w")"; break; }
+  done
+fi
+if [[ -z "${NIRI_SOCKET:-}" ]]; then
+  for s in "$RT"/niri.*.sock; do
+    [[ -S "$s" ]] && { export NIRI_SOCKET="$s"; break; }
+  done
+fi
+
+exec 9>"$LOCK"
+if [[ "${1:-}" == "--auto" || "${1:-}" == "--check" ]]; then
+  flock -n 9 || exit 0
+else
+  flock 9
+fi
 
 if [[ ! -d "$DIR/.git" ]]; then
   git clone -q --depth 1 "$REPO_URL" "$DIR"
 fi
 
 behind() {
-  git -C "$DIR" fetch -q origin main
-  [[ "$(git -C "$DIR" rev-parse HEAD)" != "$(git -C "$DIR" rev-parse origin/main)" ]]
+  git -C "$DIR" fetch -q origin main || return 1
+  [[ "$(git -C "$DIR" rev-list --count HEAD..origin/main 2>/dev/null || echo 0)" -gt 0 ]]
 }
 
 changes() {
   git -C "$DIR" log --format='• %s' HEAD..origin/main | head -6
 }
+
+if [[ "${1:-}" == "--auto" ]]; then
+  behind || exit 0
+  LOG="$(changes)"
+  git -C "$DIR" reset -q --hard origin/main
+  "$DIR/install.sh" --update --auto >/dev/null 2>&1 || true
+  notify-send -a "Furry Niri" -i system-software-update \
+    "✝ Автообновление с GitHub" "${LOG:-Изменения применены автоматически}" 2>/dev/null || true
+  exit 0
+fi
 
 if [[ "${1:-}" == "--check" ]]; then
   behind || exit 0

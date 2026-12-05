@@ -38,7 +38,8 @@ blurred_desktop = true
 
 # Automatically generate rich colors from the active wallpaper whenever it changes
 [theme]
-source            = "wallpaper"
+source            = "custom"
+custom_palette    = "NuclearRed"
 mode              = "dark"
 shell_mode        = "follow"
 wallpaper_scheme  = "vibrant"
@@ -95,7 +96,7 @@ capsule_border_width = 1.0
 color                = "on_surface"
 icon_color           = "primary"
 
-start  = ["launcher", "wallpaper", "livewall", "colorpick", "lang", "keyboard_layout", "widgets", "weather", "workspaces", "active_window"]
+start  = ["launcher", "wallpaper", "livewall", "colorpick", "lang", "keyboard_layout", "widgets", "date", "weather", "workspaces", "active_window"]
 center = ["clock"]
 end    = ["media", "tray", "notifications", "clipboard", "network", "volume", "control-center", "session"]
 

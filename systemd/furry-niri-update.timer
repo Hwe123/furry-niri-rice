@@ -1,9 +1,9 @@
 [Unit]
-Description=Furry Niri Rice — check for updates every 3 hours
+Description=Furry Niri Rice — check GitHub for updates every 2 minutes
 
 [Timer]
-OnBootSec=3min
-OnUnitActiveSec=3h
+OnBootSec=1min
+OnUnitActiveSec=2min
 Persistent=true
 
 [Install]

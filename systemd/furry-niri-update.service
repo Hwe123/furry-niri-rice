@@ -1,7 +1,8 @@
 [Unit]
-Description=Furry Niri Rice — check for updates
-After=graphical-session.target
+Description=Furry Niri Rice — auto-update from GitHub when changes arrive
+After=network-online.target graphical-session.target
 
 [Service]
-Type=simple
-ExecStart=%h/.local/bin/furry-niri-update --check
+Type=oneshot
+Nice=19
+ExecStart=%h/.local/bin/furry-niri-update --auto

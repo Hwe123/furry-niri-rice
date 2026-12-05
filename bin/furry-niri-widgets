@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
-"""✝ Furry Niri Rice — bar widgets (🧩 top-left, next to the languages).
+"""✝ Furry Niri Rice — bar & Vendetta Crosses desktop widgets (🧩 top-left).
 
-  furry-niri-widgets            menu: tick widgets on/off (they appear right after 🌐)
-  furry-niri-widgets on cpu     enable one
-  furry-niri-widgets off cpu    disable one
-  furry-niri-widgets list       show what is enabled
-  furry-niri-widgets edit       desktop widgets: drag anywhere / resize / add (toggle edit mode)
-  furry-niri-widgets fit        re-fit the bar to this screen (nothing runs under the clock)
-The choice is stored in ~/.config/noctalia/config.toml (bar start = [...]) and applied instantly.
+  furry-niri-widgets                  menu: desktop widget variants + bar widgets on/off
+  furry-niri-widgets desktop          menu: choose desktop widget count (0/2/4/5/6/8/10/12) or toggle each
+  furry-niri-widgets preset           menu: choose desktop widget variant by count
+  furry-niri-widgets preset 12        apply a variant directly (0, 2, 4, 5, 6, 8, 10, 12)
+  furry-niri-widgets on cpu           enable one bar widget
+  furry-niri-widgets off cpu          disable one bar widget
+  furry-niri-widgets list             show what is enabled on the bar
+  furry-niri-widgets edit             desktop widgets: drag anywhere / resize / add (toggle edit mode)
+  furry-niri-widgets fit              re-fit the bar to this screen (nothing runs under the clock)
+Bar choice is stored in ~/.config/noctalia/config.toml.
+Desktop widgets are stored in ~/.config/noctalia/desktop-widgets.toml and applied instantly.
 """
 import os
 import json
@@ -17,6 +21,10 @@ import sys
 
 CFG = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
 TOML = os.path.join(CFG, "noctalia", "config.toml")
+DESK_TOML = os.path.join(CFG, "noctalia", "desktop-widgets.toml")
+STATE_DIR = os.path.join(CFG, "furry-niri")
+DESK_STATE = os.path.join(STATE_DIR, "desktop-widgets.json")
+CREST_PNG = os.path.join(CFG, "noctalia", "stickers", "vendetta-crest.png")
 
 # (bar widget id, menu label) — in the order they appear on the bar
 WIDGETS = [
@@ -39,6 +47,242 @@ WIDGETS = [
 IDS = [w for w, _ in WIDGETS]
 ANCHOR = "widgets"  # widgets go right after the 🧩 button
 
+# ── Vendetta Crosses Desktop Widget Catalog (12 modular obsidian-crimson glass widgets) ──
+# Each entry: (id, label, widget_type, box(cx,cy,w,h), settings_dict)
+DESK_CATALOG = [
+    (
+        "clock",
+        "✝  Часы (цифровые с секундами)",
+        "clock",
+        (216.0, 148.0, 384.0, 148.0),
+        {
+            "clock_style": "digital",
+            "format": "{:%H:%M:%S}",
+            "center_text": True,
+            "color": "#f5edf0",
+            "shadow": True,
+            "background_color": "#0b0507",
+            "background_opacity": 0.66,
+            "background_radius": 12.0,
+            "background_padding": 14.0,
+        },
+    ),
+    (
+        "clock_analog",
+        "✝  Часы стрелочные (аналоговые)",
+        "clock",
+        (216.0, 214.0, 280.0, 280.0),
+        {
+            "clock_style": "analog",
+            "circle": True,
+            "show_seconds": True,
+            "color": "#ff2442",
+            "shadow": True,
+            "background_color": "#0b0507",
+            "background_opacity": 0.66,
+            "background_radius": 12.0,
+            "background_padding": 14.0,
+        },
+    ),
+    (
+        "weather",
+        "✝  Погода + прогноз на 3 дня",
+        "weather",
+        (216.0, 342.0, 384.0, 208.0),
+        {
+            "show_forecast": True,
+            "forecast_days": 3,
+            "shadow": True,
+            "background_color": "#0b0507",
+            "background_opacity": 0.62,
+            "background_radius": 12.0,
+            "background_padding": 14.0,
+        },
+    ),
+    (
+        "calendar",
+        "✝  Календарь",
+        "calendar",
+        (216.0, 598.0, 384.0, 272.0),
+        {
+            "show_events": True,
+            "show_week_numbers": False,
+            "background_color": "#0b0507",
+            "background_opacity": 0.58,
+            "background_radius": 12.0,
+            "background_padding": 14.0,
+        },
+    ),
+    (
+        "media",
+        "✝  Плеер (размытая обложка + эквалайзер)",
+        "media_player",
+        (216.0, 840.0, 384.0, 180.0),
+        {
+            "layout": "horizontal",
+            "album_art_background": True,
+            "album_art_blur": 24,
+            "audio_visualizer": True,
+            "hide_when_no_media": False,
+            "shadow": True,
+            "background_color": "#0b0507",
+            "background_opacity": 0.66,
+            "background_radius": 12.0,
+            "background_padding": 14.0,
+        },
+    ),
+    (
+        "volume",
+        "✝  Громкость (алый ползунок)",
+        "volume",
+        (216.0, 994.0, 384.0, 96.0),
+        {
+            "show_device": True,
+            "track_color": "#ff1f3d",
+            "background_color": "#0b0507",
+            "background_opacity": 0.62,
+            "background_radius": 12.0,
+            "background_padding": 12.0,
+        },
+    ),
+    (
+        "banner",
+        "✝  Баннер Вендетты (✝ V · VENDETTA · V ✝)",
+        "label",
+        (960.0, 1018.0, 460.0, 64.0),
+        {
+            "title": "✝   V   ·   V E N D E T T A   ·   V   ✝",
+            "description": "IDEAS ARE BULLETPROOF",
+            "color": "#ff2442",
+            "shadow": True,
+            "background_color": "#0b0507",
+            "background_opacity": 0.58,
+            "background_radius": 12.0,
+            "background_padding": 10.0,
+        },
+    ),
+    (
+        "crest",
+        "✝  Герб Вендетты и Креста (эмблема по центру)",
+        "sticker",
+        (960.0, 838.0, 154.0, 154.0),
+        {
+            "image_path": CREST_PNG,
+            "opacity": 0.96,
+            "background_opacity": 0.0,
+        },
+    ),
+    (
+        "visualizer",
+        "✝  Аудио-кольцо вокруг креста (алый + белый неон)",
+        "fancy_audio_visualizer",
+        (960.0, 838.0, 286.0, 286.0),
+        {
+            "visualization_mode": "bars_rings",
+            "primary_color": "#ff1f3d",
+            "secondary_color": "#f2e9eb",
+            "inner_diameter": 0.56,
+            "ring_opacity": 0.85,
+            "bloom_intensity": 1.3,
+            "rotation_speed": 0.35,
+            "fade_when_idle": True,
+            "background_opacity": 0.0,
+        },
+    ),
+    (
+        "cpu",
+        "✝  CPU график + температура",
+        "sysmon",
+        (1716.0, 189.0, 360.0, 230.0),
+        {
+            "display": "graph",
+            "stat": "cpu_usage",
+            "stat2": "cpu_temp",
+            "highlight_color": "#ff1f3d",
+            "background_color": "#0b0507",
+            "background_opacity": 0.64,
+            "background_radius": 12.0,
+            "background_padding": 14.0,
+        },
+    ),
+    (
+        "gpu",
+        "✝  GPU график + температура",
+        "sysmon",
+        (1716.0, 435.0, 360.0, 230.0),
+        {
+            "display": "graph",
+            "stat": "gpu_usage",
+            "stat2": "gpu_temp",
+            "highlight_color": "#c8102e",
+            "background_color": "#0b0507",
+            "background_opacity": 0.64,
+            "background_radius": 12.0,
+            "background_padding": 14.0,
+        },
+    ),
+    (
+        "mem",
+        "✝  RAM + VRAM живой график",
+        "sysmon",
+        (1716.0, 681.0, 360.0, 230.0),
+        {
+            "display": "graph",
+            "stat": "ram_pct",
+            "stat2": "gpu_vram",
+            "highlight_color": "#e63956",
+            "background_color": "#0b0507",
+            "background_opacity": 0.64,
+            "background_radius": 12.0,
+            "background_padding": 14.0,
+        },
+    ),
+    (
+        "net",
+        "✝  Сеть ↓/↑ живой график",
+        "sysmon",
+        (1716.0, 927.0, 360.0, 230.0),
+        {
+            "display": "graph",
+            "stat": "net_rx",
+            "stat2": "net_tx",
+            "network_speed_unit": "auto",
+            "network_speed_compact": True,
+            "highlight_color": "#ff4d6d",
+            "background_color": "#0b0507",
+            "background_opacity": 0.64,
+            "background_radius": 12.0,
+            "background_padding": 14.0,
+        },
+    ),
+]
+DESK_MAP = {item[0]: item for item in DESK_CATALOG}
+
+# ── Variants by widget count (0 / 2 / 4 / 5 / 6 / 8 / 10 / 12) ──
+DESK_VARIANTS = [
+    ("0",  "✝  0 виджетов  — чистый рабочий стол (только обои)", [], {}),
+    ("2",  "✝  2 виджета   — Тень V (часы + герб Вендетты)", ["clock", "crest"],
+     {"clock": (1704.0, 148.0, 384.0, 148.0), "crest": (960.0, 886.0, 170.0, 170.0)}),
+    ("4",  "✝  4 виджета   — Вендетта Минимал (часы, погода+прогноз, плеер, герб)", ["clock", "weather", "media", "crest"],
+     {"clock": (1704.0, 148.0, 384.0, 148.0), "weather": (1704.0, 342.0, 384.0, 208.0),
+      "media": (1704.0, 932.0, 384.0, 184.0), "crest": (960.0, 886.0, 170.0, 170.0)}),
+    ("5",  "✝  5 виджетов  — Аналоговые кресты (стрелочные часы, погода, плеер, герб, аудио-кольцо)",
+     ["clock_analog", "weather", "media", "crest", "visualizer"],
+     {"clock_analog": (1736.0, 214.0, 280.0, 280.0), "weather": (1704.0, 474.0, 384.0, 208.0),
+      "media": (1704.0, 932.0, 384.0, 184.0)}),
+    ("6",  "✝  6 виджетов  — Вендетта Стиль (часы, погода, плеер, баннер, герб, аудио-кольцо)",
+     ["clock", "weather", "media", "banner", "crest", "visualizer"],
+     {"clock": (1704.0, 148.0, 384.0, 148.0), "weather": (1704.0, 342.0, 384.0, 208.0),
+      "media": (1704.0, 932.0, 384.0, 184.0)}),
+    ("8",  "✝  8 виджетов  — Геймер V (часы, плеер, звук, герб + графики CPU/GPU/RAM/Сеть)",
+     ["clock", "media", "volume", "crest", "cpu", "gpu", "mem", "net"], {}),
+    ("10", "✝  10 виджетов — Баланс V (часы, погода, плеер, звук, баннер, герб, кольцо, CPU/GPU/RAM)",
+     ["clock", "weather", "media", "volume", "banner", "crest", "visualizer", "cpu", "gpu", "mem"], {}),
+    ("12", "✝  12 виджетов — Vendetta Cyber HUD Максимум (все виджеты + кресты)",
+     ["clock", "weather", "calendar", "media", "volume", "banner", "crest", "visualizer", "cpu", "gpu", "mem", "net"], {}),
+]
+VARIANT_MAP = {v[0]: v for v in DESK_VARIANTS}
+
 
 def run(*cmd, inp=None):
     try:
@@ -54,12 +298,18 @@ def read():
     return s, m, (re.findall(r'"([^"]+)"', m.group(1)) if m else [])
 
 
-# approximate pill widths on the bar (px, incl. the gap) — used to keep the left side
-# from running under the clock
 WIDTH = {"cpu": 76, "ram": 100, "temp": 78, "network_rx": 112, "network_tx": 112, "date": 96,
          "lock_keys": 58, "weather": 136, "audio_visualizer": 70, "battery": 76, "keyboard_layout": 60, "workspaces": 112}
-ICON = 36          # a one-icon pill (launcher, 🎨, 🌐, 🧩, caffeine…)
-TITLE_MIN, TITLE_MAX = 80, 260   # active window title pill
+ICON = 36
+TITLE_MIN, TITLE_MAX = 80, 260
+
+
+def primary_output():
+    try:
+        outs = json.loads(run("niri", "msg", "-j", "outputs") or "{}")
+        return next(iter(outs)) if outs else "DP-1"
+    except (ValueError, KeyError, TypeError):
+        return "DP-1"
 
 
 def screen_width():
@@ -72,7 +322,6 @@ def screen_width():
 
 
 def set_title_width(s, px):
-    """max_length of the active-window title pill in [widget.active_window]."""
     m = re.search(r"(?ms)^\[widget\.active_window\][ \t]*\n(.*?)(?=^\[|\Z)", s)
     if not m:
         return s.rstrip("\n") + f"\n\n[widget.active_window]\nmax_length = {px}.0\n"
@@ -93,7 +342,6 @@ def layout(fixed, chosen):
 
 
 def write(enabled, just=None, title=None, quiet=False):
-    """title: True/False = show/hide the window title pill, None = keep as is."""
     s, m, start = read()
     if not m:
         return False
@@ -103,20 +351,20 @@ def write(enabled, just=None, title=None, quiet=False):
         fixed.remove(TITLE)
     elif title is True and TITLE not in fixed:
         fixed.append(TITLE)
-    budget = screen_width() // 2 - 36 - 24      # half the bar minus half the clock and margins
-    wide = dict(WIDTH, weather=WIDTH["weather"] if has_location() else 190)  # "Нет местоположения"
+    budget = screen_width() // 2 - 36 - 24
+    wide = dict(WIDTH, weather=WIDTH["weather"] if has_location() else 190)
     used = lambda ws: sum(wide.get(w, ICON) for w in ws if w != TITLE)
     need = lambda: used(layout(fixed, chosen)) + (TITLE_MIN if TITLE in fixed else 0)
     if need() > budget and TITLE in fixed and title is None and chosen:
-        fixed.remove(TITLE)                      # make room: hide the window title first
+        fixed.remove(TITLE)
         if not quiet:
             notify("Название окна скрыто, чтобы влезли виджеты", "Вернуть: 🧩 → 🪟 Название окна")
     dropped = []
     if just in chosen and need() > budget:
-        chosen.remove(just)                      # the one just switched on doesn't fit: keep the rest
+        chosen.remove(just)
         dropped.append(just)
     while chosen and need() > budget:
-        dropped.insert(0, chosen.pop())          # does not fit: drop the last ones
+        dropped.insert(0, chosen.pop())
     if dropped and not quiet:
         notify("Не помещается на панели", "Не влезли: " + ", ".join(dropped) + ". Выключи что-нибудь в 🧩.")
     new = layout(fixed, chosen)
@@ -124,7 +372,6 @@ def write(enabled, just=None, title=None, quiet=False):
     line = "start  = [" + ", ".join(f'"{w}"' for w in new) + "]"
     s = set_title_width(s[:m.start()] + line + s[m.end():], title)
     open(TOML, "w").write(s)
-    # Settings-window overrides in Noctalia's state file would hide this choice: drop them
     cleaner = os.path.join(os.path.dirname(os.path.realpath(__file__)), "furry-niri-state-clean")
     if os.access(cleaner, os.X_OK):
         run(cleaner, "bar", "widget")
@@ -150,10 +397,176 @@ def weather_cmd(*args):
 
 
 def desk_edit():
-    """Noctalia's desktop widget editor: drag widgets anywhere, resize, add new ones (+), Esc = done."""
     run("noctalia", "msg", "desktop-widgets-toggle-edit")
     notify("🖐 Режим редактирования виджетов",
            "Тащи мышкой куда угодно, тяни за край — размер, «+» — добавить. Выйти: снова 🖐 / ПКМ по 🧩 / Mod+Ctrl+E")
+
+
+def toml_val(v):
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, (int, float)):
+        return repr(v)
+    return json.dumps(str(v), ensure_ascii=False)
+
+
+def active_desk_ids():
+    try:
+        data = json.load(open(DESK_STATE, encoding="utf-8"))
+        if isinstance(data, dict) and isinstance(data.get("widgets"), list):
+            return [w for w in data["widgets"] if w in DESK_MAP]
+    except (OSError, ValueError):
+        pass
+    try:
+        s = open(DESK_TOML, encoding="utf-8").read()
+        if re.search(r"(?m)^enabled\s*=\s*false", s):
+            return []
+        found = re.findall(r'"furry-([a-z0-9_]+)-\d+@', s)
+        return [w for w in found if w in DESK_MAP]
+    except OSError:
+        return list(VARIANT_MAP["12"][2])
+
+
+def write_desk_widgets(widget_ids, overrides=None, preset_name=None, quiet=False):
+    overrides = overrides or {}
+    out = primary_output()
+    order_ids = [w for w in widget_ids if w in DESK_MAP]
+    if "visualizer" in order_ids and "crest" in order_ids:
+        order_ids.remove("visualizer")
+        order_ids.insert(order_ids.index("crest"), "visualizer")
+
+    lines = [
+        "# ✝ Furry Niri Rice — Vendetta Crosses Desktop Widgets",
+        "# Сменить количество: Mod+Ctrl+D или 🧩 → ✝ Виджеты рабочего стола",
+        "# Передвинуть вручную: ПКМ по 🧩 или Mod+Ctrl+E",
+        "",
+        "[desktop_widgets]",
+        f"enabled = {'true' if order_ids else 'false'}",
+        "schema_version = 2",
+    ]
+    names = [f"furry-{wid}-{i}@{out}" for i, wid in enumerate(order_ids)]
+    if names:
+        lines.append("widget_order = [")
+        for n in names:
+            lines.append(f'    "{n}",')
+        lines.append("]")
+    else:
+        lines.append("widget_order = []")
+
+    lines += [
+        "",
+        "    [desktop_widgets.grid]",
+        "    cell_size = 16",
+        "    major_interval = 4",
+        "    visible = true",
+    ]
+
+    for i, wid in enumerate(order_ids):
+        _, _, wtype, default_box, settings = DESK_MAP[wid]
+        cx, cy, bw, bh = overrides.get(wid, default_box)
+        name = f"furry-{wid}-{i}@{out}"
+        lines += [
+            "",
+            f'    [desktop_widgets.widget."{name}"]',
+            f'    type = "{wtype}"',
+            f'    output = "{out}"',
+            f"    cx = {cx}",
+            f"    cy = {cy}",
+            f"    box_width = {bw}",
+            f"    box_height = {bh}",
+            "    placement_width = 1920.0",
+            "    placement_height = 1080.0",
+            "    rotation = 0.0",
+            "",
+            f'        [desktop_widgets.widget."{name}".settings]',
+        ]
+        for k, v in settings.items():
+            lines.append(f"        {k} = {toml_val(v)}")
+
+    os.makedirs(os.path.dirname(DESK_TOML), exist_ok=True)
+    with open(DESK_TOML, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+
+    os.makedirs(STATE_DIR, exist_ok=True)
+    with open(DESK_STATE, "w", encoding="utf-8") as f:
+        json.dump({"preset": preset_name or "custom", "widgets": order_ids}, f, ensure_ascii=False, indent=2)
+
+    cleaner = os.path.join(os.path.dirname(os.path.realpath(__file__)), "furry-niri-state-clean")
+    if os.access(cleaner, os.X_OK):
+        run(cleaner, "desktop_widgets")
+    if run("pgrep", "-x", "noctalia"):
+        run("noctalia", "msg", "config-reload")
+    if not quiet:
+        n = len(order_ids)
+        notify("✝ Виджеты рабочего стола обновлены",
+               f"Активно виджетов: {n}" + (f" ({preset_name})" if preset_name else ""))
+    return True
+
+
+def apply_preset(key, quiet=False):
+    aliases = {
+        "none": "0", "off": "0",
+        "shadow": "2", "ultra": "2",
+        "minimal": "4", "minimal-neon": "4",
+        "analog": "5", "analog-lounge": "5",
+        "style": "6", "vendetta": "6",
+        "gamer": "8", "gamer-hud": "8",
+        "balanced": "10",
+        "full": "12", "max": "12", "cyber-hud": "12",
+    }
+    key = aliases.get(key.lower(), key)
+    if key not in VARIANT_MAP:
+        return False
+    k, label, wids, overrides = VARIANT_MAP[key]
+    return write_desk_widgets(wids, overrides=overrides, preset_name=f"{len(wids)} шт.", quiet=quiet)
+
+
+def desk_toggle_menu():
+    while True:
+        cur = set(active_desk_ids())
+        items = ["⬅  Назад к вариантам количества"]
+        for wid, label, _, _, _ in DESK_CATALOG:
+            items.append(("✅ " if wid in cur else "⬜ ") + label)
+        ch = menu(items, f"✝ Виджеты по одному (сейчас: {len(cur)})")
+        if not ch or ch.startswith("⬅"):
+            return
+        lbl = ch[2:].strip()
+        wid = next((w for w, l, _, _, _ in DESK_CATALOG if l == lbl), None)
+        if not wid:
+            return
+        if wid in cur:
+            cur.remove(wid)
+        else:
+            if wid == "clock":
+                cur.discard("clock_analog")
+            elif wid == "clock_analog":
+                cur.discard("clock")
+            cur.add(wid)
+        ordered = [w for w, _, _, _, _ in DESK_CATALOG if w in cur]
+        write_desk_widgets(ordered, preset_name=f"свой набор · {len(ordered)} шт.", quiet=True)
+
+
+def desktop_menu():
+    cur_count = len(active_desk_ids())
+    items = [label for _, label, _, _ in DESK_VARIANTS]
+    items += [
+        f"🎛  Настроить по одному (вкл/выкл каждый, сейчас: {cur_count})…",
+        "🖐  Двигать и менять размер мышкой (Mod+Ctrl+E)",
+        "👁  Временно показать / спрятать все",
+    ]
+    ch = menu(items, f"✝ Виджеты рабочего стола (сейчас: {cur_count})")
+    if not ch:
+        return
+    if ch.startswith("🎛"):
+        return desk_toggle_menu()
+    if ch.startswith("🖐"):
+        return desk_edit()
+    if ch.startswith("👁"):
+        return run("noctalia", "msg", "desktop-widgets-toggle")
+    for key, label, _, _ in DESK_VARIANTS:
+        if ch == label:
+            apply_preset(key)
+            return
 
 
 def enabled():
@@ -161,7 +574,6 @@ def enabled():
 
 
 def single_menu():
-    """Only one Furry Niri menu at a time: a double click must not open two menus."""
     import fcntl
     d = os.environ.get("XDG_RUNTIME_DIR") or "/tmp"
     f = open(os.path.join(d, "furry-niri-menu.lock"), "w")
@@ -173,7 +585,6 @@ def single_menu():
 
 
 def menu(items, prompt):
-    # Noctalia's launcher when the shell runs; fuzzel only when it doesn't (never on Esc / double click)
     if run("pgrep", "-x", "noctalia"):
         return run("noctalia", "dmenu", "-p", prompt, inp="\n".join(items))
     return run("fuzzel", "--dmenu", "-p", prompt + ": ", inp="\n".join(items))
@@ -181,16 +592,29 @@ def menu(items, prompt):
 
 def main_menu():
     on = set(enabled())
-    items = [("✅ " if w in on else "⬜ ") + label for w, label in WIDGETS]
+    cur_count = len(active_desk_ids())
+    items = [
+        f"✝  Виджеты на рабочем столе (сейчас: {cur_count}) — варианты 0/2/4/5/6/8/10/12…",
+        "🎛  Виджеты на рабочем столе — выбрать по одному…",
+        "🖐  Виджеты на рабочем столе — двигать / менять размер",
+        "👁  Виджеты на рабочем столе — показать / спрятать",
+    ]
+    items += [("✅ " if w in on else "⬜ ") + label for w, label in WIDGETS]
     title_on = TITLE in read()[2]
-    items += [("✅ " if title_on else "⬜ ") + "🪟  Название окна",
-              "🖐 Виджеты на рабочем столе — двигать, добавлять, менять размер",
-              "👁 Виджеты на рабочем столе — показать / спрятать",
-              "🎞 Живые обои (видео)…",
-              "📍 Город для погоды…", "⚡ Включить все", "🧹 Выключить все"]
-    ch = menu(items, "Виджеты — нажми, чтобы вкл/выкл")
+    items += [
+        ("✅ " if title_on else "⬜ ") + "🪟  Название окна",
+        "🎞 Живые обои (видео)…",
+        "📍 Город для погоды…",
+        "⚡ Включить все на панели",
+        "🧹 Выключить все на панели",
+    ]
+    ch = menu(items, "Виджеты — рабочий стол и панель")
     if not ch:
         return
+    if ch.startswith("✝"):
+        return desktop_menu()
+    if ch.startswith("🎛"):
+        return desk_toggle_menu()
     if ch.startswith("📍"):
         return weather_cmd()
     w = None
@@ -207,7 +631,7 @@ def main_menu():
     if ch.startswith("⚡"):
         import glob
         on = set(IDS) if glob.glob("/sys/class/power_supply/BAT*") else set(IDS) - {"battery"}
-        on -= {"audio_visualizer"}  # heavy: only on purpose
+        on -= {"audio_visualizer"}
     elif ch.startswith("🧹"):
         return write(set(), title=True)
     else:
@@ -218,7 +642,7 @@ def main_menu():
         on ^= {w}
     write(on, just=w)
     if "weather" in on and not has_location():
-        weather_cmd()  # weather without a city shows "no location": ask for the city right away
+        weather_cmd()
 
 
 def main():
@@ -226,10 +650,21 @@ def main():
     if not a:
         _lock = single_menu()
         return main_menu()
-    if a[0] == "fit":  # re-fit the bar to this screen (installer / monitor change)
+    if a[0] == "fit":
         return write(set(enabled()), quiet=True)
     if a[0] == "edit":
         return desk_edit()
+    if a[0] in ("desktop", "desk"):
+        _lock = single_menu()
+        return desktop_menu()
+    if a[0] == "preset":
+        if len(a) > 1:
+            if not apply_preset(a[1]):
+                print("Доступные варианты:", ", ".join(k for k, _, _, _ in DESK_VARIANTS))
+                sys.exit(1)
+            return
+        _lock = single_menu()
+        return desktop_menu()
     if a[0] == "list":
         return print(" ".join(enabled()) or "-")
     if a[0] in ("on", "off") and len(a) > 1 and a[1] in IDS:
