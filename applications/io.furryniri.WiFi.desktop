@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Wi-Fi (Vendetta)
+Comment=Выбор и подключение к Wi-Fi сетям в стиле обоев
+Exec=@HOME@/.local/bin/furry-niri-wifi
+Icon=network-wireless
+Terminal=false
+Type=Application
+Categories=Settings;Network;
+Keywords=wifi;network;internet;сеть;интернет;вайфай;

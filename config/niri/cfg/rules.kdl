@@ -170,6 +170,13 @@ window-rule {
     opacity 0.97
 }
 
+// 📶 Wi-Fi Manager (top bar network icon, ✝ Hub → 📶 Wi-Fi, Mod+Alt+I)
+window-rule {
+    match app-id=r#"^io\.furryniri\.WiFi$"#
+    open-floating true
+    opacity 0.94
+}
+
 // Desktop widget layout picker (▦ on the bar, right click)
 window-rule {
     match app-id=r#"^io\.furryniri\.Widgets$"#

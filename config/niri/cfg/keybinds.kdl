@@ -40,6 +40,7 @@ binds {
     Mod+Ctrl+A                          repeat=false hotkey-overlay-title="✨ Студия обоев и эффектов" { spawn-sh "~/.local/bin/furry-niri-wallfx"; }
     Mod+Ctrl+M                          repeat=false hotkey-overlay-title="🎙 Голосовой ввод: начать / закончить запись" { spawn-sh "~/.local/bin/furry-niri-voice"; }
     Mod+Ctrl+O                          repeat=false hotkey-overlay-title="☁ Погода: свой город, °C/°F" { spawn-sh "~/.local/bin/furry-niri-weather"; }
+    Mod+Alt+I                           repeat=false hotkey-overlay-title="📶 Wi-Fi: выбор и подключение сети" { spawn-sh "~/.local/bin/furry-niri-wifi"; }
     Mod+Alt+T                           repeat=false hotkey-overlay-title="Светлая / тёмная тема" { spawn-sh "noctalia msg theme-mode-toggle"; }
 
     // ─── Alt+Tab Window Switcher ───

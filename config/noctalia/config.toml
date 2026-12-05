@@ -97,7 +97,7 @@ icon_color           = "primary"
 
 start  = ["launcher", "hub", "keyboard_layout", "date", "weather", "workspaces", "active_window"]
 center = ["clock"]
-end    = ["media", "tray", "notifications", "clipboard", "network", "volume", "control-center", "session"]
+end    = ["media", "tray", "notifications", "clipboard", "volume", "control-center", "session"]
 
 [widget.launcher]
 capsule_fill       = "primary"
