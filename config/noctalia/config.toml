@@ -16,6 +16,17 @@ settings_window_translucent     = true
 [shell.panel]
 transparency_mode = "glass"
 
+# Alt+Tab: big carousel, icons tinted with wallpaper colors, last used window first
+[shell.window_switcher]
+style                  = "carousel"
+mru                    = true
+colorize_icons         = true
+show_app_icon          = true
+show_caption           = true
+show_count             = true
+show_all_outputs       = true
+current_workspace_only = false
+
 [notification]
 background_opacity = 0.72
 
@@ -48,6 +59,10 @@ builtin_ids = [
     "btop",
     "cava",
 ]
+
+[theme.templates.user.niri_switcher_glow]
+input_path  = "$XDG_CONFIG_HOME/noctalia/templates/niri-switcher-glow.kdl"
+output_path = "$XDG_CONFIG_HOME/niri/cfg/switcher-glow.kdl"
 
 [theme.templates.user.fastfetch_card]
 input_path  = "$XDG_CONFIG_HOME/noctalia/templates/fastfetch-meta.env"

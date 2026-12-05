@@ -12,6 +12,10 @@ binds {
     Mod+B                               repeat=false hotkey-overlay-title="Браузер (Firefox)" { spawn "firefox"; }
     Mod+E                               repeat=false hotkey-overlay-title="Файлы (Dolphin)" { spawn "dolphin"; }
 
+    Mod+D                               repeat=false hotkey-overlay-title="Загрузчик видео (FFmpeg/yt-dlp)" { spawn-sh "~/.local/bin/ffmpeg-downloader"; }
+    Mod+Shift+T                         repeat=false hotkey-overlay-title="Терминал с fastfetch" { spawn "kitty" "fish" "-C" "fastfetch"; }
+    Mod+Shift+V                         repeat=false hotkey-overlay-title="Скопировать последний скриншот картинкой" { spawn-sh "~/.local/bin/copy-image"; }
+
     // ─── Noctalia Panels & Session (AngelOS binds) ───
     Mod+Space                           repeat=false allow-inhibiting=false hotkey-overlay-title="Запуск программ (Noctalia)" { spawn-sh "noctalia msg panel-toggle launcher"; }
     Mod+S                               repeat=false allow-inhibiting=false hotkey-overlay-title="Центр управления (Noctalia)" { spawn-sh "noctalia msg panel-toggle control-center"; }

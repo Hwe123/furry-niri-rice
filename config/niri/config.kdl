@@ -10,6 +10,7 @@ include "./cfg/display.kdl"
 include "./cfg/layout.kdl"
 include "./cfg/rules.kdl"
 include "./cfg/misc.kdl"
+include optional=true "./cfg/switcher-glow.kdl"
 include optional=true "./cfg/user.kdl"
 
 include "noctalia.kdl"
