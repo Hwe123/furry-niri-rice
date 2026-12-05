@@ -7,9 +7,8 @@
   furry-niri-wallfx live <image> [fx] [cam] [light] [flt] [tint]
                                                              render & play an animated live wallpaper with any effects
 
-Pick any wallpaper (from ~/Pictures/Wallpapers/Furry or any image on your computer), preview color filters,
-mix particle overlays (rain, snow, sparks, matrix, glitch, petals, stars…), camera motion, lighting and tint,
-and apply as a still or seamless live wallpaper in one click.
+80+ effects in one studio: 40 animated/shader live effects, 30 color & art filters with instant preview,
+9 camera motions, 8 lighting animations, 14 tint colors, and 12 one-click presets.
 """
 import colorsys
 import os
@@ -38,84 +37,176 @@ ASSETS = next(
 )
 IMAGE_EXT = (".png", ".jpg", ".jpeg", ".webp", ".bmp")
 
-FX_LIST = [
-    ("rain", "🌧  Дождь"),
-    ("snow", "❄  Снег"),
-    ("sparks", "✨  Искры"),
-    ("fireflies", "🪲  Светлячки"),
-    ("code", "💻  Матрица / Код"),
-    ("glitch", "⚡  Глитч"),
-    ("petals", "🌸  Лепестки"),
-    ("fireworks", "🎆  Салют"),
-    ("ash", "🌋  Пепел"),
-    ("bokeh", "🫧  Боке"),
-    ("scan", "📡  Сканер"),
-    ("stars", "⭐  Звёзды"),
-    ("none", "🚫  Без частиц"),
+# ── 40 Animated / Shader Live Effects ──
+# Each spec: (id, label, overlay_assets_tuple, post_vf_for_bg_or_out, extra_mode)
+# extra_mode can be: None, "edges", "bloom", "mirror", "fast2x"
+FX_SPECS = [
+    ("rain",         "🌧  Дождь",                   ("rain",),                  "", None),
+    ("storm",        "⛈  Ливень / Гроза",          ("rain", "rain"),           "eq=brightness='0.14*gt(sin(2*PI*n/240*5+0.4)*sin(2*PI*n/240*17),0.86)':eval=frame", None),
+    ("neon_rain",    "🌆  Кибер-дождь + Боке",      ("rain", "bokeh"),          "", None),
+    ("blood_rain",   "🩸  Кровавый дождь + Глитч",  ("rain", "glitch"),         "", None),
+    ("snow",         "❄  Снег",                    ("snow",),                  "", None),
+    ("blizzard",     "🌨  Метель (быстрый снег)",   ("snow",),                  "", "fast2x"),
+    ("frost_stars",  "🧊  Морозное сияние",         ("snow", "stars"),          "", None),
+    ("winter_bokeh", "⛄  Зимние огни",             ("snow", "bokeh"),          "", None),
+    ("sparks",       "✨  Искры",                   ("sparks",),                "", None),
+    ("inferno",      "🔥  Инферно (искры + пепел)", ("sparks", "ash"),          "eq=saturation=1.18:contrast=1.08", None),
+    ("embers_glow",  "☄  Тлеющие угли + Боке",     ("sparks", "bokeh"),        "", None),
+    ("fireflies",    "🪲  Светлячки",               ("fireflies",),             "", None),
+    ("enchanted",    "🧚  Магический лес",          ("fireflies", "stars"),     "", None),
+    ("code",         "💻  Матрица / Код",           ("code",),                  "", None),
+    ("cyber_hack",   "☠  Кибер-взлом",             ("code", "glitch"),         "", None),
+    ("radar_code",   "🛸  Хакер-сканер",            ("code", "scan"),           "", None),
+    ("matrix_rain",  "🟩  Цифровой дождь",          ("code", "rain"),           "", None),
+    ("glitch",       "⚡  Глитч",                   ("glitch",),                "", None),
+    ("rgb_glitch",   "📺  RGB-глитч",               ("glitch",),                "rgbashift=rh=6:bh=-6:rv=-2:bv=2", None),
+    ("speed_glitch", "💨  Гипер-глитч 2×",          ("glitch",),                "rgbashift=rh=8:bh=-8", "fast2x"),
+    ("vhs",          "📼  VHS-кассета 1989",        (),                         "rgbashift=rh=5:bh=-5,noise=alls=14:allf=t+u,drawgrid=w=0:h=4:t=1:c=black@0.22,vignette=PI/4", None),
+    ("crt",          "🖥  CRT-монитор",             (),                         "drawgrid=w=0:h=3:t=1:c=black@0.32,rgbashift=rh=2:bh=-2,vignette=PI/3.5", None),
+    ("hologram",     "🔷  Голограмма",              ("scan",),                  "drawgrid=w=0:h=4:t=1:c=cyan@0.18,rgbashift=rh=4:bh=-4", None),
+    ("petals",       "🌸  Лепестки сакуры",         ("petals",),                "", None),
+    ("sakura_dream", "💮  Сакура + Боке",           ("petals", "bokeh"),        "", None),
+    ("sakura_wind",  "🍃  Вихрь лепестков",         ("petals", "fireflies"),    "", "fast2x"),
+    ("fireworks",    "🎆  Салют",                   ("fireworks",),             "", None),
+    ("festival",     "🎇  Ночной фестиваль",        ("fireworks", "sparks"),    "", None),
+    ("ash",          "🌋  Пепел",                   ("ash",),                   "", None),
+    ("fallout",      "☢  Радиоактивный пепел",     ("ash",),                   "noise=alls=10:allf=t,vignette=PI/4", None),
+    ("bokeh",        "🫧  Боке / Огни",             ("bokeh",),                 "", None),
+    ("dream_glow",   "☁  Сонный Bloom-ореол",      ("bokeh",),                 "", "bloom"),
+    ("scan",         "📡  Лазерный сканер",         ("scan",),                  "", None),
+    ("stars",        "⭐  Звёздное небо",           ("stars",),                 "", None),
+    ("galaxy",       "🌌  Космос / Туманность",     ("stars", "fireflies"),     "", "bloom"),
+    ("aurora",       "🌠  Северное сияние",         ("stars",),                 "hue=h='35*sin(2*PI*n/240)':s=1.22", None),
+    ("neon_edges",   "⚡  Неон-контуры (шейдер)",   (),                         "", "edges"),
+    ("prism",        "💎  Призма / Хроматика",      ("stars",),                 "rgbashift=rh=10:rv=4:bh=-10:bv=-4", None),
+    ("film_grain",   "🎞  Киноплёнка 35mm",         (),                         "noise=alls=12:allf=t+u,vignette=PI/4", None),
+    ("spotlight",    "🔦  Кино-прожектор",          (),                         "vignette=angle='PI/3.2+0.12*sin(2*PI*n/240)':eval=frame", None),
+    ("mirror",       "🪞  Зеркальный мир + Боке",   ("bokeh",),                 "", "mirror"),
+    ("pixel_arcade", "👾  Ретро-пиксели + CRT",     (),                         "scale=320:180:flags=neighbor,scale=1920:1080:flags=neighbor,drawgrid=w=0:h=4:t=1:c=black@0.25", None),
+    ("none",         "🚫  Без частиц",              (),                         "", None),
 ]
+FX_LIST = [(x[0], x[1]) for x in FX_SPECS]
+FX_MAP = {x[0]: x for x in FX_SPECS}
 
+# ── 9 Camera Motions ──
+P = "2*PI*n/240"  # 8 s @ 30 fps seamless loop
+OVERSCAN = "scale=2048:1152:force_original_aspect_ratio=increase:flags=lanczos,crop=2048:1152"
 CAM_LIST = [
-    ("drift", "🌊  Плавный дрейф"),
-    ("zoom", "🔍  Дыхание / Зум"),
-    ("panx", "↔  Панорама"),
-    ("tilt", "↕  Наклон"),
-    ("still", "📷  Без движения"),
+    ("drift",    "🌊  Плавный дрейф"),
+    ("zoom",     "🔍  Дыхание / Зум"),
+    ("zoom_out", "🔭  Отдаление / Пульс"),
+    ("panx",     "↔  Панорама"),
+    ("tilt",     "↕  Наклон"),
+    ("orbit",    "🌀  Круговая орбита"),
+    ("sway",     "🍃  Покачивание"),
+    ("shake",    "📳  Экшен-дрожь"),
+    ("still",    "📷  Без движения"),
 ]
+CAMERA = {
+    "drift":    f"{OVERSCAN},crop=1920:1080:x='64+58*sin({P})':y='36+32*cos({P})'",
+    "panx":     f"{OVERSCAN},crop=1920:1080:x='64+60*sin({P})':y=36",
+    "tilt":     f"{OVERSCAN},crop=1920:1080:x=64:y='36+34*sin({P})'",
+    "orbit":    f"{OVERSCAN},crop=1920:1080:x='64+50*cos({P})':y='36+30*sin({P})'",
+    "sway":     f"{OVERSCAN},crop=1920:1080:x='64+42*sin({P}*2)':y='36+18*sin({P})'",
+    "shake":    f"{OVERSCAN},crop=1920:1080:x='64+10*sin({P}*11)+6*cos({P}*17)':y='36+8*sin({P}*13)'",
+    "still":    "scale=1920:1080:force_original_aspect_ratio=increase:flags=lanczos,crop=1920:1080",
+    "zoom":     f"{OVERSCAN},scale=w='trunc((1920+120*(1-cos({P}))/2)/2)*2':h=-2:eval=frame,crop=1920:1080",
+    "zoom_out": f"{OVERSCAN},scale=w='trunc((2040-120*(1-cos({P}))/2)/2)*2':h=-2:eval=frame,crop=1920:1080",
+}
 
+# ── 8 Light Animations ──
 LIGHT_LIST = [
-    ("none", "🚫  Без света"),
-    ("flicker", "💡  Неон-мерцание"),
-    ("pulse", "💓  Пульсация цвета"),
-    ("hue", "🌈  Перелив оттенка"),
+    ("none",       "🚫  Без света"),
+    ("flicker",    "💡  Неон-мерцание"),
+    ("pulse",      "💓  Пульсация цвета"),
+    ("hue",        "🌈  Мягкий перелив"),
+    ("rainbow",    "🦄  Полная радуга 360°"),
+    ("breathe",    "🌬  Дыхание яркости"),
+    ("strobe",     "⚡  Клубный строб"),
+    ("cyber_glow", "✨  Контрастный перелив"),
 ]
+LIGHT = {
+    "none":       "",
+    "flicker":    f",eq=brightness='0.022*sin({P}*7)+0.014*sin({P}*13)':eval=frame",
+    "pulse":      f",eq=saturation='1.08+0.14*sin({P}*2)':brightness='0.018*sin({P}*2)':eval=frame",
+    "hue":        f",hue=h='14*sin({P})'",
+    "rainbow":    f",hue=h='360*n/240'",
+    "breathe":    f",eq=brightness='0.06*sin({P})':eval=frame",
+    "strobe":     f",eq=brightness='0.09*gt(sin({P}*8),0.75)':eval=frame",
+    "cyber_glow": f",eq=contrast='1.08+0.10*sin({P}*2)':saturation='1.12+0.15*cos({P}*2)':eval=frame",
+}
 
+# ── 30 Color & Art Filters (instant preview + static & live support) ──
 FILTER_LIST = [
-    ("original", "🖼  Оригинал", ""),
-    ("neon", "🔥  Неон / Сочные", "eq=contrast=1.18:saturation=1.45:brightness=0.02"),
-    ("crimson", "🩸  Vendetta Алый",
-     "colorchannelmixer=rr=1.22:rg=0.08:rb=0.05:gr=0.0:gg=0.72:gb=0.05:br=0.05:bg=0.0:bb=0.78,"
-     "eq=contrast=1.12:saturation=1.2"),
-    ("cyber", "🧊  Киберпанк",
-     "colorchannelmixer=rr=0.82:rg=0.0:rb=0.1:gr=0.0:gg=1.02:gb=0.12:br=0.08:bg=0.1:bb=1.25,"
-     "eq=contrast=1.15:saturation=1.25"),
-    ("matrix", "🟢  Матрица",
-     "colorchannelmixer=rr=0.65:rg=0.05:rb=0.0:gr=0.1:gg=1.22:gb=0.08:br=0.0:bg=0.05:bb=0.7,eq=contrast=1.12"),
-    ("noir", "🖤  Нуар Ч/Б", "hue=s=0,eq=contrast=1.28:brightness=-0.04"),
-    ("vintage", "🎞  Винтаж / Плёнка",
-     "colorchannelmixer=.393:.769:.189:0:.349:.686:.168:0:.272:.534:.131,eq=contrast=1.08:saturation=0.85"),
-    ("blur", "🌫  Мягкий блюр", "gblur=sigma=8"),
-    ("dark", "🌑  Приглушённые", "eq=brightness=-0.12:contrast=1.1:saturation=0.92"),
+    ("original",    "🖼  Оригинал",            ""),
+    ("neon",        "🔥  Неон / Сочные",       "eq=contrast=1.18:saturation=1.45:brightness=0.02"),
+    ("crimson",     "🩸  Vendetta Алый",       "colorchannelmixer=rr=1.24:rg=0.08:rb=0.05:gr=0.0:gg=0.70:gb=0.05:br=0.05:bg=0.0:bb=0.76,eq=contrast=1.14:saturation=1.22"),
+    ("blood_noir",  "🧛  Кровавый Нуар",       "colorchannelmixer=rr=1.30:rg=0.0:rb=0.0:gr=0.0:gg=0.45:gb=0.0:br=0.0:bg=0.0:bb=0.48,eq=contrast=1.32:brightness=-0.06"),
+    ("cyber",       "🧊  Киберпанк",           "colorchannelmixer=rr=0.80:rg=0.0:rb=0.12:gr=0.0:gg=1.04:gb=0.14:br=0.08:bg=0.10:bb=1.28,eq=contrast=1.15:saturation=1.25"),
+    ("synthwave",   "🌆  Синтвейв",            "colorchannelmixer=rr=1.18:rg=0.0:rb=0.16:gr=0.0:gg=0.78:gb=0.08:br=0.18:bg=0.0:bb=1.24,eq=contrast=1.16:saturation=1.30"),
+    ("vaporwave",   "🌴  Вейпорвейв",          "colorchannelmixer=rr=1.06:rg=0.08:rb=0.16:gr=0.04:gg=0.98:gb=0.14:br=0.14:bg=0.10:bb=1.18,eq=brightness=0.04:saturation=1.15"),
+    ("matrix",      "🟢  Матрица",             "colorchannelmixer=rr=0.62:rg=0.05:rb=0.0:gr=0.10:gg=1.24:gb=0.08:br=0.0:bg=0.05:bb=0.68,eq=contrast=1.14"),
+    ("toxic",       "☣  Токсик Лайм",         "colorchannelmixer=rr=0.92:rg=0.16:rb=0.0:gr=0.12:gg=1.28:gb=0.0:br=0.0:bg=0.0:bb=0.55,eq=contrast=1.18:saturation=1.35"),
+    ("sunset",      "🌅  Закат / Янтарь",      "colorchannelmixer=rr=1.22:rg=0.10:rb=0.0:gr=0.06:gg=0.96:gb=0.0:br=0.0:bg=0.0:bb=0.72,eq=contrast=1.12:saturation=1.22"),
+    ("golden",      "✨  Золотой час",         "colorchannelmixer=rr=1.16:rg=0.12:rb=0.02:gr=0.06:gg=1.04:gb=0.02:br=0.0:bg=0.04:bb=0.80,eq=brightness=0.03:saturation=1.15"),
+    ("sakura",      "🌸  Сакура",              "colorchannelmixer=rr=1.18:rg=0.08:rb=0.10:gr=0.05:gg=0.92:gb=0.08:br=0.12:bg=0.06:bb=1.08,eq=brightness=0.03:saturation=1.18"),
+    ("amethyst",    "💜  Аметист",             "colorchannelmixer=rr=1.06:rg=0.0:rb=0.18:gr=0.0:gg=0.78:gb=0.08:br=0.16:bg=0.0:bb=1.26,eq=contrast=1.12:saturation=1.20"),
+    ("arctic",      "❄  Арктика",             "colorchannelmixer=rr=0.78:rg=0.05:rb=0.12:gr=0.04:gg=1.04:gb=0.12:br=0.08:bg=0.12:bb=1.24,eq=brightness=0.03:contrast=1.08"),
+    ("emerald",     "🐉  Изумруд",             "colorchannelmixer=rr=0.68:rg=0.04:rb=0.04:gr=0.04:gg=1.16:gb=0.12:br=0.02:bg=0.12:bb=1.02,eq=contrast=1.12:saturation=1.18"),
+    ("noir",        "🖤  Нуар Ч/Б",            "hue=s=0,eq=contrast=1.30:brightness=-0.04"),
+    ("silver",      "🤍  Серебро Ч/Б",         "hue=s=0,eq=contrast=1.12:brightness=0.06"),
+    ("vintage",     "🎞  Винтаж / Сепия",      "colorchannelmixer=.393:.769:.189:0:.349:.686:.168:0:.272:.534:.131,eq=contrast=1.08:saturation=0.85"),
+    ("polaroid",    "📸  Полароид / Ретро",    "colorchannelmixer=rr=1.08:rg=0.06:rb=0.0:gr=0.02:gg=1.02:gb=0.04:br=0.04:bg=0.08:bb=0.88,eq=contrast=1.14:saturation=0.90,vignette=PI/4"),
+    ("thermal",     "🌡  Тепловизор",          "hue=s=0,pseudocolor=preset=inferno"),
+    ("nightvision", "🕶  Ночное видение",      "hue=s=0,colorchannelmixer=rr=0.18:gg=1.35:bb=0.22,eq=contrast=1.22,vignette=PI/3.5"),
+    ("invert",      "🌀  Негатив / Инверсия",  "negate"),
+    ("rgb_split",   "📺  Хроматика RGB",       "rgbashift=rh=7:bh=-7:rv=2:bv=-2,eq=contrast=1.12:saturation=1.22"),
+    ("comic_edge",  "🖍  Неоновая обводка",    "edgedetect=low=0.08:high=0.25:mode=colormix,eq=contrast=1.25:saturation=1.45"),
+    ("dream_soft",  "☁  Мягкий сон",          "gblur=sigma=2.2,eq=brightness=0.04:saturation=1.18:contrast=1.06"),
+    ("blur",        "🌫  Мягкий блюр",         "gblur=sigma=8"),
+    ("heavy_blur",  "💨  Сильный блюр",        "gblur=sigma=18"),
+    ("dark",        "🌑  Приглушённые",        "eq=brightness=-0.12:contrast=1.10:saturation=0.92"),
+    ("vignette",    "🎬  Кино-виньетка",       "eq=contrast=1.12:saturation=1.08,vignette=PI/3.5"),
+    ("pixel",       "👾  Пиксель-арт",         "scale=iw/6:ih/6:flags=neighbor,scale=iw*6:ih*6:flags=neighbor"),
 ]
 
+# ── 14 Effect Tint Colors ──
 TINT_LIST = [
-    ("auto", "🎨  Авто (цвет обоев)"),
+    ("auto",    "🎨  Авто (цвет обоев)"),
     ("#ff1f3d", "🩸  Алый Vendetta"),
     ("#3ee8ff", "🧊  Неон-циан"),
     ("#22ff66", "🟢  Матрица"),
     ("#ffb000", "🔥  Золото / Янтарь"),
     ("#ff7eb6", "🌸  Сакура"),
     ("#b44bff", "💜  Фиолетовый"),
+    ("#ff6b1a", "🦊  Огненный оранжевый"),
+    ("#b6ff3b", "☣  Токсик-лайм"),
+    ("#2f9bff", "🌊  Ледяной синий"),
+    ("#2ef2b8", "💎  Мятный неон"),
+    ("#ff2ec4", "🌆  Маджента / Синтвейв"),
+    ("#ff5e5b", "🪸  Коралловый"),
     ("#ffffff", "🤍  Белый"),
+]
+
+# ── 12 One-Click Studio Presets: (label, fx, cam, light, filter, tint) ──
+PRESETS = [
+    ("⚡  Выбрать готовый пресет…", None, None, None, None, None),
+    ("🩸  Vendetta Глитч",       "rgb_glitch",   "drift",    "flicker",    "crimson",    "#ff1f3d"),
+    ("🌆  Киберпанк Ливень",     "neon_rain",    "panx",     "cyber_glow", "cyber",      "#3ee8ff"),
+    ("🌸  Сакура во сне",        "sakura_dream", "zoom",     "breathe",    "sakura",     "#ff7eb6"),
+    ("🔥  Инферно",              "inferno",      "shake",    "flicker",    "blood_noir", "#ff6b1a"),
+    ("🌌  Космос и Туманность",  "galaxy",       "orbit",    "hue",        "amethyst",   "#b44bff"),
+    ("📼  Ретро VHS 1989",       "vhs",          "sway",     "flicker",    "synthwave",  "#ff2ec4"),
+    ("💻  Хакер Матрица",        "cyber_hack",   "still",    "pulse",      "matrix",     "#22ff66"),
+    ("❄  Арктическая метель",   "blizzard",     "panx",     "breathe",    "arctic",     "#ffffff"),
+    ("☢  Радиоактивный пепел",  "fallout",      "drift",    "flicker",    "toxic",      "#b6ff3b"),
+    ("🌈  Неоновая призма",      "prism",        "zoom_out", "rainbow",    "neon",       "auto"),
+    ("🖤  Нуарный дождь",        "storm",        "tilt",     "none",       "noir",       "#ffffff"),
+    ("🎇  Ночной салют",         "festival",     "zoom",     "pulse",      "golden",     "#ffb000"),
 ]
 
 FILTERS = {k: vf for k, _, vf in FILTER_LIST}
 GAIN = {"rain": 0.85, "bokeh": 0.78, "scan": 0.85, "code": 0.92}
-P = "2*PI*n/240"  # 8 s @ 30 fps seamless loop
-SCALE_OVERSCAN = "scale=2016:1134:force_original_aspect_ratio=increase:flags=lanczos,crop=2016:1134"
-CAMERA = {
-    "drift": f"{SCALE_OVERSCAN},crop=1920:1080:x='48+46*sin({P})':y='27+25*cos({P})'",
-    "panx": f"{SCALE_OVERSCAN},crop=1920:1080:x='48+47*sin({P})':y=27",
-    "tilt": f"{SCALE_OVERSCAN},crop=1920:1080:x=48:y='27+26*sin({P})'",
-    "still": "scale=1920:1080:force_original_aspect_ratio=increase:flags=lanczos,crop=1920:1080",
-    "zoom": (f"{SCALE_OVERSCAN},"
-             f"scale=w='trunc((1920+110*(1-cos({P}))/2)/2)*2':h=-2:eval=frame,crop=1920:1080"),
-}
-LIGHT = {
-    "none": "",
-    "flicker": f",eq=brightness='0.02*sin({P}*7)+0.012*sin({P}*13)':eval=frame",
-    "pulse": f",eq=saturation='1.08+0.12*sin({P}*2)':brightness='0.015*sin({P}*2)':eval=frame",
-    "hue": f",hue=h='10*sin({P})'",
-}
 
 
 def run(*cmd, timeout=300):
@@ -256,12 +347,81 @@ def apply_static(src, flt="original", sync_colors=True):
     return True, f"Обои установлены: {pretty(target)}"
 
 
+def build_live_cmd(src, dst, poster, fx, cam, light, flt, tint):
+    """Build the ffmpeg command for any of the 40 live effects + camera + light + filter + tint."""
+    _, _, overlays, post_vf, extra = FX_MAP.get(fx, FX_MAP["rain"])
+    fexpr = FILTERS.get(flt, "")
+    base_vf = CAMERA[cam] + ("," + fexpr if fexpr else "") + LIGHT[light]
+    if post_vf:
+        base_vf += "," + post_vf
+
+    cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-loop", "1", "-framerate", "30", "-t", "8", "-i", src]
+    fx_inputs = []
+    if ASSETS:
+        for ov in overlays:
+            p = os.path.join(ASSETS, f"fx-{ov}.mp4")
+            if os.path.isfile(p):
+                fx_inputs.append((ov, p))
+                if extra == "fast2x":
+                    cmd += ["-stream_loop", "1", "-i", p]
+                else:
+                    cmd += ["-i", p]
+
+    fc_parts = []
+    if extra == "mirror":
+        fc_parts.append(
+            f"[0:v]{base_vf},split[ml][mr];"
+            "[ml]crop=960:1080:0:0[mleft];"
+            "[mr]crop=960:1080:0:0,hflip[mright];"
+            "[mleft][mright]hstack,format=gbrp[bg]"
+        )
+    elif extra == "edges":
+        r, g, b = tint_rgb(tint, poster if os.path.isfile(poster) else src)
+        fc_parts.append(
+            f"[0:v]{base_vf},format=gbrp,split[ebase][esrc];"
+            f"[esrc]edgedetect=low=0.07:high=0.22:mode=wires,format=gbrp,"
+            f"colorchannelmixer=rr={r}:rg=0:rb=0:gr=0:gg={g}:gb=0:br=0:bg=0:bb={b}[eglow];"
+            "[ebase][eglow]blend=all_mode=screen[bg]"
+        )
+    elif extra == "bloom":
+        fc_parts.append(
+            f"[0:v]{base_vf},format=gbrp,split[bbase][bblur];"
+            "[bblur]gblur=sigma=14,eq=brightness=-0.18:contrast=1.25,format=gbrp[bglow];"
+            "[bbase][bglow]blend=all_mode=screen[bg]"
+        )
+    else:
+        fc_parts.append(f"[0:v]{base_vf},format=gbrp[bg]")
+
+    cur = "bg"
+    base_rgb = tint_rgb(tint, poster if os.path.isfile(poster) else src)
+    for idx, (ov, _) in enumerate(fx_inputs, start=1):
+        k = GAIN.get(ov, 1.0) * (0.82 if len(fx_inputs) > 1 and idx > 1 else 1.0)
+        r, g, b = (round(c * k, 3) for c in base_rgb)
+        speed = "setpts=0.5*PTS," if extra == "fast2x" else ""
+        flip = "hflip," if (len(fx_inputs) == 2 and idx == 2 and overlays[0] == overlays[1]) else ""
+        out_lbl = f"s{idx}"
+        fc_parts.append(
+            f"[{idx}:v]{speed}{flip}format=gbrp,"
+            f"colorchannelmixer=rr={r}:rg=0:rb=0:gr=0:gg={g}:gb=0:br=0:bg=0:bb={b}[fx{idx}];"
+            f"[{cur}][fx{idx}]blend=all_mode=screen[{out_lbl}]"
+        )
+        cur = out_lbl
+
+    fc_parts.append(f"[{cur}]format=yuv420p[out]")
+    cmd += [
+        "-filter_complex", ";".join(fc_parts), "-map", "[out]",
+        "-t", "8", "-r", "30", "-threads", str(min(os.cpu_count() or 4, 6)),
+        "-c:v", "libx264", "-crf", "24", "-preset", "veryfast", "-movflags", "+faststart", dst,
+    ]
+    return cmd
+
+
 def apply_live(src, fx="rain", cam="drift", light="none", flt="original", tint="auto", sync_colors=True):
     """Render a seamless 8 s animated wallpaper with the chosen effects and start playing it."""
     src = os.path.abspath(os.path.expanduser(src))
     if not os.path.isfile(src):
         return False, "Файл не найден"
-    if fx not in dict(FX_LIST):
+    if fx not in FX_MAP:
         fx = "rain"
     if cam not in CAMERA:
         cam = "drift"
@@ -289,23 +449,7 @@ def apply_live(src, fx="rain", cam="drift", light="none", flt="original", tint="
     elif os.path.exists(tmp_img):
         os.remove(tmp_img)
 
-    base_vf = CAMERA[cam] + ("," + fexpr if fexpr else "") + LIGHT[light]
-    fxfile = os.path.join(ASSETS, f"fx-{fx}.mp4") if (ASSETS and fx != "none") else ""
-    cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-loop", "1", "-framerate", "30", "-t", "8", "-i", src]
-    if fxfile and os.path.isfile(fxfile):
-        k = GAIN.get(fx, 1.0)
-        r, g, b = (round(c * k, 3) for c in tint_rgb(tint, poster if os.path.isfile(poster) else src))
-        cmd += [
-            "-i", fxfile, "-filter_complex",
-            f"[0:v]{base_vf},format=gbrp[bg];"
-            f"[1:v]format=gbrp,colorchannelmixer=rr={r}:rg=0:rb=0:gr=0:gg={g}:gb=0:br=0:bg=0:bb={b}[fx];"
-            f"[bg][fx]blend=all_mode=screen,format=yuv420p",
-        ]
-    else:
-        cmd += ["-vf", base_vf + ",format=yuv420p"]
-    cmd += ["-t", "8", "-r", "30", "-threads", str(min(os.cpu_count() or 4, 6)),
-            "-c:v", "libx264", "-crf", "24", "-preset", "veryfast", "-movflags", "+faststart", tmp_vid]
-
+    cmd = build_live_cmd(src, tmp_vid, poster, fx, cam, light, flt, tint)
     ok = subprocess.run(cmd, timeout=180).returncode == 0 and os.path.isfile(tmp_vid) and os.path.getsize(tmp_vid) > 10000
     if not ok:
         if os.path.exists(tmp_vid):
@@ -366,18 +510,18 @@ def dynamic_css():
     on_p = "#0b0507" if (0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2]) > 120 else "#ffffff"
     return f"""
       window {{ background: linear-gradient(160deg, {bg1} 0%, {bg2} 55%, {bg3} 100%); }}
-      .title {{ color: {p_hex}; font-size: 170%; font-weight: 900; letter-spacing: 5px; }}
-      .sub {{ color: {sub}; font-size: 92%; }}
-      .sec {{ color: {p_hex}; font-weight: bold; font-size: 95%; letter-spacing: 1px; }}
+      .title {{ color: {p_hex}; font-size: 165%; font-weight: 900; letter-spacing: 5px; }}
+      .sub {{ color: {sub}; font-size: 90%; }}
+      .sec {{ color: {p_hex}; font-weight: bold; font-size: 92%; letter-spacing: 1px; }}
       .card {{ background: rgba({card_bg[0]}, {card_bg[1]}, {card_bg[2]}, 0.90); border: 1px solid {brd}; border-radius: 14px; padding: 12px; }}
       .thumb {{ background: rgba({card_bg[0]}, {card_bg[1]}, {card_bg[2]}, 0.86); border: 2px solid {brd}; border-radius: 10px; padding: 4px; }}
       .thumb:hover {{ border-color: {p_light}; }}
       .thumb.on {{ border-color: {p_hex}; box-shadow: 0 0 12px rgba({p[0]}, {p[1]}, {p[2]}, 0.45); }}
-      .btn {{ background: rgba({btn_bg[0]}, {btn_bg[1]}, {btn_bg[2]}, 0.92); color: {txt}; border: 1px solid {brd}; border-radius: 10px; padding: 8px 14px; }}
+      .btn {{ background: rgba({btn_bg[0]}, {btn_bg[1]}, {btn_bg[2]}, 0.92); color: {txt}; border: 1px solid {brd}; border-radius: 10px; padding: 7px 14px; }}
       .btn:hover {{ border-color: {p_hex}; background: rgba({btn_hov[0]}, {btn_hov[1]}, {btn_hov[2]}, 0.95); }}
-      .btn-accent {{ background: {p_hex}; color: {on_p}; font-weight: bold; border: 1px solid {p_light}; border-radius: 10px; padding: 10px 16px; }}
+      .btn-accent {{ background: {p_hex}; color: {on_p}; font-weight: bold; border: 1px solid {p_light}; border-radius: 10px; padding: 9px 16px; }}
       .btn-accent:hover {{ background: {p_light}; }}
-      .status {{ color: {txt}; font-size: 92%; }}
+      .status {{ color: {txt}; font-size: 90%; }}
       .preview {{ border-radius: 12px; }}
     """.encode("utf-8")
 
@@ -411,21 +555,26 @@ def launch_gui(initial_src=""):
             return
 
         win = Gtk.ApplicationWindow(application=a, title="✝ Студия обоев и эффектов")
-        ww, wh = 1220, 760
+        ww, wh = 1260, 800
         try:
             g = Gdk.Display.get_default().get_monitors().get_item(0).get_geometry()
-            ww, wh = min(ww, int(g.width * 0.94)), min(wh, int(g.height * 0.88))
+            ww, wh = min(ww, int(g.width * 0.94)), min(wh, int(g.height * 0.90))
         except (AttributeError, TypeError):
             pass
         win.set_default_size(ww, wh)
 
-        root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         for m in ("top", "bottom", "start", "end"):
-            getattr(root, "set_margin_" + m)(18)
+            getattr(root, "set_margin_" + m)(16)
 
         head = Gtk.Label(label="✨  С Т У Д И Я   О Б О Е В   И   Э Ф Ф Е К Т О В  ✨")
         head.add_css_class("title")
         root.append(head)
+
+        total_fx = len(FX_LIST) - 1 + len(FILTER_LIST) - 1 + len(CAM_LIST) - 1 + len(LIGHT_LIST) - 1
+        sub_head = Gtk.Label(label=f"{total_fx} эффектов и фильтров  ·  любые обои  ·  полная перекраска системы")
+        sub_head.add_css_class("sub")
+        root.append(sub_head)
 
         body = Gtk.Box(spacing=16, vexpand=True)
         root.append(body)
@@ -466,28 +615,34 @@ def launch_gui(initial_src=""):
         gal_sc.set_child(gal)
         left.append(gal_sc)
 
-        # ── Right column: Effect Controls + Actions ──
-        right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
-        right.set_size_request(360, -1)
+        # ── Right column: Effect Controls + Actions (scrollable on smaller screens) ──
+        right_sc = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
+        right_sc.set_size_request(385, -1)
+        right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         right.add_css_class("card")
-        body.append(right)
+        right_sc.set_child(right)
+        body.append(right_sc)
 
-        def make_dropdown(title, items):
-            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        def make_dropdown(title, labels, enable_search=False):
+            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
             lab = Gtk.Label(label=title, xalign=0)
             lab.add_css_class("sec")
-            model = Gtk.StringList.new([it[1] for it in items])
+            model = Gtk.StringList.new(labels)
             dd = Gtk.DropDown(model=model)
+            if enable_search:
+                dd.set_enable_search(True)
+                dd.set_expression(Gtk.PropertyExpression.new(Gtk.StringObject, None, "string"))
             box.append(lab)
             box.append(dd)
             right.append(box)
             return dd
 
-        dd_fx = make_dropdown("✨  ЭФФЕКТ ЧАСТИЦ (ЖИВЫЕ ОБОИ)", FX_LIST)
-        dd_cam = make_dropdown("🎥  ДВИЖЕНИЕ КАМЕРЫ", CAM_LIST)
-        dd_light = make_dropdown("💡  СВЕТ И АНИМАЦИЯ", LIGHT_LIST)
-        dd_flt = make_dropdown("🎨  ЦВЕТОФИЛЬТР", FILTER_LIST)
-        dd_tint = make_dropdown("🌈  ЦВЕТ ЭФФЕКТА", TINT_LIST)
+        dd_preset = make_dropdown("⚡  ГОТОВЫЕ ПРЕСЕТЫ (1 КЛИК)", [p[0] for p in PRESETS])
+        dd_fx = make_dropdown(f"✨  ЖИВОЙ ЭФФЕКТ ({len(FX_LIST) - 1})", [it[1] for it in FX_LIST], enable_search=True)
+        dd_flt = make_dropdown(f"🎨  ЦВЕТОФИЛЬТР / СТИЛЬ ({len(FILTER_LIST) - 1})", [it[1] for it in FILTER_LIST], enable_search=True)
+        dd_cam = make_dropdown(f"🎥  ДВИЖЕНИЕ КАМЕРЫ ({len(CAM_LIST) - 1})", [it[1] for it in CAM_LIST])
+        dd_light = make_dropdown(f"💡  СВЕТ И АНИМАЦИЯ ({len(LIGHT_LIST) - 1})", [it[1] for it in LIGHT_LIST])
+        dd_tint = make_dropdown(f"🌈  ЦВЕТ ЭФФЕКТА ({len(TINT_LIST)})", [it[1] for it in TINT_LIST])
 
         btn_rand_fx = Gtk.Button(label="🎲  Случайный микс эффектов")
         btn_rand_fx.add_css_class("btn")
@@ -497,8 +652,7 @@ def launch_gui(initial_src=""):
         chk_sync.set_active(True)
         right.append(chk_sync)
 
-        sep = Gtk.Separator()
-        right.append(sep)
+        right.append(Gtk.Separator())
 
         btn_live = Gtk.Button(label="🎞  Поставить живые обои с эффектом")
         btn_live.add_css_class("btn-accent")
@@ -571,6 +725,29 @@ def launch_gui(initial_src=""):
             st["src"] = path
             update_preview()
 
+        def on_preset_changed(*_):
+            idx = dd_preset.get_selected()
+            if idx <= 0 or idx >= len(PRESETS):
+                return
+            lbl, fx, cam, light, flt, tint = PRESETS[idx]
+            fx_keys = [x[0] for x in FX_LIST]
+            cam_keys = [x[0] for x in CAM_LIST]
+            light_keys = [x[0] for x in LIGHT_LIST]
+            flt_keys = [x[0] for x in FILTER_LIST]
+            tint_keys = [x[0] for x in TINT_LIST]
+            if fx in fx_keys:
+                dd_fx.set_selected(fx_keys.index(fx))
+            if cam in cam_keys:
+                dd_cam.set_selected(cam_keys.index(cam))
+            if light in light_keys:
+                dd_light.set_selected(light_keys.index(light))
+            if flt in flt_keys:
+                dd_flt.set_selected(flt_keys.index(flt))
+            if tint in tint_keys:
+                dd_tint.set_selected(tint_keys.index(tint))
+            status_lbl.set_label(f"⚡ Применён пресет: {lbl}")
+
+        dd_preset.connect("notify::selected", on_preset_changed)
         dd_flt.connect("notify::selected", lambda *_: update_preview())
 
         def on_choose_file(_b):
@@ -605,6 +782,7 @@ def launch_gui(initial_src=""):
         btn_rand_wall.connect("clicked", on_rand_wall)
 
         def on_rand_fx(_b):
+            dd_preset.set_selected(0)
             dd_fx.set_selected(random.randrange(len(FX_LIST) - 1))
             dd_cam.set_selected(random.randrange(len(CAM_LIST)))
             dd_light.set_selected(random.randrange(len(LIGHT_LIST)))
