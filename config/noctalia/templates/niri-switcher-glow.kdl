@@ -40,3 +40,13 @@ layer-rule {
         color "{{ colors.primary.default.hex }}40"
     }
 }
+
+// ✝ hover ring: the window under the mouse (focus follows the mouse) gets a semi-transparent neon stripe
+// in the wallpaper's color, bright at one corner fading to glass at the other. Other windows: no ring.
+layout {
+    focus-ring {
+        width 4
+        active-gradient from="{{ colors.primary.default.hex }}d0" to="{{ colors.primary.default.hex }}26" angle=135
+        inactive-color "#00000000"
+    }
+}
