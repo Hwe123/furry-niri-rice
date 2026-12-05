@@ -158,6 +158,9 @@ if ((!DRY)); then
   cp -a "$KEEP_TMP/." "$CFG/" 2>/dev/null || true
 fi
 rm -rf "$KEEP_TMP"
+# Noctalia Settings-window overrides (state dir) win over config.toml: drop the bar/widget/theme ones,
+# otherwise an update can't make the bar and colors look like the rice
+if ((!DRY)); then "$SRC/bin/furry-niri-state-clean" bar widget theme >/dev/null 2>&1 || true; fi
 if ((!DRY)) && [[ -n "$OLD_PLACE" ]]; then
   printf '\n%s\n' "$OLD_PLACE" >> "$CFG/noctalia/config.toml"
 fi

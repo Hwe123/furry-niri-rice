@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+"""✝ Furry Niri Rice — drop Noctalia GUI overrides that hide the rice config.
+
+Noctalia saves changes made in its Settings window to ~/.local/state/noctalia/settings.toml,
+and that file wins over ~/.config/noctalia/config.toml. Old bar/widget/theme overrides there
+make the bar look different from the rice and make 🧩 toggles do nothing.
+
+  furry-niri-state-clean                 remove [bar…] [widget…] [theme…] overrides
+  furry-niri-state-clean bar widget      remove only these tables
+Everything else (lock screen, wallpapers per monitor, city…) is kept. A backup is written next to it.
+"""
+import os
+import re
+import shutil
+import sys
+
+STATE = os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"),
+                     "noctalia", "settings.toml")
+HEADER = re.compile(r"^\s*\[\[?\s*([^\]]+?)\s*\]\]?\s*(#.*)?$")
+
+
+def clean(prefixes):
+    try:
+        lines = open(STATE, encoding="utf-8").read().splitlines(keepends=True)
+    except OSError:
+        return 0
+    out, skip, removed = [], False, 0
+    for line in lines:
+        m = HEADER.match(line)
+        if m:
+            root = m.group(1).split(".")[0].strip('"')
+            skip = root in prefixes
+            removed += skip
+        if not skip:
+            out.append(line)
+    if removed:
+        shutil.copy2(STATE, STATE + ".furry-bak")
+        with open(STATE + ".tmp", "w", encoding="utf-8") as f:
+            f.write("".join(out))
+        os.replace(STATE + ".tmp", STATE)
+    return removed
+
+
+if __name__ == "__main__":
+    args = [a for a in sys.argv[1:] if not a.startswith("-")]
+    if any(a in ("-h", "--help") for a in sys.argv[1:]):
+        print(__doc__)
+        sys.exit(0)
+    n = clean(set(args) or {"bar", "widget", "theme"})
+    if n:
+        print(f"removed {n} override table(s) from {STATE}")

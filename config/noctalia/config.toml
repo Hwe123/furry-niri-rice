@@ -95,7 +95,7 @@ capsule_border_width = 1.0
 color                = "on_surface"
 icon_color           = "primary"
 
-start  = ["launcher", "wallpaper", "colorpick", "lang", "keyboard_layout", "widgets", "workspaces", "active_window"]
+start  = ["launcher", "wallpaper", "colorpick", "lang", "keyboard_layout", "widgets", "weather", "workspaces", "active_window"]
 center = ["clock"]
 end    = ["audio_visualizer", "media", "tray", "notifications", "clipboard", "network", "volume", "control-center", "session"]
 

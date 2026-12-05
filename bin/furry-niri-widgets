@@ -90,7 +90,7 @@ def layout(fixed, chosen):
     return fixed[:pos] + chosen + fixed[pos:]
 
 
-def write(enabled, just=None, title=None):
+def write(enabled, just=None, title=None, quiet=False):
     """title: True/False = show/hide the window title pill, None = keep as is."""
     s, m, start = read()
     if not m:
@@ -107,20 +107,25 @@ def write(enabled, just=None, title=None):
     need = lambda: used(layout(fixed, chosen)) + (TITLE_MIN if TITLE in fixed else 0)
     if need() > budget and TITLE in fixed and title is None and chosen:
         fixed.remove(TITLE)                      # make room: hide the window title first
-        notify("Название окна скрыто, чтобы влезли виджеты", "Вернуть: 🧩 → 🪟 Название окна")
+        if not quiet:
+            notify("Название окна скрыто, чтобы влезли виджеты", "Вернуть: 🧩 → 🪟 Название окна")
     dropped = []
     if just in chosen and need() > budget:
         chosen.remove(just)                      # the one just switched on doesn't fit: keep the rest
         dropped.append(just)
     while chosen and need() > budget:
         dropped.insert(0, chosen.pop())          # does not fit: drop the last ones
-    if dropped:
+    if dropped and not quiet:
         notify("Не помещается на панели", "Не влезли: " + ", ".join(dropped) + ". Выключи что-нибудь в 🧩.")
     new = layout(fixed, chosen)
     title = max(TITLE_MIN, min(TITLE_MAX, budget - used(new)))
     line = "start  = [" + ", ".join(f'"{w}"' for w in new) + "]"
     s = set_title_width(s[:m.start()] + line + s[m.end():], title)
     open(TOML, "w").write(s)
+    # Settings-window overrides in Noctalia's state file would hide this choice: drop them
+    cleaner = os.path.join(os.path.dirname(os.path.realpath(__file__)), "furry-niri-state-clean")
+    if os.access(cleaner, os.X_OK):
+        run(cleaner, "bar", "widget")
     if run("pgrep", "-x", "noctalia"):
         run("noctalia", "msg", "config-reload")
     return True
@@ -201,7 +206,7 @@ def main():
         _lock = single_menu()
         return main_menu()
     if a[0] == "fit":  # re-fit the bar to this screen (installer / monitor change)
-        return write(set(enabled()))
+        return write(set(enabled()), quiet=True)
     if a[0] == "list":
         return print(" ".join(enabled()) or "-")
     if a[0] in ("on", "off") and len(a) > 1 and a[1] in IDS:
