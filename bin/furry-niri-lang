@@ -42,15 +42,21 @@ def notify(t, b=""):
 
 
 def all_layouts():
-    out, on = [], False
+    """[(code, name)] where code is 'bg' or 'bg:phonetic' (layout:variant)."""
+    out, sec = [], ""
     try:
         for line in open(EVDEV, encoding="utf-8"):
             if line.startswith("! "):
-                on = line.strip() == "! layout"
+                sec = line.strip()[2:]
                 continue
-            if on and line.strip():
-                code, name = line.strip().split(None, 1)
-                out.append((code, name))
+            if not line.strip():
+                continue
+            key, rest = line.strip().split(None, 1)
+            if sec == "layout":
+                out.append((key, rest))
+            elif sec == "variant" and ":" in rest:
+                lay, name = rest.split(":", 1)
+                out.append((f"{lay.strip()}:{key}", name.strip()))
     except OSError:
         pass
     return out
@@ -60,23 +66,33 @@ NAMES = dict(all_layouts())
 
 
 def label(code):
-    return f"{FLAGS.get(code, '🌐')}  {NAMES.get(code, code)}  [{code}]"
+    return f"{FLAGS.get(code.split(':')[0], '🌐')}  {NAMES.get(code, code)}  [{code}]"
 
 
 def read_layouts():
     try:
-        m = re.search(r'layout\s+"([^"]*)"', open(KB).read())
-        return [x for x in m.group(1).split(",") if x] if m else ["us"]
+        s = open(KB).read()
     except OSError:
         return ["us"]
+    m = re.search(r'layout\s+"([^"]*)"', s)
+    lays = m.group(1).split(",") if m else ["us"]
+    v = re.search(r'variant\s+"([^"]*)"', s)
+    vars_ = v.group(1).split(",") if v else []
+    vars_ += [""] * (len(lays) - len(vars_))
+    return [f"{l}:{vv}" if vv else l for l, vv in zip(lays, vars_) if l]
 
 
 def write_layouts(codes):
-    codes = list(dict.fromkeys(codes))[:4] if len(codes) > 4 else list(dict.fromkeys(codes))
+    codes = list(dict.fromkeys(codes))[:4]
+    lays = [c.split(":")[0] for c in codes]
+    vars_ = [c.split(":")[1] if ":" in c else "" for c in codes]
     s = open(KB).read() if os.path.exists(KB) else (
         'input {\n    keyboard {\n        xkb {\n            layout "us"\n'
         '            options "grp:alt_shift_toggle"\n        }\n    }\n}\n')
-    s = re.sub(r'layout\s+"[^"]*"', f'layout "{",".join(codes)}"', s, count=1)
+    s = re.sub(r'layout\s+"[^"]*"', f'layout "{",".join(lays)}"', s, count=1)
+    s = re.sub(r'\n[ \t]*variant\s+"[^"]*"', "", s)
+    if any(vars_):
+        s = re.sub(r'(\n([ \t]*)layout\s+"[^"]*")', lambda m: f'{m.group(1)}\n{m.group(2)}variant "{",".join(vars_)}"', s, count=1)
     os.makedirs(os.path.dirname(KB), exist_ok=True)
     open(KB, "w").write(s)
     return codes
