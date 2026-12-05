@@ -84,14 +84,8 @@ def on(how="manual", quiet=False):
     open(ON, "w").write(how + "\n")
     os.makedirs(os.path.dirname(NIRI_FILE), exist_ok=True)
     open(NIRI_FILE, "w").write(NIRI_GAME)  # niri reloads its config by itself
-    try:
-        w = widgets_mod()
-        cur = w.active_desk_ids()
-        json.dump(cur, open(WIDGETS_SAVED, "w"))
-        if cur:
-            w.write_desk_widgets([], preset_name="🎮", quiet=True)
-    except Exception:  # noqa: BLE001 — widgets are optional, game mode must still work
-        pass
+    # hide desktop widgets for now only: nothing saved, so a publish during the game never ships an empty desktop
+    run("noctalia", "msg", "desktop-widgets-hide")
     if how == "manual":  # (auto mode: the live wallpaper's own guard already stops the video for the game)
         open(os.path.join(RT, "furry-niri-live.game"), "w").write("1")
         run("pkill", "-x", "mpvpaper")
@@ -105,13 +99,19 @@ def off(quiet=False):
     how = open(ON).read().strip()
     os.remove(ON)
     open(NIRI_FILE, "w").write(NIRI_IDLE)  # kept (empty), so niri never warns about a missing include
-    try:
+    try:  # an older version saved the widgets to a file: put them back
         saved = json.load(open(WIDGETS_SAVED))
         os.remove(WIDGETS_SAVED)
         if saved:
             widgets_mod().write_desk_widgets(saved, preset_name=f"{len(saved)} шт.", quiet=True)
     except (OSError, ValueError):
         pass
+    try:
+        mode = open(os.path.join(RT, "furry-niri-mode")).read().strip()
+    except OSError:
+        mode = "normal"
+    if mode not in ("film", "focus"):  # those modes keep the widgets hidden themselves
+        run("noctalia", "msg", "desktop-widgets-show")
     if how == "manual":
         try:
             os.remove(os.path.join(RT, "furry-niri-live.game"))
