@@ -124,7 +124,7 @@ PKGS=(
   kitty alacritty fuzzel fastfetch btop cava nautilus firefox qt6ct
   ttf-jetbrains-mono-nerd noto-fonts-cjk breeze-icons adw-gtk-theme wl-clipboard wtype
   imagemagick yt-dlp ffmpeg python-gobject python-cairo gtk4 gtk4-layer-shell libadwaita libnotify
-  zenity hyprpicker mpvpaper wf-recorder slurp grim wl-clipboard cliphist brightnessctl playerctl
+  zenity hyprpicker mpvpaper wf-recorder slurp grim cliphist brightnessctl playerctl
 )
 if ((DO_PKGS)); then
   mapfile -t MISSING < <(pacman -T "${PKGS[@]}" || true)
@@ -222,6 +222,14 @@ if [[ -z "${NIRI_SOCKET:-}" ]]; then
   done
 fi
 MON="$(niri msg -j outputs 2>/dev/null | python3 -c 'import json,sys; o=json.load(sys.stdin); print(next(iter(o)) if o else "")' 2>/dev/null || true)"
+if [[ -z "$MON" ]]; then
+  for _st in /sys/class/drm/card*-*/status; do
+    if [[ -r "$_st" && "$(cat "$_st" 2>/dev/null || true)" == connected ]]; then
+      MON="$(basename "$(dirname "$_st")" | sed 's/^card[0-9]*-//')"
+      break
+    fi
+  done
+fi
 for DW in "$CFG/noctalia/desktop-widgets.toml" "$CFG/noctalia/owner-settings.toml"; do
   if ((!DRY)) && [[ -f "$DW" ]]; then
     sed -i "s#@HOME@#$HOME#g" "$DW"
@@ -241,6 +249,9 @@ run mkdir -p "$CFG/kitty/themes" "$CFG/alacritty/themes"
 
 hack_progress "Скрипты и программы"
 for f in "$SRC"/bin/*; do if [[ -f "$f" ]]; then run install -m755 "$f" "$BIN/"; fi; done
+if [[ -e "$CFG/systemd/user/furry-niri-autopublish.timer" && -f "$SRC/tools/furry-niri-publish" ]]; then
+  run install -m755 "$SRC/tools/furry-niri-publish" "$BIN/furry-niri-publish"
+fi
 # ✝ notifications are Noctalia's own (animated, wallpaper colors): mako must not grab them at login
 run install -Dm644 "$SRC/config/dbus/fr.emersion.mako.service" "$HOME/.local/share/dbus-1/services/fr.emersion.mako.service"
 if ((!DRY)) && pgrep -x mako >/dev/null 2>&1; then pkill -x mako || true; fi
@@ -266,7 +277,7 @@ done
 # Nautilus: right click → Scripts → «Скопировать изображение» (the same as the old Dolphin menu)
 if ((!DRY)); then
   mkdir -p "$HOME/.local/share/nautilus/scripts"
-  printf '#!/bin/sh\n# Vendetta Niri: copy the picture itself into the clipboard (paste with Ctrl+V anywhere)\nIFS=\x27\n\x27\nfor f in $NAUTILUS_SCRIPT_SELECTED_FILE_PATHS; do exec "%s/.local/bin/copy-image" "$f"; done\n' "$HOME" \
+  printf '#!/bin/sh\n# Vendetta Niri: copy the picture itself into the clipboard (paste with Ctrl+V anywhere)\nset -f\nIFS=\x27\n\x27\nfor f in $NAUTILUS_SCRIPT_SELECTED_FILE_PATHS; do exec "%s/.local/bin/copy-image" "$f"; done\n' "$HOME" \
     > "$HOME/.local/share/nautilus/scripts/Скопировать изображение"
   chmod +x "$HOME/.local/share/nautilus/scripts/Скопировать изображение"
 fi
@@ -279,8 +290,9 @@ for f in "$SRC"/servicemenus/*.desktop; do
 done
 
 hack_progress "Загружаю обои"
-run cp --update=none "$SRC"/wallpapers/* "$WALL_DIR/"
-run cp --update=none "$SRC"/wallpapers-hacker/* "$WALL_DIR/"
+for _w in "$SRC"/wallpapers/*.{png,jpg,jpeg,webp} "$SRC"/wallpapers-hacker/*.{png,jpg,jpeg,webp}; do
+  if [[ -f "$_w" ]]; then run cp --update=none "$_w" "$WALL_DIR/"; fi
+done
 # every picture shows in the picker: forget a wallpaper folder the GUI may have saved over ours
 ST="${XDG_STATE_HOME:-$HOME/.local/state}/noctalia/settings.toml"
 if ((!DRY)) && [[ -f "$ST" ]]; then

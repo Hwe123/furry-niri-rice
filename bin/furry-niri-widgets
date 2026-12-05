@@ -2,9 +2,9 @@
 """✝ Furry Niri Rice — bar & Vendetta Crosses desktop widgets (🧩 top-left).
 
   furry-niri-widgets                  menu: desktop widget variants + bar widgets on/off
-  furry-niri-widgets desktop          menu: choose desktop widget count (0/2/4/5/6/8/10/12) or toggle each
+  furry-niri-widgets desktop          menu: choose desktop widget count (0/2/4/5/6/8/10/11) or toggle each
   furry-niri-widgets preset           menu: choose desktop widget variant by count
-  furry-niri-widgets preset 12        apply a variant directly (0, 2, 4, 5, 6, 8, 10, 12)
+  furry-niri-widgets preset 11        apply a variant directly (0, 2, 4, 5, 6, 8, 10, 11)
   furry-niri-widgets on cpu           enable one bar widget
   furry-niri-widgets off cpu          disable one bar widget
   furry-niri-widgets list             show what is enabled on the bar
@@ -276,7 +276,7 @@ DESK_VARIANTS = [
      ["clock", "media", "volume", "banner", "cpu", "gpu", "mem", "net"], {}),
     ("10", "✝  10 виджетов — Баланс V (часы, погода, плеер, звук, надпись, эквалайзер, CPU/GPU/RAM/Сеть)",
      ["clock", "weather", "media", "volume", "banner", "visualizer", "cpu", "gpu", "mem", "net"], {}),
-    ("12", "✝  12 виджетов — Vendetta Cyber HUD Максимум (все виджеты)",
+    ("11", "✝  11 виджетов — Vendetta Cyber HUD Максимум (все виджеты)",
      ["clock", "weather", "calendar", "media", "volume", "banner", "visualizer", "cpu", "gpu", "mem", "net"], {}),
 ]
 VARIANT_MAP = {v[0]: v for v in DESK_VARIANTS}
@@ -424,7 +424,7 @@ def active_desk_ids():
         found = re.findall(r'"furry-([a-z0-9_]+)-\d+@', s)
         return list(dict.fromkeys(w for w in found if w in DESK_MAP))
     except OSError:
-        return list(VARIANT_MAP["12"][2])
+        return list(VARIANT_MAP["11"][2])
 
 
 def write_desk_widgets(widget_ids, overrides=None, preset_name=None, quiet=False):
@@ -514,7 +514,7 @@ def apply_preset(key, quiet=False):
         "style": "6", "vendetta": "6",
         "gamer": "8", "gamer-hud": "8",
         "balanced": "10",
-        "full": "12", "max": "12", "cyber-hud": "12",
+        "12": "11", "full": "11", "max": "11", "cyber-hud": "11",
     }
     key = aliases.get(key.lower(), key)
     if key not in VARIANT_MAP:
@@ -640,6 +640,7 @@ def pick_window():
     """, -1)
     Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
     app = Gtk.Application(application_id="io.furryniri.Widgets")
+    after = [None]
 
     def draw(wids, overrides):
         def fn(_area, cr, w, h):
@@ -719,8 +720,8 @@ def pick_window():
         sc.set_child(grid)
         box.append(sc)
         row = Gtk.Box(spacing=10, halign=Gtk.Align.CENTER)
-        for text, fn in (("🎛  По одному…", lambda *_: (win.close(), GLib.idle_add(desk_toggle_menu))),
-                         ("🖐  Размер и стиль", lambda *_: (win.close(), desk_edit())),
+        for text, fn in (("🎛  По одному…", lambda *_: (after.__setitem__(0, desk_toggle_menu), win.close())),
+                         ("🖐  Размер и стиль", lambda *_: (after.__setitem__(0, desk_edit), win.close())),
                          ("✖  Закрыть", lambda *_: win.close())):
             t = Gtk.Button(label=text)
             t.add_css_class("tool")
@@ -731,11 +732,19 @@ def pick_window():
         key = Gtk.EventControllerKey()
         key.connect("key-pressed", lambda _c, kv, *_: (win.close(), True)[1] if kv == Gdk.KEY_Escape else False)
         win.add_controller(key)
-        win.set_default_size(4 * (W + 40) + 20, 2 * (H + 110) + 120)
+        ww, wh = 4 * (W + 40) + 20, 2 * (H + 110) + 120
+        try:
+            g = Gdk.Display.get_default().get_monitors().get_item(0).get_geometry()
+            ww, wh = min(ww, int(g.width * 0.94)), min(wh, int(g.height * 0.88))
+        except (AttributeError, TypeError):
+            pass
+        win.set_default_size(ww, wh)
         win.present()
 
     app.connect("activate", activate)
     app.run([])
+    if after[0]:
+        after[0]()
 
 
 def enabled():
@@ -763,7 +772,7 @@ def main_menu():
     on = set(enabled())
     cur_count = len(active_desk_ids())
     items = [
-        f"✝  Виджеты на рабочем столе (сейчас: {cur_count}) — варианты 0/2/4/5/6/8/10/12…",
+        f"✝  Виджеты на рабочем столе (сейчас: {cur_count}) — варианты 0/2/4/5/6/8/10/11…",
         "🎛  Виджеты на рабочем столе — выбрать по одному…",
         "🖐  Виджеты на рабочем столе — положение, размер и стиль",
         "👁  Виджеты на рабочем столе — показать / спрятать",

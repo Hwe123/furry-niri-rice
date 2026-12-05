@@ -310,7 +310,7 @@ def add_image(src):
         base = "my-" + (re.sub(r"[^\w.-]+", "-", stem(src)).strip("-.") or "picture")
         ext = os.path.splitext(src)[1].lower()
         same = [p for p in (os.path.join(WALLS, f) for f in os.listdir(WALLS))
-                if os.path.basename(p).startswith(base) and os.path.getsize(p) == os.path.getsize(src)]
+                if os.path.isfile(p) and os.path.basename(p).startswith(base) and os.path.getsize(p) == os.path.getsize(src)]
         if same:  # added before: just show it again
             dst = same[0]
         else:
@@ -361,7 +361,8 @@ def add(src=""):
     else:
         base = re.sub(r"[^\w.-]+", "-", stem(src)).strip("-.") or "video"
         ext = os.path.splitext(src)[1].lower()
-        same = [v for v in _vids(LIVE_DIR) if os.path.basename(v).startswith("my-" + base)
+        same = [v for v in _vids(CUSTOM_DIR) + _vids(LIVE_DIR)
+                if os.path.isfile(v) and os.path.basename(v).startswith((base, "my-" + base))
                 and os.path.getsize(v) == os.path.getsize(src)]
         if same:  # added before: just play it again
             stop_shuffle()

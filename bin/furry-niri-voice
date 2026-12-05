@@ -21,7 +21,13 @@ import zipfile
 
 DATA = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "furry-niri-voice"
 MODEL = "vosk-model-small-ru-0.22"
-WHISPER = "small"  # ≈460 MB, good Russian, ~1 s per phrase on a normal CPU
+WHISPER = "large-v3-turbo"  # ≈1.6 GB download, far fewer wrong words in Russian than "small"
+OLD_WHISPER = "small"  # what installs before the turbo model wrote "whisper" into DATA/engine
+SIZE = "около 1,7 ГБ (Whisper large-v3-turbo + Vosk)"
+PROMPT = "Привет. Это обычный текст на русском языке, с заглавными буквами, запятыми и точками."
+# Phrases Whisper invents on silence or noise (it learned them from YouTube subtitles)
+HALLUCINATIONS = ("продолжение следует", "субтитры", "редактор субтитров", "корректор", "спасибо за просмотр",
+                  "подписывайтесь на канал", "ставьте лайк", "dimatorzok", "амара", "amara.org")
 PYTHON = DATA / "venv/bin/python"
 SCRIPT = Path(__file__).resolve()
 UI = SCRIPT.with_name("furry-niri-voice-ui")  # 🎙 the animated bubble on screen while you dictate
@@ -71,7 +77,8 @@ def setup():
             subprocess.run([PYTHON, "-c", "import os,sys\nfrom faster_whisper import WhisperModel\n"
                             f"WhisperModel({WHISPER!r}, device='cpu', compute_type='int8', download_root=sys.argv[1])",
                             str(DATA / "whisper")], check=True)
-            (DATA / "engine").write_text("whisper\n")
+            (DATA / "engine").write_text(WHISPER + "\n")
+            shutil.rmtree(DATA / "whisper" / f"models--Systran--faster-whisper-{OLD_WHISPER}", ignore_errors=True)
         except (OSError, subprocess.CalledProcessError) as error:
             print("Whisper не установился, остаётся Vosk:", error, file=sys.stderr)
     except (OSError, ValueError, subprocess.CalledProcessError, zipfile.BadZipFile) as error:
@@ -113,19 +120,44 @@ def transcribe(path):
     return " ".join(filter(None, segments))
 
 
+def whisper_model():
+    """The model this install has: "whisper" in DATA/engine means the old "small" one."""
+    name = (DATA / "engine").read_text().strip() if (DATA / "engine").exists() else ""
+    return OLD_WHISPER if name in ("", "whisper") else name
+
+
+def louder(samples):
+    """A quiet microphone makes Whisper guess words: bring speech up to a normal level (at most ×20, so silence stays silence)."""
+    import numpy
+
+    samples = samples - samples.mean()  # some microphones add a constant offset
+    peak = float(numpy.percentile(numpy.abs(samples), 99.9))
+    if peak > 0:
+        samples = samples * min(0.5 / peak, 20.0)
+    return numpy.clip(samples, -1.0, 1.0).astype(numpy.float32)
+
+
+def invented(segment):
+    text = segment.text.strip().lower()
+    if segment.no_speech_prob > 0.6 and segment.avg_logprob < -0.8:
+        return True  # Whisper itself thinks nobody was speaking
+    return any(phrase in text for phrase in HALLUCINATIONS) and len(text) < 80
+
+
 def transcribe_whisper(path):
     import numpy
     from faster_whisper import WhisperModel
 
     with wave.open(str(path), "rb") as audio:  # 16 kHz mono s16 from pw-record -> float samples (no ffmpeg needed)
         samples = numpy.frombuffer(audio.readframes(audio.getnframes()), dtype=numpy.int16).astype(numpy.float32) / 32768
-    if not len(samples):
+    if len(samples) < 16000 // 4:  # under a quarter of a second: nothing was said
         return ""
-    model = WhisperModel(WHISPER, device="cpu", compute_type="int8", download_root=str(DATA / "whisper"),
-                         cpu_threads=os.cpu_count() or 4)
-    segments, _ = model.transcribe(samples, language="ru", beam_size=5, vad_filter=True,
-                                   condition_on_previous_text=False)
-    return " ".join(seg.text.strip() for seg in segments).strip()
+    model = WhisperModel(whisper_model(), device="cpu", compute_type="int8", download_root=str(DATA / "whisper"),
+                         cpu_threads=os.cpu_count() or 4, local_files_only=True)
+    segments, _ = model.transcribe(louder(samples), language="ru", beam_size=5, vad_filter=True,
+                                   vad_parameters={"min_silence_duration_ms": 700, "speech_pad_ms": 300},
+                                   initial_prompt=PROMPT, condition_on_previous_text=False)
+    return " ".join(seg.text.strip() for seg in segments if not invented(seg)).strip()
 
 
 def record(fd, runtime):
@@ -186,7 +218,7 @@ def offer_setup(why):
     if not term:
         notify(why + " Запусти в терминале: furry-niri-voice setup")
         return 1
-    ask = (f"echo '🎙 {why}'; echo 'Скачается около 500 МБ (Whisper + Vosk), потом всё работает без интернета.';"
+    ask = (f"echo '🎙 {why}'; echo 'Скачается {SIZE}, потом всё работает без интернета.';"
            " printf 'Установить? [Y/n] '; read a; case \"$a\" in [nNнН]*) exit 0;; esac;"
            f" {shlex.quote(sys.executable)} {shlex.quote(str(SCRIPT))} setup"
            " && echo 'Готово! Нажми Mod+Ctrl+M и говори.'; sleep 5")
@@ -214,6 +246,10 @@ def toggle():
             (DATA / "whisper-offered").touch()  # once: the old Vosk-only install -> offer the accurate Whisper
             offer_setup("Есть точное распознавание (Whisper, с пунктуацией). Сейчас работает простое (Vosk).")
             return 0
+        if (DATA / "engine").exists() and whisper_model() != WHISPER and not (DATA / "turbo-offered").exists():
+            (DATA / "turbo-offered").touch()  # once: Whisper "small" -> offer the much more accurate turbo model
+            offer_setup("Есть модель точнее (Whisper large-v3-turbo): меньше ошибок в словах.")
+            return 0
         if any(not shutil.which(name) for name in ("pw-record", "wl-copy")):
             notify("Нужны pw-record (PipeWire) и wl-copy (wl-clipboard).")
             return 1
@@ -235,7 +271,7 @@ if __name__ == "__main__":
     if sys.argv[1:2] == ["_record"]:
         try:
             record(int(sys.argv[2]), sys.argv[3])
-        except (OSError, RuntimeError, EOFError, wave.Error, subprocess.SubprocessError) as error:
+        except Exception as error:
             notify(str(error) if isinstance(error, RuntimeError) else "Не удалось записать или распознать звук.")
     elif len(sys.argv) == 1:
         if "XDG_RUNTIME_DIR" not in os.environ:

@@ -79,6 +79,13 @@ def is_on():
     return os.path.exists(ON)
 
 
+def read_mode():
+    try:
+        return open(ON).read().strip()
+    except OSError:
+        return ""
+
+
 def on(how="manual", quiet=False):
     if is_on():
         return
@@ -95,10 +102,13 @@ def on(how="manual", quiet=False):
 
 
 def off(quiet=False):
-    if not is_on():
+    how = read_mode()
+    if not how:
         return
-    how = open(ON).read().strip()
-    os.remove(ON)
+    try:
+        os.remove(ON)
+    except OSError:
+        return
     open(NIRI_FILE, "w").write(NIRI_IDLE)  # kept (empty), so niri never warns about a missing include
     try:  # an older version saved the widgets to a file: put them back
         saved = json.load(open(WIDGETS_SAVED))
@@ -143,7 +153,10 @@ def watch():
         return
     active = os.path.exists(NIRI_FILE) and "animations" in open(NIRI_FILE).read()
     if is_on() and not active:  # stale flag from a crash
-        os.remove(ON)
+        try:
+            os.remove(ON)
+        except OSError:
+            pass
     if not is_on():  # left over from before a reboot / first start: an empty file, no warnings
         os.makedirs(os.path.dirname(NIRI_FILE), exist_ok=True)
         open(NIRI_FILE, "w").write(NIRI_IDLE)
@@ -155,7 +168,7 @@ def watch():
         if game and not is_on():
             on("auto", quiet=True)
             notify("🎮 Игра запущена — игровой режим", "Всё лишнее выключено, вернётся после игры")
-        elif not game and is_on() and open(ON).read().strip() == "auto":
+        elif not game and read_mode() == "auto":
             off(quiet=True)
 
 

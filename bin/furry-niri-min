@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """✝ Furry Niri Rice — minimize windows (niri has no minimize of its own).
 
-  furry-niri-min            minimize the focused window   (Mod+N)
+  furry-niri-min            minimize the focused window   (Mod+W)
   furry-niri-min menu       pick a minimized window to bring back   (Mod+Shift+N, 🗕 on the bar)
-  furry-niri-min last       bring back the last minimized one   (Mod+Alt+N)
+  furry-niri-min last       bring back the last minimized one   (Mod+Alt+W)
   furry-niri-min all        bring back everything
 Minimized windows wait on a hidden workspace named "🗕" (it disappears again when empty).
 """
@@ -114,7 +114,7 @@ def label(w):
 def menu():
     wins = minimized()
     if not wins:
-        run("notify-send", "-a", "Vendetta Niri", "-i", os.path.expanduser("~/.local/share/icons/hicolor/256x256/apps/vendetta-niri.png"), "Свёрнутых окон нет", "Свернуть окно: Mod+N")
+        run("notify-send", "-a", "Vendetta Niri", "-i", os.path.expanduser("~/.local/share/icons/hicolor/256x256/apps/vendetta-niri.png"), "Свёрнутых окон нет", "Свернуть окно: Mod+W")
         return
     items = [label(w) for w in wins] + ["⤴  Вернуть все"]
     if run("pgrep", "-x", "noctalia"):

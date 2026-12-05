@@ -159,8 +159,7 @@ window-rule {
 window-rule {
     match app-id=r#"^io\.furryniri\.Widgets$"#
     open-floating true
-    default-column-width { fixed 1580; }
-    default-window-height { fixed 720; }
+    // size: the picker fits itself to the screen (up to ~1588×736, smaller on small screens)
 }
 
 // Floating FFmpeg & Stream Downloader GUI

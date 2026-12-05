@@ -29,17 +29,17 @@ if [[ "$BEHIND" -gt 0 ]]; then
   if ((AUTO)); then
     # Remote GitHub has new commits! Never overwrite them with stale local configs: apply GitHub first!
     exec 9>&-
-    "$HOME/.local/bin/furry-niri-update" --auto || true
+    "$HOME/.local/bin/furry-niri-update" --auto --allow-owner || true
     exit 0
   else
     git pull -q --ff-only || true
   fi
 fi
 
-# niri (your monitor + personal binds stay private)
+# niri (your monitor + personal binds/keyboard stay private)
 for f in "$CFG"/niri/config.kdl "$CFG"/niri/noctalia.kdl; do cp "$f" config/niri/; done
 for f in "$CFG"/niri/cfg/*.kdl; do
-  case "$(basename "$f")" in display.kdl|user.kdl|gamemode.kdl|solid.kdl) continue ;; esac
+  case "$(basename "$f")" in display.kdl|user.kdl|keyboard.kdl|gamemode.kdl|solid.kdl) continue ;; esac
   cp "$f" config/niri/cfg/
 done
 rm -rf config/niri/fx; [[ -d "$CFG/niri/fx" ]] && cp -a "$CFG/niri/fx" config/niri/
@@ -135,10 +135,11 @@ for f in servicemenus/*.desktop; do
   [[ -f "$src" ]] && cp "$src" "$f"
 done
 
-# all your wallpapers (new ones go to wallpapers/)
+# all your wallpapers (new ones go to wallpapers/; private imported pictures stay local)
 for f in "$HOME"/Pictures/Wallpapers/Furry/*; do
   [[ -f "$f" ]] || continue
   n="$(basename "$f")"
+  [[ "$n" == my-* || "$n" == CREDITS.md ]] && continue
   [[ -f "wallpapers/$n" || -f "wallpapers-hacker/$n" ]] && continue
   cp "$f" "wallpapers/$n"
 done
@@ -157,7 +158,8 @@ mkdir -p state
 cur="$(noctalia msg wallpaper-get 2>/dev/null || true)"
 live="$(cat "$CFG/furry-niri/live" 2>/dev/null || true)"
 live_dir="$HOME/Pictures/Wallpapers/Live"
-case "$cur" in "$live_dir"/custom/*|"$live_dir"/my-*) cur="";; esac
+wall_dir="$HOME/Pictures/Wallpapers/Furry"
+case "$cur" in "$live_dir"/custom/*|"$live_dir"/my-*|"$wall_dir"/my-*) cur="";; esac
 case "$live" in "$live_dir"/custom/*|"$live_dir"/my-*) live="";; esac
 {
   echo "OWNER_WALLPAPER=\"$(basename "${cur:-}")\""

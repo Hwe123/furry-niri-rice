@@ -13,7 +13,7 @@ binds {
     Mod+E                               repeat=false hotkey-overlay-title="Файлы (Nautilus)" { spawn-sh "command -v nautilus >/dev/null && exec nautilus --new-window || exec dolphin"; }
 
     Mod+D                               repeat=false hotkey-overlay-title="Загрузчик видео (FFmpeg/yt-dlp)" { spawn-sh "~/.local/bin/ffmpeg-downloader"; }
-    Mod+Shift+T                         repeat=false hotkey-overlay-title="Терминал с fastfetch" { spawn "kitty" "fish" "-C" "fastfetch"; }
+    Mod+Shift+T                         repeat=false hotkey-overlay-title="Терминал с fastfetch" { spawn-sh "kitty -e sh -c 'fastfetch; exec \"${SHELL:-/bin/bash}\"'"; }
     Mod+Shift+V                         repeat=false hotkey-overlay-title="Скопировать последний скриншот картинкой" { spawn-sh "~/.local/bin/copy-image"; }
 
     // ─── Noctalia Panels & Session (AngelOS binds) ───
@@ -31,7 +31,7 @@ binds {
     Mod+Ctrl+N                          repeat=false hotkey-overlay-title="Стиль: ☢ Nuclear Red / цвета из обоев" { spawn-sh "~/.local/bin/furry-niri-skin toggle"; }
     Mod+Ctrl+I                          repeat=false hotkey-overlay-title="🌐 Языки: переключить / добавить / убрать" { spawn-sh "~/.local/bin/furry-niri-lang"; }
     Mod+Ctrl+B                          repeat=false hotkey-overlay-title="🧩 Виджеты (панель + рабочий стол)" { spawn-sh "~/.local/bin/furry-niri-widgets"; }
-    Mod+Ctrl+D                          repeat=false hotkey-overlay-title="✝ Виджеты рабочего стола: сколько и какие (0/2/4/6/8/10/12)" { spawn-sh "~/.local/bin/furry-niri-widgets desktop"; }
+    Mod+Ctrl+D                          repeat=false hotkey-overlay-title="✝ Виджеты рабочего стола: сколько и какие (0/2/4/5/6/8/10/11)" { spawn-sh "~/.local/bin/furry-niri-widgets desktop"; }
     Mod+Ctrl+E                          repeat=false hotkey-overlay-title="🖐 Виджеты на рабочем столе: положение, размер и стиль" { spawn-sh "~/.local/bin/furry-niri-widgets edit"; }
     Mod+X                               repeat=false hotkey-overlay-title="✝ Vendetta Hub — всё управление в одном окне" { spawn-sh "~/.local/bin/furry-niri-hub"; }
     Mod+Shift+X                         repeat=false hotkey-overlay-title="🎭 Режим: Обычный → Кино → Ночь → Фокус" { spawn-sh "~/.local/bin/furry-niri-mode"; }

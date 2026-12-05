@@ -55,7 +55,10 @@ changes() {
 
 if [[ "${1:-}" == "--auto" ]]; then
   # the rice owner's PC publishes (furry-niri-autopublish) — never pull over its own fresh changes
-  [[ -e "${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/furry-niri-autopublish.timer" ]] && exit 0
+  # (unless furry-niri-publish itself asked us to sync remote commits first via --allow-owner)
+  if [[ "${2:-}" != "--allow-owner" && -e "${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/furry-niri-autopublish.timer" ]]; then
+    exit 0
+  fi
   behind || exit 0
   LOG="$(changes)"
   git -C "$DIR" reset -q --hard origin/main
