@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ✝ Furry Niri Rice — one-command installer
-#   bash <(curl -fsSL https://raw.githubusercontent.com/Hwe123/furry-niri-rice/main/bootstrap.sh)
-#   (any install.sh flags can be appended, e.g. ... ) --hacker
+#   curl -fsSL https://raw.githubusercontent.com/Hwe123/furry-niri-rice/main/bootstrap.sh | bash
+#   with flags:  curl -fsSL https://raw.githubusercontent.com/Hwe123/furry-niri-rice/main/bootstrap.sh | bash -s -- --hacker
 set -euo pipefail
 REPO="https://github.com/Hwe123/furry-niri-rice.git"
 DIR="${XDG_CACHE_HOME:-$HOME/.cache}/furry-niri-rice"

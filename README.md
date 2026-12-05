@@ -7,10 +7,16 @@ GUI-загрузчик видео (yt-dlp/ffmpeg без терминала).
 ## Установка одной командой
 
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/Hwe123/furry-niri-rice/main/bootstrap.sh)
+curl -fsSL https://raw.githubusercontent.com/Hwe123/furry-niri-rice/main/bootstrap.sh | bash
 ```
 
-Сразу хакерский скин: добавь `--hacker` в конце (после скобки).
+Сразу хакерский скин без вопросов:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Hwe123/furry-niri-rice/main/bootstrap.sh | bash -s -- --hacker
+```
+
+Работает и в fish, и в bash.
 
 ## Установка из архива
 

@@ -90,7 +90,7 @@ if [[ -z "$SKIN" ]]; then
   printf '%sВыбери скин:%s\n' "$W" "$N"
   printf '  %s1)%s 🐾 Furry   — фурри-обои, неон-сакура\n' "$G" "$N"
   printf '  %s2)%s ✝  Hacker  — матрица, светящиеся кресты, зелёный/красный неон\n' "$G" "$N"
-  read -rp "$(printf '%sroot@niri:~# %s' "$G" "$N")" choice
+  read -rp "$(printf '%sroot@niri:~# %s' "$G" "$N")" choice </dev/tty || choice=1
   [[ "$choice" == 2 ]] && SKIN=hacker || SKIN=furry
 fi
 ok "Скин: $SKIN"
