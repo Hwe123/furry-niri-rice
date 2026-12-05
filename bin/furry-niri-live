@@ -2,8 +2,10 @@
 """✝ Furry Niri Rice — live (video) wallpapers.
 
   furry-niri-live              menu: pick a live wallpaper / turn it off   (🧩 → 🎞, Mod+Ctrl+V)
-  furry-niri-live <file.mp4>   play this video as the wallpaper
-  furry-niri-live add [file]   ➕ add your OWN video (file picker without a file): copied to Live, then played
+  furry-niri-live <file.mp4>   play this video as the wallpaper (a picture file -> same as "add")
+  furry-niri-live add [file]   ➕ add your OWN video or picture (file picker without a file):
+                               a video is copied to Live and played; a picture is copied to the normal
+                               wallpapers (Furry) and shown right away as a still wallpaper
   furry-niri-live off          back to normal (changing) wallpapers
   furry-niri-live toggle       animation on/off for the current wallpaper   (🎞 button on the bar)
   furry-niri-live shuffle      a random live wallpaper every 10 minutes
@@ -35,6 +37,7 @@ PREV = os.path.join(CFG, "furry-niri", "live-prev-wallpaper")
 CUR = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/tmp", "furry-niri-live.playing")  # the video on screen now
 TOML = os.path.join(CFG, "noctalia", "config.toml")
 VIDEO_EXT = (".mp4", ".webm", ".mkv", ".mov", ".avi", ".m4v", ".gif")
+IMAGE_EXT = (".png", ".jpg", ".jpeg", ".webp", ".bmp")
 MPV_OPTS = "no-audio loop-file=inf hwdec=auto-safe panscan=1.0 vf=fps=30 profile=fast"
 
 
@@ -262,7 +265,7 @@ def menu():
         pass
     shuffling = cur == "shuffle"
     items = [("▶ " if v == cur else ("🎞 " if os.path.dirname(v) in (LIVE_DIR, CUSTOM_DIR) else "🖼 ")) + pretty(v) for v in vids]
-    head = ["➕ Добавить своё видео (Add video as live wallpaper)",
+    head = ["➕ Добавить своё видео или картинку (Add video / picture as wallpaper)",
             ("✅ " if shuffling else "🔀 ") + "Перемешать: новые живые обои каждые 10 мин"]
     if len(_vids(ANIM_DIR)) < len([f for f in os.listdir(WALLS) if f.lower().endswith((".png", ".jpg", ".jpeg", ".webp"))]
                                   if os.path.isdir(WALLS) else []):
@@ -292,19 +295,66 @@ def menu():
             return play(v)
 
 
+def _globs(exts):
+    return " ".join("*" + e for e in exts) + " " + " ".join("*" + e.upper() for e in exts)
+
+
+def add_image(src):
+    """➕ A picture as the wallpaper: a copy goes to ~/Pictures/Wallpapers/Furry (so it stays in Noctalia's
+    wallpaper list and in the slideshow), the video wallpaper is turned off and the picture is shown right away."""
+    import shutil
+    os.makedirs(WALLS, exist_ok=True)
+    if os.path.dirname(src) == WALLS:
+        dst = src
+    else:
+        base = "my-" + (re.sub(r"[^\w.-]+", "-", stem(src)).strip("-.") or "picture")
+        ext = os.path.splitext(src)[1].lower()
+        same = [p for p in (os.path.join(WALLS, f) for f in os.listdir(WALLS))
+                if os.path.basename(p).startswith(base) and os.path.getsize(p) == os.path.getsize(src)]
+        if same:  # added before: just show it again
+            dst = same[0]
+        else:
+            dst, i = os.path.join(WALLS, base + ext), 2
+            while os.path.exists(dst):
+                dst, i = os.path.join(WALLS, f"{base}-{i}{ext}"), i + 1
+            try:
+                shutil.copy2(src, dst + ".part.tmp")
+                os.replace(dst + ".part.tmp", dst)
+            except OSError as e:
+                return notify("➕ Не получилось скопировать", str(e))
+    if not run("pgrep", "-x", "noctalia"):
+        return notify("➕ Картинка добавлена", pretty(dst) + " — выбери её в 🖼 Обои, когда запустится Noctalia")
+    if os.path.exists(STATE):  # a video is playing: stop it, so the picture is what you see (first, so the hook won't animate it)
+        stop_shuffle()
+        try:
+            os.remove(STATE)
+            os.remove(PREV)
+        except OSError:
+            pass
+        run("pkill", "-f", "furry-niri-live guard")
+        stop()
+        automation(True)
+    run("noctalia", "msg", "wallpaper-set", dst)  # colors follow it (furry-niri-color hook)
+    notify("🖼 Твоя картинка на обоях: " + pretty(dst), "Она теперь всегда в 🖼 Обои (✝ Hub) и в автосмене обоев")
+
+
 def add(src=""):
-    """➕ Add video as live wallpaper: pick any video on the computer, keep a copy in ~/Pictures/Wallpapers/Live/custom
-    (so it stays in the menu even if the original is moved), make a still from it (system colors follow it), play it."""
+    """➕ Add your own wallpaper. A video: keep a copy in ~/Pictures/Wallpapers/Live/custom (so it stays in the menu
+    even if the original is moved), make a still from it (system colors follow it), play it.
+    A picture: add_image()."""
     import shutil
     if not src:
-        src = run("zenity", "--file-selection", "--title=➕ Своё видео на живые обои",
-                  "--file-filter=Видео | " + " ".join("*" + e for e in VIDEO_EXT) + " " +
-                  " ".join("*" + e.upper() for e in VIDEO_EXT), timeout=3600)
+        src = run("zenity", "--file-selection", "--title=➕ Своё видео или картинка на обои",
+                  "--file-filter=Видео и картинки | " + _globs(VIDEO_EXT + IMAGE_EXT),
+                  "--file-filter=Видео | " + _globs(VIDEO_EXT),
+                  "--file-filter=Картинки | " + _globs(IMAGE_EXT), timeout=3600)
         if not src:
             return
     src = os.path.abspath(os.path.expanduser(src))
+    if os.path.isfile(src) and src.lower().endswith(IMAGE_EXT):
+        return add_image(src)
     if not os.path.isfile(src) or not src.lower().endswith(VIDEO_EXT):
-        return notify("➕ Это не видео", os.path.basename(src) + "\nПодойдут: " + " ".join(VIDEO_EXT))
+        return notify("➕ Это не видео и не картинка", os.path.basename(src) + "\nПодойдут: " + " ".join(VIDEO_EXT + IMAGE_EXT))
     os.makedirs(CUSTOM_DIR, exist_ok=True)
     if os.path.dirname(src) == CUSTOM_DIR:
         dst = src
@@ -463,6 +513,8 @@ def main():
             play(v, quiet=True)
         return
     if os.path.exists(a):
+        if a.lower().endswith(IMAGE_EXT):  # a picture: a still wallpaper
+            return add_image(os.path.abspath(a))
         return play(os.path.abspath(a))
     print(__doc__)
 

@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import shlex
 import signal
 import socket
 import subprocess
@@ -94,8 +95,10 @@ def transcribe(path):
     if (DATA / "engine").exists():
         try:
             return transcribe_whisper(path)
-        except ImportError:
-            pass  # Whisper half-installed: Vosk still works
+        except Exception as error:  # Whisper half-installed / model broken: Vosk still works
+            print("Whisper не сработал, распознаю через Vosk:", error, file=sys.stderr)
+            if not (DATA / MODEL).is_dir():
+                raise
     from vosk import KaldiRecognizer, Model, SetLogLevel
 
     SetLogLevel(-1)
@@ -177,6 +180,22 @@ def record(fd, runtime):
         notify("Текст в буфере обмена. Вставь его в нужное поле.")
 
 
+def offer_setup(why):
+    """Not installed yet: open a terminal that asks and installs (you pressed the voice key, so you see it)."""
+    term = next((t for t in ("kitty", "alacritty", "foot") if shutil.which(t)), None)
+    if not term:
+        notify(why + " Запусти в терминале: furry-niri-voice setup")
+        return 1
+    ask = (f"echo '🎙 {why}'; echo 'Скачается около 500 МБ (Whisper + Vosk), потом всё работает без интернета.';"
+           " printf 'Установить? [Y/n] '; read a; case \"$a\" in [nNнН]*) exit 0;; esac;"
+           f" {shlex.quote(sys.executable)} {shlex.quote(str(SCRIPT))} setup"
+           " && echo 'Готово! Нажми Mod+Ctrl+M и говори.'; sleep 5")
+    flag = {"kitty": ["--"], "alacritty": ["-e"]}.get(term, [])
+    subprocess.Popen([term, *flag, "sh", "-c", ask], start_new_session=True,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return 0
+
+
 def toggle():
     runtime = Path(os.environ["XDG_RUNTIME_DIR"])
     address = str(runtime / "furry-niri-voice.sock")
@@ -190,8 +209,11 @@ def toggle():
             else:
                 return 0
         if not (DATA / "ready").exists() or not PYTHON.is_file():
-            notify("Сначала установи русскую модель: furry-niri-voice setup")
-            return 1
+            return offer_setup("Голосовой ввод ещё не установлен.")
+        if not (DATA / "engine").exists() and not (DATA / "whisper-offered").exists():
+            (DATA / "whisper-offered").touch()  # once: the old Vosk-only install -> offer the accurate Whisper
+            offer_setup("Есть точное распознавание (Whisper, с пунктуацией). Сейчас работает простое (Vosk).")
+            return 0
         if any(not shutil.which(name) for name in ("pw-record", "wl-copy")):
             notify("Нужны pw-record (PipeWire) и wl-copy (wl-clipboard).")
             return 1
