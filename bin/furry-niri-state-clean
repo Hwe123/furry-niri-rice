@@ -10,6 +10,7 @@ make the bar look different from the rice and make 🧩 toggles do nothing.
   furry-niri-state-clean bar widget      remove only these tables
   furry-niri-state-clean --all           remove ALL overrides (the rice + owner settings show exactly), keeping only
                                          this computer's wallpaper per monitor, city and weather units
+  furry-niri-state-clean --all --keep-theme  also keep this computer's Noctalia theme settings
 Everything else (lock screen, wallpapers per monitor, city…) is kept. A backup is written next to it.
 """
 import os
@@ -29,18 +30,19 @@ def name_of(m):
     return ".".join(x.strip().strip('"') for x in m.group(1).split("."))
 
 
-def clean(prefixes, everything=False):
+def clean(prefixes, everything=False, keep_theme=False):
     try:
         lines = open(STATE, encoding="utf-8").read().splitlines(keepends=True)
     except OSError:
         return 0
+    keep = KEEP + ("theme",) if keep_theme else KEEP
     out, skip, removed = [], False, 0
     for line in lines:
         m = HEADER.match(line)
         if m:
             name = name_of(m)
             if everything:
-                skip = not any(name == k or name.startswith(k + ".") for k in KEEP)
+                skip = not any(name == k or name.startswith(k + ".") for k in keep)
             else:
                 skip = name.split(".")[0] in prefixes
             removed += skip
@@ -59,6 +61,7 @@ if __name__ == "__main__":
     if any(a in ("-h", "--help") for a in sys.argv[1:]):
         print(__doc__)
         sys.exit(0)
-    n = clean(set(args) or {"bar", "widget", "theme"}, everything="--all" in sys.argv[1:])
+    n = clean(set(args) or {"bar", "widget", "theme"},
+              everything="--all" in sys.argv[1:], keep_theme="--keep-theme" in sys.argv[1:])
     if n:
         print(f"removed {n} override table(s) from {STATE}")

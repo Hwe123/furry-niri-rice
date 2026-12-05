@@ -139,16 +139,20 @@ mkdir -p wallpapers-live
 for f in "$HOME"/Pictures/Wallpapers/Live/*; do
   [[ -f "$f" ]] || continue
   n="$(basename "$f")"
+  [[ "$n" == my-* ]] && continue  # older versions stored imported videos and posters here
   [[ -f "wallpapers-live/$n" ]] || cp "$f" "wallpapers-live/$n"
 done
 
 # your current look: friends get the same wallpaper + color style on update
 mkdir -p state
 cur="$(noctalia msg wallpaper-get 2>/dev/null || true)"
+live="$(cat "$CFG/furry-niri/live" 2>/dev/null || true)"
+live_dir="$HOME/Pictures/Wallpapers/Live"
+case "$cur" in "$live_dir"/custom/*|"$live_dir"/my-*) cur="";; esac
+case "$live" in "$live_dir"/custom/*|"$live_dir"/my-*) live="";; esac
 {
   echo "OWNER_WALLPAPER=\"$(basename "${cur:-}")\""
-  live="$(cat "$CFG/furry-niri/live" 2>/dev/null || true)"
-  echo "OWNER_LIVE=\"${live#"$HOME"/Pictures/Wallpapers/Live/}\""
+  echo "OWNER_LIVE=\"${live#"$live_dir"/}\""
   echo "OWNER_STYLE_VALUE=\"$(cat "$CFG/furry-niri/style" 2>/dev/null || echo wallpaper)\""
   echo "OWNER_NIRI=\"$(pacman -Q niri 2>/dev/null | awk '{print $2}')\""
   echo "OWNER_NOCTALIA=\"$(pacman -Q noctalia 2>/dev/null | awk '{print $2}')\""

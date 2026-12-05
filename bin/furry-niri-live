@@ -22,6 +22,7 @@ HOME = os.path.expanduser("~")
 CFG = os.environ.get("XDG_CONFIG_HOME") or os.path.join(HOME, ".config")
 LIVE_DIR = os.path.join(HOME, "Pictures", "Wallpapers", "Live")
 ANIM_DIR = os.path.join(LIVE_DIR, "anim")
+CUSTOM_DIR = os.path.join(LIVE_DIR, "custom")
 WALLS = os.path.join(HOME, "Pictures", "Wallpapers", "Furry")
 SHUFFLE_SEC = 600
 RUNDIR = os.environ.get("XDG_RUNTIME_DIR") or "/tmp"
@@ -58,7 +59,7 @@ def _vids(d):
 
 
 def videos():
-    return _vids(LIVE_DIR) + _vids(ANIM_DIR)
+    return _vids(LIVE_DIR) + _vids(CUSTOM_DIR) + _vids(ANIM_DIR)
 
 
 def poster_for(video):
@@ -260,7 +261,7 @@ def menu():
     except OSError:
         pass
     shuffling = cur == "shuffle"
-    items = [("▶ " if v == cur else ("🎞 " if os.path.dirname(v) == LIVE_DIR else "🖼 ")) + pretty(v) for v in vids]
+    items = [("▶ " if v == cur else ("🎞 " if os.path.dirname(v) in (LIVE_DIR, CUSTOM_DIR) else "🖼 ")) + pretty(v) for v in vids]
     head = ["➕ Добавить своё видео (Add video as live wallpaper)",
             ("✅ " if shuffling else "🔀 ") + "Перемешать: новые живые обои каждые 10 мин"]
     if len(_vids(ANIM_DIR)) < len([f for f in os.listdir(WALLS) if f.lower().endswith((".png", ".jpg", ".jpeg", ".webp"))]
@@ -292,7 +293,7 @@ def menu():
 
 
 def add(src=""):
-    """➕ Add video as live wallpaper: pick any video on the computer, keep a copy in ~/Pictures/Wallpapers/Live
+    """➕ Add video as live wallpaper: pick any video on the computer, keep a copy in ~/Pictures/Wallpapers/Live/custom
     (so it stays in the menu even if the original is moved), make a still from it (system colors follow it), play it."""
     import shutil
     if not src:
@@ -304,8 +305,8 @@ def add(src=""):
     src = os.path.abspath(os.path.expanduser(src))
     if not os.path.isfile(src) or not src.lower().endswith(VIDEO_EXT):
         return notify("➕ Это не видео", os.path.basename(src) + "\nПодойдут: " + " ".join(VIDEO_EXT))
-    os.makedirs(LIVE_DIR, exist_ok=True)
-    if os.path.dirname(src) == LIVE_DIR:
+    os.makedirs(CUSTOM_DIR, exist_ok=True)
+    if os.path.dirname(src) == CUSTOM_DIR:
         dst = src
     else:
         base = re.sub(r"[^\w.-]+", "-", stem(src)).strip("-.") or "video"
@@ -315,9 +316,9 @@ def add(src=""):
         if same:  # added before: just play it again
             stop_shuffle()
             return play(same[0])
-        dst, i = os.path.join(LIVE_DIR, "my-" + base + ext), 2
+        dst, i = os.path.join(CUSTOM_DIR, base + ext), 2
         while os.path.exists(dst):
-            dst, i = os.path.join(LIVE_DIR, f"my-{base}-{i}{ext}"), i + 1
+            dst, i = os.path.join(CUSTOM_DIR, f"{base}-{i}{ext}"), i + 1
         notify("➕ Добавляю видео", pretty(src) + " — копирую в Живые обои…")
         try:
             os.link(src, dst)  # same disk: instant, no extra space

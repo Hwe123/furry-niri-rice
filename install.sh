@@ -173,6 +173,15 @@ for d in niri noctalia kitty alacritty fastfetch fuzzel; do
 done
 ok "Бэкап: $BACKUP"
 
+# Save the current wallpaper before Noctalia sees the new configuration.
+LOCAL_WALL=""
+if ((UPDATE)); then
+  LOCAL_WALL="$(noctalia msg wallpaper-get 2>/dev/null || true)"
+  if [[ ! -f "$LOCAL_WALL" ]]; then
+    LOCAL_WALL="$(cat "$STATE_DIR/last-wallpaper" 2>/dev/null || true)"
+  fi
+fi
+
 # ── configs ─────────────────────────────────────────────────
 hack_progress "Внедряю конфиги"
 run mkdir -p "$CFG" "$BIN" "$APPS" "$WALL_DIR"
@@ -192,9 +201,17 @@ if ((!DRY)); then
   cp -a "$KEEP_TMP/." "$CFG/" 2>/dev/null || true
 fi
 rm -rf "$KEEP_TMP"
-# Noctalia Settings-window overrides (state dir) win over config.toml: drop the bar/widget/theme ones,
-# otherwise an update can't make the bar and colors look like the rice
-if ((!DRY)); then "$SRC/bin/furry-niri-state-clean" --all >/dev/null 2>&1 || true; fi
+# Let the bundled widgets and bar take effect while retaining the local theme on update.
+if ((!DRY)); then
+  if ((UPDATE)); then
+    python3 "$SRC/bin/furry-niri-state-clean" --all --keep-theme >/dev/null 2>&1 || true
+    if [[ -d "$BACKUP/noctalia/palettes" ]]; then
+      cp -r --update=none "$BACKUP/noctalia/palettes/." "$CFG/noctalia/palettes/"
+    fi
+  else
+    python3 "$SRC/bin/furry-niri-state-clean" --all >/dev/null 2>&1 || true
+  fi
+fi
 # desktop widgets: put this machine's monitor name and $HOME in (or drop the file if we can't tell)
 if [[ -z "${NIRI_SOCKET:-}" ]]; then
   for _s in "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"/niri.*.sock; do
@@ -264,7 +281,6 @@ else
 fi
 if ((!DRY)); then
   sed -i "s#@HOME@#$HOME#g" "$CFG/noctalia/config.toml"
-  sed -i "s#^path = \".*\"#path = \"$DEFAULT_WALL\"#" "$CFG/noctalia/config.toml"
   mkdir -p "$STATE_DIR"; echo "$SKIN" > "$STATE_DIR/skin"
 fi
 # ── same look as the rice owner: wallpaper + color style (state/current.env) ──
@@ -272,14 +288,26 @@ OWNER_STYLE=""
 if [[ -f "$SRC/state/current.env" ]]; then
   # shellcheck disable=SC1091
   source "$SRC/state/current.env"
-  if ((UPDATE)) || [[ -z "${SKIN_FROM_FLAG:-}" ]]; then
+  if ((!UPDATE)) && [[ -z "${SKIN_FROM_FLAG:-}" ]]; then
     if [[ -n "${OWNER_WALLPAPER:-}" && -f "$WALL_DIR/$OWNER_WALLPAPER" ]]; then
       DEFAULT_WALL="$WALL_DIR/$OWNER_WALLPAPER"
-      ((DRY)) || sed -i "s#^path = \".*\"#path = \"$DEFAULT_WALL\"#" "$CFG/noctalia/config.toml"
     fi
     OWNER_STYLE="${OWNER_STYLE_VALUE:-}"
     OWNER_LIVE_FILE="${OWNER_LIVE:-}"
   fi
+fi
+if [[ -f "$LOCAL_WALL" ]]; then DEFAULT_WALL="$LOCAL_WALL"; fi
+if ((!DRY)); then
+  python3 - "$CFG/noctalia/config.toml" "$DEFAULT_WALL" <<'PYTHON'
+import json
+import re
+import sys
+from pathlib import Path
+
+config = Path(sys.argv[1])
+path = json.dumps(sys.argv[2], ensure_ascii=False)
+config.write_text(re.sub(r'(?m)^path = ".*"$', lambda _: f"path = {path}", config.read_text()))
+PYTHON
 fi
 ok "Обои: $(basename "$DEFAULT_WALL")"
 
@@ -300,7 +328,9 @@ if ((!DRY)); then
   mkdir -p "$STATE_DIR"
   # the wallpaper hook must not treat the installer's own wallpaper-set as "user changed the wallpaper"
   echo "$DEFAULT_WALL" > "$STATE_DIR/last-wallpaper"
-  if [[ -n "$OWNER_STYLE" ]]; then
+  if ((UPDATE)) && [[ -s "$STATE_DIR/style" ]]; then
+    "$BIN/furry-niri-color" apply >/dev/null 2>&1 || true
+  elif [[ -n "$OWNER_STYLE" ]]; then
     echo "$OWNER_STYLE" > "$STATE_DIR/style"
     "$BIN/furry-niri-color" apply >/dev/null 2>&1 || true
   elif [[ "$SKIN" == nuclear ]]; then "$BIN/furry-niri-color" nuclear >/dev/null 2>&1 || true
@@ -354,8 +384,6 @@ if ((!DRY)) && command -v niri >/dev/null; then
       "$BIN/furry-niri-live" shuffle >/dev/null 2>&1 || true
     elif [[ -n "${OWNER_LIVE_FILE:-}" && -f "$LIVE/$OWNER_LIVE_FILE" ]]; then
       "$BIN/furry-niri-live" "$LIVE/$OWNER_LIVE_FILE" >/dev/null 2>&1 || true
-    elif [[ -f "$STATE_DIR/live" ]] && ((UPDATE)); then
-      "$BIN/furry-niri-live" off >/dev/null 2>&1 || true
     fi
     ok "Изменения применены сразу — перезаходить не нужно"
   fi

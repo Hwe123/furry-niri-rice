@@ -198,6 +198,8 @@ def follow():
         cur = open(STATE).read().strip()
     except OSError:
         cur = "wallpaper"
+    if cur.startswith("custom "):  # an explicitly chosen color stays fixed across wallpaper changes
+        return
     want = "nuclear" if "nuclear" in os.path.basename(wall).lower() else "wallpaper"
     if cur == want:
         return
