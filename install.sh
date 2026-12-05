@@ -362,6 +362,11 @@ fi
 
 # every wallpaper -> live version, in the background at low priority (≈2 min, only once)
 if ((!DRY)); then setsid -f "$BIN/furry-niri-animate" >/dev/null 2>&1 < /dev/null || true; fi
+# 🎮 restart the game-mode watcher so the running one uses the new code (only inside a real niri session)
+if ((!DRY)) && [[ -S "${NIRI_SOCKET:-}" ]]; then
+  pkill -f "furry-niri-game watch" >/dev/null 2>&1 || true
+  setsid -f "$BIN/furry-niri-game" watch >/dev/null 2>&1 < /dev/null || true
+fi
 
 cat <<EOF
 
