@@ -22,6 +22,11 @@ LIVE_DIR = os.path.join(HOME, "Pictures", "Wallpapers", "Live")
 ANIM_DIR = os.path.join(LIVE_DIR, "anim")
 WALLS = os.path.join(HOME, "Pictures", "Wallpapers", "Furry")
 SHUFFLE_SEC = 600
+RUNDIR = os.environ.get("XDG_RUNTIME_DIR") or "/tmp"
+GAME_FLAG = os.path.join(RUNDIR, "furry-niri-live.game")  # exists while a game runs: video stopped, still picture shown
+# windows that are games (plus anything fullscreen): the video stops completely while they're open
+GAME_RE = re.compile(r"^(steam_app_\d+|gamescope|.*\.exe|minecraft.*|com\.mojang\..*|cs2|dota2|factorio|osu!?|"
+                     r"hl2_linux|.*\.x86_64|RobloxPlayer.*|org\.vinegarhq\.Sober|retroarch|steam_proton)$", re.I)
 STATE = os.path.join(CFG, "furry-niri", "live")
 PREV = os.path.join(CFG, "furry-niri", "live-prev-wallpaper")
 CUR = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/tmp", "furry-niri-live.playing")  # the video on screen now
@@ -87,9 +92,84 @@ def stop():
     run("pkill", "-x", "mpvpaper")
 
 
+def launch(video):
+    stop()  # never two players at once
+    subprocess.Popen(["mpvpaper", "-f", "-p", "-o", MPV_OPTS, "ALL", video],
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+
+
+def start_guard():
+    if not run("pgrep", "-f", "furry-niri-live guard"):
+        subprocess.Popen([sys.executable, os.path.abspath(__file__), "guard"], start_new_session=True,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def niri_j(*a):
+    import json
+    try:
+        return json.loads(run("niri", "msg", "-j", *a) or "null")
+    except ValueError:
+        return None
+
+
+def game_running():
+    wins = niri_j("windows") or []
+    if any(GAME_RE.match(w.get("app_id") or "") for w in wins):
+        return True
+    outs = niri_j("outputs") or {}
+    sizes = {(round(o["logical"]["width"]), round(o["logical"]["height"]))
+             for o in outs.values() if isinstance(o, dict) and o.get("logical")}
+    active = {w["id"] for w in niri_j("workspaces") or [] if w.get("is_active")}
+    for w in wins:  # a fullscreen window on a visible workspace (a game, or a fullscreen video)
+        ws = (w.get("layout") or {}).get("window_size") or [0, 0]
+        if w.get("workspace_id") in active and tuple(ws) in sizes:
+            return True
+    return False
+
+
+def guard():
+    """Runs while a live wallpaper is on, checks every 2 s (a couple of tiny niri queries):
+    a game / fullscreen window -> the video is stopped completely (0 CPU/GPU, frees VRAM), the still picture stays;
+    game closed -> the video comes back. Also restarts the video if it crashed or if Noctalia restarted
+    (its picture would cover the video otherwise)."""
+    import fcntl
+    lock = open(os.path.join(RUNDIR, "furry-niri-live.guard.lock"), "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        return
+    noct = None
+    while os.path.exists(STATE):
+        try:
+            video = open(CUR).read().strip()
+        except OSError:
+            video = ""
+        game = game_running()
+        playing = bool(run("pgrep", "-x", "mpvpaper"))
+        pid = run("pgrep", "-x", "noctalia")
+        if game:
+            if not os.path.exists(GAME_FLAG):
+                open(GAME_FLAG, "w").write("1")
+            if playing:
+                stop()
+        else:
+            if os.path.exists(GAME_FLAG):
+                os.remove(GAME_FLAG)
+            if noct is not None and pid and pid != noct and playing:
+                time.sleep(3)  # Noctalia restarted: put the video back on top of its picture
+                stop()
+                playing = False
+            if not playing and video and os.path.exists(video) and pid:
+                launch(video)
+        noct = pid or noct
+        time.sleep(2)
+    if os.path.exists(GAME_FLAG):
+        os.remove(GAME_FLAG)
+
+
 def play(video, quiet=False):
     if not run("sh", "-c", "command -v mpvpaper"):
-        notify("Нужен mpvpaper", "Установи: sudo pacman -S mpvpaper (или обнови рис)")
+        notify("Нужен mpvpaper", "Установи: sudo pacman -S --needed mpvpaper (на Arch: paru -S mpvpaper)")
         return False
     stop()
     open(CUR, "w").write(video + "\n")  # before wallpaper-set: the hook must know this change is ours
@@ -102,10 +182,11 @@ def play(video, quiet=False):
                 open(PREV, "w").write(cur + "\n")
         run("noctalia", "msg", "wallpaper-set", poster)  # colors follow the video
     automation(False)
-    subprocess.Popen(["mpvpaper", "-f", "-p", "-o", MPV_OPTS, "ALL", video],
-                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     os.makedirs(os.path.dirname(STATE), exist_ok=True)
     open(STATE, "w").write(video + "\n")
+    if not os.path.exists(GAME_FLAG):
+        launch(video)
+    start_guard()
     if not quiet:
         notify("🎞 Живые обои: " + pretty(video), "Ставятся на паузу, когда окна закрывают рабочий стол")
     return True
@@ -113,11 +194,12 @@ def play(video, quiet=False):
 
 def off():
     stop_shuffle()
-    stop()
     try:
-        os.remove(STATE)
+        os.remove(STATE)  # first, so the guard doesn't bring the video back
     except OSError:
         pass
+    run("pkill", "-f", "furry-niri-live guard")
+    stop()
     automation(True)
     try:
         prev = open(PREV).read().strip()
@@ -252,6 +334,8 @@ def main():
         return start_shuffle()
     if a == "shuffle-loop":
         return shuffle_loop()
+    if a == "guard":
+        return guard()
     if a == "follow":
         return follow(sys.argv[2] if len(sys.argv) > 2 else os.environ.get("NOCTALIA_WALLPAPER_PATH", ""))
     if a == "restore":
@@ -267,7 +351,11 @@ def main():
                 if run("pgrep", "-x", "noctalia"):
                     break
                 time.sleep(1)
-            time.sleep(4)  # let Noctalia map its still wallpaper first, so the video lands on top of it
+            for _ in range(30):  # wait until Noctalia's picture is really on screen, so the video lands on top of it
+                if "noctalia-wallpaper" in run("niri", "msg", "layers"):
+                    break
+                time.sleep(1)
+            time.sleep(2)
             if v == "shuffle":
                 return start_shuffle(quiet=True)
             play(v, quiet=True)

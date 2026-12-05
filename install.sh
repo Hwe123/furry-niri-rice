@@ -135,7 +135,11 @@ fi
 # live wallpapers need mpvpaper: always make sure it's there (even with --no-packages)
 if ((!DRY)) && ! command -v mpvpaper >/dev/null; then
   log "Ставлю mpvpaper для живых обоев (нужен пароль)…"
-  sudo pacman -S --needed --noconfirm mpvpaper || warn "mpvpaper не поставился — живые обои не будут работать. Вручную: sudo pacman -S --needed --noconfirm mpvpaper"
+  # CachyOS has it in its repo; on plain Arch / EndeavourOS it's in the AUR
+  sudo pacman -S --needed --noconfirm mpvpaper \
+    || { command -v paru >/dev/null && paru -S --needed --noconfirm mpvpaper; } \
+    || { command -v yay >/dev/null && yay -S --needed --noconfirm mpvpaper; } \
+    || warn "mpvpaper не поставился — живые обои не будут работать. Вручную: sudo pacman -S --needed --noconfirm mpvpaper (или paru -S mpvpaper)"
 fi
 
 # ── backup ──────────────────────────────────────────────────
