@@ -335,7 +335,9 @@ TITLE = "active_window"
 
 
 def layout(fixed, chosen):
-    pos = fixed.index(ANCHOR) + 1 if ANCHOR in fixed else len(fixed)
+    # bar widgets go right after 🧩; with 🧩 gone from the bar (it lives in ✝ Hub) — after the language / ✝ / search
+    anchor = next((w for w in (ANCHOR, "keyboard_layout", "lang", "hub", "launcher") if w in fixed), None)
+    pos = fixed.index(anchor) + 1 if anchor else len(fixed)
     return fixed[:pos] + chosen + fixed[pos:]
 
 
