@@ -119,7 +119,7 @@ if ((DRY)); then warn "DRY-RUN: ничего не меняется"; fi
 PKGS=(
   niri noctalia xwayland-satellite xdg-desktop-portal-gnome xdg-desktop-portal-gtk
   kitty alacritty fuzzel fastfetch btop cava dolphin firefox
-  ttf-jetbrains-mono-nerd noto-fonts-cjk breeze-icons adw-gtk-theme
+  ttf-jetbrains-mono-nerd noto-fonts-cjk breeze-icons adw-gtk-theme wl-clipboard wtype
   imagemagick yt-dlp ffmpeg python-gobject python-cairo gtk4 gtk4-layer-shell libadwaita libnotify
   zenity hyprpicker mpvpaper wf-recorder slurp grim wl-clipboard cliphist brightnessctl playerctl
 )
@@ -204,7 +204,7 @@ rm -rf "$KEEP_TMP"
 # Let the bundled widgets and bar take effect while retaining the local theme on update.
 if ((!DRY)); then
   if ((UPDATE)); then
-    python3 "$SRC/bin/furry-niri-state-clean" --all --keep-theme >/dev/null 2>&1 || true
+    python3 "$SRC/bin/furry-niri-state-clean" --all --keep-theme --keep-widgets >/dev/null 2>&1 || true
     if [[ -d "$BACKUP/noctalia/palettes" ]]; then
       cp -r --update=none "$BACKUP/noctalia/palettes/." "$CFG/noctalia/palettes/"
     fi

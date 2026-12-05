@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""Offline Russian dictation. Run without arguments to start/stop recording."""
+
+import fcntl
+import json
+import os
+from pathlib import Path
+import shutil
+import signal
+import socket
+import subprocess
+import sys
+import tempfile
+import urllib.request
+import wave
+import zipfile
+
+DATA = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "furry-niri-voice"
+MODEL = "vosk-model-small-ru-0.22"
+PYTHON = DATA / "venv/bin/python"
+SCRIPT = Path(__file__).resolve()
+
+
+def notify(message):
+    subprocess.Popen(
+        ["notify-send", "-a", "Vendetta Niri", "Голосовой ввод", message],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    )
+
+
+def setup():
+    DATA.mkdir(parents=True, exist_ok=True)
+    try:
+        subprocess.run([sys.executable, "-m", "venv", DATA / "venv"], check=True)
+        subprocess.run([PYTHON, "-m", "pip", "install", "vosk==0.3.45"], check=True)
+        if not (DATA / MODEL).is_dir():
+            with tempfile.TemporaryDirectory(dir=DATA) as tmp:
+                archive = Path(tmp) / "model.zip"
+                urllib.request.urlretrieve(f"https://alphacephei.com/vosk/models/{MODEL}.zip", archive)
+                with zipfile.ZipFile(archive) as model:
+                    model.extractall(tmp)
+                (Path(tmp) / MODEL).rename(DATA / MODEL)
+        (DATA / "ready").touch()
+    except (OSError, ValueError, subprocess.CalledProcessError, zipfile.BadZipFile) as error:
+        print(error, file=sys.stderr)
+        notify("Установка не удалась. Запусти furry-niri-voice setup в терминале для диагностики.")
+        return 1
+    notify("Русская модель готова. Mod+Ctrl+M начинает запись.")
+    return 0
+
+
+def focused_window():
+    try:
+        reply = subprocess.check_output(["niri", "msg", "-j", "focused-window"], timeout=2)
+        return (json.loads(reply) or {}).get("id")
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+
+
+def transcribe(path):
+    from vosk import KaldiRecognizer, Model, SetLogLevel
+
+    SetLogLevel(-1)
+    model = Model(str(DATA / MODEL))
+    segments = []
+    with wave.open(str(path), "rb") as audio:
+        recognizer = KaldiRecognizer(model, audio.getframerate())
+        while chunk := audio.readframes(4000):
+            if recognizer.AcceptWaveform(chunk):
+                segments.append(json.loads(recognizer.Result())["text"])
+        segments.append(json.loads(recognizer.FinalResult())["text"])
+    return " ".join(filter(None, segments))
+
+
+def record(fd, runtime):
+    with socket.socket(fileno=fd) as listener, tempfile.TemporaryDirectory(dir=runtime) as tmp:
+        target = focused_window()
+        audio = Path(tmp) / "voice.wav"
+        command = ["pw-record", "--rate", "16000", "--channels", "1", "--format", "s16", str(audio)]
+        capture = subprocess.Popen(command, stderr=subprocess.DEVNULL)
+        try:
+            notify("Запись. Нажми Mod+Ctrl+M ещё раз, чтобы закончить.")
+            listener.settimeout(1)
+            for _ in range(120):
+                try:
+                    connection, _ = listener.accept()
+                    connection.close()
+                    break
+                except TimeoutError:
+                    if capture.poll() is not None:
+                        raise RuntimeError("Микрофон недоступен. Проверь вход PipeWire.")
+        finally:
+            if capture.poll() is None:
+                capture.send_signal(signal.SIGINT)
+                try:
+                    capture.wait(timeout=3)
+                except subprocess.TimeoutExpired:
+                    capture.kill()
+                    capture.wait()
+
+        notify("Распознаю речь…")
+        text = transcribe(audio)
+        if not text:
+            notify("Речь не распознана.")
+            return
+        if target is not None and focused_window() == target and shutil.which("wtype"):
+            if subprocess.run(["wtype", "--", text], check=False, timeout=10).returncode == 0:
+                return
+        subprocess.run(["wl-copy"], input=text, text=True, check=True, timeout=5)
+        notify("Текст в буфере обмена. Вставь его в нужное поле.")
+
+
+def toggle():
+    runtime = Path(os.environ["XDG_RUNTIME_DIR"])
+    address = str(runtime / "furry-niri-voice.sock")
+    with (runtime / "furry-niri-voice.lock").open("w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
+            try:
+                client.connect(address)
+            except (FileNotFoundError, ConnectionRefusedError):
+                pass
+            else:
+                return 0
+        if not (DATA / "ready").exists() or not PYTHON.is_file():
+            notify("Сначала установи русскую модель: furry-niri-voice setup")
+            return 1
+        if any(not shutil.which(name) for name in ("pw-record", "wl-copy")):
+            notify("Нужны pw-record (PipeWire) и wl-copy (wl-clipboard).")
+            return 1
+        Path(address).unlink(missing_ok=True)
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as listener:
+            listener.bind(address)
+            listener.listen(1)
+            subprocess.Popen(
+                [PYTHON, SCRIPT, "_record", str(listener.fileno()), str(runtime)],
+                pass_fds=(listener.fileno(),), start_new_session=True,
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            )
+    return 0
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["setup"]:
+        sys.exit(setup())
+    if sys.argv[1:2] == ["_record"]:
+        try:
+            record(int(sys.argv[2]), sys.argv[3])
+        except (OSError, RuntimeError, EOFError, wave.Error, subprocess.SubprocessError) as error:
+            notify(str(error) if isinstance(error, RuntimeError) else "Не удалось записать или распознать звук.")
+    elif len(sys.argv) == 1:
+        if "XDG_RUNTIME_DIR" not in os.environ:
+            sys.exit("Запусти голосовой ввод в графической сессии.")
+        sys.exit(toggle())
+    else:
+        sys.exit("Использование: furry-niri-voice [setup]")

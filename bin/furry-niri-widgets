@@ -399,7 +399,7 @@ def weather_cmd(*args):
 def desk_edit():
     run("noctalia", "msg", "desktop-widgets-toggle-edit")
     notify("🖐 Режим редактирования виджетов",
-           "Тащи мышкой куда угодно, тяни за край — размер, «+» — добавить. Выйти: снова 🖐 / ПКМ по 🧩 / Mod+Ctrl+E")
+           "Перетаскивай карточки, меняй размер за край, открой настройки карточки для стиля. Выйти: снова 🖐 / ПКМ по 🧩 / Mod+Ctrl+E")
 
 
 def toml_val(v):
@@ -553,7 +553,7 @@ def desktop_menu():
     items = [label for _, label, _, _ in DESK_VARIANTS]
     items += [
         f"🎛  Настроить по одному (вкл/выкл каждый, сейчас: {cur_count})…",
-        "🖐  Двигать и менять размер мышкой (Mod+Ctrl+E)",
+        "🖐  Положение, размер и стиль (Mod+Ctrl+E)",
         "👁  Временно показать / спрятать все",
     ]
     ch = menu(items, f"✝ Виджеты рабочего стола (сейчас: {cur_count})")
@@ -720,7 +720,7 @@ def pick_window():
         box.append(sc)
         row = Gtk.Box(spacing=10, halign=Gtk.Align.CENTER)
         for text, fn in (("🎛  По одному…", lambda *_: (win.close(), GLib.idle_add(desk_toggle_menu))),
-                         ("🖐  Двигать мышкой", lambda *_: (win.close(), desk_edit())),
+                         ("🖐  Размер и стиль", lambda *_: (win.close(), desk_edit())),
                          ("✖  Закрыть", lambda *_: win.close())):
             t = Gtk.Button(label=text)
             t.add_css_class("tool")
@@ -765,7 +765,7 @@ def main_menu():
     items = [
         f"✝  Виджеты на рабочем столе (сейчас: {cur_count}) — варианты 0/2/4/5/6/8/10/12…",
         "🎛  Виджеты на рабочем столе — выбрать по одному…",
-        "🖐  Виджеты на рабочем столе — двигать / менять размер",
+        "🖐  Виджеты на рабочем столе — положение, размер и стиль",
         "👁  Виджеты на рабочем столе — показать / спрятать",
     ]
     items += [("✅ " if w in on else "⬜ ") + label for w, label in WIDGETS]
