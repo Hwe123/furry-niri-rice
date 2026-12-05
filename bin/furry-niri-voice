@@ -19,6 +19,26 @@ DATA = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "
 MODEL = "vosk-model-small-ru-0.22"
 PYTHON = DATA / "venv/bin/python"
 SCRIPT = Path(__file__).resolve()
+UI = SCRIPT.with_name("furry-niri-voice-ui")  # 🎙 the animated bubble on screen while you dictate
+LAYER_LIB = Path("/usr/lib/libgtk4-layer-shell.so")
+
+
+class Bubble:
+    """Shows the bubble (if it can: needs gtk4-layer-shell) and tells it what is happening via a small state file."""
+
+    def __init__(self, runtime, audio):
+        self.state = Path(runtime) / "furry-niri-voice.ui"
+        self.on = UI.is_file() and LAYER_LIB.exists() and Path("/usr/bin/python3").exists()
+        if self.on:
+            self.set("rec")
+            subprocess.Popen(["/usr/bin/python3", str(UI), str(audio), str(self.state)],  # system python: has Gtk
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+
+    def set(self, value):
+        if self.on:
+            tmp = self.state.with_suffix(".tmp")
+            tmp.write_text(value)
+            tmp.replace(self.state)
 
 
 def notify(message):
@@ -78,8 +98,10 @@ def record(fd, runtime):
         audio = Path(tmp) / "voice.wav"
         command = ["pw-record", "--rate", "16000", "--channels", "1", "--format", "s16", str(audio)]
         capture = subprocess.Popen(command, stderr=subprocess.DEVNULL)
+        bubble = Bubble(runtime, audio)
         try:
-            notify("Запись. Нажми Mod+Ctrl+M ещё раз, чтобы закончить.")
+            if not bubble.on:
+                notify("Запись. Нажми Mod+Ctrl+M ещё раз, чтобы закончить.")
             listener.settimeout(1)
             for _ in range(120):
                 try:
@@ -88,6 +110,7 @@ def record(fd, runtime):
                     break
                 except TimeoutError:
                     if capture.poll() is not None:
+                        bubble.set("err:Микрофон недоступен")
                         raise RuntimeError("Микрофон недоступен. Проверь вход PipeWire.")
         finally:
             if capture.poll() is None:
@@ -98,15 +121,26 @@ def record(fd, runtime):
                     capture.kill()
                     capture.wait()
 
-        notify("Распознаю речь…")
-        text = transcribe(audio)
+        if bubble.on:
+            bubble.set("busy")
+        else:
+            notify("Распознаю речь…")
+        try:
+            text = transcribe(audio)
+        except Exception:
+            bubble.set("err:Не удалось распознать")
+            raise
         if not text:
-            notify("Речь не распознана.")
+            bubble.set("err:Речь не распознана")
+            if not bubble.on:
+                notify("Речь не распознана.")
             return
         if target is not None and focused_window() == target and shutil.which("wtype"):
             if subprocess.run(["wtype", "--", text], check=False, timeout=10).returncode == 0:
+                bubble.set("done:" + text)
                 return
         subprocess.run(["wl-copy"], input=text, text=True, check=True, timeout=5)
+        bubble.set("done:📋 " + text)
         notify("Текст в буфере обмена. Вставь его в нужное поле.")
 
 
