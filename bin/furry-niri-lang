@@ -38,7 +38,7 @@ def run(*cmd, inp=None):
 
 
 def notify(t, b=""):
-    run("notify-send", "-a", "Furry Niri", t, b)
+    run("notify-send", "-a", "Vendetta Niri", "-i", os.path.expanduser("~/.local/share/icons/hicolor/256x256/apps/vendetta-niri.png"), t, b)
 
 
 def all_layouts():

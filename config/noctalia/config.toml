@@ -65,6 +65,12 @@ builtin_ids = [
 input_path  = "$XDG_CONFIG_HOME/noctalia/templates/niri-switcher-glow.kdl"
 output_path = "$XDG_CONFIG_HOME/niri/cfg/switcher-glow.kdl"
 
+# ✝ notifications (mako) in the wallpaper's colors
+[theme.templates.user.mako_vendetta]
+input_path  = "$XDG_CONFIG_HOME/noctalia/templates/mako-vendetta.conf"
+output_path = "$XDG_CONFIG_HOME/mako/config"
+post_hook   = "makoctl reload"
+
 [theme.templates.user.fastfetch_card]
 input_path  = "$XDG_CONFIG_HOME/noctalia/templates/fastfetch-meta.env"
 output_path = "$XDG_CACHE_HOME/noctalia-fastfetch-meta.env"
@@ -96,7 +102,7 @@ capsule_border_width = 1.0
 color                = "on_surface"
 icon_color           = "primary"
 
-start  = ["launcher", "wallpaper", "livewall", "colorpick", "lang", "keyboard_layout", "widgets", "deskwidgets", "date", "weather", "workspaces", "active_window"]
+start  = ["launcher", "hub", "wallpaper", "livewall", "colorpick", "lang", "keyboard_layout", "widgets", "deskwidgets", "date", "weather", "workspaces", "active_window"]
 center = ["clock"]
 end    = ["media", "tray", "notifications", "clipboard", "network", "volume", "control-center", "session"]
 
@@ -128,6 +134,17 @@ icon_color  = "primary"
     [widget.livewall.actions]
     left  = "exec @HOME@/.local/bin/furry-niri-live toggle"
     right = "exec @HOME@/.local/bin/furry-niri-live"
+
+# ✝ Vendetta Hub: one window for the whole rice (Mod+X)
+[widget.hub]
+type        = "custom_button"
+glyph       = "cross-filled"
+tooltip     = "✝ Vendetta Hub — всё управление рисом в одном окне (Mod+X). ПКМ — игровой режим"
+icon_color  = "primary"
+
+    [widget.hub.actions]
+    left  = "exec @HOME@/.local/bin/furry-niri-hub"
+    right = "exec @HOME@/.local/bin/furry-niri-game"
 
 # ▦ desktop widgets: left = hide all / bring them back, right = pick a layout from pictures
 [widget.deskwidgets]

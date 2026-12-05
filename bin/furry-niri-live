@@ -44,7 +44,7 @@ def run(*cmd, inp=None, timeout=300):
 
 
 def notify(t, b=""):
-    run("notify-send", "-a", "Furry Niri", t, b)
+    run("notify-send", "-a", "Vendetta Niri", "-i", os.path.expanduser("~/.local/share/icons/hicolor/256x256/apps/vendetta-niri.png"), t, b)
 
 
 def _vids(d):
@@ -114,6 +114,8 @@ def niri_j(*a):
 
 
 def game_running():
+    if os.path.exists(os.path.join(RUNDIR, "furry-niri-gamemode")):  # 🎮 game mode is on (Mod+G)
+        return True
     wins = niri_j("windows") or []
     if any(GAME_RE.match(w.get("app_id") or "") for w in wins):
         return True

@@ -52,7 +52,7 @@ def run(*cmd, inp=None):
 
 
 def notify(title, body=""):
-    run("notify-send", "-a", "Furry Niri", title, body)
+    run("notify-send", "-a", "Vendetta Niri", "-i", os.path.expanduser("~/.local/share/icons/hicolor/256x256/apps/vendetta-niri.png"), title, body)
 
 
 def hx(r, g, b):

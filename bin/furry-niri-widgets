@@ -54,12 +54,13 @@ ANCHOR = "widgets"  # widgets go right after the 🧩 button
 DESK_CATALOG = [
     (
         "clock",
-        "✝  Часы (цифровые с секундами)",
+        "✝  Часы + дата (цифровые с секундами)",
         "clock",
         (216.0, 148.0, 384.0, 148.0),
         {
             "clock_style": "digital",
-            "format": "{:%H:%M:%S}",
+            "format": "{:%H:%M:%S}\n{:%A, %d %B}",
+            "font_weight": 800,
             "center_text": True,
             "color": "#f5edf0",
             "shadow": True,
@@ -88,12 +89,13 @@ DESK_CATALOG = [
     ),
     (
         "weather",
-        "✝  Погода + прогноз на 3 дня",
+        "✝  Погода + прогноз на 5 дней",
         "weather",
         (216.0, 342.0, 384.0, 208.0),
         {
             "show_forecast": True,
-            "forecast_days": 3,
+            "forecast_days": 5,
+            "show_location": False,  # your city never shows on screenshots
             "shadow": True,
             "background_color": "#0b0507",
             "background_opacity": 0.62,
@@ -107,7 +109,7 @@ DESK_CATALOG = [
         "calendar",
         (216.0, 598.0, 384.0, 272.0),
         {
-            "show_events": True,
+            "show_events": False,  # the empty "no events" column is gone: the month fills the card
             "show_week_numbers": False,
             "background_color": "#0b0507",
             "background_opacity": 0.58,
@@ -125,6 +127,8 @@ DESK_CATALOG = [
             "album_art_background": True,
             "album_art_blur": 24,
             "audio_visualizer": True,
+            "show_progress_bar": True,
+            "show_progress": True,
             "hide_when_no_media": False,
             "shadow": True,
             "background_color": "#0b0507",
@@ -158,7 +162,7 @@ DESK_CATALOG = [
             "color": "#ff2442",
             "shadow": True,
             "background_color": "#0b0507",
-            "background_opacity": 0.58,
+            "background_opacity": 0.0,
             "background_radius": 12.0,
             "background_padding": 10.0,
         },
@@ -177,9 +181,9 @@ DESK_CATALOG = [
     ),
     (
         "visualizer",
-        "✝  Алый эквалайзер (полоски слева и справа от надписи V · VENDETTA · V)",
+        "✝  Алый эквалайзер вокруг надписи V · VENDETTA · V",
         "audio_visualizer",
-        (564.0, 1004.0, 300.0, 56.0),
+        (960.0, 1004.0, 980.0, 84.0),
         {
             "mirrored": True,
             "show_wave": False,
@@ -382,7 +386,7 @@ def write(enabled, just=None, title=None, quiet=False):
 
 
 def notify(t, b=""):
-    run("notify-send", "-a", "Furry Niri", t, b)
+    run("notify-send", "-a", "Vendetta Niri", "-i", os.path.expanduser("~/.local/share/icons/hicolor/256x256/apps/vendetta-niri.png"), t, b)
 
 
 def has_location():
@@ -442,13 +446,13 @@ def write_desk_widgets(widget_ids, overrides=None, preset_name=None, quiet=False
         f"enabled = {'true' if order_ids else 'false'}",
         "schema_version = 2",
     ]
+    if "visualizer" in order_ids and "banner" in order_ids:  # the bars go under the text: draw them first
+        order_ids.remove("visualizer")
+        order_ids.insert(order_ids.index("banner"), "visualizer")
     entries = []  # (toml name, widget id, box)
     for i, wid in enumerate(order_ids):
         box = overrides.get(wid, DESK_MAP[wid][3])
         entries.append((f"furry-{wid}-{i}@{out}", wid, box))
-        if wid == "visualizer":  # the same bars on the other side of the banner text
-            cx, cy, bw, bh = box
-            entries.append((f"furry-{wid}-{i}r@{out}", wid, (round(1920.0 - cx, 1), cy, bw, bh)))
     names = [e[0] for e in entries]
     if names:
         lines.append("widget_order = [")
@@ -599,8 +603,6 @@ def boxes(wids, overrides):
     for w in wids:
         box = overrides.get(w, DESK_MAP[w][3])
         out.append((w, box))
-        if w == "visualizer":
-            out.append((w, (1920.0 - box[0],) + tuple(box[1:])))
     return out
 
 

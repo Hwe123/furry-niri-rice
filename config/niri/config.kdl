@@ -16,3 +16,6 @@ include optional=true "./cfg/glitch-anim.kdl"
 include optional=true "./cfg/user.kdl"
 
 include "noctalia.kdl"
+
+// 🎮 game mode (Mod+G / auto when a game starts): written by furry-niri-game, absent otherwise
+include optional=true "./cfg/gamemode.kdl"

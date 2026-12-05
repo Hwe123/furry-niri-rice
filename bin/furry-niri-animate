@@ -83,7 +83,7 @@ def style(name):
 
 def notify(t, b=""):
     try:
-        subprocess.run(["notify-send", "-a", "Furry Niri", t, b], timeout=10)
+        subprocess.run(["notify-send", "-a", "Vendetta Niri", "-i", os.path.expanduser("~/.local/share/icons/hicolor/256x256/apps/vendetta-niri.png"), t, b], timeout=10)
     except (OSError, subprocess.TimeoutExpired):
         pass
 

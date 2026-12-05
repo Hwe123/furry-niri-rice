@@ -54,14 +54,14 @@ if [[ "${1:-}" == "--auto" ]]; then
   LOG="$(changes)"
   git -C "$DIR" reset -q --hard origin/main
   "$DIR/install.sh" --update --auto >/dev/null 2>&1 || true
-  notify-send -a "Furry Niri" -i system-software-update \
+  notify-send -a "Vendetta Niri" -i "$HOME/.local/share/icons/hicolor/256x256/apps/vendetta-niri.png" \
     "✝ Автообновление с GitHub" "${LOG:-Изменения применены автоматически}" 2>/dev/null || true
   exit 0
 fi
 
 if [[ "${1:-}" == "--check" ]]; then
   behind || exit 0
-  answer="$(notify-send -a "Furry Niri" -i system-software-update -w -t 0 \
+  answer="$(notify-send -a "Vendetta Niri" -i "$HOME/.local/share/icons/hicolor/256x256/apps/vendetta-niri.png" -w -t 0 \
     --action=update="Обновить" --action=later="Позже" \
     "✝ Есть обновление рисa" "$(changes)" || true)"
   if [[ "$answer" == update ]]; then
@@ -79,6 +79,6 @@ fi
 changes
 git -C "$DIR" reset -q --hard origin/main
 "$DIR/install.sh" --update
-notify-send -a "Furry Niri" -i system-software-update "✝ Рис обновлён" "Изменения уже применены" || true
+notify-send -a "Vendetta Niri" -i "$HOME/.local/share/icons/hicolor/256x256/apps/vendetta-niri.png" "✝ Рис обновлён" "Изменения уже применены" || true
 [[ -t 0 ]] && read -rp "Готово. Enter — закрыть" _
 exit 0

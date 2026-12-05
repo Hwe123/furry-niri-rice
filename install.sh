@@ -216,6 +216,8 @@ run mkdir -p "$CFG/kitty/themes" "$CFG/alacritty/themes"
 
 hack_progress "Скрипты и программы"
 for f in "$SRC"/bin/*; do if [[ -f "$f" ]]; then run install -m755 "$f" "$BIN/"; fi; done
+# ✝ the Vendetta crest: icon of every rice notification
+run install -Dm644 "$SRC/assets/icons/vendetta-niri.png" "$HOME/.local/share/icons/hicolor/256x256/apps/vendetta-niri.png"
 for f in "$SRC"/applications/*.desktop; do
   ((DRY)) || sed "s#@HOME@#$HOME#g" "$f" > "$APPS/$(basename "$f")"
 done

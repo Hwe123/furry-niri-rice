@@ -35,7 +35,8 @@ widget_order = [
 
         [desktop_widgets.widget."furry-clock-0@@OUTPUT@".settings]
         clock_style = "digital"
-        format = "{:%H:%M:%S}"
+        format = "{:%H:%M:%S}\n{:%A, %d %B}"
+        font_weight = 800
         center_text = true
         color = "#f5edf0"
         shadow = true
@@ -57,7 +58,8 @@ widget_order = [
 
         [desktop_widgets.widget."furry-weather-1@@OUTPUT@".settings]
         show_forecast = true
-        forecast_days = 3
+        forecast_days = 5
+        show_location = false
         shadow = true
         background_color = "#0b0507"
         background_opacity = 0.62
@@ -76,7 +78,7 @@ widget_order = [
     rotation = 0.0
 
         [desktop_widgets.widget."furry-calendar-2@@OUTPUT@".settings]
-        show_events = true
+        show_events = false
         show_week_numbers = false
         background_color = "#0b0507"
         background_opacity = 0.58
@@ -99,6 +101,8 @@ widget_order = [
         album_art_background = true
         album_art_blur = 24
         audio_visualizer = true
+        show_progress_bar = true
+        show_progress = true
         hide_when_no_media = false
         shadow = true
         background_color = "#0b0507"

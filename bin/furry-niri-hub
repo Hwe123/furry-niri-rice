@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+"""✝ Vendetta Niri — Hub: one window for the whole rice (Mod+X, or ✝ on the bar).
+
+Tiles: wallpapers, live wallpaper on/off, desktop widget layouts, game mode, auto game mode, colors,
+bar widgets, weather city, languages, hotkeys, update from GitHub.
+"""
+import datetime
+import fcntl
+import os
+import subprocess
+import sys
+
+HOME = os.path.expanduser("~")
+CFG = os.environ.get("XDG_CONFIG_HOME") or os.path.join(HOME, ".config")
+RT = os.environ.get("XDG_RUNTIME_DIR") or "/tmp"
+BIN = os.path.dirname(os.path.realpath(__file__))
+ST = os.path.join(CFG, "furry-niri")
+OWNER = os.path.exists(os.path.join(CFG, "systemd", "user", "furry-niri-autopublish.timer"))
+
+
+def b(name):
+    return os.path.join(BIN, name)
+
+
+def state():
+    live = os.path.exists(os.path.join(ST, "live"))
+    game = os.path.exists(os.path.join(RT, "furry-niri-gamemode"))
+    auto = not os.path.exists(os.path.join(ST, "game-auto-off"))
+    try:
+        import json
+        n = len(json.load(open(os.path.join(ST, "desktop-widgets.json"))).get("widgets", []))
+    except (OSError, ValueError, AttributeError):
+        n = None
+    try:
+        wall = os.path.basename(open(os.path.join(ST, "last-wallpaper")).read().strip())
+        wall = os.path.splitext(wall)[0].lstrip("0123456789-").replace("-", " ") or "—"
+    except OSError:
+        wall = "—"
+    return live, game, auto, n, wall
+
+
+def tiles():
+    live, game, auto, n, wall = state()
+    update = (("📤", "Опубликовать", "Отправить мои изменения другу на GitHub", [b("furry-niri-publish"), "--auto"])
+              if OWNER else
+              ("⬆", "Обновить", "Скачать новую версию с GitHub", ["kitty", "--hold", b("furry-niri-update")]))
+    return [
+        ("🖼", "Обои", wall, ["noctalia", "msg", "panel-toggle", "wallpaper"]),
+        ("🎞", "Живые обои", "включены — нажми, чтобы выключить" if live else "выключены — нажми, чтобы включить",
+         [b("furry-niri-live"), "toggle"]),
+        ("📼", "Выбрать видео", "конкретные живые обои / перемешать", [b("furry-niri-live")]),
+        ("▦", "Виджеты", (f"на столе: {n} — выбрать раскладку" if n is not None else "выбрать раскладку"),
+         [b("furry-niri-widgets"), "pick"]),
+        ("🎮", "Игровой режим", "ВКЛ — всё лишнее выключено" if game else "выкл · Mod+G", [b("furry-niri-game"), "toggle"]),
+        ("🤖", "Авто-игры", "сам включается при запуске игры" if auto else "только вручную",
+         [b("furry-niri-game"), "auto", "off" if auto else "on"]),
+        ("☢", "Стиль", "Nuclear Red ↔ цвета из обоев", [b("furry-niri-skin"), "toggle"]),
+        ("🎨", "Цвет системы", "любой цвет / пипетка с обоев", [b("furry-niri-color")]),
+        ("🧩", "Панель", "что показывать на верхней панели", [b("furry-niri-widgets")]),
+        ("☁", "Погода", "свой город, °C / °F", [b("furry-niri-weather")]),
+        ("🌐", "Языки", "раскладки клавиатуры", [b("furry-niri-lang")]),
+        ("⌨", "Клавиши", "шпаргалка всех горячих клавиш", ["niri", "msg", "action", "show-hotkey-overlay"]),
+        ("⚙", "Настройки", "Noctalia: всё остальное", ["noctalia", "msg", "settings-toggle"]),
+        update,
+    ]
+
+
+def main():
+    lock = open(os.path.join(RT, "furry-niri-hub.lock"), "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:  # already open -> close it (the key toggles the Hub)
+        pids = subprocess.run(["pgrep", "-f", "furry-niri-hub$"], capture_output=True, text=True).stdout.split()
+        for pid in pids:
+            if int(pid) != os.getpid():
+                os.kill(int(pid), 15)
+        return
+    import gi
+    gi.require_version("Gtk", "4.0")
+    gi.require_version("Gdk", "4.0")
+    from gi.repository import Gdk, Gtk
+
+    css = Gtk.CssProvider()
+    css.load_from_data(b"""
+      window { background: linear-gradient(160deg, #12060a 0%, #0b0507 55%, #1d0710 100%); }
+      .title { color: #ff2442; font-size: 220%; font-weight: 900; letter-spacing: 10px; }
+      .quote { color: #c98a94; font-style: italic; letter-spacing: 2px; }
+      .tile { background: rgba(30, 10, 15, 0.85); border: 1px solid #3a1018; border-radius: 14px; padding: 14px; }
+      .tile:hover { border-color: #ff1f3d; background: rgba(60, 10, 22, 0.9); box-shadow: 0 0 18px rgba(255, 31, 61, 0.35); }
+      .tile.on { border-color: #ff1f3d; box-shadow: inset 0 0 0 1px #ff1f3d; }
+      .ico { font-size: 260%; }
+      .name { color: #f2e9eb; font-weight: bold; font-size: 115%; }
+      .sub { color: #b47a84; font-size: 88%; }
+      .foot { color: #6d3a44; font-size: 85%; }
+    """, -1)
+    Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    app = Gtk.Application(application_id="io.furryniri.Hub")
+
+    def activate(a):
+        win = Gtk.ApplicationWindow(application=a, title="✝ Vendetta Niri")
+        root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        for m in ("top", "bottom", "start", "end"):
+            getattr(root, "set_margin_" + m)(22)
+        t = Gtk.Label(label="✝ V E N D E T T A   N I R I ✝")
+        t.add_css_class("title")
+        root.append(t)
+        today = datetime.date.today()
+        q = ("Remember, remember the fifth of November" if (today.month, today.day) == (11, 5)
+             else "IDEAS ARE BULLETPROOF")
+        ql = Gtk.Label(label=q)
+        ql.add_css_class("quote")
+        root.append(ql)
+        grid = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, max_children_per_line=5, min_children_per_line=3,
+                           column_spacing=12, row_spacing=12, homogeneous=True)
+        live, game, auto, _, _ = state()
+
+        def go(_b, cmd):
+            win.close()
+            subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+
+        for ico, name, sub, cmd in tiles():
+            btn = Gtk.Button()
+            btn.add_css_class("tile")
+            if (name == "Игровой режим" and game) or (name == "Живые обои" and live) or (name == "Авто-игры" and auto):
+                btn.add_css_class("on")
+            v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+            for text, cls in ((ico, "ico"), (name, "name"), (sub, "sub")):
+                lab = Gtk.Label(label=text, wrap=True, justify=Gtk.Justification.CENTER, max_width_chars=22)
+                lab.add_css_class(cls)
+                v.append(lab)
+            btn.set_child(v)
+            btn.connect("clicked", go, cmd)
+            grid.append(btn)
+        root.append(grid)
+        f = Gtk.Label(label="Mod+X — открыть / закрыть  ·  Esc — закрыть")
+        f.add_css_class("foot")
+        root.append(f)
+        win.set_child(root)
+        key = Gtk.EventControllerKey()
+        key.connect("key-pressed", lambda _c, kv, *_: (win.close(), True)[1] if kv == Gdk.KEY_Escape else False)
+        win.add_controller(key)
+        win.present()
+
+    app.connect("activate", activate)
+    app.run([])
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] in (["-h"], ["--help"]):
+        print(__doc__)
+    else:
+        main()

@@ -114,7 +114,7 @@ def label(w):
 def menu():
     wins = minimized()
     if not wins:
-        run("notify-send", "-a", "Furry Niri", "Свёрнутых окон нет", "Свернуть окно: Mod+N")
+        run("notify-send", "-a", "Vendetta Niri", "-i", os.path.expanduser("~/.local/share/icons/hicolor/256x256/apps/vendetta-niri.png"), "Свёрнутых окон нет", "Свернуть окно: Mod+N")
         return
     items = [label(w) for w in wins] + ["⤴  Вернуть все"]
     if run("pgrep", "-x", "noctalia"):
