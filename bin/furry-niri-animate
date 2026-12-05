@@ -5,7 +5,9 @@
   furry-niri-animate --force    remake all of them
   furry-niri-animate --quiet    no notification at the end (used by the installer)
   furry-niri-animate --only N   just the wallpaper whose name (without extension) is N
-Each picture gets a slow camera drift + sparks, dust, a light sweep and rare glitches in the picture's own color.
+Every picture gets its own animation: an effect (rain, snow, code rain, fireflies, fireworks, petals, ash, bokeh,
+glitch, scanner, stars, sparks) in the picture's own color + a camera move (drift, zoom, pan, tilt) + a light effect
+(neon flicker, pulse, color shift). New wallpapers get one picked from their name.
 Videos go to ~/Pictures/Wallpapers/Live/anim (≈2 MB each, 8 s seamless loop). Pick them in 🧩 → 🎞 (Mod+Ctrl+V).
 """
 import colorsys
@@ -18,10 +20,65 @@ HOME = os.path.expanduser("~")
 DATA = os.environ.get("XDG_DATA_HOME") or os.path.join(HOME, ".local", "share")
 WALLS = os.path.join(HOME, "Pictures", "Wallpapers", "Furry")
 OUT = os.path.join(HOME, "Pictures", "Wallpapers", "Live", "anim")
-FX = next((p for p in (os.path.join(DATA, "furry-niri-rice", "assets", "fx-overlay.mp4"),
-                       os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "assets", "fx-overlay.mp4"))
-           if os.path.exists(p)), "")
+ASSETS = next((p for p in (os.path.join(DATA, "furry-niri-rice", "assets"),
+                           os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "assets"))
+               if os.path.isdir(p)), "")
 EXT = (".png", ".jpg", ".jpeg", ".webp")
+VERSION = "2"  # bump -> every video is remade with the new look
+
+# picture -> (effect, camera, light). Every one is different.
+STYLES = {
+    "01-twilight-furry-street": ("rain", "panx", "flicker"), "02-cyber-cat-bedroom": ("bokeh", "drift", "hue"),
+    "03-cozy-raccoon-room": ("snow", "zoom", "flicker"), "04-campfire-fox-friends": ("sparks", "zoom", "flicker"),
+    "05-greenhouse-raccoon": ("fireflies", "panx", "none"), "06-furry-cozy-cafe": ("bokeh", "tilt", "pulse"),
+    "07-hacker-cross-matrix": ("code", "still", "pulse"), "08-hacker-triple-cross": ("code", "zoom", "flicker"),
+    "09-blood-code-cross": ("code", "drift", "hue"), "10-circuit-cross": ("scan", "zoom", "pulse"),
+    "11-trinity-glitch": ("glitch", "drift", "flicker"), "12-halo-cross": ("stars", "zoom", "pulse"),
+    "13-red-mask": ("ash", "drift", "flicker"), "14-vendetta-cross": ("sparks", "tilt", "pulse"),
+    "15-vendetta-matrix": ("code", "panx", "none"), "16-vendetta-glitch": ("glitch", "zoom", "hue"),
+    "17-vendetta-halo": ("bokeh", "zoom", "pulse"), "18-nuclear-core": ("sparks", "zoom", "flicker"),
+    "19-nuclear-cross": ("ash", "tilt", "pulse"), "20-nuclear-hazard": ("scan", "drift", "flicker"),
+    "21-nuclear-fallout": ("ash", "panx", "none"), "22-v-sigil": ("stars", "drift", "pulse"),
+    "23-v-fireworks": ("fireworks", "zoom", "none"), "24-v-roses": ("petals", "drift", "pulse"),
+    "25-v-matrix": ("code", "tilt", "flicker"), "26-v-smoke": ("ash", "zoom", "hue"),
+    "27-v-smoke-ii": ("fireflies", "panx", "pulse"), "28-v-profile": ("rain", "zoom", "none"),
+    "29-v-relic": ("bokeh", "panx", "flicker"), "30-v-neon": ("glitch", "drift", "pulse"),
+    "31-v-exhibit": ("stars", "panx", "none"), "32-v-closeup": ("rain", "zoom", "flicker"),
+    "33-v-daggers": ("sparks", "panx", "pulse"), "34-v-glance": ("glitch", "tilt", "none"),
+    "35-v-subway": ("scan", "panx", "flicker"), "36-v-alley": ("rain", "drift", "hue"),
+}
+KEYWORDS = [("rain", "rain"), ("street", "rain"), ("city", "rain"), ("snow", "snow"), ("winter", "snow"),
+            ("cozy", "snow"), ("room", "snow"), ("matrix", "code"), ("code", "code"), ("hack", "code"),
+            ("glitch", "glitch"), ("neon", "glitch"), ("circuit", "scan"), ("cyber", "scan"), ("forest", "fireflies"),
+            ("garden", "fireflies"), ("green", "fireflies"), ("fire", "sparks"), ("camp", "sparks"),
+            ("nuclear", "ash"), ("smoke", "ash"), ("rose", "petals"), ("flower", "petals"), ("sakura", "petals"),
+            ("star", "stars"), ("night", "stars"), ("space", "stars"), ("cafe", "bokeh"), ("light", "bokeh")]
+EFFECTS = ["sparks", "snow", "rain", "fireflies", "code", "glitch", "petals", "fireworks", "ash", "bokeh", "scan", "stars"]
+GAIN = {"rain": 0.8, "bokeh": 0.75, "scan": 0.8, "code": 0.9}
+P = "2*PI*n/240"  # one full cycle per 8 s loop -> seamless
+CAMERA = {
+    "drift": f"scale=2016:1134:flags=lanczos,crop=1920:1080:x='48+46*sin({P})':y='27+25*cos({P})'",
+    "panx": f"scale=2016:1134:flags=lanczos,crop=1920:1080:x='48+47*sin({P})':y=27",
+    "tilt": f"scale=2016:1134:flags=lanczos,crop=1920:1080:x=48:y='27+26*sin({P})'",
+    "still": "scale=1920:1080:flags=lanczos",
+    "zoom": f"scale=2016:1134:flags=lanczos,scale=w='trunc((1920+110*(1-cos({P}))/2)/2)*2':h=-2:eval=frame,crop=1920:1080",
+}
+LIGHT = {
+    "none": "",
+    "flicker": f",eq=brightness='0.02*sin({P}*7)+0.012*sin({P}*13)':eval=frame",
+    "pulse": f",eq=saturation='1.08+0.12*sin({P}*2)':brightness='0.015*sin({P}*2)':eval=frame",
+    "hue": f",hue=h='10*sin({P})'",
+}
+
+
+def style(name):
+    if name in STYLES:
+        return STYLES[name]
+    h = sum(map(ord, name))
+    low = name.lower()
+    fx = next((e for k, e in KEYWORDS if k in low), EFFECTS[h % len(EFFECTS)])
+    cams, lights = ["drift", "zoom", "panx", "tilt"], ["none", "flicker", "pulse", "hue"]
+    return fx, cams[h // 7 % 4], lights[h // 3 % 4]
 
 
 def notify(t, b=""):
@@ -54,16 +111,19 @@ def accent(path):
 
 
 def make(still, dst):
-    r, g, b = accent(still)
+    fx, cam, light = style(os.path.splitext(os.path.basename(dst))[0])
+    k = GAIN.get(fx, 1.0)
+    r, g, b = (round(c * k, 3) for c in accent(still))
     tmp = dst + ".part.mp4"
-    pan = "scale=2016:1134:flags=lanczos,crop=1920:1080:x='48+46*sin(2*PI*n/240)':y='27+25*cos(2*PI*n/240)'"
+    base = CAMERA[cam] + LIGHT[light]
+    fxfile = os.path.join(ASSETS, f"fx-{fx}.mp4") if ASSETS else ""
     cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-loop", "1", "-framerate", "30", "-t", "8", "-i", still]
-    if FX:
-        cmd += ["-i", FX, "-filter_complex",
-                f"[0:v]{pan},format=gbrp[bg];[1:v]format=gbrp,colorchannelmixer=rr={r}:rg=0:rb=0:gr=0:gg={g}:gb=0:"
+    if fxfile and os.path.exists(fxfile):
+        cmd += ["-i", fxfile, "-filter_complex",
+                f"[0:v]{base},format=gbrp[bg];[1:v]format=gbrp,colorchannelmixer=rr={r}:rg=0:rb=0:gr=0:gg={g}:gb=0:"
                 f"br=0:bg=0:bb={b}[fx];[bg][fx]blend=all_mode=screen,format=yuv420p"]
     else:
-        cmd += ["-vf", pan + ",format=yuv420p"]
+        cmd += ["-vf", base + ",format=yuv420p"]
     cmd += ["-t", "8", "-r", "30", "-threads", "4", "-c:v", "libx264", "-crf", "26", "-preset", "veryfast",
             "-movflags", "+faststart", tmp]
     ok = subprocess.run(cmd).returncode == 0 and os.path.exists(tmp) and os.path.getsize(tmp) > 10000
@@ -97,6 +157,13 @@ def main():
     for f in os.listdir(OUT) if not only else []:  # wallpaper deleted -> its video too
         if f.endswith(".mp4") and os.path.splitext(f)[0] not in names:
             os.remove(os.path.join(OUT, f))
+    vfile = os.path.join(OUT, ".version")
+    try:
+        old = open(vfile).read().strip()
+    except OSError:
+        old = ""
+    if old != VERSION:  # new animation styles -> remake everything once
+        args.add("--force")
     todo = []
     for f in stills:
         src, dst = os.path.join(WALLS, f), os.path.join(OUT, os.path.splitext(f)[0] + ".mp4")
@@ -106,6 +173,8 @@ def main():
     for i, (src, dst) in enumerate(todo, 1):
         print(f"[{i}/{len(todo)}] {os.path.basename(src)}", flush=True)
         done += make(src, dst)
+    if not only:
+        open(vfile, "w").write(VERSION + "\n")
     if done and "--quiet" not in args:
         notify(f"🎞 Анимировано обоев: {done}", "Выбор: 🧩 → 🎞 Живые обои (Mod+Ctrl+V)")
 

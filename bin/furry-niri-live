@@ -4,6 +4,7 @@
   furry-niri-live              menu: pick a live wallpaper / turn it off   (🧩 → 🎞, Mod+Ctrl+V)
   furry-niri-live <file.mp4>   play this video as the wallpaper
   furry-niri-live off          back to normal (changing) wallpapers
+  furry-niri-live toggle       animation on/off for the current wallpaper   (🎞 button on the bar)
   furry-niri-live shuffle      a random live wallpaper every 10 minutes
   furry-niri-live restore      used at login: bring back the last choice
 Every normal wallpaper has a live version too (made by furry-niri-animate, in Live/anim).
@@ -206,9 +207,40 @@ def off():
         os.remove(PREV)
     except OSError:
         prev = ""
-    if prev and os.path.exists(prev) and run("pgrep", "-x", "noctalia"):
+    # the same picture stays, just still; only the special live videos' own pictures go back to the old wallpaper
+    cur = run("noctalia", "msg", "wallpaper-get") if run("pgrep", "-x", "noctalia") else ""
+    if prev and os.path.exists(prev) and cur and os.path.dirname(cur) != WALLS:
         run("noctalia", "msg", "wallpaper-set", prev)
-    notify("🎞 Живые обои выключены", "Снова обычные обои со сменой")
+    notify("🖼 Анимация обоев выключена", "Включить снова: кнопка 🎞 на панели")
+
+
+LAST = os.path.join(CFG, "furry-niri", "live-last")  # "shuffle" or "single": what the 🎞 button turns back on
+
+
+def toggle():
+    """🎞 button on the bar: animation on/off for the wallpaper you have right now."""
+    if os.path.exists(STATE):
+        try:
+            open(LAST, "w").write("shuffle\n" if open(STATE).read().strip() == "shuffle" else "single\n")
+        except OSError:
+            pass
+        return off()
+    try:
+        last = open(LAST).read().strip()
+    except OSError:
+        last = "single"
+    if last == "shuffle":
+        return start_shuffle()
+    wall = run("noctalia", "msg", "wallpaper-get") if run("pgrep", "-x", "noctalia") else ""
+    want = [v for v in videos() if wall and stem(v) == stem(wall)]
+    if not want and wall and os.path.dirname(wall) == WALLS:
+        notify("⏳ Делаю живую версию", pretty(wall))
+        subprocess.run([os.path.join(HOME, ".local", "bin", "furry-niri-animate"), "--quiet", "--only", stem(wall)],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        want = [v for v in videos() if stem(v) == stem(wall)]
+    if want:
+        return play(want[0])
+    return start_shuffle()
 
 
 def pretty(p):
@@ -334,6 +366,9 @@ def main():
         return start_shuffle()
     if a == "shuffle-loop":
         return shuffle_loop()
+    if a == "toggle":
+        _l = single()
+        return toggle()
     if a == "guard":
         return guard()
     if a == "follow":

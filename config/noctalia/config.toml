@@ -95,7 +95,7 @@ capsule_border_width = 1.0
 color                = "on_surface"
 icon_color           = "primary"
 
-start  = ["launcher", "wallpaper", "colorpick", "lang", "keyboard_layout", "widgets", "weather", "workspaces", "active_window"]
+start  = ["launcher", "wallpaper", "livewall", "colorpick", "lang", "keyboard_layout", "widgets", "weather", "workspaces", "active_window"]
 center = ["clock"]
 end    = ["media", "tray", "notifications", "clipboard", "network", "volume", "control-center", "session"]
 
@@ -117,6 +117,17 @@ icon_color  = "primary"
 
 # 🌐 languages: left = menu (switch / add any language / remove), right = next language
 # 🧩 next to the languages: tick bar widgets on/off (CPU, RAM, temperature, network, weather…)
+# 🎞 next to the wallpaper picker: animated wallpaper on/off (right click = choose a live wallpaper / shuffle)
+[widget.livewall]
+type        = "custom_button"
+glyph       = "movie"
+tooltip     = "Анимация обоев: ЛКМ — вкл/выкл, ПКМ — выбрать живые обои / перемешать"
+icon_color  = "primary"
+
+    [widget.livewall.actions]
+    left  = "exec @HOME@/.local/bin/furry-niri-live toggle"
+    right = "exec @HOME@/.local/bin/furry-niri-live"
+
 [widget.widgets]
 type        = "custom_button"
 glyph       = "puzzle"
