@@ -5,6 +5,7 @@
   furry-niri-color '#ff1f2e'    apply a color directly
   furry-niri-color pick         eyedropper
   furry-niri-color wallpaper    colors follow the wallpaper again
+  furry-niri-color follow       (Noctalia hook) new wallpaper -> matching style and colors
 
 Builds a full Noctalia palette (dark + light + terminal) from one color, saves it as
 ~/.config/noctalia/palettes/Custom.json and applies it live: bar, panels, Alt+Tab glow,
@@ -166,10 +167,43 @@ def apply_color(color):
     notify("Цвет системы: " + color, "Панель, окна, Alt+Tab и терминал перекрашены")
 
 
-def wallpaper_mode():
+def wallpaper_mode(quiet=False):
     set_theme("wallpaper", "")
     save_state("wallpaper")
-    notify("Цвета снова из обоев")
+    if not quiet:
+        notify("Цвета снова из обоев")
+
+
+LAST_WALL = os.path.join(CFG, "furry-niri", "last-wallpaper")
+
+
+def follow():
+    """Noctalia hook on every wallpaper change: style + colors follow the new wallpaper.
+    ☢ nuclear wallpapers -> Nuclear Red style, any other -> colors taken from the wallpaper."""
+    wall = os.environ.get("NOCTALIA_WALLPAPER_PATH") or run("noctalia", "msg", "wallpaper-get")
+    if not wall:
+        return
+    try:
+        last = open(LAST_WALL).read().strip()
+    except OSError:
+        last = ""
+    if wall == last:  # Noctalia start / reload: same wallpaper, keep the chosen style
+        return
+    os.makedirs(os.path.dirname(LAST_WALL), exist_ok=True)
+    open(LAST_WALL, "w").write(wall + "\n")
+    try:
+        cur = open(STATE).read().strip()
+    except OSError:
+        cur = "wallpaper"
+    want = "nuclear" if "nuclear" in os.path.basename(wall).lower() else "wallpaper"
+    if cur == want:
+        return
+    if want == "nuclear":
+        set_theme("custom", "NuclearRed")
+        save_state("nuclear")
+        notify("Стиль под обои: ☢ Nuclear Red")
+    else:
+        wallpaper_mode(quiet=True)
 
 
 def pick():
@@ -222,6 +256,8 @@ def main():
     if not a:
         _lock = single_menu()
         return menu()
+    if a == "follow":
+        return follow()
     if a in ("wallpaper", "auto"):
         return wallpaper_mode()
     if a == "nuclear":

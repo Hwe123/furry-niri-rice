@@ -38,8 +38,7 @@ blurred_desktop = true
 
 # Automatically generate rich colors from the active wallpaper whenever it changes
 [theme]
-source            = "custom"
-custom_palette    = "Custom"
+source            = "wallpaper"
 mode              = "dark"
 shell_mode        = "follow"
 wallpaper_scheme  = "vibrant"
@@ -96,7 +95,7 @@ capsule_border_width = 1.0
 color                = "on_surface"
 icon_color           = "primary"
 
-start  = ["launcher", "wallpaper", "colorpick", "lang", "keyboard_layout", "workspaces", "active_window"]
+start  = ["launcher", "wallpaper", "colorpick", "lang", "keyboard_layout", "widgets", "cpu", "ram", "temp", "workspaces", "active_window"]
 center = ["clock"]
 end    = ["audio_visualizer", "media", "tray", "notifications", "clipboard", "network", "volume", "control-center", "session"]
 
@@ -117,6 +116,17 @@ icon_color  = "primary"
     right = "exec furry-niri-color pick"
 
 # 🌐 languages: left = menu (switch / add any language / remove), right = next language
+# 🧩 next to the languages: tick bar widgets on/off (CPU, RAM, temperature, network, weather…)
+[widget.widgets]
+type        = "custom_button"
+glyph       = "puzzle"
+tooltip     = "Виджеты: включить / выключить (CPU, память, сеть, погода…)"
+icon_color  = "primary"
+
+    [widget.widgets.actions]
+    left  = "exec furry-niri-widgets"
+    right = "exec furry-niri-widgets"
+
 [widget.lang]
 type        = "custom_button"
 glyph       = "language"
@@ -150,3 +160,7 @@ transition_duration = 900
 
 [wallpaper.default]
 path = "@HOME@/Pictures/Wallpapers/Furry/01-twilight-furry-street.png"
+
+# ✝ new wallpaper -> matching style and colors (☢ nuclear wallpapers -> Nuclear Red)
+[hooks]
+wallpaper_changed = "@HOME@/.local/bin/furry-niri-color follow"

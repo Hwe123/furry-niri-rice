@@ -206,9 +206,17 @@ if [[ -f "$SRC/state/current.env" ]]; then
 fi
 ok "Обои: $(basename "$DEFAULT_WALL")"
 
+# ── cava: Noctalia colors it, but its hook fails when cava has no config yet ──
+if ((!DRY)) && [[ ! -f "$CFG/cava/config" ]]; then
+  mkdir -p "$CFG/cava"
+  printf '[general]\nbars = 0\n\n[color]\ntheme = "noctalia"\n' > "$CFG/cava/config"
+fi
+
 # ── system color style ──────────────────────────────────
 if ((!DRY)); then
   mkdir -p "$STATE_DIR"
+  # the wallpaper hook must not treat the installer's own wallpaper-set as "user changed the wallpaper"
+  echo "$DEFAULT_WALL" > "$STATE_DIR/last-wallpaper"
   if [[ -n "$OWNER_STYLE" ]]; then
     echo "$OWNER_STYLE" > "$STATE_DIR/style"
     "$BIN/furry-niri-color" apply >/dev/null 2>&1 || true
