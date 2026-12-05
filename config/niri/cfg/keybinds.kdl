@@ -27,6 +27,8 @@ binds {
     Mod+Shift+Q                         repeat=false hotkey-overlay-title="Меню питания / выход" { spawn-sh "noctalia msg panel-toggle session"; }
     Ctrl+Alt+Delete                     repeat=false hotkey-overlay-title="Меню питания / выход" { spawn-sh "noctalia msg panel-toggle session"; }
     Ctrl+Shift+Escape                   repeat=false hotkey-overlay-title="Диспетчер задач (btop)" { spawn "kitty" "--class" "btop-float" "-e" "btop"; }
+    Mod+Ctrl+P                          repeat=false hotkey-overlay-title="🎨 Цвет системы (любой / пипетка с обоев)" { spawn-sh "~/.local/bin/furry-niri-color"; }
+    Mod+Ctrl+N                          repeat=false hotkey-overlay-title="Стиль: ☢ Nuclear Red / цвета из обоев" { spawn-sh "~/.local/bin/furry-niri-skin toggle"; }
     Mod+Alt+T                           repeat=false hotkey-overlay-title="Светлая / тёмная тема" { spawn-sh "noctalia msg theme-mode-toggle"; }
 
     // ─── Alt+Tab Window Switcher ───

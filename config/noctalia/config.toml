@@ -38,9 +38,10 @@ blurred_desktop = true
 
 # Automatically generate rich colors from the active wallpaper whenever it changes
 [theme]
+source            = "custom"
+custom_palette    = "NuclearRed"
 mode              = "dark"
 shell_mode        = "follow"
-source            = "wallpaper"
 wallpaper_scheme  = "vibrant"
 terminal_colors   = "palette"
 sync_color_scheme = true
@@ -95,14 +96,25 @@ capsule_border_width = 1.0
 color                = "on_surface"
 icon_color           = "primary"
 
-start  = ["launcher", "wallpaper", "workspaces", "active-window"]
+start  = ["launcher", "wallpaper", "colorpick", "workspaces", "active_window"]
 center = ["clock"]
-end    = ["audio-visualizer", "media", "tray", "notifications", "clipboard", "keyboard-layout", "network", "volume", "control-center", "session"]
+end    = ["audio_visualizer", "media", "tray", "notifications", "clipboard", "keyboard_layout", "network", "volume", "control-center", "session"]
 
 [widget.launcher]
 capsule_fill       = "primary"
 capsule_foreground = "on_primary"
 icon_color         = "on_primary"
+
+# 🎨 button next to the wallpaper picker: recolor the system with any color
+[widget.colorpick]
+type        = "custom_button"
+glyph       = "palette"
+tooltip     = "Цвет системы: пресеты, пипетка с обоев, любой цвет"
+icon_color  = "primary"
+
+    [widget.colorpick.actions]
+    left  = "exec furry-niri-color"
+    right = "exec furry-niri-color pick"
 
 [widget.clock]
 capsule_fill = "primary_container"

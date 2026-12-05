@@ -5,6 +5,7 @@
 #   ./install.sh               interactive (choose skin)
 #   ./install.sh --hacker      hacker skin (matrix crosses), no questions
 #   ./install.sh --furry       furry skin, no questions
+#   ./install.sh --nuclear     ☢ Nuclear Red style, no questions
 #   ./install.sh --no-packages only copy configs
 #   ./install.sh --dry-run     show what would happen, change nothing
 #   ./install.sh --update      used by furry-niri-update: same skin, keeps display.kdl/user.kdl
@@ -30,6 +31,7 @@ for a in "$@"; do
   case "$a" in
     --hacker) SKIN=hacker ;;
     --furry) SKIN=furry ;;
+    --nuclear) SKIN=nuclear ;;
     --no-packages) DO_PKGS=0 ;;
     --dry-run) DRY=1 ;;
     --update) UPDATE=1 ;;
@@ -104,8 +106,9 @@ if [[ -z "$SKIN" ]]; then
   printf '%sВыбери скин:%s\n' "$W" "$N"
   printf '  %s1)%s 🐾 Furry   — фурри-обои, неон-сакура\n' "$G" "$N"
   printf '  %s2)%s ✝  Hacker  — матрица, светящиеся кресты, зелёный/красный неон\n' "$G" "$N"
+  printf '  %s3)%s ☢  Nuclear Red — ядерно-красный стиль всей системы\n' "$G" "$N"
   read -rp "$(printf '%sroot@niri:~# %s' "$G" "$N")" choice </dev/tty || choice=1
-  [[ "$choice" == 2 ]] && SKIN=hacker || SKIN=furry
+  case "$choice" in 2) SKIN=hacker ;; 3) SKIN=nuclear ;; *) SKIN=furry ;; esac
 fi
 ok "Скин: $SKIN"
 if ((DRY)); then warn "DRY-RUN: ничего не меняется"; fi
@@ -116,7 +119,7 @@ PKGS=(
   kitty alacritty fuzzel fastfetch btop cava dolphin firefox
   ttf-jetbrains-mono-nerd noto-fonts-cjk breeze-icons adw-gtk-theme
   imagemagick yt-dlp ffmpeg python-gobject gtk4 libadwaita libnotify
-  hyprpicker wf-recorder slurp grim wl-clipboard cliphist brightnessctl playerctl
+  zenity hyprpicker wf-recorder slurp grim wl-clipboard cliphist brightnessctl playerctl
 )
 if ((DO_PKGS)); then
   mapfile -t MISSING < <(pacman -T "${PKGS[@]}" || true)
@@ -180,7 +183,9 @@ hack_progress "Загружаю обои"
 run cp --update=none "$SRC"/wallpapers/* "$WALL_DIR/"
 run cp --update=none "$SRC"/wallpapers-hacker/* "$WALL_DIR/"
 
-if [[ "$SKIN" == hacker ]]; then
+if [[ "$SKIN" == nuclear ]]; then
+  DEFAULT_WALL="$WALL_DIR/18-nuclear-core.png"
+elif [[ "$SKIN" == hacker ]]; then
   DEFAULT_WALL="$WALL_DIR/09-blood-code-cross.png"
 else
   DEFAULT_WALL="$WALL_DIR/01-twilight-furry-street.png"
@@ -192,6 +197,16 @@ if ((!DRY)); then
   mkdir -p "$STATE_DIR"; echo "$SKIN" > "$STATE_DIR/skin"
 fi
 ok "Обои по умолчанию: $(basename "$DEFAULT_WALL")"
+
+# ── system color style ──────────────────────────────────
+if ((!DRY)); then
+  if ((UPDATE)) && [[ -f "$STATE_DIR/style" ]]; then
+    "$BIN/furry-niri-color" apply >/dev/null 2>&1 || true
+  elif ((!UPDATE)); then
+    if [[ "$SKIN" == nuclear ]]; then "$BIN/furry-niri-color" nuclear >/dev/null 2>&1 || true
+    else "$BIN/furry-niri-color" wallpaper >/dev/null 2>&1 || true; fi
+  fi
+fi
 
 # ── fastfetch picture right away (otherwise fastfetch shows the plain distro logo) ──
 if ((!DRY)); then
@@ -241,6 +256,8 @@ ${W}Главные клавиши${N} (Mod = Win):
   ${G}Mod+S${N}      центр управления ${G}Mod+Shift+S${N} скриншот  ${G}Mod+Alt+L${N} блокировка
   ${G}Mod+/${N}      все клавиши
   Картинки: ПКМ по файлу в Dolphin → «Скопировать изображение», ${G}Mod+V${N} — история (и картинки)
+  ${G}Mod+Ctrl+P${N} / кнопка 🎨 на панели — цвет системы (любой, пипетка с обоев)
+  ${G}Mod+Ctrl+N${N} — ☢ Nuclear Red ↔ цвета из обоев
   Обновить вручную: ${G}furry-niri-update${N}
   Загрузчик видео: в лаунчере ищи «${G}FFmpeg Загрузчик${N}»
 EOF

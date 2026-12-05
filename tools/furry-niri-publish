@@ -21,6 +21,7 @@ rm -rf config/niri/fx; [[ -d "$CFG/niri/fx" ]] && cp -a "$CFG/niri/fx" config/ni
 # noctalia
 cp "$CFG/noctalia/config.toml" config/noctalia/config.toml
 rm -rf config/noctalia/templates; cp -a "$CFG/noctalia/templates" config/noctalia/
+rm -rf config/noctalia/palettes; [[ -d "$CFG/noctalia/palettes" ]] && cp -a "$CFG/noctalia/palettes" config/noctalia/
 sed -i 's#^path = ".*"#path = "@HOME@/Pictures/Wallpapers/Furry/01-twilight-furry-street.png"#' config/noctalia/config.toml
 # terminals & tools
 cp "$CFG/kitty/kitty.conf" config/kitty/
@@ -31,6 +32,10 @@ cp -a "$CFG/fastfetch" "$CFG/fuzzel" config/
 for f in bin/*; do
   n="$(basename "$f")"; [[ "$n" == furry-niri-update ]] && continue
   [[ -f "$HOME/.local/bin/$n" ]] && cp "$HOME/.local/bin/$n" "bin/$n"
+done
+for f in applications/*.desktop; do
+  src="$HOME/.local/share/applications/$(basename "$f")"
+  [[ -f "$src" ]] && cp "$src" "$f"
 done
 for f in servicemenus/*.desktop; do
   src="$HOME/.local/share/kio/servicemenus/$(basename "$f")"

@@ -10,6 +10,8 @@ GUI-загрузчик видео (yt-dlp/ffmpeg без терминала).
 curl -fsSL https://raw.githubusercontent.com/Hwe123/furry-niri-rice/main/bootstrap.sh | bash
 ```
 
+Скины при установке: 🐾 Furry, ✝ Hacker, ☢ Nuclear Red (`--furry`, `--hacker`, `--nuclear`).
+
 Сразу хакерский скин без вопросов:
 
 ```bash
@@ -38,10 +40,13 @@ curl -fsSL https://raw.githubusercontent.com/Hwe123/furry-niri-rice/main/bootstr
 | `Mod + Shift + ,` | Настройки Noctalia |
 | `Mod + /` или `Mod + Shift + Esc` | Шпаргалка всех клавиш |
 
-### Обои и вид
+### Обои, цвет и стиль
 | Клавиши | Действие |
 |---|---|
 | `Mod + Ctrl + W` / `Mod + Shift + Enter` | Выбор обоев (вся система перекрасится под них) |
+| `Mod + Ctrl + P` или кнопка 🎨 на панели | **Цвет системы**: готовые цвета, пипетка с обоев/экрана, любой цвет |
+| ПКМ по 🎨 на панели | Сразу пипетка — ткни в любой цвет на обоях |
+| `Mod + Ctrl + N` | ☢ Nuclear Red ↔ цвета из обоев |
 | `Mod + Alt + T` | Светлая / тёмная тема |
 
 ### Буфер, скриншоты, запись
@@ -100,6 +105,21 @@ curl -fsSL https://raw.githubusercontent.com/Hwe123/furry-niri-rice/main/bootstr
 
 **Картинки:** ПКМ по файлу в Dolphin → «Скопировать изображение» — копирует саму картинку, вставляй через Ctrl+V куда угодно.
 
+
+## 🎨 Цвет системы
+
+Выбранный цвет перекрашивает **всё**: панель, меню, Alt+Tab со свечением, рамки окон,
+вспышку при рассыпании окон, терминалы, GTK/Qt-программы, btop.
+
+```bash
+furry-niri-color              # меню: пресеты, пипетка, любой цвет
+furry-niri-color '#22ff66'    # сразу нужный цвет
+furry-niri-color pick         # пипетка с экрана
+furry-niri-color nuclear      # ☢ Nuclear Red
+furry-niri-color wallpaper    # снова цвета из обоев
+```
+
+Твой выбор сохраняется и не сбрасывается обновлениями.
 
 ## Обновления
 

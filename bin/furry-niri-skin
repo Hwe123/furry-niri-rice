@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# ✝ Furry Niri Rice — switch the whole system style
+#   furry-niri-skin nuclear     ☢ Nuclear Red: radioactive-red palette everywhere
+#   furry-niri-skin wallpaper   colors follow the wallpaper (classic)
+#   furry-niri-skin toggle      switch between the two (Mod+Ctrl+N)
+#   furry-niri-skin apply       re-apply the saved choice (used by updates)
+set -euo pipefail
+CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
+TOML="$CFG/noctalia/config.toml"
+STATE="$CFG/furry-niri/style"
+mode="${1:-}"
+[[ "$mode" == toggle ]] && { [[ "$(cat "$STATE" 2>/dev/null)" == nuclear ]] && mode=wallpaper || mode=nuclear; }
+[[ "$mode" == apply ]] && { mode="$(cat "$STATE" 2>/dev/null || true)"; [[ -n "$mode" ]] || exit 0; }
+
+set_toml() { # source palette
+  python3 - "$TOML" "$1" "$2" <<'PY'
+import re, sys
+p, src, pal = sys.argv[1:]
+s = open(p).read()
+m = re.search(r'(?ms)^\[theme\]\n(.*?)(?=^\[)', s)
+body = re.sub(r'(?m)^(source|custom_palette)\s*=.*\n', '', m.group(1))
+body = f'source            = "{src}"\n' + (f'custom_palette    = "{pal}"\n' if pal else '') + body
+open(p, 'w').write(s[:m.start(1)] + body + s[m.end(1):])
+PY
+}
+case "$mode" in
+  nuclear|red)    set_toml custom NuclearRed; ipc=(custom NuclearRed); msg="☢ Nuclear Red"; mode=nuclear ;;
+  wallpaper|auto) set_toml wallpaper "";      ipc=(wallpaper vibrant); msg="Цвета из обоев"; mode=wallpaper ;;
+  *) sed -n '2,7p' "$0"; exit 1 ;;
+esac
+mkdir -p "$(dirname "$STATE")"; echo "$mode" > "$STATE"
+if pgrep -x noctalia >/dev/null; then
+  noctalia msg color-scheme-set "${ipc[@]}" >/dev/null 2>&1 || true
+  sleep 1; noctalia msg templates-apply >/dev/null 2>&1 || true
+fi
+notify-send -a "Furry Niri" "Стиль: $msg" 2>/dev/null || true
+echo "Стиль: $msg"
