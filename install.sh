@@ -313,6 +313,12 @@ if ((!DRY)) && command -v niri >/dev/null; then
   fi
 fi
 
+# owner's live wallpaper also when installing outside a running session: started at the next login
+if ((!DRY)) && [[ -n "${OWNER_LIVE_FILE:-}" && ! -f "$STATE_DIR/live" ]]; then
+  mkdir -p "$STATE_DIR"
+  if [[ "$OWNER_LIVE_FILE" == shuffle ]]; then echo shuffle; else echo "$HOME/Pictures/Wallpapers/Live/$OWNER_LIVE_FILE"; fi > "$STATE_DIR/live"
+fi
+
 # every wallpaper -> live version, in the background at low priority (≈2 min, only once)
 if ((!DRY)); then setsid -f "$BIN/furry-niri-animate" >/dev/null 2>&1 < /dev/null || true; fi
 
