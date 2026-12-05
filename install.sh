@@ -284,6 +284,16 @@ else
 fi
 if ((!DRY)); then
   sed -i "s#@HOME@#$HOME#g" "$CFG/noctalia/config.toml"
+  # 🔄 wallpaper rotation every 10 min: on, unless THIS PC plays a live video wallpaper (it would change colors under it)
+  python3 - "$CFG/noctalia/config.toml" "$([[ -f "$STATE_DIR/live" ]] && echo false || echo true)" <<'PYTHON' || true
+import re, sys
+p, on = sys.argv[1], sys.argv[2]
+s = open(p).read()
+m = re.search(r"(?ms)^\[wallpaper\.automation\][ \t]*\n(.*?)(?=^\[|\Z)", s)
+if m:
+    body = re.sub(r"(?m)^enabled\s*=.*$", f"enabled            = {on}", m.group(1), count=1)
+    open(p, "w").write(s[: m.start(1)] + body + s[m.end(1):])
+PYTHON
   mkdir -p "$STATE_DIR"; echo "$SKIN" > "$STATE_DIR/skin"
 fi
 # ── same look as the rice owner: wallpaper + color style (state/current.env) ──

@@ -50,6 +50,15 @@ rm -rf config/noctalia/templates; cp -a "$CFG/noctalia/templates" config/noctali
 rm -rf config/noctalia/palettes; [[ -d "$CFG/noctalia/palettes" ]] && cp -a "$CFG/noctalia/palettes" config/noctalia/
 rm -rf config/noctalia/stickers; [[ -d "$CFG/noctalia/stickers" ]] && cp -a "$CFG/noctalia/stickers" config/noctalia/
 sed -i 's#^path = ".*"#path = "@HOME@/Pictures/Wallpapers/Furry/01-twilight-furry-street.png"#' config/noctalia/config.toml
+# 🔄 wallpaper rotation is a per-PC thing (my live video switches it off here): ship it ON, install.sh decides
+python3 - config/noctalia/config.toml <<'PY'
+import re, sys
+p = sys.argv[1]; s = open(p).read()
+m = re.search(r"(?ms)^\[wallpaper\.automation\][ \t]*\n(.*?)(?=^\[|\Z)", s)
+if m:
+    body = re.sub(r"(?m)^enabled\s*=.*$", "enabled            = true", m.group(1), count=1)
+    open(p, "w").write(s[: m.start(1)] + body + s[m.end(1):])
+PY
 
 # desktop widgets: prefer Noctalia GUI editor state (settings.toml), else ~/.config/noctalia/desktop-widgets.toml
 python3 - "${XDG_STATE_HOME:-$HOME/.local/state}/noctalia/settings.toml" "$CFG/noctalia/desktop-widgets.toml" config/noctalia/desktop-widgets.toml <<'PY'
