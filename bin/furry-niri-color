@@ -185,8 +185,11 @@ def any_color():
 
 def menu():
     items = [MENU_PICK, MENU_ANY] + [n for n, _ in PRESETS] + [MENU_WALL]
-    choice = run("noctalia", "dmenu", "-p", "Цвет системы", inp="\n".join(items))
-    if not choice:
+    # Noctalia's launcher when the shell runs; fuzzel only when it doesn't.
+    # (Never fall back on an empty answer: that is Esc, or "launcher already open" on a double click.)
+    if run("pgrep", "-x", "noctalia"):
+        choice = run("noctalia", "dmenu", "-p", "Цвет системы", inp="\n".join(items))
+    else:
         choice = run("fuzzel", "--dmenu", "-p", "Цвет системы: ", inp="\n".join(items))
     if not choice:
         return
