@@ -1,12 +1,17 @@
 #!/usr/bin/env bash
 # ✝ Furry Niri Rice — publish YOUR current setup to GitHub (owner only).
 #   furry-niri-publish ["что изменил"]
+#   furry-niri-publish --auto      run by a timer every 15 min on the owner's PC: publishes only when you really
+#                                  changed something (a wallpaper switching by itself alone doesn't count)
 # Copies your live configs into the repo, strips personal paths, commits, pushes.
 # Friends get it through furry-niri-update (notification within ~3 hours).
 set -euo pipefail
 REPO="${XDG_DATA_HOME:-$HOME/.local/share}/furry-niri-rice"
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
+AUTO=0
+if [[ "${1:-}" == --auto ]]; then AUTO=1; shift; fi
 MSG="${1:-Обновление $(date '+%Y-%m-%d %H:%M')}"
+((AUTO)) && MSG="Авто-обновление $(date '+%Y-%m-%d %H:%M')"
 [[ -d "$REPO/.git" ]] || { echo "Нет репозитория в $REPO"; exit 1; }
 cd "$REPO"
 git pull -q --ff-only || true
@@ -124,6 +129,10 @@ if grep -rIn --exclude-dir=.git -e "/home/$(id -un)" . ; then
 fi
 
 if [[ -z "$(git status --porcelain)" ]]; then echo "Нечего публиковать — всё уже на GitHub."; exit 0; fi
+if ((AUTO)) && [[ -z "$(git status --porcelain | grep -v ' state/current.env$')" ]]; then
+  git checkout -q -- state/current.env 2>/dev/null || true   # only the wallpaper changed by itself: not worth an update
+  echo "Изменений нет (только сменились обои) — пропускаю."; exit 0
+fi
 git status --short
 git add -A
 git commit -q -m "$MSG"

@@ -1,0 +1,10 @@
+[Unit]
+Description=Furry Niri Rice: auto-publish every 15 minutes (owner's PC only)
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=15min
+Persistent=false
+
+[Install]
+WantedBy=timers.target

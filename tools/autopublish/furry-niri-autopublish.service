@@ -1,0 +1,8 @@
+[Unit]
+Description=Furry Niri Rice: publish the owner's changes to GitHub (friends get them as an update)
+After=network-online.target
+
+[Service]
+Type=oneshot
+Nice=19
+ExecStart=%h/.local/bin/furry-niri-publish --auto
