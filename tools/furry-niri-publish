@@ -85,7 +85,7 @@ cur="$(noctalia msg wallpaper-get 2>/dev/null || true)"
 {
   echo "OWNER_WALLPAPER=\"$(basename "${cur:-}")\""
   live="$(cat "$CFG/furry-niri/live" 2>/dev/null || true)"
-  echo "OWNER_LIVE=\"$( [[ -n "$live" ]] && basename "$live" )\""
+  echo "OWNER_LIVE=\"${live#"$HOME"/Pictures/Wallpapers/Live/}\""
   echo "OWNER_STYLE_VALUE=\"$(cat "$CFG/furry-niri/style" 2>/dev/null || echo wallpaper)\""
 } > state/current.env
 

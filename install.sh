@@ -293,14 +293,23 @@ if ((!DRY)) && command -v niri >/dev/null; then
     noctalia msg templates-apply >/dev/null 2>&1 || true
     pkill -USR1 -x kitty 2>/dev/null || true
     # same live wallpaper as the owner (or none)
-    if [[ -n "${OWNER_LIVE_FILE:-}" && -f "$HOME/Pictures/Wallpapers/Live/$OWNER_LIVE_FILE" ]]; then
-      "$BIN/furry-niri-live" "$HOME/Pictures/Wallpapers/Live/$OWNER_LIVE_FILE" >/dev/null 2>&1 || true
+    LIVE="$HOME/Pictures/Wallpapers/Live"
+    if [[ "${OWNER_LIVE_FILE:-}" == anim/* && ! -f "$LIVE/$OWNER_LIVE_FILE" ]]; then  # make the owner's one first (~3 s)
+      "$BIN/furry-niri-animate" --quiet --only "$(basename "$OWNER_LIVE_FILE" .mp4)" >/dev/null 2>&1 || true
+    fi
+    if [[ "${OWNER_LIVE_FILE:-}" == shuffle ]]; then
+      "$BIN/furry-niri-live" shuffle >/dev/null 2>&1 || true
+    elif [[ -n "${OWNER_LIVE_FILE:-}" && -f "$LIVE/$OWNER_LIVE_FILE" ]]; then
+      "$BIN/furry-niri-live" "$LIVE/$OWNER_LIVE_FILE" >/dev/null 2>&1 || true
     elif [[ -f "$STATE_DIR/live" ]] && ((UPDATE)); then
       "$BIN/furry-niri-live" off >/dev/null 2>&1 || true
     fi
     ok "Изменения применены сразу — перезаходить не нужно"
   fi
 fi
+
+# every wallpaper -> live version, in the background at low priority (≈2 min, only once)
+if ((!DRY)); then setsid -f "$BIN/furry-niri-animate" >/dev/null 2>&1 < /dev/null || true; fi
 
 cat <<EOF
 

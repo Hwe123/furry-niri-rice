@@ -4,7 +4,9 @@
   furry-niri-live              menu: pick a live wallpaper / turn it off   (🧩 → 🎞, Mod+Ctrl+V)
   furry-niri-live <file.mp4>   play this video as the wallpaper
   furry-niri-live off          back to normal (changing) wallpapers
+  furry-niri-live shuffle      a random live wallpaper every 10 minutes
   furry-niri-live restore      used at login: bring back the last choice
+Every normal wallpaper has a live version too (made by furry-niri-animate, in Live/anim).
 Light on resources: hardware decoding, no sound, 30 fps, and it PAUSES whenever windows cover the desktop.
 The matching still (same name .png) becomes the "real" wallpaper, so the system colors fit the video.
 """
@@ -17,6 +19,9 @@ import time
 HOME = os.path.expanduser("~")
 CFG = os.environ.get("XDG_CONFIG_HOME") or os.path.join(HOME, ".config")
 LIVE_DIR = os.path.join(HOME, "Pictures", "Wallpapers", "Live")
+ANIM_DIR = os.path.join(LIVE_DIR, "anim")
+WALLS = os.path.join(HOME, "Pictures", "Wallpapers", "Furry")
+SHUFFLE_SEC = 600
 STATE = os.path.join(CFG, "furry-niri", "live")
 PREV = os.path.join(CFG, "furry-niri", "live-prev-wallpaper")
 TOML = os.path.join(CFG, "noctalia", "config.toml")
@@ -35,12 +40,31 @@ def notify(t, b=""):
     run("notify-send", "-a", "Furry Niri", t, b)
 
 
-def videos():
+def _vids(d):
     try:
-        return sorted(os.path.join(LIVE_DIR, f) for f in os.listdir(LIVE_DIR)
-                      if f.lower().endswith((".mp4", ".webm", ".mkv", ".mov")))
+        return sorted(os.path.join(d, f) for f in os.listdir(d)
+                      if f.lower().endswith((".mp4", ".webm", ".mkv", ".mov")) and ".part." not in f)
     except OSError:
         return []
+
+
+def videos():
+    return _vids(LIVE_DIR) + _vids(ANIM_DIR)
+
+
+def poster_for(video):
+    """Same-name picture next to the video, or (for animated wallpapers) the original wallpaper."""
+    stem = os.path.splitext(video)[0]
+    for d in (os.path.dirname(video), WALLS):
+        for ext in (".png", ".jpg", ".jpeg", ".webp"):
+            p = os.path.join(d, os.path.basename(stem) + ext)
+            if os.path.exists(p):
+                return p
+    return ""
+
+
+def stop_shuffle():
+    run("pkill", "-f", "furry-niri-live shuffle-loop")
 
 
 def automation(on):
@@ -67,8 +91,8 @@ def play(video, quiet=False):
         notify("Нужен mpvpaper", "Установи: sudo pacman -S mpvpaper (или обнови рис)")
         return False
     stop()
-    poster = os.path.splitext(video)[0] + ".png"
-    if os.path.exists(poster) and run("pgrep", "-x", "noctalia"):
+    poster = poster_for(video)
+    if poster and run("pgrep", "-x", "noctalia"):
         if not os.path.exists(STATE):
             cur = run("noctalia", "msg", "wallpaper-get")
             if cur:
@@ -86,6 +110,7 @@ def play(video, quiet=False):
 
 
 def off():
+    stop_shuffle()
     stop()
     try:
         os.remove(STATE)
@@ -104,7 +129,7 @@ def off():
 
 def pretty(p):
     n = os.path.splitext(os.path.basename(p))[0]
-    return n.replace("live-", "").replace("-", " ")
+    return n.replace("live-", "").replace("-", " ").lstrip("0123456789 ")
 
 
 def menu():
@@ -114,7 +139,14 @@ def menu():
         cur = open(STATE).read().strip()
     except OSError:
         pass
-    items = [("▶ " if v == cur else "🎞 ") + pretty(v) for v in vids]
+    shuffling = cur == "shuffle"
+    items = [("▶ " if v == cur else ("🎞 " if os.path.dirname(v) == LIVE_DIR else "🖼 ")) + pretty(v) for v in vids]
+    head = [("✅ " if shuffling else "🔀 ") + "Перемешать: новые живые обои каждые 10 мин"]
+    if len(_vids(ANIM_DIR)) < len([f for f in os.listdir(WALLS) if f.lower().endswith((".png", ".jpg", ".jpeg", ".webp"))]
+                                  if os.path.isdir(WALLS) else []):
+        head.append("⏳ Анимировать все обои (≈2 мин, в фоне)")
+    items = head + items
+    vids = [None] * len(head) + vids
     items.append("⏹  Выключить живые обои")
     if run("pgrep", "-x", "noctalia"):
         ch = run("noctalia", "dmenu", "-p", "Живые обои", inp="\n".join(items))
@@ -124,9 +156,45 @@ def menu():
         return
     if ch.startswith("⏹"):
         return off()
+    if ch.startswith(("🔀", "✅")):
+        return start_shuffle()
+    if ch.startswith("⏳"):
+        subprocess.Popen([os.path.join(HOME, ".local", "bin", "furry-niri-animate")], start_new_session=True,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return notify("⏳ Анимирую обои", "Пара минут в фоне, потом они появятся в этом меню")
     for v, label in zip(vids, items):
-        if label == ch:
+        if label == ch and v:
+            stop_shuffle()
             return play(v)
+
+
+def start_shuffle(quiet=False):
+    if not videos():
+        return notify("Нет живых обоев", "Сначала: ⏳ Анимировать все обои")
+    stop_shuffle()
+    subprocess.Popen([sys.executable, os.path.abspath(__file__), "shuffle-loop"], start_new_session=True,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if not quiet:
+        notify("🔀 Живые обои вперемешку", "Новые каждые 10 минут")
+
+
+def shuffle_loop():
+    import random
+    last = ""
+    while True:
+        vids = [v for v in videos() if v != last] or videos()
+        if not vids:
+            return
+        last = random.choice(vids)
+        if not play(last, quiet=True):
+            return
+        open(STATE, "w").write("shuffle\n")  # play() wrote the video; the state stays "shuffle"
+        time.sleep(SHUFFLE_SEC)
+        try:
+            if open(STATE).read().strip() != "shuffle":
+                return
+        except OSError:
+            return
 
 
 def single():
@@ -146,16 +214,22 @@ def main():
         return menu()
     if a == "off":
         return off()
+    if a == "shuffle":
+        return start_shuffle()
+    if a == "shuffle-loop":
+        return shuffle_loop()
     if a == "restore":
         try:
             v = open(STATE).read().strip()
         except OSError:
             return
-        if os.path.exists(v):
+        if v == "shuffle" or os.path.exists(v):
             for _ in range(20):  # wait for the session / Noctalia
                 if run("pgrep", "-x", "noctalia"):
                     break
                 time.sleep(1)
+            if v == "shuffle":
+                return start_shuffle(quiet=True)
             play(v, quiet=True)
         return
     if os.path.exists(a):

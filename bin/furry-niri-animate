@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""✝ Furry Niri Rice — turn every wallpaper into a looping live wallpaper.
+
+  furry-niri-animate            make videos for wallpapers that don't have one yet (in the background, low priority)
+  furry-niri-animate --force    remake all of them
+  furry-niri-animate --quiet    no notification at the end (used by the installer)
+  furry-niri-animate --only N   just the wallpaper whose name (without extension) is N
+Each picture gets a slow camera drift + sparks, dust, a light sweep and rare glitches in the picture's own color.
+Videos go to ~/Pictures/Wallpapers/Live/anim (≈2 MB each, 8 s seamless loop). Pick them in 🧩 → 🎞 (Mod+Ctrl+V).
+"""
+import colorsys
+import fcntl
+import os
+import subprocess
+import sys
+
+HOME = os.path.expanduser("~")
+DATA = os.environ.get("XDG_DATA_HOME") or os.path.join(HOME, ".local", "share")
+WALLS = os.path.join(HOME, "Pictures", "Wallpapers", "Furry")
+OUT = os.path.join(HOME, "Pictures", "Wallpapers", "Live", "anim")
+FX = next((p for p in (os.path.join(DATA, "furry-niri-rice", "assets", "fx-overlay.mp4"),
+                       os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "assets", "fx-overlay.mp4"))
+           if os.path.exists(p)), "")
+EXT = (".png", ".jpg", ".jpeg", ".webp")
+
+
+def notify(t, b=""):
+    try:
+        subprocess.run(["notify-send", "-a", "Furry Niri", t, b], timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+
+
+def accent(path):
+    """The picture's strongest bright color (for tinting the sparks), from a 48x27 thumbnail."""
+    try:
+        raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", path, "-vf", "scale=48:27", "-f", "rawvideo",
+                              "-pix_fmt", "rgb24", "-"], capture_output=True, timeout=60).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        raw = b""
+    best, tot = [0.0, 0.0, 0.0], 0.0
+    for i in range(0, len(raw) - 2, 3):
+        r, g, b = raw[i] / 255, raw[i + 1] / 255, raw[i + 2] / 255
+        _, s, v = colorsys.rgb_to_hsv(r, g, b)
+        w = (s * v) ** 3
+        best = [best[0] + r * w, best[1] + g * w, best[2] + b * w]
+        tot += w
+    if tot < 1e-3:
+        return (1.0, 0.9, 0.85)
+    c = [x / tot for x in best]
+    m = max(c) or 1
+    c = [x / m for x in c]  # full brightness, keep the hue
+    return tuple(round(0.25 + 0.75 * x, 3) for x in c)  # a bit of white so sparks still glow on dark colors
+
+
+def make(still, dst):
+    r, g, b = accent(still)
+    tmp = dst + ".part.mp4"
+    pan = "scale=2016:1134:flags=lanczos,crop=1920:1080:x='48+46*sin(2*PI*n/240)':y='27+25*cos(2*PI*n/240)'"
+    cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-loop", "1", "-framerate", "30", "-t", "8", "-i", still]
+    if FX:
+        cmd += ["-i", FX, "-filter_complex",
+                f"[0:v]{pan},format=gbrp[bg];[1:v]format=gbrp,colorchannelmixer=rr={r}:rg=0:rb=0:gr=0:gg={g}:gb=0:"
+                f"br=0:bg=0:bb={b}[fx];[bg][fx]blend=all_mode=screen,format=yuv420p"]
+    else:
+        cmd += ["-vf", pan + ",format=yuv420p"]
+    cmd += ["-t", "8", "-r", "30", "-threads", "4", "-c:v", "libx264", "-crf", "26", "-preset", "veryfast",
+            "-movflags", "+faststart", tmp]
+    ok = subprocess.run(cmd).returncode == 0 and os.path.exists(tmp) and os.path.getsize(tmp) > 10000
+    if ok:
+        os.replace(tmp, dst)
+    elif os.path.exists(tmp):
+        os.remove(tmp)
+    return ok
+
+
+def main():
+    argv = sys.argv[1:]
+    only = argv[argv.index("--only") + 1] if "--only" in argv[:-1] else ""
+    args = set(argv)
+    if args & {"-h", "--help", "help"}:
+        return print(__doc__)
+    os.makedirs(OUT, exist_ok=True)
+    lock = open(os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/tmp", "furry-niri-animate.lock"), "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        return print("уже работает")
+    try:
+        os.nice(19)
+    except OSError:
+        pass
+    stills = sorted(f for f in os.listdir(WALLS) if f.lower().endswith(EXT)) if os.path.isdir(WALLS) else []
+    names = {os.path.splitext(f)[0] for f in stills}
+    if only:
+        stills = [f for f in stills if os.path.splitext(f)[0] == only]
+    for f in os.listdir(OUT) if not only else []:  # wallpaper deleted -> its video too
+        if f.endswith(".mp4") and os.path.splitext(f)[0] not in names:
+            os.remove(os.path.join(OUT, f))
+    todo = []
+    for f in stills:
+        src, dst = os.path.join(WALLS, f), os.path.join(OUT, os.path.splitext(f)[0] + ".mp4")
+        if "--force" in args or not os.path.exists(dst) or os.path.getmtime(dst) < os.path.getmtime(src):
+            todo.append((src, dst))
+    done = 0
+    for i, (src, dst) in enumerate(todo, 1):
+        print(f"[{i}/{len(todo)}] {os.path.basename(src)}", flush=True)
+        done += make(src, dst)
+    if done and "--quiet" not in args:
+        notify(f"🎞 Анимировано обоев: {done}", "Выбор: 🧩 → 🎞 Живые обои (Mod+Ctrl+V)")
+
+
+if __name__ == "__main__":
+    main()
