@@ -9,6 +9,8 @@
   furry-niri-widgets off cpu          disable one bar widget
   furry-niri-widgets list             show what is enabled on the bar
   furry-niri-widgets edit             desktop widgets: drag anywhere / resize / add (toggle edit mode)
+  furry-niri-widgets toggle           desktop widgets: hide all / bring the last set back (bar button, left click)
+  furry-niri-widgets pick             window with a picture of every layout: click one to apply (bar button, right click)
   furry-niri-widgets fit              re-fit the bar to this screen (nothing runs under the clock)
 Bar choice is stored in ~/.config/noctalia/config.toml.
 Desktop widgets are stored in ~/.config/noctalia/desktop-widgets.toml and applied instantly.
@@ -175,12 +177,12 @@ DESK_CATALOG = [
     ),
     (
         "visualizer",
-        "✝  Алая аудио-волна (под гербом, без перекрытий)",
+        "✝  Алый эквалайзер (полоски слева и справа от надписи V · VENDETTA · V)",
         "audio_visualizer",
-        (960.0, 900.0, 720.0, 96.0),
+        (564.0, 1004.0, 300.0, 56.0),
         {
             "mirrored": True,
-            "show_wave": True,
+            "show_wave": False,
             "show_when_idle": False,
             "color_1": "#ff1f3d",
             "color_2": "#8a0a22",
@@ -260,25 +262,25 @@ DESK_MAP = {item[0]: item for item in DESK_CATALOG}
 # ── Variants by widget count (0 / 2 / 4 / 5 / 6 / 8 / 10 / 12) ──
 DESK_VARIANTS = [
     ("0",  "✝  0 виджетов  — чистый рабочий стол (только обои)", [], {}),
-    ("2",  "✝  2 виджета   — Тень V (часы + герб Вендетты)", ["clock", "crest"],
-     {"clock": (1704.0, 148.0, 384.0, 148.0), "crest": (960.0, 886.0, 170.0, 170.0)}),
-    ("4",  "✝  4 виджета   — Вендетта Минимал (часы, погода+прогноз, плеер, герб)", ["clock", "weather", "media", "crest"],
+    ("2",  "✝  2 виджета   — Тень V (часы + надпись Вендетты)", ["clock", "banner"],
+     {"clock": (1704.0, 148.0, 384.0, 148.0)}),
+    ("4",  "✝  4 виджета   — Вендетта Минимал (часы, погода+прогноз, плеер, надпись)", ["clock", "weather", "media", "banner"],
      {"clock": (1704.0, 148.0, 384.0, 148.0), "weather": (1704.0, 342.0, 384.0, 208.0),
-      "media": (1704.0, 932.0, 384.0, 184.0), "crest": (960.0, 886.0, 170.0, 170.0)}),
-    ("5",  "✝  5 виджетов  — Аналоговые кресты (стрелочные часы, погода, плеер, герб, аудио-волна)",
-     ["clock_analog", "weather", "media", "crest", "visualizer"],
+      "media": (1704.0, 932.0, 384.0, 184.0)}),
+    ("5",  "✝  5 виджетов  — Аналоговые кресты (стрелочные часы, погода, плеер, надпись, эквалайзер)",
+     ["clock_analog", "weather", "media", "banner", "visualizer"],
      {"clock_analog": (1736.0, 214.0, 280.0, 280.0), "weather": (1704.0, 474.0, 384.0, 208.0),
       "media": (1704.0, 932.0, 384.0, 184.0)}),
-    ("6",  "✝  6 виджетов  — Вендетта Стиль (часы, погода, плеер, баннер, герб, аудио-волна)",
-     ["clock", "weather", "media", "banner", "crest", "visualizer"],
+    ("6",  "✝  6 виджетов  — Вендетта Стиль (часы, погода, плеер, звук, надпись, эквалайзер)",
+     ["clock", "weather", "media", "volume", "banner", "visualizer"],
      {"clock": (1704.0, 148.0, 384.0, 148.0), "weather": (1704.0, 342.0, 384.0, 208.0),
       "media": (1704.0, 932.0, 384.0, 184.0)}),
-    ("8",  "✝  8 виджетов  — Геймер V (часы, плеер, звук, герб + графики CPU/GPU/RAM/Сеть)",
-     ["clock", "media", "volume", "crest", "cpu", "gpu", "mem", "net"], {}),
-    ("10", "✝  10 виджетов — Баланс V (часы, погода, плеер, звук, баннер, герб, волна, CPU/GPU/RAM)",
-     ["clock", "weather", "media", "volume", "banner", "crest", "visualizer", "cpu", "gpu", "mem"], {}),
-    ("12", "✝  12 виджетов — Vendetta Cyber HUD Максимум (все виджеты + кресты)",
-     ["clock", "weather", "calendar", "media", "volume", "banner", "crest", "visualizer", "cpu", "gpu", "mem", "net"], {}),
+    ("8",  "✝  8 виджетов  — Геймер V (часы, плеер, звук, надпись + графики CPU/GPU/RAM/Сеть)",
+     ["clock", "media", "volume", "banner", "cpu", "gpu", "mem", "net"], {}),
+    ("10", "✝  10 виджетов — Баланс V (часы, погода, плеер, звук, надпись, эквалайзер, CPU/GPU/RAM/Сеть)",
+     ["clock", "weather", "media", "volume", "banner", "visualizer", "cpu", "gpu", "mem", "net"], {}),
+    ("12", "✝  12 виджетов — Vendetta Cyber HUD Максимум (все виджеты)",
+     ["clock", "weather", "calendar", "media", "volume", "banner", "visualizer", "cpu", "gpu", "mem", "net"], {}),
 ]
 VARIANT_MAP = {v[0]: v for v in DESK_VARIANTS}
 
@@ -421,7 +423,7 @@ def active_desk_ids():
         if re.search(r"(?m)^enabled\s*=\s*false", s):
             return []
         found = re.findall(r'"furry-([a-z0-9_]+)-\d+@', s)
-        return [w for w in found if w in DESK_MAP]
+        return list(dict.fromkeys(w for w in found if w in DESK_MAP))
     except OSError:
         return list(VARIANT_MAP["12"][2])
 
@@ -430,9 +432,6 @@ def write_desk_widgets(widget_ids, overrides=None, preset_name=None, quiet=False
     overrides = overrides or {}
     out = primary_output()
     order_ids = [w for w in widget_ids if w in DESK_MAP]
-    if "visualizer" in order_ids and "crest" in order_ids:
-        order_ids.remove("visualizer")
-        order_ids.insert(order_ids.index("crest"), "visualizer")
 
     lines = [
         "# ✝ Furry Niri Rice — Vendetta Crosses Desktop Widgets",
@@ -443,7 +442,14 @@ def write_desk_widgets(widget_ids, overrides=None, preset_name=None, quiet=False
         f"enabled = {'true' if order_ids else 'false'}",
         "schema_version = 2",
     ]
-    names = [f"furry-{wid}-{i}@{out}" for i, wid in enumerate(order_ids)]
+    entries = []  # (toml name, widget id, box)
+    for i, wid in enumerate(order_ids):
+        box = overrides.get(wid, DESK_MAP[wid][3])
+        entries.append((f"furry-{wid}-{i}@{out}", wid, box))
+        if wid == "visualizer":  # the same bars on the other side of the banner text
+            cx, cy, bw, bh = box
+            entries.append((f"furry-{wid}-{i}r@{out}", wid, (round(1920.0 - cx, 1), cy, bw, bh)))
+    names = [e[0] for e in entries]
     if names:
         lines.append("widget_order = [")
         for n in names:
@@ -460,10 +466,8 @@ def write_desk_widgets(widget_ids, overrides=None, preset_name=None, quiet=False
         "    visible = true",
     ]
 
-    for i, wid in enumerate(order_ids):
-        _, _, wtype, default_box, settings = DESK_MAP[wid]
-        cx, cy, bw, bh = overrides.get(wid, default_box)
-        name = f"furry-{wid}-{i}@{out}"
+    for name, wid, (cx, cy, bw, bh) in entries:
+        _, _, wtype, _, settings = DESK_MAP[wid]
         lines += [
             "",
             f'    [desktop_widgets.widget."{name}"]',
@@ -568,6 +572,175 @@ def desktop_menu():
             return
 
 
+DESK_LAST = os.path.join(STATE_DIR, "desktop-widgets-last.json")
+SHORT = {"clock": "часы", "clock_analog": "часы", "weather": "погода", "calendar": "календарь", "media": "плеер",
+         "volume": "звук", "banner": "V·VENDETTA·V", "crest": "герб", "visualizer": "▮▯▮", "cpu": "CPU", "gpu": "GPU",
+         "mem": "RAM", "net": "сеть"}
+
+
+def desk_toggle():
+    cur = active_desk_ids()
+    if cur:
+        os.makedirs(STATE_DIR, exist_ok=True)
+        json.dump({"widgets": cur}, open(DESK_LAST, "w", encoding="utf-8"))
+        write_desk_widgets([], preset_name="0 шт.", quiet=True)
+        return notify("✝ Виджеты убраны", "Вернуть — ЛКМ по кнопке ▦ на панели, выбрать другие — ПКМ")
+    try:
+        last = [w for w in json.load(open(DESK_LAST, encoding="utf-8"))["widgets"] if w in DESK_MAP]
+    except (OSError, ValueError, KeyError, TypeError):
+        last = []
+    if last:
+        return write_desk_widgets(last, preset_name=f"{len(last)} шт.")
+    apply_preset("6")
+
+
+def boxes(wids, overrides):
+    out = []
+    for w in wids:
+        box = overrides.get(w, DESK_MAP[w][3])
+        out.append((w, box))
+        if w == "visualizer":
+            out.append((w, (1920.0 - box[0],) + tuple(box[1:])))
+    return out
+
+
+def current_wallpaper():
+    try:
+        p = open(os.path.join(STATE_DIR, "last-wallpaper"), encoding="utf-8").read().strip()
+        if os.path.isfile(p):
+            return p
+    except OSError:
+        pass
+    return ""
+
+
+def pick_window():
+    """A window with a little picture of every layout drawn over your wallpaper; click one to apply it."""
+    try:
+        import gi
+        gi.require_version("Gtk", "4.0")
+        from gi.repository import Gtk, Gdk, GdkPixbuf, GLib
+    except (ImportError, ValueError):
+        return desktop_menu()
+    W, H = 352, 198
+    k = W / 1920.0
+    wall = current_wallpaper()
+    try:
+        pix = GdkPixbuf.Pixbuf.new_from_file_at_scale(wall, W, H, False) if wall else None
+    except GLib.Error:
+        pix = None
+    cur = set(active_desk_ids())
+    css = Gtk.CssProvider()
+    css.load_from_data(b"""
+      window { background: #0b0507; }
+      .tile { background: #160a0d; border: 2px solid #3a1018; border-radius: 12px; padding: 8px; }
+      .tile:hover { border-color: #ff1f3d; background: #22090f; }
+      .tile.on { border-color: #ff1f3d; }
+      .cap { color: #f2e9eb; font-weight: bold; }
+      .sub { color: #c98a94; font-size: 85%; }
+      .head { color: #ff2442; font-size: 140%; font-weight: bold; letter-spacing: 3px; }
+      .tool { background: #22090f; color: #f2e9eb; border: 1px solid #ff1f3d; border-radius: 10px; padding: 6px 14px; }
+    """, -1)
+    Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    app = Gtk.Application(application_id="io.furryniri.Widgets")
+
+    def draw(wids, overrides):
+        def fn(_area, cr, w, h):
+            if pix:
+                Gdk.cairo_set_source_pixbuf(cr, pix, 0, 0)
+                cr.paint()
+                cr.set_source_rgba(0, 0, 0, 0.35)
+                cr.paint()
+            else:
+                cr.set_source_rgb(0.12, 0.03, 0.05)
+                cr.paint()
+            for wid, (cx, cy, bw, bh) in boxes(wids, overrides):
+                x, y, bw, bh = (cx - bw / 2) * k, (cy - bh / 2) * k, bw * k, bh * k
+                if wid == "visualizer":
+                    cr.set_source_rgba(1, 0.12, 0.24, 0.9)
+                    n = 9
+                    for i in range(n):
+                        bar = bh * (0.25 + 0.75 * abs(((i * 37) % 10) / 10.0))
+                        cr.rectangle(x + i * bw / n + 1, y + (bh - bar) / 2, bw / n - 2, bar)
+                    cr.fill()
+                    continue
+                r = min(4.0, bh / 3)
+                cr.new_sub_path()
+                cr.arc(x + bw - r, y + r, r, -1.5708, 0)
+                cr.arc(x + bw - r, y + bh - r, r, 0, 1.5708)
+                cr.arc(x + r, y + bh - r, r, 1.5708, 3.1416)
+                cr.arc(x + r, y + r, r, 3.1416, 4.7124)
+                cr.close_path()
+                cr.set_source_rgba(0.04, 0.02, 0.03, 0.78)
+                cr.fill_preserve()
+                cr.set_source_rgba(1, 0.12, 0.24, 0.9)
+                cr.set_line_width(1.2)
+                cr.stroke()
+                cr.set_font_size(8.5 if bw > 40 else 7)
+                t = SHORT.get(wid, wid)
+                ext = cr.text_extents(t)
+                cr.set_source_rgba(0.95, 0.91, 0.92, 0.95)
+                cr.move_to(x + (bw - ext.width) / 2 - ext.x_bearing, y + (bh - ext.height) / 2 - ext.y_bearing)
+                cr.show_text(t)
+        return fn
+
+    def activate(a):
+        win = Gtk.ApplicationWindow(application=a, title="✝ Виджеты рабочего стола")
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        for m in ("margin_top", "margin_bottom", "margin_start", "margin_end"):
+            getattr(box, "set_" + m)(16)
+        head = Gtk.Label(label="✝  ВЫБЕРИ ВИДЖЕТЫ  ✝")
+        head.add_css_class("head")
+        box.append(head)
+        grid = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, max_children_per_line=4, min_children_per_line=2,
+                           column_spacing=12, row_spacing=12, homogeneous=True)
+
+        def choose(_b, key):
+            apply_preset(key)
+            win.close()
+
+        for key, label, wids, overrides in DESK_VARIANTS:
+            b = Gtk.Button()
+            b.add_css_class("tile")
+            if set(wids) == cur:
+                b.add_css_class("on")
+            v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+            area = Gtk.DrawingArea(content_width=W, content_height=H)
+            area.set_draw_func(draw(wids, overrides))
+            v.append(area)
+            name, _, rest = label.replace("✝", "").strip().partition("—")
+            cap = Gtk.Label(label=("✅ " if set(wids) == cur else "") + (rest.strip().split("(")[0].strip() or name.strip()))
+            cap.add_css_class("cap")
+            sub = Gtk.Label(label=name.strip() + ("" if wids else " · только обои"), wrap=True)
+            sub.add_css_class("sub")
+            v.append(cap)
+            v.append(sub)
+            b.set_child(v)
+            b.connect("clicked", choose, key)
+            grid.append(b)
+        sc = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
+        sc.set_child(grid)
+        box.append(sc)
+        row = Gtk.Box(spacing=10, halign=Gtk.Align.CENTER)
+        for text, fn in (("🎛  По одному…", lambda *_: (win.close(), GLib.idle_add(desk_toggle_menu))),
+                         ("🖐  Двигать мышкой", lambda *_: (win.close(), desk_edit())),
+                         ("✖  Закрыть", lambda *_: win.close())):
+            t = Gtk.Button(label=text)
+            t.add_css_class("tool")
+            t.connect("clicked", fn)
+            row.append(t)
+        box.append(row)
+        win.set_child(box)
+        key = Gtk.EventControllerKey()
+        key.connect("key-pressed", lambda _c, kv, *_: (win.close(), True)[1] if kv == Gdk.KEY_Escape else False)
+        win.add_controller(key)
+        win.set_default_size(4 * (W + 40) + 20, 2 * (H + 110) + 120)
+        win.present()
+
+    app.connect("activate", activate)
+    app.run([])
+
+
 def enabled():
     return [w for w in read()[2] if w in IDS]
 
@@ -651,6 +824,11 @@ def main():
         return main_menu()
     if a[0] == "fit":
         return write(set(enabled()), quiet=True)
+    if a[0] == "toggle":
+        return desk_toggle()
+    if a[0] == "pick":
+        _lock = single_menu()
+        return pick_window()
     if a[0] == "edit":
         return desk_edit()
     if a[0] in ("desktop", "desk"):

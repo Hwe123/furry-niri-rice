@@ -135,6 +135,14 @@ layer-rule {
     }
 }
 
+// Desktop widget layout picker (▦ on the bar, right click)
+window-rule {
+    match app-id=r#"^io\.furryniri\.Widgets$"#
+    open-floating true
+    default-column-width { fixed 1580; }
+    default-window-height { fixed 720; }
+}
+
 // Floating FFmpeg & Stream Downloader GUI
 window-rule {
     match app-id=r#"^io\.furryniri\.FFmpegDownloader$"#

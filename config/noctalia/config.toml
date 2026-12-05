@@ -96,7 +96,7 @@ capsule_border_width = 1.0
 color                = "on_surface"
 icon_color           = "primary"
 
-start  = ["launcher", "wallpaper", "livewall", "colorpick", "lang", "keyboard_layout", "widgets", "date", "weather", "workspaces", "active_window"]
+start  = ["launcher", "wallpaper", "livewall", "colorpick", "lang", "keyboard_layout", "widgets", "deskwidgets", "date", "weather", "workspaces", "active_window"]
 center = ["clock"]
 end    = ["media", "tray", "notifications", "clipboard", "network", "volume", "control-center", "session"]
 
@@ -128,6 +128,17 @@ icon_color  = "primary"
     [widget.livewall.actions]
     left  = "exec @HOME@/.local/bin/furry-niri-live toggle"
     right = "exec @HOME@/.local/bin/furry-niri-live"
+
+# ▦ desktop widgets: left = hide all / bring them back, right = pick a layout from pictures
+[widget.deskwidgets]
+type        = "custom_button"
+glyph       = "layout-dashboard"
+tooltip     = "Виджеты на рабочем столе: ЛКМ — убрать / вернуть, ПКМ — выбрать раскладку по картинкам"
+icon_color  = "primary"
+
+    [widget.deskwidgets.actions]
+    left  = "exec @HOME@/.local/bin/furry-niri-widgets toggle"
+    right = "exec @HOME@/.local/bin/furry-niri-widgets pick"
 
 [widget.widgets]
 type        = "custom_button"

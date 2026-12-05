@@ -120,7 +120,7 @@ PKGS=(
   niri noctalia xwayland-satellite xdg-desktop-portal-gnome xdg-desktop-portal-gtk
   kitty alacritty fuzzel fastfetch btop cava dolphin firefox
   ttf-jetbrains-mono-nerd noto-fonts-cjk breeze-icons adw-gtk-theme
-  imagemagick yt-dlp ffmpeg python-gobject gtk4 libadwaita libnotify
+  imagemagick yt-dlp ffmpeg python-gobject python-cairo gtk4 libadwaita libnotify
   zenity hyprpicker mpvpaper wf-recorder slurp grim wl-clipboard cliphist brightnessctl playerctl
 )
 if ((DO_PKGS)); then
