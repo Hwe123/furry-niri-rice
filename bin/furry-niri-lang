@@ -5,6 +5,8 @@
   furry-niri-lang next       switch to the next language
   furry-niri-lang add de     add a language by xkb code
   furry-niri-lang remove de  remove one
+  furry-niri-lang key alt-shift|ctrl-shift|caps   which keys switch the language
+  furry-niri-lang repeat fast|normal|slow          key repeat speed (slow = no runaway keys in heavy apps)
 Languages live in ~/.config/niri/cfg/keyboard.kdl (niri reloads it instantly; updates keep it).
 """
 import os
@@ -124,7 +126,7 @@ def add(code):
         notify("Максимум 4 языка одновременно", "Сначала убери один (🌐 → Убрать язык)")
         return
     cur = write_layouts(cur + [code])
-    notify("Язык добавлен: " + NAMES.get(code, code), "Переключение: Alt+Shift или ПКМ по 🌐")
+    notify("Язык добавлен: " + NAMES.get(code, code), "Переключение: " + current_key() + " или 🌐")
     import time
     time.sleep(0.6)
     switch_to(cur.index(code))
@@ -139,13 +141,67 @@ def remove(code):
     notify("Язык убран: " + NAMES.get(code, code))
 
 
+SWITCH_KEYS = {  # name -> (xkb option, label)
+    "alt-shift": ("grp:alt_shift_toggle", "Alt+Shift"),
+    "ctrl-shift": ("grp:ctrl_shift_toggle", "Ctrl+Shift"),
+    "caps": ("grp:caps_toggle", "Caps Lock"),
+}
+REPEAT = {  # name -> (delay ms, rate per s, label)
+    "fast": (250, 45, "Быстрый — 250 мс, 45/с"),
+    "normal": (300, 30, "Обычный — 300 мс, 30/с"),
+    "slow": (500, 25, "Спокойный — 500 мс, 25/с (как в Windows)"),
+}
+
+
+def _kb():
+    try:
+        return open(KB).read()
+    except OSError:
+        write_layouts(read_layouts())
+        return open(KB).read()
+
+
+def current_key():
+    m = re.search(r"grp:(\w+)", _kb())
+    return next((lab for o, lab in SWITCH_KEYS.values() if m and o == "grp:" + m.group(1)), "Alt+Shift")
+
+
+def set_switch_key(name):
+    """Alt+Shift is also a shortcut in IDEs / Studio apps (move line, format…): there it flips the language by
+    accident. Ctrl+Shift or Caps Lock never collide."""
+    opt, lab = SWITCH_KEYS[name]
+    s = _kb()
+    if re.search(r'options\s+"[^"]*"', s):
+        def fix(m):
+            opts = [o for o in m.group(1).split(",") if o and not o.startswith("grp:")] + [opt]
+            return f'options "{",".join(opts)}"'
+        s = re.sub(r'options\s+"([^"]*)"', fix, s, count=1)
+    else:
+        s = re.sub(r'(\n([ \t]*)layout\s+"[^"]*")', lambda m: f'{m.group(1)}\n{m.group(2)}options "{opt}"', s, count=1)
+    open(KB, "w").write(s)
+    notify("⌨ Язык переключается: " + lab, "Сменить: 🌐 → ⌨" + (" · Caps Lock больше не пишет ЗАГЛАВНЫМИ (Shift+Caps — да)" if name == "caps" else ""))
+
+
+def set_repeat(name):
+    delay, rate, lab = REPEAT[name]
+    s = _kb()
+    for key, val in (("repeat-delay", delay), ("repeat-rate", rate)):
+        if re.search(rf"\b{key}\s+\d+", s):
+            s = re.sub(rf"\b{key}\s+\d+", f"{key} {val}", s, count=1)
+        else:
+            s = re.sub(r"(\n([ \t]*)keyboard\s*\{)", lambda m, k=key, v=val: f"{m.group(1)}\n{m.group(2)}    {k} {v}", s, count=1)
+    open(KB, "w").write(s)
+    notify("⌨ Повтор клавиш: " + lab)
+
+
 def switch_to(i):
     run("niri", "msg", "action", "switch-layout", str(i))
 
 
 def main_menu():
     cur = read_layouts()
-    items = [label(c) for c in cur] + ["➕  Добавить язык…", "➖  Убрать язык…"]
+    items = [label(c) for c in cur] + ["➕  Добавить язык…", "➖  Убрать язык…",
+                                        "⌨  Клавиша переключения языка…", "🐢  Скорость повтора клавиш…"]
     ch = menu(items, "Язык")
     if not ch:
         return
@@ -155,6 +211,16 @@ def main_menu():
         c = code_of(menu(allx, "Добавить язык"))
         if c:
             add(c)
+    elif ch.startswith("⌨"):
+        keys = [f"{lab}  [{k}]" for k, (_o, lab) in SWITCH_KEYS.items()]
+        c = code_of(menu(keys, "Переключать язык"))
+        if c in SWITCH_KEYS:
+            set_switch_key(c)
+    elif ch.startswith("🐢"):
+        reps = [f"{lab}  [{k}]" for k, (_d, _r, lab) in REPEAT.items()]
+        c = code_of(menu(reps, "Повтор клавиш"))
+        if c in REPEAT:
+            set_repeat(c)
     elif ch.startswith("➖"):
         c = code_of(menu([label(c) for c in cur], "Убрать язык"))
         if c:
@@ -188,6 +254,10 @@ def main():
         return add(a[1])
     if a[0] == "remove" and len(a) > 1:
         return remove(a[1])
+    if a[0] == "key" and len(a) > 1 and a[1] in SWITCH_KEYS:
+        return set_switch_key(a[1])
+    if a[0] == "repeat" and len(a) > 1 and a[1] in REPEAT:
+        return set_repeat(a[1])
     print(__doc__)
 
 
