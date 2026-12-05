@@ -28,6 +28,29 @@ if [[ -f "$FX_IN" ]]; then
     sed "s/@R@/$R/g; s/@G@/$G/g; s/@B@/$B/g" "$FX_IN" > "$FX_OUT.tmp" && mv -f "$FX_OUT.tmp" "$FX_OUT"
 fi
 
+# ── fastfetch text colors = wallpaper colors ──
+# config.base.jsonc is the design; config.jsonc is generated from it with the exact theme colors:
+# magenta(35) -> primary, cyan(36) -> secondary, white(37) -> light tint, bright black(90) -> dim primary
+FF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch"
+if [[ -f "$FF_DIR/config.base.jsonc" ]]; then
+    python3 - "$FF_DIR/config.base.jsonc" "$FF_DIR/config.jsonc" "$PRIMARY_HEX" "$SECONDARY_HEX" <<'PY' || true
+import re, sys
+base, out, p, s = sys.argv[1:]
+rgb = lambda h: tuple(int(h.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
+mix = lambda a, b, k: tuple(round(x + (y - x) * k) for x, y in zip(a, b))
+P, S = rgb(p), rgb(s)
+code = lambda c: "38;2;%d;%d;%d" % c
+M = {"35": code(P), "36": code(S), "37": code(mix(P, (255, 255, 255), 0.82)), "90": code(mix(P, (0, 0, 0), 0.55))}
+NAMES = {"magenta": M["35"], "cyan": M["36"], "white": M["37"], "bright_black": M["90"]}
+t = open(base, encoding="utf-8").read()
+t = re.sub(r"\{#([0-9;]+)\}", lambda m: "{#" + ";".join(M.get(x, x) for x in m.group(1).split(";")) + "}", t)
+t = re.sub(r'("(?:keys|title|separator|green|yellow)"\s*:\s*")(magenta|cyan|white|bright_black)"',
+           lambda m: m.group(1) + NAMES[m.group(2)] + '"', t)
+open(out + ".tmp", "w", encoding="utf-8").write(t)
+import os; os.replace(out + ".tmp", out)
+PY
+fi
+
 if [[ -z "$WALL_IMAGE" ]] || [[ ! -f "$WALL_IMAGE" ]]; then
     WALL_IMAGE="$(noctalia msg wallpaper-get 2>/dev/null || true)"
 fi

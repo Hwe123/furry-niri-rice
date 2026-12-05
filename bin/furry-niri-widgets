@@ -5,6 +5,7 @@
   furry-niri-widgets on cpu     enable one
   furry-niri-widgets off cpu    disable one
   furry-niri-widgets list       show what is enabled
+  furry-niri-widgets edit       desktop widgets: drag anywhere / resize / add (toggle edit mode)
   furry-niri-widgets fit        re-fit the bar to this screen (nothing runs under the clock)
 The choice is stored in ~/.config/noctalia/config.toml (bar start = [...]) and applied instantly.
 """
@@ -147,6 +148,13 @@ def weather_cmd(*args):
     subprocess.Popen([w if os.access(w, os.X_OK) else "furry-niri-weather", *args])
 
 
+def desk_edit():
+    """Noctalia's desktop widget editor: drag widgets anywhere, resize, add new ones (+), Esc = done."""
+    run("noctalia", "msg", "desktop-widgets-toggle-edit")
+    notify("🖐 Режим редактирования виджетов",
+           "Тащи мышкой куда угодно, тяни за край — размер, «+» — добавить. Выйти: снова 🖐 / ПКМ по 🧩 / Mod+Ctrl+E")
+
+
 def enabled():
     return [w for w in read()[2] if w in IDS]
 
@@ -175,6 +183,8 @@ def main_menu():
     items = [("✅ " if w in on else "⬜ ") + label for w, label in WIDGETS]
     title_on = TITLE in read()[2]
     items += [("✅ " if title_on else "⬜ ") + "🪟  Название окна",
+              "🖐 Виджеты на рабочем столе — двигать, добавлять, менять размер",
+              "👁 Виджеты на рабочем столе — показать / спрятать",
               "📍 Город для погоды…", "⚡ Включить все", "🧹 Выключить все"]
     ch = menu(items, "Виджеты — нажми, чтобы вкл/выкл")
     if not ch:
@@ -182,6 +192,10 @@ def main_menu():
     if ch.startswith("📍"):
         return weather_cmd()
     w = None
+    if ch.startswith("🖐"):
+        return desk_edit()
+    if ch.startswith("👁"):
+        return run("noctalia", "msg", "desktop-widgets-toggle")
     if "🪟" in ch:
         return write(on, title=not title_on)
     if ch.startswith("⚡"):
@@ -207,6 +221,8 @@ def main():
         return main_menu()
     if a[0] == "fit":  # re-fit the bar to this screen (installer / monitor change)
         return write(set(enabled()), quiet=True)
+    if a[0] == "edit":
+        return desk_edit()
     if a[0] == "list":
         return print(" ".join(enabled()) or "-")
     if a[0] in ("on", "off") and len(a) > 1 and a[1] in IDS:

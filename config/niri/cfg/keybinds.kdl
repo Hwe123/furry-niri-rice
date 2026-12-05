@@ -31,6 +31,7 @@ binds {
     Mod+Ctrl+N                          repeat=false hotkey-overlay-title="Стиль: ☢ Nuclear Red / цвета из обоев" { spawn-sh "~/.local/bin/furry-niri-skin toggle"; }
     Mod+Ctrl+I                          repeat=false hotkey-overlay-title="🌐 Языки: переключить / добавить / убрать" { spawn-sh "~/.local/bin/furry-niri-lang"; }
     Mod+Ctrl+B                          repeat=false hotkey-overlay-title="🧩 Виджеты на панели (вкл/выкл)" { spawn-sh "~/.local/bin/furry-niri-widgets"; }
+    Mod+Ctrl+E                          repeat=false hotkey-overlay-title="🖐 Виджеты на рабочем столе: перетаскивать / добавлять" { spawn-sh "~/.local/bin/furry-niri-widgets edit"; }
     Mod+Ctrl+O                          repeat=false hotkey-overlay-title="☁ Погода: свой город, °C/°F" { spawn-sh "~/.local/bin/furry-niri-weather"; }
     Mod+Alt+T                           repeat=false hotkey-overlay-title="Светлая / тёмная тема" { spawn-sh "noctalia msg theme-mode-toggle"; }
 
@@ -155,8 +156,10 @@ binds {
     Mod+F                               hotkey-overlay-title="На весь экран" { fullscreen-window; }
     Mod+Shift+F                         hotkey-overlay-title="Развернуть колонку" { maximize-column; }
     Mod+M                               hotkey-overlay-title="Развернуть окно до краёв" { maximize-window-to-edges; }
-    Mod+W                               hotkey-overlay-title="Вкладки в колонке" { toggle-column-tabbed-display; }
-    Mod+Shift+W                         { toggle-column-tabbed-display; }
+    Mod+W                               repeat=false hotkey-overlay-title="🗕 Свернуть окно" { spawn-sh "~/.local/bin/furry-niri-min"; }
+    Mod+Alt+W                           repeat=false hotkey-overlay-title="🗕 Вернуть последнее свёрнутое окно" { spawn-sh "~/.local/bin/furry-niri-min last"; }
+    Mod+Shift+N                         repeat=false hotkey-overlay-title="🗕 Свёрнутые окна (выбрать, вернуть все)" { spawn-sh "~/.local/bin/furry-niri-min menu"; }
+    Mod+Shift+W                         hotkey-overlay-title="Вкладки в колонке" { toggle-column-tabbed-display; }
 
     // ─── Screenshots, Recording & Color Picker (AngelOS binds) ───
     Mod+Shift+S                         repeat=false allow-inhibiting=false hotkey-overlay-title="Скриншот области с редактором" { spawn-sh "noctalia msg screenshot-region --annotate"; }

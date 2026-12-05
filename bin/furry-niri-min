@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+"""✝ Furry Niri Rice — minimize windows (niri has no minimize of its own).
+
+  furry-niri-min            minimize the focused window   (Mod+N)
+  furry-niri-min menu       pick a minimized window to bring back   (Mod+Shift+N, 🗕 on the bar)
+  furry-niri-min last       bring back the last minimized one   (Mod+Alt+N)
+  furry-niri-min all        bring back everything
+Minimized windows wait on a hidden workspace named "🗕" (it disappears again when empty).
+"""
+import json
+import os
+import subprocess
+import sys
+
+NAME = "🗕"
+STACK = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/tmp", "furry-niri-min.stack")
+
+
+def niri(*a):
+    r = subprocess.run(["niri", "msg", *a], capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else ""
+
+
+def act(*a):
+    return niri("action", *a)
+
+
+def j(*a):
+    try:
+        return json.loads(niri("-j", *a) or "null")
+    except ValueError:
+        return None
+
+
+def run(*cmd, inp=None):
+    try:
+        r = subprocess.run(cmd, input=inp, capture_output=True, text=True, timeout=300)
+        return r.stdout.strip() if r.returncode == 0 else ""
+    except (FileNotFoundError, subprocess.TimeoutExpired):
+        return ""
+
+
+def min_ws():
+    return next((w for w in j("workspaces") or [] if w.get("name") == NAME), None)
+
+
+def focused_ws():
+    return next((w for w in j("workspaces") or [] if w.get("is_focused")), None)
+
+
+def minimized():
+    ws = min_ws()
+    if not ws:
+        return []
+    order = stack()
+    wins = [w for w in j("windows") or [] if w.get("workspace_id") == ws["id"]]
+    return sorted(wins, key=lambda w: order.index(w["id"]) if w["id"] in order else -1, reverse=True)
+
+
+def stack():
+    try:
+        return [int(x) for x in open(STACK).read().split()]
+    except (OSError, ValueError):
+        return []
+
+
+def save_stack(ids):
+    open(STACK, "w").write(" ".join(map(str, ids[-50:])))
+
+
+def minimize():
+    win = j("focused-window")
+    cur = focused_ws()
+    if not win or not cur or cur.get("name") == NAME:
+        return
+    ws = min_ws()
+    if not ws:
+        # name the empty workspace at the end of this monitor: indexes 1..n of real workspaces stay the same
+        empties = [w for w in j("workspaces") or [] if w["output"] == cur["output"] and not w.get("active_window_id")
+                   and w["id"] != cur["id"]]
+        target = max(empties, key=lambda w: w["idx"]) if empties else None
+        if target:
+            act("set-workspace-name", "--workspace", str(target["idx"]), NAME)
+        else:
+            act("set-workspace-name", NAME)  # fallback; shouldn't happen (niri keeps an empty one)
+        ws = min_ws()
+        if not ws:
+            return
+    act("move-window-to-workspace", "--window-id", str(win["id"]), "--focus", "false", NAME)
+    save_stack([i for i in stack() if i != win["id"]] + [win["id"]])
+
+
+def restore(win_id):
+    cur = focused_ws()
+    if not cur or cur.get("name") == NAME:
+        act("focus-workspace-previous")
+        cur = focused_ws()
+    act("move-window-to-workspace", "--window-id", str(win_id), "--focus", "true", str(cur["idx"]) if cur else "1")
+    act("focus-window", "--id", str(win_id))
+    save_stack([i for i in stack() if i != win_id])
+    cleanup()
+
+
+def cleanup():
+    ws = min_ws()
+    if ws and not minimized():
+        act("unset-workspace-name", NAME)
+
+
+def label(w):
+    return f"🗕  {w.get('title') or '?'}  —  {w.get('app_id') or ''}  [{w['id']}]"
+
+
+def menu():
+    wins = minimized()
+    if not wins:
+        run("notify-send", "-a", "Furry Niri", "Свёрнутых окон нет", "Свернуть окно: Mod+N")
+        return
+    items = [label(w) for w in wins] + ["⤴  Вернуть все"]
+    if run("pgrep", "-x", "noctalia"):
+        ch = run("noctalia", "dmenu", "-p", "Свёрнутые окна", inp="\n".join(items))
+    else:
+        ch = run("fuzzel", "--dmenu", "-p", "Свёрнутые окна: ", inp="\n".join(items))
+    if not ch:
+        return
+    if ch.startswith("⤴"):
+        return restore_all()
+    try:
+        restore(int(ch.rsplit("[", 1)[1].rstrip("]")))
+    except (IndexError, ValueError):
+        pass
+
+
+def restore_all():
+    for w in reversed(minimized()):
+        restore(w["id"])
+
+
+def single():
+    import fcntl
+    f = open(os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/tmp", "furry-niri-menu.lock"), "w")
+    try:
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        sys.exit(0)
+    return f
+
+
+def main():
+    a = sys.argv[1] if len(sys.argv) > 1 else ""
+    if a == "":
+        return minimize()
+    if a == "menu":
+        _l = single()
+        return menu()
+    if a == "last":
+        wins = minimized()
+        return restore(wins[0]["id"]) if wins else None
+    if a == "all":
+        return restore_all()
+    print(__doc__)
+
+
+if __name__ == "__main__":
+    main()

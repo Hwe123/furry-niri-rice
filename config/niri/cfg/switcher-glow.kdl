@@ -9,6 +9,6 @@ layer-rule {
         spread 8
         offset x=0 y=0
         draw-behind-window true
-        color "#e46767cc"
+        color "#ee2b4acc"
     }
 }

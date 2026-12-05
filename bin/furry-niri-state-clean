@@ -6,6 +6,7 @@ and that file wins over ~/.config/noctalia/config.toml. Old bar/widget/theme ove
 make the bar look different from the rice and make 🧩 toggles do nothing.
 
   furry-niri-state-clean                 remove [bar…] [widget…] [theme…] overrides
+  furry-niri-state-clean desktop_widgets  drop your own desktop-widget layout (the rice one shows)
   furry-niri-state-clean bar widget      remove only these tables
 Everything else (lock screen, wallpapers per monitor, city…) is kept. A backup is written next to it.
 """

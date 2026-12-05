@@ -160,7 +160,13 @@ fi
 rm -rf "$KEEP_TMP"
 # Noctalia Settings-window overrides (state dir) win over config.toml: drop the bar/widget/theme ones,
 # otherwise an update can't make the bar and colors look like the rice
-if ((!DRY)); then "$SRC/bin/furry-niri-state-clean" bar widget theme >/dev/null 2>&1 || true; fi
+if ((!DRY)); then "$SRC/bin/furry-niri-state-clean" bar widget theme desktop_widgets >/dev/null 2>&1 || true; fi
+# desktop widgets: put this machine's monitor name in (or drop the file if we can't tell)
+DW="$CFG/noctalia/desktop-widgets.toml"
+if ((!DRY)) && [[ -f "$DW" ]]; then
+  MON="$(niri msg -j outputs 2>/dev/null | python3 -c 'import json,sys; o=json.load(sys.stdin); print(next(iter(o)) if o else "")' 2>/dev/null || true)"
+  if [[ -n "$MON" ]]; then sed -i "s/@OUTPUT@/$MON/g" "$DW"; else rm -f "$DW"; fi
+fi
 if ((!DRY)) && [[ -n "$OLD_PLACE" ]]; then
   printf '\n%s\n' "$OLD_PLACE" >> "$CFG/noctalia/config.toml"
 fi

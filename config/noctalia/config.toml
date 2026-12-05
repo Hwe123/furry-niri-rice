@@ -38,7 +38,8 @@ blurred_desktop = true
 
 # Automatically generate rich colors from the active wallpaper whenever it changes
 [theme]
-source            = "wallpaper"
+source            = "custom"
+custom_palette    = "Custom"
 mode              = "dark"
 shell_mode        = "follow"
 wallpaper_scheme  = "vibrant"
@@ -120,12 +121,12 @@ icon_color  = "primary"
 [widget.widgets]
 type        = "custom_button"
 glyph       = "puzzle"
-tooltip     = "Виджеты: включить / выключить (CPU, память, сеть, погода…)"
+tooltip     = "Виджеты: ЛКМ — панель, ПКМ — двигать виджеты на рабочем столе"
 icon_color  = "primary"
 
     [widget.widgets.actions]
     left  = "exec @HOME@/.local/bin/furry-niri-widgets"
-    right = "exec @HOME@/.local/bin/furry-niri-widgets"
+    right = "exec @HOME@/.local/bin/furry-niri-widgets edit"
 
 # ☁ weather: left click = forecast, right click = choose your city / °C °F
 [widget.weather]

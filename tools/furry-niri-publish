@@ -23,6 +23,24 @@ cp "$CFG/noctalia/config.toml" config/noctalia/config.toml
 rm -rf config/noctalia/templates; cp -a "$CFG/noctalia/templates" config/noctalia/
 rm -rf config/noctalia/palettes; [[ -d "$CFG/noctalia/palettes" ]] && cp -a "$CFG/noctalia/palettes" config/noctalia/
 sed -i 's#^path = ".*"#path = "@HOME@/Pictures/Wallpapers/Furry/01-twilight-furry-street.png"#' config/noctalia/config.toml
+# desktop widgets (dragged around in Noctalia's editor, saved in its state file) -> rice file,
+# the monitor name becomes @OUTPUT@ and the installer puts the friend's monitor there
+python3 - "${XDG_STATE_HOME:-$HOME/.local/state}/noctalia/settings.toml" config/noctalia/desktop-widgets.toml <<'PY'
+import re, sys
+src, dst = sys.argv[1:]
+try:
+    s = open(src).read()
+except OSError:
+    sys.exit(0)
+m = re.search(r"(?ms)^\[desktop_widgets\]\n.*?(?=^\[(?!desktop_widgets)|\Z)", s)
+if not m:
+    sys.exit(0)
+sec = m.group(0)
+outs = set(re.findall(r'(?m)^\s*output\s*=\s*"([^"]+)"', sec))
+for o in outs:
+    sec = sec.replace(f'@{o}"', '@@OUTPUT@"').replace(f'output = "{o}"', 'output = "@OUTPUT@"')
+open(dst, "w").write("# ✝ desktop widgets of the rice (move them: right click 🧩 or Mod+Ctrl+E)\n" + sec.rstrip() + "\n")
+PY
 # your city / units are personal: never publish them (each machine keeps its own)
 awk '/^\[/{skip=($0=="[location]"||$0=="[weather]")} !skip' config/noctalia/config.toml > config/noctalia/config.toml.tmp \
   && mv config/noctalia/config.toml.tmp config/noctalia/config.toml
@@ -49,6 +67,7 @@ done
 for f in "$HOME"/Pictures/Wallpapers/Furry/*; do
   [[ -f "$f" ]] || continue
   n="$(basename "$f")"
+  [[ "$n" == *.local.* ]] && continue   # personal wallpapers (e.g. film stills) stay on this computer
   [[ -f "wallpapers/$n" || -f "wallpapers-hacker/$n" ]] && continue
   cp "$f" "wallpapers/$n"
 done

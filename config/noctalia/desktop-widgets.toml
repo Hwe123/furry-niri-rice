@@ -1,0 +1,95 @@
+# ✝ desktop widgets of the rice (move them: right click 🧩 or Mod+Ctrl+E)
+[desktop_widgets]
+enabled = true
+schema_version = 2
+widget_order = [
+    "furry-clock-0@@OUTPUT@",
+    "furry-weather-1@@OUTPUT@",
+    "furry-sysmon-2@@OUTPUT@",
+    "furry-sysmon-3@@OUTPUT@",
+    "furry-media-player-4@@OUTPUT@",
+    "furry-fancy-audio-visualizer-5@@OUTPUT@"
+]
+
+    [desktop_widgets.grid]
+    cell_size = 16
+    major_interval = 4
+    visible = true
+
+    [desktop_widgets.widget."furry-clock-0@@OUTPUT@"]
+    box_height = 170.0
+    box_width = 380.0
+    cx = 1650.0
+    cy = 190.0
+    output = "@OUTPUT@"
+    placement_height = 1080.0
+    placement_width = 1920.0
+    rotation = 0.0
+    type = "clock"
+
+        [desktop_widgets.widget."furry-clock-0@@OUTPUT@".settings]
+        clock_style = "digital"
+
+    [desktop_widgets.widget."furry-fancy-audio-visualizer-5@@OUTPUT@"]
+    box_height = 170.0
+    box_width = 760.0
+    cx = 960.0
+    cy = 950.0
+    output = "@OUTPUT@"
+    placement_height = 1080.0
+    placement_width = 1920.0
+    rotation = 0.0
+    type = "fancy_audio_visualizer"
+
+        [desktop_widgets.widget."furry-fancy-audio-visualizer-5@@OUTPUT@".settings]
+        visualization_mode = "bars"
+
+    [desktop_widgets.widget."furry-media-player-4@@OUTPUT@"]
+    box_height = 150.0
+    box_width = 400.0
+    cx = 1650.0
+    cy = 730.0
+    output = "@OUTPUT@"
+    placement_height = 1080.0
+    placement_width = 1920.0
+    rotation = 0.0
+    type = "media_player"
+
+    [desktop_widgets.widget."furry-sysmon-2@@OUTPUT@"]
+    box_height = 160.0
+    box_width = 160.0
+    cx = 1560.0
+    cy = 540.0
+    output = "@OUTPUT@"
+    placement_height = 1080.0
+    placement_width = 1920.0
+    rotation = 0.0
+    type = "sysmon"
+
+        [desktop_widgets.widget."furry-sysmon-2@@OUTPUT@".settings]
+        stat = "cpu_usage"
+
+    [desktop_widgets.widget."furry-sysmon-3@@OUTPUT@"]
+    box_height = 160.0
+    box_width = 160.0
+    cx = 1740.0
+    cy = 540.0
+    output = "@OUTPUT@"
+    placement_height = 1080.0
+    placement_width = 1920.0
+    rotation = 0.0
+    type = "sysmon"
+
+        [desktop_widgets.widget."furry-sysmon-3@@OUTPUT@".settings]
+        stat = "ram_pct"
+
+    [desktop_widgets.widget."furry-weather-1@@OUTPUT@"]
+    box_height = 130.0
+    box_width = 340.0
+    cx = 1650.0
+    cy = 370.0
+    output = "@OUTPUT@"
+    placement_height = 1080.0
+    placement_width = 1920.0
+    rotation = 0.0
+    type = "weather"
