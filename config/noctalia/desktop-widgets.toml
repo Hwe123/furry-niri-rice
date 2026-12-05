@@ -4,13 +4,17 @@ enabled = true
 schema_version = 2
 widget_order = [
     "furry-clock-0@@OUTPUT@",
-    "furry-media-1@@OUTPUT@",
-    "furry-volume-2@@OUTPUT@",
-    "furry-banner-3@@OUTPUT@",
-    "furry-cpu-4@@OUTPUT@",
-    "furry-gpu-5@@OUTPUT@",
-    "furry-mem-6@@OUTPUT@",
-    "furry-net-7@@OUTPUT@",
+    "furry-weather-1@@OUTPUT@",
+    "furry-calendar-2@@OUTPUT@",
+    "furry-media-3@@OUTPUT@",
+    "furry-volume-4@@OUTPUT@",
+    "furry-banner-5@@OUTPUT@",
+    "furry-visualizer-6@@OUTPUT@",
+    "furry-visualizer-6r@@OUTPUT@",
+    "furry-cpu-7@@OUTPUT@",
+    "furry-gpu-8@@OUTPUT@",
+    "furry-mem-9@@OUTPUT@",
+    "furry-net-10@@OUTPUT@",
 ]
 
     [desktop_widgets.grid]
@@ -40,7 +44,46 @@ widget_order = [
         background_radius = 12.0
         background_padding = 14.0
 
-    [desktop_widgets.widget."furry-media-1@@OUTPUT@"]
+    [desktop_widgets.widget."furry-weather-1@@OUTPUT@"]
+    type = "weather"
+    output = "@OUTPUT@"
+    cx = 216.0
+    cy = 342.0
+    box_width = 384.0
+    box_height = 208.0
+    placement_width = 1920.0
+    placement_height = 1080.0
+    rotation = 0.0
+
+        [desktop_widgets.widget."furry-weather-1@@OUTPUT@".settings]
+        show_forecast = true
+        forecast_days = 3
+        shadow = true
+        background_color = "#0b0507"
+        background_opacity = 0.62
+        background_radius = 12.0
+        background_padding = 14.0
+
+    [desktop_widgets.widget."furry-calendar-2@@OUTPUT@"]
+    type = "calendar"
+    output = "@OUTPUT@"
+    cx = 216.0
+    cy = 598.0
+    box_width = 384.0
+    box_height = 272.0
+    placement_width = 1920.0
+    placement_height = 1080.0
+    rotation = 0.0
+
+        [desktop_widgets.widget."furry-calendar-2@@OUTPUT@".settings]
+        show_events = true
+        show_week_numbers = false
+        background_color = "#0b0507"
+        background_opacity = 0.58
+        background_radius = 12.0
+        background_padding = 14.0
+
+    [desktop_widgets.widget."furry-media-3@@OUTPUT@"]
     type = "media_player"
     output = "@OUTPUT@"
     cx = 216.0
@@ -51,7 +94,7 @@ widget_order = [
     placement_height = 1080.0
     rotation = 0.0
 
-        [desktop_widgets.widget."furry-media-1@@OUTPUT@".settings]
+        [desktop_widgets.widget."furry-media-3@@OUTPUT@".settings]
         layout = "horizontal"
         album_art_background = true
         album_art_blur = 24
@@ -63,7 +106,7 @@ widget_order = [
         background_radius = 12.0
         background_padding = 14.0
 
-    [desktop_widgets.widget."furry-volume-2@@OUTPUT@"]
+    [desktop_widgets.widget."furry-volume-4@@OUTPUT@"]
     type = "volume"
     output = "@OUTPUT@"
     cx = 216.0
@@ -74,7 +117,7 @@ widget_order = [
     placement_height = 1080.0
     rotation = 0.0
 
-        [desktop_widgets.widget."furry-volume-2@@OUTPUT@".settings]
+        [desktop_widgets.widget."furry-volume-4@@OUTPUT@".settings]
         show_device = true
         track_color = "#ff1f3d"
         background_color = "#0b0507"
@@ -82,7 +125,7 @@ widget_order = [
         background_radius = 12.0
         background_padding = 12.0
 
-    [desktop_widgets.widget."furry-banner-3@@OUTPUT@"]
+    [desktop_widgets.widget."furry-banner-5@@OUTPUT@"]
     type = "label"
     output = "@OUTPUT@"
     cx = 960.0
@@ -93,7 +136,7 @@ widget_order = [
     placement_height = 1080.0
     rotation = 0.0
 
-        [desktop_widgets.widget."furry-banner-3@@OUTPUT@".settings]
+        [desktop_widgets.widget."furry-banner-5@@OUTPUT@".settings]
         title = "✝   V   ·   V E N D E T T A   ·   V   ✝"
         description = "IDEAS ARE BULLETPROOF"
         color = "#ff2442"
@@ -103,7 +146,47 @@ widget_order = [
         background_radius = 12.0
         background_padding = 10.0
 
-    [desktop_widgets.widget."furry-cpu-4@@OUTPUT@"]
+    [desktop_widgets.widget."furry-visualizer-6@@OUTPUT@"]
+    type = "audio_visualizer"
+    output = "@OUTPUT@"
+    cx = 564.0
+    cy = 1004.0
+    box_width = 300.0
+    box_height = 56.0
+    placement_width = 1920.0
+    placement_height = 1080.0
+    rotation = 0.0
+
+        [desktop_widgets.widget."furry-visualizer-6@@OUTPUT@".settings]
+        mirrored = true
+        show_wave = false
+        show_when_idle = false
+        color_1 = "#ff1f3d"
+        color_2 = "#8a0a22"
+        background_opacity = 0.0
+        background_padding = 0.0
+
+    [desktop_widgets.widget."furry-visualizer-6r@@OUTPUT@"]
+    type = "audio_visualizer"
+    output = "@OUTPUT@"
+    cx = 1356.0
+    cy = 1004.0
+    box_width = 300.0
+    box_height = 56.0
+    placement_width = 1920.0
+    placement_height = 1080.0
+    rotation = 0.0
+
+        [desktop_widgets.widget."furry-visualizer-6r@@OUTPUT@".settings]
+        mirrored = true
+        show_wave = false
+        show_when_idle = false
+        color_1 = "#ff1f3d"
+        color_2 = "#8a0a22"
+        background_opacity = 0.0
+        background_padding = 0.0
+
+    [desktop_widgets.widget."furry-cpu-7@@OUTPUT@"]
     type = "sysmon"
     output = "@OUTPUT@"
     cx = 1716.0
@@ -114,7 +197,7 @@ widget_order = [
     placement_height = 1080.0
     rotation = 0.0
 
-        [desktop_widgets.widget."furry-cpu-4@@OUTPUT@".settings]
+        [desktop_widgets.widget."furry-cpu-7@@OUTPUT@".settings]
         display = "graph"
         stat = "cpu_usage"
         stat2 = "cpu_temp"
@@ -124,7 +207,7 @@ widget_order = [
         background_radius = 12.0
         background_padding = 14.0
 
-    [desktop_widgets.widget."furry-gpu-5@@OUTPUT@"]
+    [desktop_widgets.widget."furry-gpu-8@@OUTPUT@"]
     type = "sysmon"
     output = "@OUTPUT@"
     cx = 1716.0
@@ -135,7 +218,7 @@ widget_order = [
     placement_height = 1080.0
     rotation = 0.0
 
-        [desktop_widgets.widget."furry-gpu-5@@OUTPUT@".settings]
+        [desktop_widgets.widget."furry-gpu-8@@OUTPUT@".settings]
         display = "graph"
         stat = "gpu_usage"
         stat2 = "gpu_temp"
@@ -145,7 +228,7 @@ widget_order = [
         background_radius = 12.0
         background_padding = 14.0
 
-    [desktop_widgets.widget."furry-mem-6@@OUTPUT@"]
+    [desktop_widgets.widget."furry-mem-9@@OUTPUT@"]
     type = "sysmon"
     output = "@OUTPUT@"
     cx = 1716.0
@@ -156,7 +239,7 @@ widget_order = [
     placement_height = 1080.0
     rotation = 0.0
 
-        [desktop_widgets.widget."furry-mem-6@@OUTPUT@".settings]
+        [desktop_widgets.widget."furry-mem-9@@OUTPUT@".settings]
         display = "graph"
         stat = "ram_pct"
         stat2 = "gpu_vram"
@@ -166,7 +249,7 @@ widget_order = [
         background_radius = 12.0
         background_padding = 14.0
 
-    [desktop_widgets.widget."furry-net-7@@OUTPUT@"]
+    [desktop_widgets.widget."furry-net-10@@OUTPUT@"]
     type = "sysmon"
     output = "@OUTPUT@"
     cx = 1716.0
@@ -177,7 +260,7 @@ widget_order = [
     placement_height = 1080.0
     rotation = 0.0
 
-        [desktop_widgets.widget."furry-net-7@@OUTPUT@".settings]
+        [desktop_widgets.widget."furry-net-10@@OUTPUT@".settings]
         display = "graph"
         stat = "net_rx"
         stat2 = "net_tx"
