@@ -95,7 +95,7 @@ capsule_border_width = 1.0
 color                = "on_surface"
 icon_color           = "primary"
 
-start  = ["launcher", "wallpaper", "colorpick", "lang", "keyboard_layout", "widgets", "cpu", "ram", "temp", "weather", "workspaces", "active_window"]
+start  = ["launcher", "wallpaper", "colorpick", "lang", "keyboard_layout", "widgets", "workspaces", "active_window"]
 center = ["clock"]
 end    = ["audio_visualizer", "media", "tray", "notifications", "clipboard", "network", "volume", "control-center", "session"]
 
@@ -112,8 +112,8 @@ tooltip     = "Цвет системы: пресеты, пипетка с обо
 icon_color  = "primary"
 
     [widget.colorpick.actions]
-    left  = "exec furry-niri-color"
-    right = "exec furry-niri-color pick"
+    left  = "exec @HOME@/.local/bin/furry-niri-color"
+    right = "exec @HOME@/.local/bin/furry-niri-color pick"
 
 # 🌐 languages: left = menu (switch / add any language / remove), right = next language
 # 🧩 next to the languages: tick bar widgets on/off (CPU, RAM, temperature, network, weather…)
@@ -124,8 +124,8 @@ tooltip     = "Виджеты: включить / выключить (CPU, па�
 icon_color  = "primary"
 
     [widget.widgets.actions]
-    left  = "exec furry-niri-widgets"
-    right = "exec furry-niri-widgets"
+    left  = "exec @HOME@/.local/bin/furry-niri-widgets"
+    right = "exec @HOME@/.local/bin/furry-niri-widgets"
 
 # ☁ weather: left click = forecast, right click = choose your city / °C °F
 [widget.weather]
@@ -133,7 +133,7 @@ type        = "weather"
 
     [widget.weather.actions]
     left  = "panel-toggle control-center weather"
-    right = "exec furry-niri-weather"
+    right = "exec @HOME@/.local/bin/furry-niri-weather"
 
 [widget.lang]
 type        = "custom_button"
@@ -142,8 +142,8 @@ tooltip     = "Языки: переключить, добавить любой, 
 icon_color  = "primary"
 
     [widget.lang.actions]
-    left  = "exec furry-niri-lang"
-    right = "exec furry-niri-lang next"
+    left  = "exec @HOME@/.local/bin/furry-niri-lang"
+    right = "exec @HOME@/.local/bin/furry-niri-lang next"
 
 [widget.clock]
 capsule_fill = "primary_container"
@@ -174,5 +174,5 @@ path = "@HOME@/Pictures/Wallpapers/Furry/01-twilight-furry-street.png"
 wallpaper_changed = "@HOME@/.local/bin/furry-niri-color follow"
 
 [widget.active_window]
-max_length = 100.0
+max_length = 260.0
 

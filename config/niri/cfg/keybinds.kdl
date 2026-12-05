@@ -29,6 +29,9 @@ binds {
     Ctrl+Shift+Escape                   repeat=false hotkey-overlay-title="Диспетчер задач (btop)" { spawn "kitty" "--class" "btop-float" "-e" "btop"; }
     Mod+Ctrl+P                          repeat=false hotkey-overlay-title="🎨 Цвет системы (любой / пипетка с обоев)" { spawn-sh "~/.local/bin/furry-niri-color"; }
     Mod+Ctrl+N                          repeat=false hotkey-overlay-title="Стиль: ☢ Nuclear Red / цвета из обоев" { spawn-sh "~/.local/bin/furry-niri-skin toggle"; }
+    Mod+Ctrl+I                          repeat=false hotkey-overlay-title="🌐 Языки: переключить / добавить / убрать" { spawn-sh "~/.local/bin/furry-niri-lang"; }
+    Mod+Ctrl+B                          repeat=false hotkey-overlay-title="🧩 Виджеты на панели (вкл/выкл)" { spawn-sh "~/.local/bin/furry-niri-widgets"; }
+    Mod+Ctrl+O                          repeat=false hotkey-overlay-title="☁ Погода: свой город, °C/°F" { spawn-sh "~/.local/bin/furry-niri-weather"; }
     Mod+Alt+T                           repeat=false hotkey-overlay-title="Светлая / тёмная тема" { spawn-sh "noctalia msg theme-mode-toggle"; }
 
     // ─── Alt+Tab Window Switcher ───
