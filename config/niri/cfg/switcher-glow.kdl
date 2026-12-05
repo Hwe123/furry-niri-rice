@@ -9,7 +9,7 @@ layer-rule {
         spread 8
         offset x=0 y=0
         draw-behind-window true
-        color "#e46767cc"
+        color "#ff1f2ecc"
     }
 }
 
@@ -25,7 +25,7 @@ layer-rule {
         spread 1
         offset x=0 y=0
         draw-behind-window false
-        color "#e4676740"
+        color "#ff1f2e40"
     }
 }
 
@@ -34,7 +34,7 @@ layer-rule {
 layout {
     focus-ring {
         width 4
-        active-gradient from="#e467678c" to="#e467671f" angle=135
+        active-gradient from="#ff1f2e8c" to="#ff1f2e1f" angle=135
         inactive-color "#00000000"
     }
 }

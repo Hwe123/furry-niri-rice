@@ -1,32 +1,32 @@
 layout {
 
     focus-ring {
-        active-color   "#e46767"
-        inactive-color "#291414"
-        urgent-color   "#fd4663"
+        active-color   "#ff1f2e"
+        inactive-color "#0b0406"
+        urgent-color   "#ffcc00"
     }
 
     border {
-        active-color   "#e46767"
-        inactive-color "#291414"
-        urgent-color   "#fd4663"
+        active-color   "#ff1f2e"
+        inactive-color "#0b0406"
+        urgent-color   "#ffcc00"
     }
 
 
     tab-indicator {
-        active-color   "#e46767"
-        inactive-color "#851414"
-        urgent-color   "#fd4663"
+        active-color   "#ff1f2e"
+        inactive-color "#540c12"
+        urgent-color   "#ffcc00"
     }
 
     insert-hint {
-        color "#e4676780"
+        color "#ff1f2e80"
     }
 }
 
 recent-windows {
     highlight {
-        active-color "#e46767"
-        urgent-color "#fd4663"
+        active-color "#ff1f2e"
+        urgent-color "#ffcc00"
     }
 }
