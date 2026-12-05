@@ -28,7 +28,7 @@ ON = os.path.join(RT, "furry-niri-gamemode")          # exists while game mode i
 AUTO_OFF = os.path.join(CFG, "furry-niri", "game-auto-off")  # exists -> no automatic game mode
 WIDGETS_SAVED = os.path.join(RT, "furry-niri-gamemode.widgets")
 GAME_RE = re.compile(r"^(steam_app_\d+|gamescope|.*\.exe|minecraft.*|com\.mojang\..*|cs2|dota2|factorio|osu!?|"
-                     r"hl2_linux|.*\.x86_64|RobloxPlayer.*|org\.vinegarhq\.Sober|retroarch|steam_proton)$", re.I)
+                     r"hl2_linux|.*\.x86_64|Roblox.*|org\.vinegarhq\.(Sober|Vinegar)|io\.github\.catpieleaf\.stud\..+|retroarch|steam_proton)$", re.I)
 
 NIRI_IDLE = "// 🎮 Vendetta Niri game mode is off (furry-niri-game / Mod+G writes its rules here)\n"
 NIRI_GAME = """// 🎮 Vendetta Niri game mode (furry-niri-game) — removed again when game mode is turned off.
@@ -39,6 +39,7 @@ blur {
     off
 }
 window-rule {
+    opacity 1.0
     background-effect {
         blur false
     }

@@ -29,7 +29,7 @@ RUNDIR = os.environ.get("XDG_RUNTIME_DIR") or "/tmp"
 GAME_FLAG = os.path.join(RUNDIR, "furry-niri-live.game")  # exists while a game runs: video stopped, still picture shown
 # windows that are games (plus anything fullscreen): the video stops completely while they're open
 GAME_RE = re.compile(r"^(steam_app_\d+|gamescope|.*\.exe|minecraft.*|com\.mojang\..*|cs2|dota2|factorio|osu!?|"
-                     r"hl2_linux|.*\.x86_64|RobloxPlayer.*|org\.vinegarhq\.Sober|retroarch|steam_proton)$", re.I)
+                     r"hl2_linux|.*\.x86_64|Roblox.*|org\.vinegarhq\.(Sober|Vinegar)|io\.github\.catpieleaf\.stud\..+|retroarch|steam_proton)$", re.I)
 STATE = os.path.join(CFG, "furry-niri", "live")
 PREV = os.path.join(CFG, "furry-niri", "live-prev-wallpaper")
 CUR = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/tmp", "furry-niri-live.playing")  # the video on screen now

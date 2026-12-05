@@ -35,6 +35,10 @@ window-rule {
     match app-id=r#"^steam_app_"#
     match app-id=r#"^steam_proton$"#
     match app-id=r#"^gamescope$"#
+    // Roblox on Linux: Stud (player + studio), Sober, the Wine client
+    match app-id=r#"^io\.github\.catpieleaf\.[Ss]tud"#
+    match app-id=r#"^org\.vinegarhq\.(Sober|Vinegar)$"#
+    match app-id=r#"^[Rr]oblox"#
     geometry-corner-radius 0
     clip-to-geometry false
     background-effect {
