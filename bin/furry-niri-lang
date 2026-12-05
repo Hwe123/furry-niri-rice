@@ -162,9 +162,22 @@ def main_menu():
             switch_to(cur.index(c))
 
 
+def single_menu():
+    """Only one Furry Niri menu at a time: a double click must not open two menus."""
+    import fcntl
+    d = os.environ.get("XDG_RUNTIME_DIR") or "/tmp"
+    f = open(os.path.join(d, "furry-niri-menu.lock"), "w")
+    try:
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        sys.exit(0)
+    return f  # keep the file open while the menu runs
+
+
 def main():
     a = sys.argv[1:]
     if not a:
+        _lock = single_menu()
         return main_menu()
     if a[0] == "next":
         return run("niri", "msg", "action", "switch-layout", "next")
