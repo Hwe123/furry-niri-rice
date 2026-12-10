@@ -72,7 +72,7 @@ UNMANAGED = re.compile(
     r"|niri/noctalia\.kdl|niri/fx/.*"
     r"|noctalia/(desktop-widgets|owner-settings)\.toml|noctalia/palettes/.*|noctalia/stickers/.*"
     r"|kitty/themes/.*|kitty/current-theme\.conf|alacritty/themes/.*"
-    r"|fastfetch/config\.jsonc|fuzzel/.*colors.*|.*\.(png|jpg|jpeg|webp|gif|mp4|pyc|bak|new|orig))$")
+    r"|fastfetch/config\.jsonc|fuzzel/.*|.*\.(png|jpg|jpeg|webp|gif|mp4|pyc|bak|new|orig))$")
 # niri files that are yours (or generated) and must be present to validate the new config like it will run
 NIRI_LOCAL = ["cfg/display.kdl", "cfg/user.kdl", "cfg/keyboard.kdl", "cfg/gamemode.kdl", "cfg/solid.kdl",
               "cfg/glitch-anim.kdl", "cfg/switcher-glow.kdl", "noctalia.kdl"]
