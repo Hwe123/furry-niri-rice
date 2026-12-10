@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 170" width="420" height="170">
+<defs><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="5"/>
+<feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 1.6"/><feComposite in="SourceGraphic" operator="in"/></filter></defs>
+<g transform="rotate(-7 210 85)" filter="url(#rough)" fill="none" stroke="#e8264f" font-family="'JetBrains Mono','DejaVu Sans Mono','Courier New',monospace" font-weight="800">
+  <rect x="22" y="26" width="376" height="118" rx="10" stroke-width="7"/>
+  <rect x="34" y="38" width="352" height="94" rx="6" stroke-width="2.5"/>
+  <text x="210" y="92" text-anchor="middle" fill="#e8264f" stroke="none" font-size="46" letter-spacing="4">ПЕРЕХВАЧЕНО</text>
+  <text x="210" y="122" text-anchor="middle" fill="#e8264f" stroke="none" font-size="19" letter-spacing="6">✝ НЕ СТИРАТЬ · PAW-APPROVED</text>
+</g></svg>

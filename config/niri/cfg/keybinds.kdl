@@ -10,7 +10,7 @@ binds {
     // ─── Applications (AngelOS binds) ───
     Mod+T                               repeat=false hotkey-overlay-title="Терминал (Kitty)" { spawn "kitty"; }
     Mod+B                               repeat=false hotkey-overlay-title="Браузер (Firefox)" { spawn "firefox"; }
-    Mod+E                               repeat=false hotkey-overlay-title="Файлы (Nautilus)" { spawn-sh "command -v nautilus >/dev/null && exec nautilus --new-window || exec dolphin"; }
+    Mod+E                               repeat=false hotkey-overlay-title="Файлы (Nautilus)" { spawn "nautilus" "--new-window"; }
 
     Mod+D                               repeat=false hotkey-overlay-title="Загрузчик видео (FFmpeg/yt-dlp)" { spawn-sh "~/.local/bin/ffmpeg-downloader"; }
     Mod+Shift+T                         repeat=false hotkey-overlay-title="Терминал с fastfetch" { spawn-sh "kitty -e sh -c 'fastfetch; exec \"${SHELL:-/bin/bash}\"'"; }
@@ -63,6 +63,9 @@ binds {
     // ─── Brightness Controls ───
     XF86MonBrightnessUp                 allow-when-locked=true allow-inhibiting=false { spawn-sh "noctalia msg brightness-up"; }
     XF86MonBrightnessDown               allow-when-locked=true allow-inhibiting=false { spawn-sh "noctalia msg brightness-down"; }
+    // ноутбук: подсветка клавиатуры
+    XF86KbdBrightnessUp                 allow-when-locked=true allow-inhibiting=false { spawn-sh "brightnessctl -d '*::kbd_backlight' set 10%+"; }
+    XF86KbdBrightnessDown               allow-when-locked=true allow-inhibiting=false { spawn-sh "brightnessctl -d '*::kbd_backlight' set 10%-"; }
 
     // ─── Window Close, Focus & Movement ───
     Mod+Q                               hotkey-overlay-title="Закрыть окно" { close-window; }

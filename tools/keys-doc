@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# ✝ Furry Niri Rice — docs/keys.md from the niri configs (every bind that has hotkey-overlay-title)
+# Run from the repo root: tools/keys-doc
+set -euo pipefail
+cd "$(dirname "$0")/.."
+{
+  echo "# ⌨ Шпаргалка клавиш"
+  echo
+  echo "**Mod** = клавиша **Win** (Super). В самой системе: **Mod + /**. Таблица собрана из конфигов niri (\`tools/keys-doc\`)."
+  echo "Свои клавиши — в \`~/.config/niri/cfg/user.kdl\`, обновления их не трогают."
+  for f in config/niri/cfg/keybinds.kdl config/niri/cfg/user.kdl; do
+    awk -v file="$(basename "$f")" -v main="$f" '
+      # user.kdl wins over keybinds.kdl (niri: the later bind of a key counts)
+      FNR == NR { if (FILENAME != main && $0 !~ /^[[:space:]]*\/\// && /hotkey-overlay-title=|\{/) mine[$1] = 1; next }
+      function pretty(k) {
+        gsub(/\+/, " + ", k)
+        gsub(/XF86AudioRaiseVolume/, "Громкость +", k); gsub(/XF86AudioLowerVolume/, "Громкость −", k)
+        gsub(/XF86MonBrightnessUp/, "Яркость +", k);    gsub(/XF86MonBrightnessDown/, "Яркость −", k)
+        gsub(/WheelScrollDown/, "колесо ↓", k); gsub(/WheelScrollUp/, "колесо ↑", k)
+        gsub(/Left/, "←", k); gsub(/Right/, "→", k); gsub(/Up/, "↑", k); gsub(/Down/, "↓", k)
+        gsub(/Slash/, "/", k); gsub(/Comma/, ",", k); gsub(/Period/, ".", k); gsub(/Escape/, "Esc", k)
+        gsub(/Return/, "Enter", k); gsub(/Minus/, "-", k); gsub(/Equal/, "=", k)
+        return k
+      }
+      /^[[:space:]]*\/\/[[:space:]]*─+ / {
+        h = $0; sub(/^[[:space:]]*\/\/[[:space:]]*─+[[:space:]]*/, "", h); sub(/[[:space:]]*─+[[:space:]]*$/, "", h)
+        sub(/[[:space:]]*\(.*\)[[:space:]]*$/, "", h)
+        if (h != "") { sec = h; printed = 0 }
+        next
+      }
+      /^[[:space:]]*\/\// { next }
+      /hotkey-overlay-title="/ {
+        key = $1
+        if (FILENAME == main && file != "user.kdl" && (key in mine)) next
+        t = $0; sub(/.*hotkey-overlay-title="/, "", t); sub(/".*/, "", t)
+        if (t == "" || t == "null") next
+        if (!printed) { printf "\n## %s\n\n| Клавиши | Что делает |\n|---|---|\n", (sec == "" ? file : sec); printed = 1 }
+        printf "| `%s` | %s |\n", pretty(key), t
+      }' config/niri/cfg/user.kdl "$f"
+  done
+  cat <<'EOF'
+
+## Окна (без подписи в niri)
+
+| Клавиши | Что делает |
+|---|---|
+| `Mod + ←/→/↑/↓`, `Mod + H/J/K/L` | Фокус по окнам |
+| `Mod + Ctrl + стрелки` | Двигать окно / колонку |
+| `Mod + 1…9` / `Mod + Ctrl + 1…9` | Рабочий стол / перенести туда окно |
+| `Mod + R` | Ширина колонки 33 / 50 / 67 / 100 % |
+| `Mod + F` / `Mod + Shift + F` | Развернуть колонку / на весь экран |
+| `Mod + Shift + Space` | Плавающее окно вкл/выкл |
+| `Mod + ЛКМ` | Тащить окно мышью |
+EOF
+} > docs/keys.md
+echo "docs/keys.md: $(grep -c '^| `' docs/keys.md) клавиш"

@@ -5,7 +5,7 @@
 #   - Desktop widgets (desktop-widgets.toml + Noctalia state settings.toml)
 #   - Fuzzel launcher colors & icon theme
 #   - Vendetta crest & notification icon (recolored from SVG)
-#   - Dynamic folder icon theme (Vendetta-Dynamic, inheriting breeze-dark) + live GTK/Qt refresh
+#   - Dynamic folder icon theme (Vendetta-Dynamic, inheriting Papirus-Dark) + live GTK/Qt refresh
 #   - Live Kitty terminal reload
 # Triggered automatically by Noctalia whenever the wallpaper or theme changes.
 
@@ -226,17 +226,31 @@ if os.path.isfile(crest_svg):
             if ok and os.path.isfile(tmp_out):
                 os.replace(tmp_out, target)
 
-# 5. Dynamic system folder icons (Vendetta-Dynamic inheriting breeze-dark)
-breeze_places = "/usr/share/icons/breeze-dark/places"
+# 5. Dynamic system folder icons (Vendetta-Dynamic): Papirus-Dark (no KDE), Breeze only as an old fallback
+ICON_BASES = [
+    # (theme it inherits, folder with the "places" icons of size s, blue → wallpaper colors)
+    ("Papirus-Dark", lambda s: f"/usr/share/icons/Papirus/{s}x{s}/places", {"#5294e2": "P1", "#4877b1": "PD"}),
+    ("breeze-dark", lambda s: f"/usr/share/icons/breeze-dark/places/{s}", {"#3daee9": "P1", "#1d99f3": "PD"}),
+]
 dyn_root = os.path.join(icons_dir, "Vendetta-Dynamic")
-if os.path.isdir(breeze_places):
-    sizes = [s for s in ("16", "22", "24", "32", "48", "64", "96") if os.path.isdir(os.path.join(breeze_places, s))]
+base = next((b for b in ICON_BASES if os.path.isdir(b[1]("48"))), None)
+if base:
+    base_name, places_of, recolor = base
+    sizes = [s for s in ("16", "22", "24", "32", "48", "64", "96") if os.path.isdir(places_of(s))]
     if sizes:
+        # switched base (Breeze → Papirus): drop the old recolored icons, or both sets would mix
+        old_idx = os.path.join(dyn_root, "index.theme")
+        try:
+            if f"Inherits={base_name}," not in open(old_idx, encoding="utf-8").read():
+                import shutil
+                shutil.rmtree(os.path.join(dyn_root, "places"), ignore_errors=True)
+        except OSError:
+            pass
         idx_lines = [
             "[Icon Theme]",
             "Name=Vendetta-Dynamic",
             "Comment=Dynamic wallpaper-colored icons for Vendetta Niri",
-            "Inherits=breeze-dark,Adwaita,hicolor",
+            f"Inherits={base_name},Adwaita,hicolor",
             "Directories=" + ",".join(f"places/{s}" for s in sizes),
             "",
         ]
@@ -252,7 +266,7 @@ if os.path.isdir(breeze_places):
             ]
         write_if_changed(os.path.join(dyn_root, "index.theme"), "\n".join(idx_lines))
         for s in sizes:
-            sdir = os.path.join(breeze_places, s)
+            sdir = places_of(s)
             ddir = os.path.join(dyn_root, "places", s)
             os.makedirs(ddir, exist_ok=True)
             for fname in os.listdir(sdir):
@@ -265,9 +279,11 @@ if os.path.isdir(breeze_places):
                     data = open(sp, encoding="utf-8").read()
                 except (OSError, UnicodeDecodeError):
                     continue
-                if "#3daee9" not in data and "#1d99f3" not in data:
+                if not any(c in data for c in recolor):
                     continue
-                new_data = data.replace("#3daee9", p1).replace("#1d99f3", p_dark)
+                new_data = data
+                for c, role in recolor.items():
+                    new_data = new_data.replace(c, p1 if role == "P1" else p_dark)
                 write_if_changed(os.path.join(ddir, fname), new_data)
 
         # Point GTK3, GTK4, and qt6ct to Vendetta-Dynamic
@@ -300,8 +316,8 @@ PY
         gtk-update-icon-cache -q -f -t "$ICONS_DIR/Vendetta-Dynamic" 2>/dev/null || true
     fi
     if command -v gsettings >/dev/null 2>&1 && [[ -n "${DBUS_SESSION_BUS_ADDRESS:-}" || -S "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/bus" ]]; then
-        # Toggle through breeze-dark so already-open GTK4/Nautilus windows reload the recolored folder SVGs immediately
-        gsettings set org.gnome.desktop.interface icon-theme 'breeze-dark' 2>/dev/null || true
+        # Toggle through Adwaita so already-open GTK4/Nautilus windows reload the recolored folder SVGs immediately
+        gsettings set org.gnome.desktop.interface icon-theme 'Adwaita' 2>/dev/null || true
         gsettings set org.gnome.desktop.interface icon-theme 'Vendetta-Dynamic' 2>/dev/null || true
     fi
     pkill -USR1 -x kitty 2>/dev/null || true

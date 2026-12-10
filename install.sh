@@ -17,6 +17,7 @@ if [ -z "${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi
 #   ./install.sh --no-roblox   without the Roblox sandbox (Sober + macro in a nested labwc)
 #   ./install.sh --sober       also install Sober (Roblox) from Flathub
 #   ./install.sh --no-live     don't make live (video) versions of the wallpapers
+#   ./install.sh --laptop      laptop extras even if no battery is seen (--no-laptop: never)
 #   ./install.sh --yes         no menu: defaults for everything not given as a flag
 # With no flags on a terminal: a menu (arrows, Space, Enter) asks skin and components.
 
@@ -45,6 +46,10 @@ SOBER=0
 LIVE=1
 AUTOLOGIN=ask
 YES=0
+# laptop = there is a battery (or the machine says it is a laptop / convertible)
+LAPTOP=0
+if compgen -G "/sys/class/power_supply/BAT*" >/dev/null \
+   || [[ "$(hostnamectl chassis 2>/dev/null)" =~ ^(laptop|notebook|convertible|tablet)$ ]]; then LAPTOP=1; fi
 declare -A GIVEN=()
 STATE_DIR="$CFG/furry-niri"
 for a in "$@"; do
@@ -56,6 +61,8 @@ for a in "$@"; do
     --no-roblox) ROBLOX=0; GIVEN[roblox]=1 ;;
     --sober) SOBER=1; GIVEN[sober]=1 ;;
     --no-live) LIVE=0; GIVEN[live]=1 ;;
+    --laptop) LAPTOP=1; GIVEN[laptop]=1 ;;
+    --no-laptop) LAPTOP=0; GIVEN[laptop]=1 ;;
     --yes|-y) YES=1 ;;
     --dry-run) DRY=1 ;;
     --update) UPDATE=1 ;;
@@ -63,7 +70,7 @@ for a in "$@"; do
     --no-autoupdate) AUTOUPDATE=0; GIVEN[autoupdate]=1 ;;
     --eac) EAC=1; GIVEN[eac]=1 ;;
     --no-eac) EAC=0; GIVEN[eac]=1 ;;
-    -h|--help) sed -n '4,22p' "$0"; exit 0 ;;
+    -h|--help) sed -n '4,23p' "$0"; exit 0 ;;
     *) echo "unknown option: $a"; exit 1 ;;
   esac
 done
@@ -237,6 +244,7 @@ if ((!UPDATE && !AUTO)); then
   if [[ -z "${GIVEN[sober]:-}" ]] && ! flatpak info org.vinegarhq.Sober >/dev/null 2>&1; then
     ITEMS+=("sober|Sober (Roblox) из Flathub|скачает ≈1 ГБ|0")
   fi
+  [[ -z "${GIVEN[laptop]:-}" ]] && ITEMS+=("laptop|Режим ноутбука|батарея на панели, энергосбережение, сон по таймеру|$LAPTOP")
   [[ -z "${GIVEN[live]:-}" ]] && ITEMS+=("live|Живые обои|видео из каждой картинки, в фоне ≈2 мин|1")
   [[ -z "${GIVEN[autoupdate]:-}" ]] && ITEMS+=("autoupdate|Автообновления райса|проверка раз в час, откат одной кнопкой|1")
   ((DM_ON)) || ITEMS+=("autologin|Запуск niri на tty1|экрана входа нет: войди на tty1 — и сразу niri|1")
@@ -247,6 +255,7 @@ if ((!UPDATE && !AUTO)); then
     [[ -n "${UI_ON[roblox]+x}" ]] && ROBLOX=${UI_ON[roblox]}
     [[ -n "${UI_ON[sober]+x}" ]] && SOBER=${UI_ON[sober]}
     [[ -n "${UI_ON[live]+x}" ]] && LIVE=${UI_ON[live]}
+    [[ -n "${UI_ON[laptop]+x}" ]] && LAPTOP=${UI_ON[laptop]}
     [[ -n "${UI_ON[autoupdate]+x}" ]] && AUTOUPDATE=${UI_ON[autoupdate]}
     [[ -n "${UI_ON[autologin]+x}" ]] && AUTOLOGIN=${UI_ON[autologin]}
     if ((UI)); then
@@ -262,7 +271,7 @@ if ((UPDATE)) && [[ -f "$STATE_DIR/choices" ]]; then
   # shellcheck disable=SC1091
   source "$STATE_DIR/choices"
 elif ((!UPDATE && !DRY)); then
-  mkdir -p "$STATE_DIR"; printf 'ROBLOX=%s\nLIVE=%s\n' "$ROBLOX" "$LIVE" > "$STATE_DIR/choices"
+  mkdir -p "$STATE_DIR"; printf 'ROBLOX=%s\nLIVE=%s\nLAPTOP=%s\n' "$ROBLOX" "$LIVE" "$LAPTOP" > "$STATE_DIR/choices"
 fi
 if ((DRY)); then warn "DRY-RUN: ничего не меняется"; fi
 
@@ -270,11 +279,19 @@ if ((DRY)); then warn "DRY-RUN: ничего не меняется"; fi
 PKGS=(
   niri noctalia xwayland-satellite xdg-desktop-portal-gnome xdg-desktop-portal-gtk
   kitty alacritty fuzzel fastfetch btop cava nautilus firefox qt6ct
-  ttf-jetbrains-mono-nerd noto-fonts-cjk breeze-icons adw-gtk-theme wl-clipboard wtype
+  ttf-jetbrains-mono-nerd noto-fonts-cjk papirus-icon-theme adw-gtk-theme wl-clipboard wtype
   imagemagick yt-dlp ffmpeg python-gobject python-cairo gtk4 gtk4-layer-shell libadwaita libnotify
   zenity hyprpicker mpvpaper wf-recorder slurp grim cliphist brightnessctl playerctl
   labwc flatpak python-pillow
 )
+if ((LAPTOP)); then
+  PKGS+=(upower)
+  # power profiles (Noctalia's ⚡ button) — unless TLP / auto-cpufreq already run power, they fight each other
+  pacman -Q tlp auto-cpufreq >/dev/null 2>&1 || PKGS+=(power-profiles-daemon)
+  # NVIDIA + built-in GPU: `prime-run game` starts a program on the NVIDIA card
+  if lspci 2>/dev/null | grep -iE 'vga|3d|display' | grep -qi nvidia \
+     && lspci 2>/dev/null | grep -iE 'vga|3d|display' | grep -qiE 'intel|amd|ati'; then PKGS+=(nvidia-prime); fi
+fi
 if ((DO_PKGS)); then
   mapfile -t MISSING < <(pacman -T "${PKGS[@]}" || true)
   if ((${#MISSING[@]})); then
@@ -465,10 +482,10 @@ if ((!DRY)); then
   "$BIN/furry-niri-glass" init >/dev/null 2>&1 || true
   [[ -f "$CFG/niri/cfg/gamemode.kdl" ]] || echo "// 🎮 Vendetta Niri game mode is off" > "$CFG/niri/cfg/gamemode.kdl"
 fi
-# Qt apps (KDE Connect, …) without KDE: qt6ct, colored by Noctalia's "qt" template, breeze-dark icons
+# Qt apps without KDE: qt6ct, colored by Noctalia's "qt" template, Papirus-Dark icons
 if ((!DRY)) && [[ ! -f "$CFG/qt6ct/qt6ct.conf" ]]; then
   mkdir -p "$CFG/qt6ct"
-  printf '[Appearance]\ncolor_scheme_path=%s\ncustom_palette=true\nicon_theme=breeze-dark\nstandard_dialogs=xdgdesktopportal\nstyle=Fusion\n' \
+  printf '[Appearance]\ncolor_scheme_path=%s\ncustom_palette=true\nicon_theme=Papirus-Dark\nstandard_dialogs=xdgdesktopportal\nstyle=Fusion\n' \
     "$CFG/qt6ct/colors/noctalia.conf" > "$CFG/qt6ct/qt6ct.conf"
 fi
 # 📞 Telegram calls crash on niri's Wayland (OpenGL/EGL): Telegram starts through XWayland (furry-niri-telegram off = undo)
@@ -511,13 +528,8 @@ if ((!DRY)); then
     > "$HOME/.local/share/nautilus/scripts/Скопировать изображение"
   chmod +x "$HOME/.local/share/nautilus/scripts/Скопировать изображение"
 fi
-run mkdir -p "$HOME/.local/share/kio/servicemenus"
-for f in "$SRC"/servicemenus/*.desktop; do
-  if ((!DRY)); then
-    d="$HOME/.local/share/kio/servicemenus/$(basename "$f")"
-    sed "s#@HOME@#$HOME#g" "$f" > "$d"; chmod +x "$d"
-  fi
-done
+# no KDE: the old Dolphin menu from earlier versions goes away
+((DRY)) || rm -f "$HOME/.local/share/kio/servicemenus/copy-image.desktop"
 
 hack_progress "Загружаю обои"
 for _w in "$SRC"/wallpapers/*.{png,jpg,jpeg,webp} "$SRC"/wallpapers-hacker/*.{png,jpg,jpeg,webp}; do
@@ -632,6 +644,39 @@ if ((AUTOUPDATE)) && ((!DRY)) && [[ "$HOME" == "$REAL_HOME" ]] && command -v sys
   fi
   # first install: remember what is installed now as a release (rollback base); updates do this themselves
   if ((!UPDATE)) && [[ -d "$DATA/.git" ]]; then "$BIN/furry-niri-update" --status >/dev/null 2>&1 || true; fi
+fi
+
+# ── laptop ─────────────────────────────────────────────────
+LAPTOP_TOML="$CFG/noctalia/laptop.toml"
+if ((LAPTOP)) && ((!DRY)); then
+  # extra Noctalia settings in their own file (Noctalia reads every *.toml in its folder): your config stays as is
+  cat > "$LAPTOP_TOML" <<'TOML'
+# ✝ Furry Niri Rice — laptop mode (install.sh --no-laptop removes this file)
+[battery]
+warning_threshold = 15
+
+# idle: lock after 5 min, screen off after 6, sleep after 15 (Noctalia locks before every sleep, lid too)
+[idle.behavior.lock]
+enabled = true
+timeout = 300.0
+
+[idle.behavior.screen-off]
+enabled = true
+timeout = 360.0
+
+[idle.behavior.lock-and-suspend]
+enabled = true
+timeout = 900.0
+TOML
+  for w in battery power_profile brightness; do "$BIN/furry-niri-widgets" on "$w" >/dev/null 2>&1 || true; done
+  if systemctl list-unit-files power-profiles-daemon.service >/dev/null 2>&1 \
+     && ! systemctl is-enabled -q power-profiles-daemon.service 2>/dev/null; then
+    sudo systemctl enable --now power-profiles-daemon.service >/dev/null 2>&1 \
+      || warn "Профили питания не включились. Вручную: sudo systemctl enable --now power-profiles-daemon"
+  fi
+  ok "Ноутбук: батарея и профиль питания на панели, тачпад, яркость, сон по таймеру"
+elif ((!DRY)) && [[ -f "$LAPTOP_TOML" ]]; then
+  rm -f "$LAPTOP_TOML"
 fi
 
 # ── validate / reload ──────────────────────────────────────

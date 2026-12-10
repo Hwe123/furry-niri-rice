@@ -152,10 +152,6 @@ for f in applications/*.desktop; do
   src="$HOME/.local/share/applications/$(basename "$f")"
   [[ -f "$src" ]] && cp "$src" "$f"
 done
-for f in servicemenus/*.desktop; do
-  src="$HOME/.local/share/kio/servicemenus/$(basename "$f")"
-  [[ -f "$src" ]] && cp "$src" "$f"
-done
 
 # all your wallpapers (new ones go to wallpapers/; private imported pictures stay local)
 for f in "$HOME"/Pictures/Wallpapers/Furry/*; do

@@ -513,12 +513,49 @@ def check_eac():
             bad(s, "нет драйвера NVIDIA для ядра EAC: sudo pacman -S linux-cachyos-eac-nvidia-open")
 
 
+def check_laptop():
+    bats = glob.glob("/sys/class/power_supply/BAT*")
+    if not bats:
+        return
+    s = "Ноутбук"
+    for b in bats:
+        try:
+            cap = open(os.path.join(b, "capacity")).read().strip()
+            st = open(os.path.join(b, "status")).read().strip()
+            health = ""
+            try:
+                full = int(open(os.path.join(b, "energy_full")).read()); design = int(open(os.path.join(b, "energy_full_design")).read())
+                if design:
+                    health = f", износ {100 - round(full * 100 / design)}%"
+            except (OSError, ValueError):
+                pass
+            ok(s, f"{os.path.basename(b)}: {cap}% ({st}){health}")
+        except OSError:
+            pass
+    rc, _, _ = run("systemctl", "is-active", "upower.service")
+    if rc != 0:
+        warn(s, "upower не работает — Noctalia не покажет батарею: sudo pacman -S upower")
+    _, pk, _ = run("pacman", "-Qq", "tlp", "auto-cpufreq", "power-profiles-daemon")
+    tools = pk.split()
+    if "power-profiles-daemon" in tools and ("tlp" in tools or "auto-cpufreq" in tools):
+        bad(s, "power-profiles-daemon и TLP/auto-cpufreq вместе — они спорят за питание, оставь что-то одно")
+    elif not tools:
+        warn(s, "нет управления питанием: sudo pacman -S power-profiles-daemon && sudo systemctl enable --now power-profiles-daemon")
+    elif "power-profiles-daemon" in tools and run("systemctl", "is-active", "power-profiles-daemon.service")[0] != 0:
+        warn(s, "power-profiles-daemon выключен: sudo systemctl enable --now power-profiles-daemon")
+    cfg = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+    if not os.path.isfile(os.path.join(cfg, "noctalia", "laptop.toml")):
+        warn(s, "режим ноутбука райса выключен (нет сна по таймеру): furry-niri-update --force или ./install.sh --laptop")
+    if not glob.glob("/sys/class/backlight/*"):
+        warn(s, "нет подсветки экрана в /sys/class/backlight — клавиши яркости не будут работать")
+
+
 # ───────────────────────── отчёт ─────────────────────────
 def main():
     t0 = time.time()
     checks = [check_services, check_journal, check_coredumps, check_disk, check_memory, check_temps,
               check_network, check_packages, check_niri, check_shell_and_terms, check_scripts,
-              check_desktop_files, check_desktop, check_sandbox, check_eac]
+              check_desktop_files, check_desktop, check_sandbox, check_eac, check_laptop]
     for c in checks:
         try:
             c()

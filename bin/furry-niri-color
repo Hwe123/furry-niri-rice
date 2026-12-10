@@ -217,8 +217,6 @@ def pick():
 
 def any_color():
     out = run("zenity", "--color-selection", "--show-palette", "--title=Цвет системы")
-    if not out:
-        out = run("kdialog", "--getcolor", "--title", "Цвет системы")
     return parse(out) if out else None
 
 
