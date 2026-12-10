@@ -31,9 +31,9 @@ binds {
     Mod+Ctrl+N                          repeat=false hotkey-overlay-title="Стиль: ☢ Nuclear Red / цвета из обоев" { spawn-sh "~/.local/bin/furry-niri-skin toggle"; }
     Mod+Ctrl+I                          repeat=false hotkey-overlay-title="🌐 Языки: переключить / добавить / убрать" { spawn-sh "~/.local/bin/furry-niri-lang"; }
     Mod+Ctrl+B                          repeat=false hotkey-overlay-title="🧩 Виджеты (панель + рабочий стол)" { spawn-sh "~/.local/bin/furry-niri-widgets"; }
-    Mod+Ctrl+D                          repeat=false hotkey-overlay-title="✝ Виджеты рабочего стола: сколько и какие (0/2/4/5/6/8/10/11)" { spawn-sh "~/.local/bin/furry-niri-widgets desktop"; }
+    Mod+Ctrl+D                          repeat=false hotkey-overlay-title="🐾 Виджеты рабочего стола: сколько и какие (0/2/4/5/6/8/10/11)" { spawn-sh "~/.local/bin/furry-niri-widgets desktop"; }
     Mod+Ctrl+E                          repeat=false hotkey-overlay-title="🖐 Виджеты на рабочем столе: положение, размер и стиль" { spawn-sh "~/.local/bin/furry-niri-widgets edit"; }
-    Mod+X                               repeat=false hotkey-overlay-title="✝ Vendetta Hub — всё управление в одном окне" { spawn-sh "~/.local/bin/furry-niri-hub"; }
+    Mod+X                               repeat=false hotkey-overlay-title="🐾 Furry Hub — всё управление в одном окне" { spawn-sh "~/.local/bin/furry-niri-hub"; }
     Mod+Shift+X                         repeat=false hotkey-overlay-title="🎭 Режим: Обычный → Кино → Ночь → Фокус" { spawn-sh "~/.local/bin/furry-niri-mode"; }
     Mod+G                               repeat=false hotkey-overlay-title="🎮 Игровой режим вкл/выкл (без анимаций, размытия, виджетов, видео)" { spawn-sh "~/.local/bin/furry-niri-game"; }
     Mod+Ctrl+V                          repeat=false hotkey-overlay-title="🎞 Живые обои (видео) / выключить" { spawn-sh "~/.local/bin/furry-niri-live"; }

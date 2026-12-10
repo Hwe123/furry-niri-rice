@@ -1,4 +1,4 @@
-# ✝ Vendetta Niri: notifications are shown by Noctalia (animated, wallpaper colors) — never start mako for them
+# 🐾 Furry Niri: notifications are shown by Noctalia (animated, wallpaper colors) — never start mako for them
 [D-BUS Service]
 Name=org.freedesktop.Notifications
 Exec=/bin/false

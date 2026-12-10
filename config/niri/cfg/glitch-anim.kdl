@@ -1,6 +1,6 @@
 // Generated from ~/.config/niri/fx/glitch-anim.kdl.in by noctalia-fastfetch-sync
 // on every wallpaper change — the glow takes the wallpaper accent color.
-// Hacker window animations: windows dissolve into glitching pixel blocks when
+// Glitch window animations: windows dissolve into glitching pixel blocks when
 // closing and assemble from them when opening.
 animations {
     window-open {

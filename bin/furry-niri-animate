@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""✝ Furry Niri Rice — turn every wallpaper into a looping live wallpaper.
+"""🐾 Furry Niri Rice — turn every wallpaper into a looping live wallpaper.
 
   furry-niri-animate            make videos for wallpapers that don't have one yet (in the background, low priority)
   furry-niri-animate --force    remake all of them
   furry-niri-animate --quiet    no notification at the end (used by the installer)
   furry-niri-animate --only N   just the wallpaper whose name (without extension) is N
-Every picture gets its own animation: an effect (rain, snow, code rain, fireflies, fireworks, petals, ash, bokeh,
+Every picture gets its own animation: an effect (rain, snow, fireflies, fireworks, petals, ash, bokeh,
 glitch, scanner, stars, sparks) in the picture's own color + a camera move (drift, zoom, pan, tilt) + a light effect
 (neon flicker, pulse, color shift). New wallpapers get one picked from their name.
 Videos go to ~/Pictures/Wallpapers/Live/anim (≈2 MB each, 8 s seamless loop). Pick them in 🧩 → 🎞 (Mod+Ctrl+V).
@@ -33,21 +33,9 @@ STYLES = {
     "01-twilight-furry-street": ("rain", "panx", "flicker"), "02-cyber-cat-bedroom": ("bokeh", "drift", "hue"),
     "03-cozy-raccoon-room": ("snow", "zoom", "flicker"), "04-campfire-fox-friends": ("sparks", "zoom", "flicker"),
     "05-greenhouse-raccoon": ("fireflies", "panx", "none"), "06-furry-cozy-cafe": ("bokeh", "tilt", "pulse"),
-    "07-hacker-cross-matrix": ("code", "still", "pulse"), "08-hacker-triple-cross": ("code", "zoom", "flicker"),
-    "09-blood-code-cross": ("code", "drift", "hue"), "10-circuit-cross": ("scan", "zoom", "pulse"),
-    "11-trinity-glitch": ("glitch", "drift", "flicker"), "12-halo-cross": ("stars", "zoom", "pulse"),
-    "13-red-mask": ("ash", "drift", "flicker"), "14-vendetta-cross": ("sparks", "tilt", "pulse"),
-    "15-vendetta-matrix": ("code", "panx", "none"), "16-vendetta-glitch": ("glitch", "zoom", "hue"),
-    "17-vendetta-halo": ("bokeh", "zoom", "pulse"), "18-nuclear-core": ("sparks", "zoom", "flicker"),
-    "19-nuclear-cross": ("ash", "tilt", "pulse"), "20-nuclear-hazard": ("scan", "drift", "flicker"),
-    "21-nuclear-fallout": ("ash", "panx", "none"), "22-v-sigil": ("stars", "drift", "pulse"),
-    "23-v-fireworks": ("fireworks", "zoom", "none"), "24-v-roses": ("petals", "drift", "pulse"),
-    "25-v-matrix": ("code", "tilt", "flicker"), "26-v-smoke": ("ash", "zoom", "hue"),
-    "27-v-smoke-ii": ("fireflies", "panx", "pulse"), "28-v-profile": ("rain", "zoom", "none"),
-    "29-v-relic": ("bokeh", "panx", "flicker"), "30-v-neon": ("glitch", "drift", "pulse"),
-    "31-v-exhibit": ("stars", "panx", "none"), "32-v-closeup": ("rain", "zoom", "flicker"),
-    "33-v-daggers": ("sparks", "panx", "pulse"), "34-v-glance": ("glitch", "tilt", "none"),
-    "35-v-subway": ("scan", "panx", "flicker"), "36-v-alley": ("rain", "drift", "hue"),
+    "18-nuclear-core": ("sparks", "zoom", "flicker"),
+    "20-nuclear-hazard": ("scan", "drift", "flicker"),
+    "21-nuclear-fallout": ("ash", "panx", "none"),
     "37-anime-jojo": ("sparks", "drift", "hue"), "38-anime-naruto": ("petals", "panx", "pulse"),
     "39-anime-one-piece": ("stars", "zoom", "pulse"), "40-anime-bleach": ("ash", "zoom", "flicker"),
     "41-anime-made-in-abyss": ("fireflies", "drift", "pulse"), "42-anime-attack-on-titan": ("ash", "zoom", "flicker"),
@@ -60,13 +48,13 @@ STYLES = {
     "55-anime-your-name": ("stars", "drift", "pulse"), "56-anime-dragon-ball": ("ash", "zoom", "flicker"),
 }
 KEYWORDS = [("rain", "rain"), ("street", "rain"), ("city", "rain"), ("snow", "snow"), ("winter", "snow"),
-            ("cozy", "snow"), ("room", "snow"), ("matrix", "code"), ("code", "code"), ("hack", "code"),
+            ("cozy", "snow"), ("room", "snow"),
             ("glitch", "glitch"), ("neon", "glitch"), ("circuit", "scan"), ("cyber", "scan"), ("forest", "fireflies"),
             ("garden", "fireflies"), ("green", "fireflies"), ("fire", "sparks"), ("camp", "sparks"),
             ("nuclear", "ash"), ("smoke", "ash"), ("rose", "petals"), ("flower", "petals"), ("sakura", "petals"),
             ("star", "stars"), ("night", "stars"), ("space", "stars"), ("cafe", "bokeh"), ("light", "bokeh")]
-EFFECTS = ["sparks", "snow", "rain", "fireflies", "code", "glitch", "petals", "fireworks", "ash", "bokeh", "scan", "stars"]
-GAIN = {"rain": 0.8, "bokeh": 0.75, "scan": 0.8, "code": 0.9}
+EFFECTS = ["sparks", "snow", "rain", "fireflies", "glitch", "petals", "fireworks", "ash", "bokeh", "scan", "stars"]
+GAIN = {"rain": 0.8, "bokeh": 0.75, "scan": 0.8}
 P = "2*PI*n/240"  # one full cycle per 8 s loop -> seamless
 CAMERA = {
     "drift": f"scale=2016:1134:flags=lanczos,crop=1920:1080:x='48+46*sin({P})':y='27+25*cos({P})'",
@@ -95,7 +83,7 @@ def style(name):
 
 def notify(t, b=""):
     try:
-        subprocess.run(["notify-send", "-a", "Vendetta Niri", "-i", os.path.expanduser("~/.local/share/icons/hicolor/256x256/apps/vendetta-niri.png"), t, b], timeout=10)
+        subprocess.run(["notify-send", "-a", "Furry Niri", "-i", os.path.expanduser("~/.local/share/icons/hicolor/256x256/apps/furry-niri.png"), t, b], timeout=10)
     except (OSError, subprocess.TimeoutExpired):
         pass
 

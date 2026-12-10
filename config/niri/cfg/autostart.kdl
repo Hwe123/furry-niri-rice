@@ -1,10 +1,10 @@
 // ────────────── Startup Applications ──────────────
 
-// ✝ V intro first, before anything else draws (off: ✝ Hub → ✝ Интро)
+// 🐾 paw intro first, before anything else draws (off: 🐾 Hub → 🐾 Интро)
 spawn-sh-at-startup "~/.local/bin/furry-niri-intro login"
 
 // Noctalia (bar, wallpaper) waits until the intro covers the screen (max 3 s), so the desktop never flashes first
-spawn-sh-at-startup "[ -e ~/.config/furry-niri/intro-off ] || for i in $(seq 30); do niri msg layers | grep -q vendetta-intro && break; sleep 0.1; done; exec noctalia"
+spawn-sh-at-startup "[ -e ~/.config/furry-niri/intro-off ] || for i in $(seq 30); do niri msg layers | grep -q furry-intro && break; sleep 0.1; done; exec noctalia"
 
 // 🎞 live (video) wallpaper, if one was chosen
 spawn-sh-at-startup "~/.local/bin/furry-niri-live restore"
@@ -14,7 +14,7 @@ spawn-sh-at-startup "~/.local/bin/furry-niri-game watch"
 
 // 📅 wallpaper of the day (if switched on)
 spawn-sh-at-startup "~/.local/bin/furry-niri-daily login"
-// ✝ Hub waits in the background, so ✝ / Mod+X open it instantly
+// 🐾 Hub waits in the background, so 🐾 / Mod+X open it instantly
 spawn-sh-at-startup "sleep 6; exec ~/.local/bin/furry-niri-hub daemon"
 
 // ⬆ updates: health of the last update (auto-rollback if the session crashed right after it) + a light check

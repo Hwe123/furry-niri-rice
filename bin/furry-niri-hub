@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""✝ Vendetta Niri — Hub: one window for the whole rice (Mod+X, or ✝ on the bar).
+"""🐾 Furry Niri — Hub: one window for the whole rice (Mod+X, or 🐾 on the bar).
 
   furry-niri-hub          show / hide (stays in the background after the first start: opens instantly)
   furry-niri-hub daemon   start hidden in the background (at login)
@@ -89,7 +89,7 @@ def tiles():
          [b("furry-niri-glass"), "toggle"]),
         ("📅", "Обои дня", "вкл — каждый день новые" if daily else "выкл — нажми, чтобы включить",
          [b("furry-niri-daily"), "off" if daily else "on"]),
-        ("✝", "Интро", "V-заставка при входе: вкл" if intro else "V-заставка при входе: выкл",
+        ("🐾", "Интро", "V-заставка при входе: вкл" if intro else "V-заставка при входе: выкл",
          [b("furry-niri-intro"), "off" if intro else "on"]),
         ("⚙", "Настройки", "Noctalia: всё остальное", ["noctalia", "msg", "settings-toggle"]),
         *updates,
@@ -115,7 +115,7 @@ def rice_version():
     return ver, chan
 
 
-MODES = [("normal", "✝ Обычный"), ("film", "🎬 Кино"), ("night", "🌙 Ночь"), ("focus", "🧘 Фокус")]
+MODES = [("normal", "🐾 Обычный"), ("film", "🎬 Кино"), ("night", "🌙 Ночь"), ("focus", "🧘 Фокус")]
 _cpu = [0, 0]
 
 
@@ -235,8 +235,8 @@ def dynamic_css():
 
 
 def main(mode="toggle"):
-    """The Hub stays in the background after the first start (Gtk is loaded once), so ✝ / Mod+X open it instantly.
-    mode: toggle (✝ / Mod+X), daemon (start hidden, at login), show (internal: restart after an update)."""
+    """The Hub stays in the background after the first start (Gtk is loaded once), so 🐾 / Mod+X open it instantly.
+    mode: toggle (🐾 / Mod+X), daemon (start hidden, at login), show (internal: restart after an update)."""
     if mode == "toggle" and poke():
         return
     hidden = mode == "daemon"
@@ -245,7 +245,7 @@ def main(mode="toggle"):
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:  # another Hub is just starting: it will show itself
         return
-    early = []  # a ✝ click while Gtk is still loading: remember it instead of dying from the signal
+    early = []  # a 🐾 click while Gtk is still loading: remember it instead of dying from the signal
     signal.signal(signal.SIGUSR1, lambda *_: early.append(1))
     open(PIDF, "w").write(f"{os.getpid()}\n")
     me = os.path.realpath(__file__)
@@ -287,13 +287,13 @@ def main(mode="toggle"):
         root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
         for m in ("top", "bottom", "start", "end"):
             getattr(root, "set_margin_" + m)(22)
-        t = Gtk.Label(label="✝ V E N D E T T A   N I R I ✝")
+        t = Gtk.Label(label="🐾 F U R R Y   N I R I 🐾")
         t.set_tooltip_text("Версия райса: {} · канал {}".format(*rice_version()))
         t.add_css_class("title")
         root.append(t)
         today = datetime.date.today()
-        q = ("Remember, remember the fifth of November" if (today.month, today.day) == (11, 5)
-             else "IDEAS ARE BULLETPROOF")
+        q = ("С Новым годом, пушистик!" if (today.month, today.day) in ((12, 31), (1, 1))
+             else "STAY SOFT · STAY WILD")
         ql = Gtk.Label(label=q)
         ql.add_css_class("quote")
         root.append(ql)
@@ -396,7 +396,7 @@ def main(mode="toggle"):
     def activate(a):
         if hub["win"]:
             return
-        win = Gtk.ApplicationWindow(application=a, title="✝ Vendetta Niri")
+        win = Gtk.ApplicationWindow(application=a, title="🐾 Furry Niri")
         hub["win"] = win
         win.connect("close-request", lambda *_: (hide(), True)[1])  # hide, stay in the background
         key = Gtk.EventControllerKey()

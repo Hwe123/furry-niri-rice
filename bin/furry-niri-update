@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""✝ Furry Niri Rice — updater v2 (furry-niri-updater-v2) (releases, channels, staging, rollback, whole-system update).
+"""🐾 Furry Niri Rice — updater v2 (furry-niri-updater-v2) (releases, channels, staging, rollback, whole-system update).
 
   furry-niri-update                 update the rice now (from a terminal; same as --apply)
   furry-niri-update --check         light check (git ls-remote); auto-applies when allowed, else notifies
   furry-niri-update --login         at login: health of the last update + a check
   furry-niri-update --apply [REF]   stage → validate → switch to the newest version of the channel (or REF)
-  furry-niri-update --all           ✝ «Обновить всё»: rice + Arch news + snapshot + pacman + AUR + flatpak + firmware
+  furry-niri-update --all           🐾 «Обновить всё»: rice + Arch news + snapshot + pacman + AUR + flatpak + firmware
   furry-niri-update --rollback [V]  back to the previous kept version (or version V)
   furry-niri-update --channel stable|dev   choose the channel (stable = only git tags vX.Y.Z, dev = main)
   furry-niri-update --version       one line for fastfetch / Hub: "v2.0.0 · stable"
@@ -60,7 +60,7 @@ RICE_ST = os.path.join(CFG, "furry-niri")
 CONF = os.path.join(RICE_ST, "update.conf")
 PROGRESS = os.path.join(RT, "furry-niri-update.progress")
 LOCK = os.path.join(RT, "furry-niri-sync.lock")
-ICON = os.path.join(DATA, "icons", "hicolor", "256x256", "apps", "vendetta-niri.png")
+ICON = os.path.join(DATA, "icons", "hicolor", "256x256", "apps", "furry-niri.png")
 KEEP = 3
 OWNER_TIMER = os.path.join(CFG, "systemd", "user", "furry-niri-autopublish.timer")
 
@@ -164,7 +164,7 @@ def git(*args, check=True, cwd=GIT_DIR):
 
 
 def notify(title, body="", urgency="normal", actions=None, wait=False):
-    cmd = ["notify-send", "-a", "Vendetta Niri", "-i", ICON, "-u", urgency]
+    cmd = ["notify-send", "-a", "Furry Niri", "-i", ICON, "-u", urgency]
     for key, label in (actions or []):
         cmd.append(f"--action={key}={label}")
     if wait:
@@ -217,7 +217,7 @@ def read_conf():
 def write_conf(conf):
     os.makedirs(RICE_ST, exist_ok=True)
     with open(CONF, "w", encoding="utf-8") as f:
-        f.write("# ✝ furry-niri-update settings (Update Center changes them too)\n")
+        f.write("# 🐾 furry-niri-update settings (Update Center changes them too)\n")
         f.write("# channel: stable = only releases (git tags vX.Y.Z), dev = every commit on main\n")
         for k in ("channel", "auto_apply"):
             f.write(f"{k} = {conf[k]}\n")
@@ -772,12 +772,12 @@ def health_watch():
         if reason == "Noctalia упала" and subprocess.run(["pgrep", "-x", "noctalia"]).returncode != 0 \
                 and os.environ.get("WAYLAND_DISPLAY"):
             subprocess.Popen(["noctalia"], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        notify("✝ Обновление откачено", f"{reason} после обновления до {h['version']}.\n"
+        notify("🐾 Обновление откачено", f"{reason} после обновления до {h['version']}.\n"
                f"Вернул {release_info(prev).get('version', 'прошлую версию')}. Подробности: Hub → Показать лог",
                urgency="critical")
     except UpdateError as e:
         log(str(e), "ERROR")
-        notify("✝ Авто-откат не удался", str(e)[:400], urgency="critical")
+        notify("🐾 Авто-откат не удался", str(e)[:400], urgency="critical")
     return 1
 
 
@@ -938,7 +938,7 @@ def cmd_apply(ref=None, force=False, interactive=True, whatsnew=True):
     body = "\n".join("• " + c for c in changes[:6]) or info.get("subject", "")
     if conflicts:
         body += f"\n⚠ Конфликтов в твоих файлах: {len(conflicts)} — открой Update Center"
-    notify(f"✝ Райс обновлён до {info['version']}", body)
+    notify(f"🐾 Райс обновлён до {info['version']}", body)
     if whatsnew and not busy_reason(False):
         gui("--whatsnew")
     return 0
@@ -964,7 +964,7 @@ def cmd_check(force=False, auto=True):
         bar_label("", force=True)
         log(f"Проверка: обновлений нет ({cur_ver}, {conf['channel']})", echo=False)
         if not auto:
-            notify("✝ Обновлений нет", f"У тебя {cur_ver} · канал {conf['channel']}")
+            notify("🐾 Обновлений нет", f"У тебя {cur_ver} · канал {conf['channel']}")
         return 0
     if held() and held() in (label, describe_remote_safe(sha)):
         log(f"Проверка: {label} отложена после отката", echo=False)
@@ -973,7 +973,7 @@ def cmd_check(force=False, auto=True):
     bar_label("↑", force=True)
     if auto and conf["auto_apply"] == "yes" and not busy_reason(False) and not (is_owner() and conf["channel"] == "dev"):
         return cmd_apply(force=False, interactive=False)
-    ans = notify("✝ Есть обновление райса", f"{cur_ver} → {label} · канал {conf['channel']}",
+    ans = notify("🐾 Есть обновление райса", f"{cur_ver} → {label} · канал {conf['channel']}",
                  actions=[("update", "Обновить"), ("center", "Подробнее"), ("later", "Позже")], wait=True)
     if ans == "update":
         return cmd_apply(force=False, interactive=True)
@@ -1007,7 +1007,7 @@ def cmd_rollback(version=None):
         apply_release_dir(d, "откат")
     hold(cur_ver)
     start_health_watch(target["version"], None)
-    notify("✝ Откат выполнен", f"{cur_ver} → {target['version']}. Автообновление пропустит {cur_ver}.")
+    notify("🐾 Откат выполнен", f"{cur_ver} → {target['version']}. Автообновление пропустит {cur_ver}.")
     return 0
 
 
@@ -1025,7 +1025,7 @@ def cmd_login():
         with locked(wait=True):
             apply_release_dir(h["prev"], "авто-откат")
         hold(h["version"])
-        notify("✝ Обновление откачено", f"Сессия упала сразу после обновления до {h['version']} — вернул прошлую версию",
+        notify("🐾 Обновление откачено", f"Сессия упала сразу после обновления до {h['version']} — вернул прошлую версию",
                urgency="critical")
         return 0
     time.sleep(20)  # let the desktop settle first
@@ -1190,7 +1190,7 @@ def finish_all(report, ok):
     except OSError:
         pass
     progress_done(ok, "Готово" if ok else "Есть ошибки — см. лог")
-    notify("✝ Обновить всё: готово" if ok else "✝ Обновить всё: есть ошибки", txt + reboot,
+    notify("🐾 Обновить всё: готово" if ok else "🐾 Обновить всё: есть ошибки", txt + reboot,
            urgency="normal" if ok else "critical")
 
 
@@ -1217,7 +1217,7 @@ def cmd_status(as_json):
     if as_json:
         print(json.dumps(data, ensure_ascii=False))
     else:
-        print(f"✝ Furry Niri Rice {ver}  ·  канал {conf['channel']}  ·  автоприменение {conf['auto_apply']}"
+        print(f"🐾 Furry Niri Rice {ver}  ·  канал {conf['channel']}  ·  автоприменение {conf['auto_apply']}"
               + ("  ·  ПК автора" if data["owner"] else ""))
         lc = data["last_check"]
         if lc:
@@ -1327,7 +1327,7 @@ def main(argv):
     except UpdateError as e:
         log(str(e), "ERROR")
         progress_done(False, str(e).splitlines()[0][:120])
-        notify("✝ Обновление не применено", str(e)[:500] + "\n\nОсталась прежняя версия. Hub → Показать лог",
+        notify("🐾 Обновление не применено", str(e)[:500] + "\n\nОсталась прежняя версия. Hub → Показать лог",
                urgency="critical")
         return 1
     except subprocess.TimeoutExpired as e:

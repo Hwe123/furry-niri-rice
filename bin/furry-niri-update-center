@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""✝ Vendetta Niri — Update Center (wallpaper colors, ✝ / 🐾 by skin).
+"""🐾 Furry Niri — Update Center (wallpaper colors, 🐾 / 🐾 by skin).
 
   furry-niri-update-center              the window: version, channel, Проверить / Обновить райс / Обновить всё,
                                         Откатить, Показать лог, конфликты твоих файлов, живой прогресс
@@ -36,7 +36,7 @@ def skin_glyph():
         skin = open(os.path.join(CFG, "furry-niri", "skin")).read().strip()
     except OSError:
         skin = "furry"
-    return "🐾" if skin == "furry" else ("☢" if skin == "nuclear" else "✝")
+    return "🐾" if skin == "furry" else ("☢" if skin == "nuclear" else "🐾")
 
 
 def hub_css():
@@ -385,7 +385,7 @@ def main():
         win.set_child(root)
 
     def activate(a):
-        title = "✝ Что нового" if mode == "--whatsnew" else "✝ Vendetta Update Center"
+        title = "🐾 Что нового" if mode == "--whatsnew" else "🐾 Центр обновлений"
         win = Gtk.ApplicationWindow(application=a, title=title, default_width=1000, default_height=720)
         ui["win"] = win
         key = Gtk.EventControllerKey()

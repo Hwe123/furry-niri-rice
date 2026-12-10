@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""✝ Furry Niri Rice — drop Noctalia GUI overrides that hide the rice config.
+"""🐾 Furry Niri Rice — drop Noctalia GUI overrides that hide the rice config.
 
 Noctalia saves changes made in its Settings window to ~/.local/state/noctalia/settings.toml,
 and that file wins over ~/.config/noctalia/config.toml. Old bar/widget/theme overrides there

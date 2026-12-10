@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ✝ Furry Niri Rice — publish YOUR current setup to GitHub (owner only).
+# 🐾 Furry Niri Rice — publish YOUR current setup to GitHub (owner only).
 #   furry-niri-publish ["что изменил"]
 #   furry-niri-publish --auto      run by a timer every 15 min on the owner's PC: publishes only when you really
 #                                  changed something (and if GitHub is ahead, pulls & applies GitHub first!)
@@ -97,7 +97,7 @@ for o in outs:
     if o != "@OUTPUT@":
         sec = sec.replace(f'@{o}"', '@@OUTPUT@"').replace(f'output = "{o}"', 'output = "@OUTPUT@"')
 open(dst, "w", encoding="utf-8").write(
-    "# ✝ Vendetta Crosses desktop widgets (сменить сколько: Mod+Ctrl+D / 🧩, двигать: Mod+Ctrl+E)\n"
+    "# 🐾 Paw desktop widgets (сменить сколько: Mod+Ctrl+D / 🧩, двигать: Mod+Ctrl+E)\n"
     + sec.rstrip() + "\n"
 )
 PY
@@ -125,7 +125,7 @@ sec = "".join(out)
 for o in set(re.findall(r'(?m)^\s*output\s*=\s*"([^"]+)"', sec)):
     sec = sec.replace(f'@{o}"', '@@OUTPUT@"').replace(f'output = "{o}"', 'output = "@OUTPUT@"')
 if sec.strip():
-    open(dst, "w", encoding="utf-8").write("# ✝ the rice owner's own Noctalia settings (from its Settings window)\n" + sec.rstrip() + "\n")
+    open(dst, "w", encoding="utf-8").write("# 🐾 the rice owner's own Noctalia settings (from its Settings window)\n" + sec.rstrip() + "\n")
 PY
 
 # your city / units are personal: never publish them (each machine keeps its own)
@@ -158,7 +158,7 @@ for f in "$HOME"/Pictures/Wallpapers/Furry/*; do
   [[ -f "$f" ]] || continue
   n="$(basename "$f")"
   [[ "$n" == my-* || "$n" == CREDITS.md ]] && continue
-  [[ -f "wallpapers/$n" || -f "wallpapers-hacker/$n" ]] && continue
+  [[ -f "wallpapers/$n" ]] && continue
   cp "$f" "wallpapers/$n"
 done
 
@@ -198,14 +198,14 @@ publish_tag() {
   if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then echo "Тег $TAG уже есть"; exit 1; fi
   git tag -a "$TAG" -m "Furry Niri Rice $TAG"$'\n\n'"$MSG"
   git push -q origin "$TAG"
-  echo "✝ Тег $TAG опубликован — канал stable получит эту версию"
+  echo "🐾 Тег $TAG опубликован — канал stable получит эту версию"
   if ((RELEASE)); then
     command -v gh >/dev/null || { echo "Нет gh (sudo pacman -S github-cli) — релиз не создан"; exit 1; }
     notes="$(mktemp)"
     # the CHANGELOG.md section of this version, else the message
     awk -v t="## $TAG" 'index($0,t)==1{p=1;next} /^## v/{if(p)exit} p' CHANGELOG.md 2>/dev/null > "$notes" || true
     [[ -s "$notes" ]] || printf '%s\n' "$MSG" > "$notes"
-    gh release create "$TAG" --title "✝ Furry Niri Rice $TAG" --notes-file "$notes"
+    gh release create "$TAG" --title "🐾 Furry Niri Rice $TAG" --notes-file "$notes"
     rm -f "$notes"
   fi
 }
@@ -220,7 +220,7 @@ if [[ -z "$(git status --porcelain)" ]]; then
   echo "Нечего публиковать — всё уже на GitHub."
   # earlier local commits (e.g. saved by --commit-only) still go up
   if git fetch -q origin main && [[ "$(git rev-list --count origin/main..HEAD)" -gt 0 ]]; then
-    git pull -q --rebase origin main && git push -q origin HEAD:main && echo "✝ Отправлены отложенные коммиты"
+    git pull -q --rebase origin main && git push -q origin HEAD:main && echo "🐾 Отправлены отложенные коммиты"
   fi
   exit 0
 fi
@@ -231,15 +231,15 @@ fi
 git status --short
 git add -A
 git commit -q -m "$MSG"
-if ((COMMIT_ONLY)); then echo "✝ Твои правки сохранены коммитом (отправятся при следующей публикации)"; exit 0; fi
+if ((COMMIT_ONLY)); then echo "🐾 Твои правки сохранены коммитом (отправятся при следующей публикации)"; exit 0; fi
 # never push over GitHub: rebase onto it first (autopublish from several PCs, tags from releases)
 if ! git pull -q --rebase origin main; then
   git rebase --abort 2>/dev/null || true
   echo "✗ git pull --rebase: конфликт с GitHub. Коммит сохранён локально, реши конфликт в $REPO"
-  notify-send -a "Furry Niri" -u critical "✝ Публикация не прошла" "Конфликт с GitHub — коммит сохранён локально" 2>/dev/null || true
+  notify-send -a "Furry Niri" -u critical "🐾 Публикация не прошла" "Конфликт с GitHub — коммит сохранён локально" 2>/dev/null || true
   exit 1
 fi
 git push -q origin HEAD:main
-echo "✝ Опубликовано: $MSG"
+echo "🐾 Опубликовано: $MSG"
 publish_tag
-notify-send -a "Furry Niri" "✝ Рис опубликован" "$MSG${TAG:+ · $TAG}" 2>/dev/null || true
+notify-send -a "Furry Niri" "🐾 Рис опубликован" "$MSG${TAG:+ · $TAG}" 2>/dev/null || true

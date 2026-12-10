@@ -4,8 +4,8 @@
 #   - Fastfetch text colors & portrait card
 #   - Desktop widgets (desktop-widgets.toml + Noctalia state settings.toml)
 #   - Fuzzel launcher colors & icon theme
-#   - Vendetta crest & notification icon (recolored from SVG)
-#   - Dynamic folder icon theme (Vendetta-Dynamic, inheriting Papirus-Dark) + live GTK/Qt refresh
+#   - paw emblem & notification icon (recolored from SVG)
+#   - Dynamic folder icon theme (Furry-Dynamic, inheriting Papirus-Dark) + live GTK/Qt refresh
 #   - Live Kitty terminal reload
 # Triggered automatically by Noctalia whenever the wallpaper or theme changes.
 
@@ -50,7 +50,7 @@ PALETTE_KEY="v2:${PRIMARY_HEX}:${SECONDARY_HEX}:${SURFACE_HEX}"
 PREV_KEY="$(cat "$STAMP_FILE" 2>/dev/null || true)"
 
 RELOAD_NOCTALIA=0
-if [[ "$PALETTE_KEY" != "$PREV_KEY" || ! -d "$ICONS_DIR/Vendetta-Dynamic/places" ]]; then
+if [[ "$PALETTE_KEY" != "$PREV_KEY" || ! -d "$ICONS_DIR/Furry-Dynamic/places" ]]; then
     RELOAD_NOCTALIA="$(python3 - "$CFG" "$STATE_DIR" "$ICONS_DIR" "$PRIMARY_HEX" "$SECONDARY_HEX" "$SURFACE_HEX" <<'PY' || echo 0
 import os, re, shutil, subprocess, sys, tempfile
 
@@ -188,13 +188,13 @@ if os.path.isfile(fuzzel_ini):
     }
     for k, v in cmap.items():
         ft = re.sub(rf"(?m)^{re.escape(k)}=.*$", f"{k}={v}", ft)
-    ft = re.sub(r"(?m)^icon-theme=.*$", "icon-theme=Vendetta-Dynamic", ft)
+    ft = re.sub(r"(?m)^icon-theme=.*$", "icon-theme=Furry-Dynamic", ft)
     write_if_changed(fuzzel_ini, ft)
 
-# 4. Vendetta crest & notification icon (recolored cleanly from SVG template)
-crest_svg = os.path.join(cfg, "noctalia", "stickers", "vendetta-crest.svg")
-crest_png = os.path.join(cfg, "noctalia", "stickers", "vendetta-crest.png")
-app_icon = os.path.join(icons_dir, "hicolor", "256x256", "apps", "vendetta-niri.png")
+# 4. paw emblem & notification icon (recolored cleanly from SVG template)
+crest_svg = os.path.join(cfg, "noctalia", "stickers", "furry-paw.svg")
+crest_png = os.path.join(cfg, "noctalia", "stickers", "furry-paw.png")
+app_icon = os.path.join(icons_dir, "hicolor", "256x256", "apps", "furry-niri.png")
 if os.path.isfile(crest_svg):
     svg = open(crest_svg, encoding="utf-8").read()
     for old_c, new_c in (
@@ -226,13 +226,13 @@ if os.path.isfile(crest_svg):
             if ok and os.path.isfile(tmp_out):
                 os.replace(tmp_out, target)
 
-# 5. Dynamic system folder icons (Vendetta-Dynamic): Papirus-Dark (no KDE), Breeze only as an old fallback
+# 5. Dynamic system folder icons (Furry-Dynamic): Papirus-Dark (no KDE), Breeze only as an old fallback
 ICON_BASES = [
     # (theme it inherits, folder with the "places" icons of size s, blue → wallpaper colors)
     ("Papirus-Dark", lambda s: f"/usr/share/icons/Papirus/{s}x{s}/places", {"#5294e2": "P1", "#4877b1": "PD"}),
     ("breeze-dark", lambda s: f"/usr/share/icons/breeze-dark/places/{s}", {"#3daee9": "P1", "#1d99f3": "PD"}),
 ]
-dyn_root = os.path.join(icons_dir, "Vendetta-Dynamic")
+dyn_root = os.path.join(icons_dir, "Furry-Dynamic")
 base = next((b for b in ICON_BASES if os.path.isdir(b[1]("48"))), None)
 if base:
     base_name, places_of, recolor = base
@@ -248,8 +248,8 @@ if base:
             pass
         idx_lines = [
             "[Icon Theme]",
-            "Name=Vendetta-Dynamic",
-            "Comment=Dynamic wallpaper-colored icons for Vendetta Niri",
+            "Name=Furry-Dynamic",
+            "Comment=Dynamic wallpaper-colored icons for Furry Niri",
             f"Inherits={base_name},Adwaita,hicolor",
             "Directories=" + ",".join(f"places/{s}" for s in sizes),
             "",
@@ -286,39 +286,39 @@ if base:
                     new_data = new_data.replace(c, p1 if role == "P1" else p_dark)
                 write_if_changed(os.path.join(ddir, fname), new_data)
 
-        # Point GTK3, GTK4, and qt6ct to Vendetta-Dynamic
+        # Point GTK3, GTK4, and qt6ct to Furry-Dynamic
         for gtk_ver in ("gtk-3.0", "gtk-4.0"):
             gini = os.path.join(cfg, gtk_ver, "settings.ini")
             os.makedirs(os.path.dirname(gini), exist_ok=True)
             if os.path.isfile(gini):
                 gt = open(gini, encoding="utf-8").read()
                 if re.search(r"(?m)^gtk-icon-theme-name\s*=", gt):
-                    gt = re.sub(r"(?m)^gtk-icon-theme-name\s*=.*$", "gtk-icon-theme-name=Vendetta-Dynamic", gt)
+                    gt = re.sub(r"(?m)^gtk-icon-theme-name\s*=.*$", "gtk-icon-theme-name=Furry-Dynamic", gt)
                 elif "[Settings]" in gt:
-                    gt = gt.replace("[Settings]", "[Settings]\ngtk-icon-theme-name=Vendetta-Dynamic", 1)
+                    gt = gt.replace("[Settings]", "[Settings]\ngtk-icon-theme-name=Furry-Dynamic", 1)
                 else:
-                    gt = "[Settings]\ngtk-icon-theme-name=Vendetta-Dynamic\n" + gt
+                    gt = "[Settings]\ngtk-icon-theme-name=Furry-Dynamic\n" + gt
             else:
-                gt = "[Settings]\ngtk-icon-theme-name=Vendetta-Dynamic\n"
+                gt = "[Settings]\ngtk-icon-theme-name=Furry-Dynamic\n"
             write_if_changed(gini, gt)
 
         qt_conf = os.path.join(cfg, "qt6ct", "qt6ct.conf")
         if os.path.isfile(qt_conf):
             qt = open(qt_conf, encoding="utf-8").read()
-            qt = re.sub(r"(?m)^icon_theme\s*=.*$", "icon_theme=Vendetta-Dynamic", qt)
+            qt = re.sub(r"(?m)^icon_theme\s*=.*$", "icon_theme=Furry-Dynamic", qt)
             write_if_changed(qt_conf, qt)
 
 print("1" if reload_needed else "0")
 PY
 )"
     printf '%s\n' "$PALETTE_KEY" > "$STAMP_FILE"
-    if command -v gtk-update-icon-cache >/dev/null 2>&1 && [[ -d "$ICONS_DIR/Vendetta-Dynamic" ]]; then
-        gtk-update-icon-cache -q -f -t "$ICONS_DIR/Vendetta-Dynamic" 2>/dev/null || true
+    if command -v gtk-update-icon-cache >/dev/null 2>&1 && [[ -d "$ICONS_DIR/Furry-Dynamic" ]]; then
+        gtk-update-icon-cache -q -f -t "$ICONS_DIR/Furry-Dynamic" 2>/dev/null || true
     fi
     if command -v gsettings >/dev/null 2>&1 && [[ -n "${DBUS_SESSION_BUS_ADDRESS:-}" || -S "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/bus" ]]; then
         # Toggle through Adwaita so already-open GTK4/Nautilus windows reload the recolored folder SVGs immediately
         gsettings set org.gnome.desktop.interface icon-theme 'Adwaita' 2>/dev/null || true
-        gsettings set org.gnome.desktop.interface icon-theme 'Vendetta-Dynamic' 2>/dev/null || true
+        gsettings set org.gnome.desktop.interface icon-theme 'Furry-Dynamic' 2>/dev/null || true
     fi
     pkill -USR1 -x kitty 2>/dev/null || true
     if [[ "$RELOAD_NOCTALIA" == "1" ]] && pgrep -x noctalia >/dev/null 2>&1; then

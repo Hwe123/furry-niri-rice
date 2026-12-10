@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""✝ Furry Niri Rice — recolor the whole system with ANY color.
+"""🐾 Furry Niri Rice — recolor the whole system with ANY color.
 
   furry-niri-color              menu: presets, eyedropper (pick from wallpaper/screen), any color
   furry-niri-color '#ff1f2e'    apply a color directly
@@ -52,7 +52,7 @@ def run(*cmd, inp=None):
 
 
 def notify(title, body=""):
-    run("notify-send", "-a", "Vendetta Niri", "-i", os.path.expanduser("~/.local/share/icons/hicolor/256x256/apps/vendetta-niri.png"), title, body)
+    run("notify-send", "-a", "Furry Niri", "-i", os.path.expanduser("~/.local/share/icons/hicolor/256x256/apps/furry-niri.png"), title, body)
 
 
 def hx(r, g, b):

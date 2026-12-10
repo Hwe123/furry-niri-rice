@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""✝ Vendetta Niri — animated V intro when you log in (~4 s). Click or any key skips it.
+"""🐾 Furry Niri — animated paw intro when you log in (~4 s). Click or any key skips it.
 
   furry-niri-intro            show it now
   furry-niri-intro login      show it if it is switched on (autostart)
-  furry-niri-intro on|off     switch the login intro on / off (also in ✝ Hub)
+  furry-niri-intro on|off     switch the login intro on / off (also in 🐾 Hub)
 
-The crest spins in out of the dark, embers rise, the title types itself in letter by letter with a glitch
+The paw spins in out of the dark, sparkles rise, the title types itself in letter by letter with a glitch
 flicker, the slogan follows, a crimson line sweeps — then everything fades into your desktop.
 """
 import datetime
@@ -16,8 +16,8 @@ import sys
 
 CFG = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
 OFF = os.path.join(CFG, "furry-niri", "intro-off")
-CREST = os.path.join(CFG, "noctalia", "stickers", "vendetta-crest.png")
-TITLE = "† VENDETTA NIRI †"  # † (dagger) exists in every font, ✝ does not
+CREST = os.path.join(CFG, "noctalia", "stickers", "furry-paw.png")
+TITLE = "♥ FURRY NIRI RICE ♥"  # ♥ exists in every font, 🐾 does not
 TOTAL = 4.2  # seconds, fade-out included
 def accent_color():
     meta = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"),
@@ -61,8 +61,8 @@ def show():
         LS = None
 
     today = datetime.date.today()
-    slogan = ("REMEMBER, REMEMBER THE FIFTH OF NOVEMBER" if (today.month, today.day) == (11, 5)
-              else "IDEAS ARE BULLETPROOF")
+    slogan = ("HAPPY NEW YEAR, FLUFFBALL" if (today.month, today.day) in ((12, 31), (1, 1))
+              else "STAY SOFT · STAY WILD")
     try:
         crest = GdkPixbuf.Pixbuf.new_from_file_at_scale(CREST, 260, 260, True)
     except (GLib.Error, TypeError):
@@ -74,7 +74,7 @@ def show():
     app = Gtk.Application(application_id="io.furryniri.Intro")
 
     def activate(a):
-        win = Gtk.ApplicationWindow(application=a, title="Vendetta Niri")
+        win = Gtk.ApplicationWindow(application=a, title="Furry Niri")
         area = Gtk.DrawingArea(hexpand=True, vexpand=True)
         start = [None]
 
@@ -174,7 +174,7 @@ def show():
         GLib.timeout_add(int((TOTAL + 1) * 1000), lambda: (win.close(), False)[1])  # safety net
         if LS and LS.is_supported():
             LS.init_for_window(win)
-            LS.set_namespace(win, "vendetta-intro")
+            LS.set_namespace(win, "furry-intro")
             LS.set_layer(win, LS.Layer.OVERLAY)
             for edge in (LS.Edge.TOP, LS.Edge.BOTTOM, LS.Edge.LEFT, LS.Edge.RIGHT):
                 LS.set_anchor(win, edge, True)

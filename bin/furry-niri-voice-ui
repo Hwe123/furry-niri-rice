@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""✝ Vendetta Niri — 🎙 the voice input bubble (started by furry-niri-voice, not by hand).
+"""🐾 Furry Niri — 🎙 the voice input bubble (started by furry-niri-voice, not by hand).
 
 A crimson pill slides up at the bottom of the screen while you dictate:
   recording   pulsing red dot, a live equalizer that follows your voice, a timer
@@ -233,7 +233,7 @@ def main():
         return True
 
     def activate(a):
-        win = Gtk.ApplicationWindow(application=a, title="Vendetta voice")
+        win = Gtk.ApplicationWindow(application=a, title="Furry voice")
         win.set_default_size(W, H)
         area = Gtk.DrawingArea()
         area.set_content_width(W)
@@ -248,7 +248,7 @@ def main():
         css.load_from_data(b"window { background: transparent; }", -1)
         Gtk.StyleContext.add_provider_for_display(win.get_display(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
         LS.init_for_window(win)
-        LS.set_namespace(win, "vendetta-voice")
+        LS.set_namespace(win, "furry-voice")
         LS.set_layer(win, LS.Layer.OVERLAY)
         LS.set_anchor(win, LS.Edge.BOTTOM, True)
         LS.set_margin(win, LS.Edge.BOTTOM, 70)

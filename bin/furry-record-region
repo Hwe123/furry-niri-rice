@@ -8,12 +8,12 @@ mkdir -p "$OUT_DIR"
 
 if pgrep -x wf-recorder >/dev/null 2>&1; then
     pkill -INT -x wf-recorder
-    notify-send -a "Vendetta Niri" -i "$HOME/.local/share/icons/hicolor/256x256/apps/vendetta-niri.png" "🐾 Запись остановлена" "Видео сохранено в $OUT_DIR"
+    notify-send -a "Furry Niri" -i "$HOME/.local/share/icons/hicolor/256x256/apps/furry-niri.png" "🐾 Запись остановлена" "Видео сохранено в $OUT_DIR"
     exit 0
 fi
 
 GEOM="$(slurp)" || exit 0
 FILE="$OUT_DIR/recording-$(date +'%Y-%m-%d_%H-%M-%S').mp4"
 
-notify-send -a "Vendetta Niri" -i "$HOME/.local/share/icons/hicolor/256x256/apps/vendetta-niri.png" "🐾 Запись началась" "Нажмите Mod+Shift+R для остановки"
+notify-send -a "Furry Niri" -i "$HOME/.local/share/icons/hicolor/256x256/apps/furry-niri.png" "🐾 Запись началась" "Нажмите Mod+Shift+R для остановки"
 wf-recorder -g "$GEOM" -f "$FILE" >/dev/null 2>&1 &

@@ -29,7 +29,7 @@ layer-rule {
     }
 }
 
-// ✝ hover ring: the window under the mouse (focus follows the mouse) gets a semi-transparent neon stripe
+// 🐾 hover ring: the window under the mouse (focus follows the mouse) gets a semi-transparent neon stripe
 // in the wallpaper's color, bright at one corner fading to glass at the other. Other windows: no ring.
 layout {
     focus-ring {

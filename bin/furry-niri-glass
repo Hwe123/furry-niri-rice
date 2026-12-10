@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# ✝ Vendetta Niri — 🪟 windows: see-through glass  ↔  solid (no transparency)   (✝ Hub → 🪟)
+# 🐾 Furry Niri — 🪟 windows: see-through glass  ↔  solid (no transparency)   (🐾 Hub → 🪟)
 #   furry-niri-glass            toggle
 #   furry-niri-glass glass|solid
 #   furry-niri-glass status     prints glass / solid
 set -euo pipefail
 F="${XDG_CONFIG_HOME:-$HOME/.config}/niri/cfg/solid.kdl"
-ICON="$HOME/.local/share/icons/hicolor/256x256/apps/vendetta-niri.png"
+ICON="$HOME/.local/share/icons/hicolor/256x256/apps/furry-niri.png"
 
 solid() {
   mkdir -p "$(dirname "$F")"
   cat > "$F" <<'EOF'
-// 🪟 solid windows (furry-niri-glass): no transparency. Delete this file (or ✝ Hub → 🪟) for glass again.
+// 🪟 solid windows (furry-niri-glass): no transparency. Delete this file (or 🐾 Hub → 🪟) for glass again.
 window-rule {
     opacity 1.0
 }
@@ -19,7 +19,7 @@ window-rule {
     opacity 1.0
 }
 EOF
-  notify-send -a "Vendetta Niri" -i "$ICON" "🪟 Обычные окна" "Без прозрачности. Вернуть стекло: ✝ Hub → 🪟" 2>/dev/null || true
+  notify-send -a "Furry Niri" -i "$ICON" "🪟 Обычные окна" "Без прозрачности. Вернуть стекло: 🐾 Hub → 🪟" 2>/dev/null || true
 }
 
 is_solid() { [[ -f "$F" ]] && grep -q opacity "$F"; }
@@ -27,7 +27,7 @@ is_solid() { [[ -f "$F" ]] && grep -q opacity "$F"; }
 glass() {
   mkdir -p "$(dirname "$F")"
   echo "// 🪟 glass windows (furry-niri-glass): nothing to override here" > "$F"
-  notify-send -a "Vendetta Niri" -i "$ICON" "🪟 Стеклянные окна" "Полупрозрачные, с размытием обоев" 2>/dev/null || true
+  notify-send -a "Furry Niri" -i "$ICON" "🪟 Стеклянные окна" "Полупрозрачные, с размытием обоев" 2>/dev/null || true
 }
 
 case "${1:-toggle}" in

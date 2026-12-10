@@ -38,7 +38,7 @@
   "modules": [
     {
       "type": "title",
-      "key": "{#1;31}✝",
+      "key": "{#1;31}🐾",
       "format": "{#1;35}{user-name}{#0;90}@{#1;36}{host-name} {#2;35}▓▒░"
     },
     {
@@ -107,7 +107,7 @@
     },
     {
       "type": "command",
-      "key": "{#2;90}╰┄ {#31}✝ {#36}󰸉 {#37}wall   ",
+      "key": "{#2;90}╰┄ {#31}🐾 {#36}󰸉 {#37}wall   ",
       "text": "cat ~/.cache/noctalia-wall-name.txt 2>/dev/null || echo default"
     },
     {

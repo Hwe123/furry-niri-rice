@@ -54,7 +54,6 @@ builtin_ids = [
     "alacritty",
     "gtk3",
     "gtk4",
-    "kcolorscheme",
     "qt",
     "btop",
     "cava",
@@ -63,6 +62,11 @@ builtin_ids = [
 [theme.templates.user.niri_switcher_glow]
 input_path  = "$XDG_CONFIG_HOME/noctalia/templates/niri-switcher-glow.kdl"
 output_path = "$XDG_CONFIG_HOME/niri/cfg/switcher-glow.kdl"
+
+# 🐾 colors for the QML shell (Quickshell, ~/.config/quickshell/furry)
+[theme.templates.user.furry_qml_colors]
+input_path  = "$XDG_CONFIG_HOME/noctalia/templates/qml-colors.json"
+output_path = "$XDG_CACHE_HOME/furry-niri/qml-colors.json"
 
 [theme.templates.user.fastfetch_card]
 input_path  = "$XDG_CONFIG_HOME/noctalia/templates/fastfetch-meta.env"
@@ -128,11 +132,11 @@ icon_color  = "primary"
     left  = "exec @HOME@/.local/bin/furry-niri-live toggle"
     right = "exec @HOME@/.local/bin/furry-niri-live"
 
-# ✝ Vendetta Hub: one window for the whole rice (Mod+X)
+# 🐾 Furry Hub: one window for the whole rice (Mod+X)
 [widget.hub]
 type        = "custom_button"
-glyph       = "cross-filled"
-tooltip     = "✝ Vendetta Hub — обои, живые обои, виджеты, цвета, панель, языки, игровой режим… (Mod+X). ПКМ — игровой режим"
+glyph       = "paw-filled"
+tooltip     = "🐾 Furry Hub — обои, живые обои, виджеты, цвета, панель, языки, игровой режим… (Mod+X). ПКМ — игровой режим"
 icon_color  = "primary"
 
     [widget.hub.actions]
@@ -225,7 +229,7 @@ pause_on_fullscreen = true
 [wallpaper.default]
 path = "@HOME@/Pictures/Wallpapers/Furry/01-twilight-furry-street.png"
 
-# ✝ new wallpaper -> matching style and colors (☢ nuclear wallpapers -> Nuclear Red)
+# 🐾 new wallpaper -> matching style and colors (☢ nuclear wallpapers -> Nuclear Red)
 [hooks]
 wallpaper_changed = "@HOME@/.local/bin/furry-niri-color follow"
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""✝ Furry Niri Rice — bar & Vendetta Crosses desktop widgets (🧩 top-left).
+"""🐾 Furry Niri Rice — bar & paw desktop widgets (🧩 top-left).
 
   furry-niri-widgets                  menu: desktop widget variants + bar widgets on/off
   furry-niri-widgets desktop          menu: choose desktop widget count (0/2/4/5/6/8/10/11) or toggle each
@@ -26,7 +26,7 @@ TOML = os.path.join(CFG, "noctalia", "config.toml")
 DESK_TOML = os.path.join(CFG, "noctalia", "desktop-widgets.toml")
 STATE_DIR = os.path.join(CFG, "furry-niri")
 DESK_STATE = os.path.join(STATE_DIR, "desktop-widgets.json")
-CREST_PNG = os.path.join(CFG, "noctalia", "stickers", "vendetta-crest.png")
+CREST_PNG = os.path.join(CFG, "noctalia", "stickers", "furry-paw.png")
 
 # (bar widget id, menu label) — in the order they appear on the bar
 WIDGETS = [
@@ -49,12 +49,12 @@ WIDGETS = [
 IDS = [w for w, _ in WIDGETS]
 ANCHOR = "widgets"  # widgets go right after the 🧩 button
 
-# ── Vendetta Crosses Desktop Widget Catalog (12 modular obsidian-crimson glass widgets) ──
+# ── Paw Desktop Widget Catalog (modular glass widgets in the wallpaper colors) ──
 # Each entry: (id, label, widget_type, box(cx,cy,w,h), settings_dict)
 DESK_CATALOG = [
     (
         "clock",
-        "✝  Часы + дата (цифровые)",
+        "🐾  Часы + дата (цифровые)",
         "clock",
         (216.0, 148.0, 384.0, 148.0),
         {
@@ -71,7 +71,7 @@ DESK_CATALOG = [
     ),
     (
         "clock_analog",
-        "✝  Часы стрелочные (аналоговые)",
+        "🐾  Часы стрелочные (аналоговые)",
         "clock",
         (216.0, 214.0, 280.0, 280.0),
         {
@@ -88,7 +88,7 @@ DESK_CATALOG = [
     ),
     (
         "weather",
-        "✝  Погода + прогноз на 5 дней",
+        "🐾  Погода + прогноз на 5 дней",
         "weather",
         (216.0, 342.0, 384.0, 208.0),
         {
@@ -103,7 +103,7 @@ DESK_CATALOG = [
     ),
     (
         "calendar",
-        "✝  Календарь",
+        "🐾  Календарь",
         "calendar",
         (216.0, 598.0, 384.0, 272.0),
         {
@@ -117,7 +117,7 @@ DESK_CATALOG = [
     ),
     (
         "media",
-        "✝  Плеер (размытая обложка + эквалайзер)",
+        "🐾  Плеер (размытая обложка + эквалайзер)",
         "media_player",
         (216.0, 840.0, 384.0, 180.0),
         {
@@ -135,7 +135,7 @@ DESK_CATALOG = [
     ),
     (
         "volume",
-        "✝  Громкость (алый ползунок)",
+        "🐾  Громкость (алый ползунок)",
         "volume",
         (216.0, 994.0, 384.0, 96.0),
         {
@@ -149,11 +149,11 @@ DESK_CATALOG = [
     ),
     (
         "banner",
-        "✝  Баннер Вендетты (✝ V · VENDETTA · V ✝)",
+        "🐾  Надпись FURRY NIRI (🐾 F U R R Y · N I R I 🐾)",
         "label",
         (960.0, 1032.0, 380.0, 44.0),
         {
-            "title": "✝  V · V E N D E T T A · V  ✝",
+            "title": "🐾  F U R R Y · N I R I  🐾",
             "color": "#ff2442",
             "shadow": True,
             "background_color": "#100b10",
@@ -164,7 +164,7 @@ DESK_CATALOG = [
     ),
     (
         "crest",
-        "✝  Герб Вендетты и Креста (эмблема по центру)",
+        "🐾  Лапка (эмблема по центру)",
         "sticker",
         (960.0, 768.0, 132.0, 132.0),
         {
@@ -176,7 +176,7 @@ DESK_CATALOG = [
     ),
     (
         "visualizer",
-        "✝  Алый эквалайзер вокруг надписи V · VENDETTA · V",
+        "🐾  Эквалайзер вокруг надписи FURRY NIRI",
         "audio_visualizer",
         (960.0, 978.0, 520.0, 64.0),
         {
@@ -189,7 +189,7 @@ DESK_CATALOG = [
     ),
     (
         "cpu",
-        "✝  CPU график + температура",
+        "🐾  CPU график + температура",
         "sysmon",
         (1732.0, 170.0, 328.0, 192.0),
         {
@@ -205,7 +205,7 @@ DESK_CATALOG = [
     ),
     (
         "gpu",
-        "✝  GPU график + температура",
+        "🐾  GPU график + температура",
         "sysmon",
         (1732.0, 382.0, 328.0, 192.0),
         {
@@ -221,7 +221,7 @@ DESK_CATALOG = [
     ),
     (
         "mem",
-        "✝  RAM + VRAM живой график",
+        "🐾  RAM + VRAM живой график",
         "sysmon",
         (1732.0, 594.0, 328.0, 192.0),
         {
@@ -237,7 +237,7 @@ DESK_CATALOG = [
     ),
     (
         "net",
-        "✝  Сеть ↓/↑ живой график",
+        "🐾  Сеть ↓/↑ живой график",
         "sysmon",
         (1732.0, 806.0, 328.0, 192.0),
         {
@@ -258,25 +258,25 @@ DESK_MAP = {item[0]: item for item in DESK_CATALOG}
 
 # ── Variants by widget count (0 / 2 / 4 / 5 / 6 / 8 / 10 / 12) ──
 DESK_VARIANTS = [
-    ("0",  "✝  0 виджетов  — чистый рабочий стол (только обои)", [], {}),
-    ("2",  "✝  2 виджета   — Тень V (часы + надпись Вендетты)", ["clock", "banner"],
+    ("0",  "🐾  0 виджетов  — чистый рабочий стол (только обои)", [], {}),
+    ("2",  "🐾  2 виджета   — Тень (часы + надпись FURRY NIRI)", ["clock", "banner"],
      {"clock": (1704.0, 148.0, 384.0, 148.0)}),
-    ("4",  "✝  4 виджета   — Вендетта Минимал (часы, погода+прогноз, плеер, надпись)", ["clock", "weather", "media", "banner"],
+    ("4",  "🐾  4 виджета   — Минимал (часы, погода+прогноз, плеер, надпись)", ["clock", "weather", "media", "banner"],
      {"clock": (1704.0, 148.0, 384.0, 148.0), "weather": (1704.0, 342.0, 384.0, 208.0),
       "media": (1704.0, 932.0, 384.0, 184.0)}),
-    ("5",  "✝  5 виджетов  — Аналоговые кресты (стрелочные часы, погода, плеер, надпись, эквалайзер)",
+    ("5",  "🐾  5 виджетов  — Аналоговые (стрелочные часы, погода, плеер, надпись, эквалайзер)",
      ["clock_analog", "weather", "media", "banner", "visualizer"],
      {"clock_analog": (1736.0, 214.0, 280.0, 280.0), "weather": (1704.0, 474.0, 384.0, 208.0),
       "media": (1704.0, 932.0, 384.0, 184.0)}),
-    ("6",  "✝  6 виджетов  — Вендетта Стиль (часы, погода, плеер, звук, надпись, эквалайзер)",
+    ("6",  "🐾  6 виджетов  — Фурри Стиль (часы, погода, плеер, звук, надпись, эквалайзер)",
      ["clock", "weather", "media", "volume", "banner", "visualizer"],
      {"clock": (1704.0, 148.0, 384.0, 148.0), "weather": (1704.0, 342.0, 384.0, 208.0),
       "media": (1704.0, 932.0, 384.0, 184.0)}),
-    ("8",  "✝  8 виджетов  — Геймер V (часы, плеер, звук, надпись + графики CPU/GPU/RAM/Сеть)",
+    ("8",  "🐾  8 виджетов  — Геймер (часы, плеер, звук, надпись + графики CPU/GPU/RAM/Сеть)",
      ["clock", "media", "volume", "banner", "cpu", "gpu", "mem", "net"], {}),
-    ("10", "✝  10 виджетов — Баланс V (часы, погода, плеер, звук, надпись, эквалайзер, CPU/GPU/RAM/Сеть)",
+    ("10", "🐾  10 виджетов — Баланс (часы, погода, плеер, звук, надпись, эквалайзер, CPU/GPU/RAM/Сеть)",
      ["clock", "weather", "media", "volume", "banner", "visualizer", "cpu", "gpu", "mem", "net"], {}),
-    ("11", "✝  11 виджетов — Vendetta Cyber HUD Максимум (все виджеты)",
+    ("11", "🐾  11 виджетов — Максимум (все виджеты)",
      ["clock", "weather", "calendar", "media", "volume", "banner", "visualizer", "cpu", "gpu", "mem", "net"], {}),
 ]
 VARIANT_MAP = {v[0]: v for v in DESK_VARIANTS}
@@ -335,7 +335,7 @@ TITLE = "active_window"
 
 
 def layout(fixed, chosen):
-    # bar widgets go right after 🧩; with 🧩 gone from the bar (it lives in ✝ Hub) — after the language / ✝ / search
+    # bar widgets go right after 🧩; with 🧩 gone from the bar (it lives in 🐾 Hub) — after the language / 🐾 / search
     anchor = next((w for w in (ANCHOR, "keyboard_layout", "lang", "hub", "launcher") if w in fixed), None)
     pos = fixed.index(anchor) + 1 if anchor else len(fixed)
     return fixed[:pos] + chosen + fixed[pos:]
@@ -381,7 +381,7 @@ def write(enabled, just=None, title=None, quiet=False):
 
 
 def notify(t, b=""):
-    run("notify-send", "-a", "Vendetta Niri", "-i", os.path.expanduser("~/.local/share/icons/hicolor/256x256/apps/vendetta-niri.png"), t, b)
+    run("notify-send", "-a", "Furry Niri", "-i", os.path.expanduser("~/.local/share/icons/hicolor/256x256/apps/furry-niri.png"), t, b)
 
 
 def has_location():
@@ -428,7 +428,7 @@ def active_desk_ids():
 
 
 def theme_palette():
-    """Active wallpaper palette from Noctalia's cache (falls back to Vendetta crimson)."""
+    """Active wallpaper palette from Noctalia's cache (falls back to furry pink)."""
     meta = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"),
                         "noctalia-fastfetch-meta.env")
     vals = {}
@@ -483,8 +483,8 @@ def write_desk_widgets(widget_ids, overrides=None, preset_name=None, quiet=False
     order_ids = [w for w in widget_ids if w in DESK_MAP]
 
     lines = [
-        "# ✝ Furry Niri Rice — Vendetta Crosses Desktop Widgets",
-        "# Сменить количество: Mod+Ctrl+D или 🧩 → ✝ Виджеты рабочего стола",
+        "# 🐾 Furry Niri Rice — paw desktop widgets",
+        "# Сменить количество: Mod+Ctrl+D или 🧩 → 🐾 Виджеты рабочего стола",
         "# Передвинуть вручную: ПКМ по 🧩 или Mod+Ctrl+E",
         "",
         "[desktop_widgets]",
@@ -559,7 +559,7 @@ def write_desk_widgets(widget_ids, overrides=None, preset_name=None, quiet=False
         run("noctalia", "msg", "config-reload")
     if not quiet:
         n = len(order_ids)
-        notify("✝ Виджеты рабочего стола обновлены",
+        notify("🐾 Виджеты рабочего стола обновлены",
                f"Активно виджетов: {n}" + (f" ({preset_name})" if preset_name else ""))
     return True
 
@@ -570,7 +570,7 @@ def apply_preset(key, quiet=False):
         "shadow": "2", "ultra": "2",
         "minimal": "4", "minimal-neon": "4",
         "analog": "5", "analog-lounge": "5",
-        "style": "6", "vendetta": "6",
+        "style": "6", "furry": "6",
         "gamer": "8", "gamer-hud": "8",
         "balanced": "10",
         "12": "11", "full": "11", "max": "11", "cyber-hud": "11",
@@ -588,7 +588,7 @@ def desk_toggle_menu():
         items = ["⬅  Назад к вариантам количества"]
         for wid, label, _, _, _ in DESK_CATALOG:
             items.append(("✅ " if wid in cur else "⬜ ") + label)
-        ch = menu(items, f"✝ Виджеты по одному (сейчас: {len(cur)})")
+        ch = menu(items, f"🐾 Виджеты по одному (сейчас: {len(cur)})")
         if not ch or ch.startswith("⬅"):
             return
         lbl = ch[2:].strip()
@@ -615,7 +615,7 @@ def desktop_menu():
         "🖐  Положение, размер и стиль (Mod+Ctrl+E)",
         "👁  Временно показать / спрятать все",
     ]
-    ch = menu(items, f"✝ Виджеты рабочего стола (сейчас: {cur_count})")
+    ch = menu(items, f"🐾 Виджеты рабочего стола (сейчас: {cur_count})")
     if not ch:
         return
     if ch.startswith("🎛"):
@@ -632,7 +632,7 @@ def desktop_menu():
 
 DESK_LAST = os.path.join(STATE_DIR, "desktop-widgets-last.json")
 SHORT = {"clock": "часы", "clock_analog": "часы", "weather": "погода", "calendar": "календарь", "media": "плеер",
-         "volume": "звук", "banner": "V·VENDETTA·V", "crest": "герб", "visualizer": "▮▯▮", "cpu": "CPU", "gpu": "GPU",
+         "volume": "звук", "banner": "FURRY·NIRI", "crest": "лапка", "visualizer": "▮▯▮", "cpu": "CPU", "gpu": "GPU",
          "mem": "RAM", "net": "сеть"}
 
 
@@ -642,7 +642,7 @@ def desk_toggle():
         os.makedirs(STATE_DIR, exist_ok=True)
         json.dump({"widgets": cur}, open(DESK_LAST, "w", encoding="utf-8"))
         write_desk_widgets([], preset_name="0 шт.", quiet=True)
-        return notify("✝ Виджеты убраны", "Вернуть — ЛКМ по кнопке ▦ на панели, выбрать другие — ПКМ")
+        return notify("🐾 Виджеты убраны", "Вернуть — ЛКМ по кнопке ▦ на панели, выбрать другие — ПКМ")
     try:
         last = [w for w in json.load(open(DESK_LAST, encoding="utf-8"))["widgets"] if w in DESK_MAP]
     except (OSError, ValueError, KeyError, TypeError):
@@ -744,11 +744,11 @@ def pick_window():
         return fn
 
     def activate(a):
-        win = Gtk.ApplicationWindow(application=a, title="✝ Виджеты рабочего стола")
+        win = Gtk.ApplicationWindow(application=a, title="🐾 Виджеты рабочего стола")
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         for m in ("margin_top", "margin_bottom", "margin_start", "margin_end"):
             getattr(box, "set_" + m)(16)
-        head = Gtk.Label(label="✝  ВЫБЕРИ ВИДЖЕТЫ  ✝")
+        head = Gtk.Label(label="🐾  ВЫБЕРИ ВИДЖЕТЫ  🐾")
         head.add_css_class("head")
         box.append(head)
         grid = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, max_children_per_line=4, min_children_per_line=2,
@@ -767,7 +767,7 @@ def pick_window():
             area = Gtk.DrawingArea(content_width=W, content_height=H)
             area.set_draw_func(draw(wids, overrides))
             v.append(area)
-            name, _, rest = label.replace("✝", "").strip().partition("—")
+            name, _, rest = label.replace("🐾", "").strip().partition("—")
             cap = Gtk.Label(label=("✅ " if set(wids) == cur else "") + (rest.strip().split("(")[0].strip() or name.strip()))
             cap.add_css_class("cap")
             sub = Gtk.Label(label=name.strip() + ("" if wids else " · только обои"), wrap=True)
@@ -833,7 +833,7 @@ def main_menu():
     on = set(enabled())
     cur_count = len(active_desk_ids())
     items = [
-        f"✝  Виджеты на рабочем столе (сейчас: {cur_count}) — варианты 0/2/4/5/6/8/10/11…",
+        f"🐾  Виджеты на рабочем столе (сейчас: {cur_count}) — варианты 0/2/4/5/6/8/10/11…",
         "🎛  Виджеты на рабочем столе — выбрать по одному…",
         "🖐  Виджеты на рабочем столе — положение, размер и стиль",
         "👁  Виджеты на рабочем столе — показать / спрятать",
@@ -850,7 +850,7 @@ def main_menu():
     ch = menu(items, "Виджеты — рабочий стол и панель")
     if not ch:
         return
-    if ch.startswith("✝"):
+    if ch.startswith("🐾"):
         return desktop_menu()
     if ch.startswith("🎛"):
         return desk_toggle_menu()

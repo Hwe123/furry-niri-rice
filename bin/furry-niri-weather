@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""✝ Furry Niri Rice — weather city (ПКМ по погоде на панели, или 🧩 → 📍).
+"""🐾 Furry Niri Rice — weather city (ПКМ по погоде на панели, или 🧩 → 📍).
 
   furry-niri-weather              menu: type any city, recent cities, auto by IP, °C/°F
   furry-niri-weather "Sofia"      set the city directly
@@ -31,7 +31,7 @@ def run(*cmd, inp=None):
 
 
 def notify(t, b=""):
-    run("notify-send", "-a", "Vendetta Niri", "-i", os.path.expanduser("~/.local/share/icons/hicolor/256x256/apps/vendetta-niri.png"), t, b)
+    run("notify-send", "-a", "Furry Niri", "-i", os.path.expanduser("~/.local/share/icons/hicolor/256x256/apps/furry-niri.png"), t, b)
 
 
 def toml_str(v):

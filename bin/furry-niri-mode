@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""✝ Vendetta Niri — 🎭 modes: the whole desktop changes its mood in one click (✝ Hub, top row, or Mod+Shift+X).
+"""🐾 Furry Niri — 🎭 modes: the whole desktop changes its mood in one click (🐾 Hub, top row, or Mod+Shift+X).
 
   furry-niri-mode                 next mode (Обычный → Кино → Ночь → Фокус → Обычный)
   furry-niri-mode normal|film|night|focus
   furry-niri-mode status          prints the current mode
 
-  ✝ normal  everything as usual
+  🐾 normal  everything as usual
   🎬 film   no notifications, desktop widgets hidden — just the picture (watch a film / stream)
   🌙 night  warm night light, no notifications
   🧘 focus  no notifications, desktop widgets hidden, the screen never sleeps
@@ -17,9 +17,9 @@ import sys
 
 RT = os.environ.get("XDG_RUNTIME_DIR") or "/tmp"
 STATE = os.path.join(RT, "furry-niri-mode")
-ICON = os.path.expanduser("~/.local/share/icons/hicolor/256x256/apps/vendetta-niri.png")
+ICON = os.path.expanduser("~/.local/share/icons/hicolor/256x256/apps/furry-niri.png")
 ORDER = ["normal", "film", "night", "focus"]
-NAMES = {"normal": "✝ Обычный", "film": "🎬 Кино", "night": "🌙 Ночь", "focus": "🧘 Фокус"}
+NAMES = {"normal": "🐾 Обычный", "film": "🎬 Кино", "night": "🌙 Ночь", "focus": "🧘 Фокус"}
 ABOUT = {
     "normal": "Всё как обычно",
     "film": "Уведомления молчат, виджеты спрятаны — только картинка",
@@ -69,7 +69,7 @@ def set_mode(new):
     else:
         open(STATE, "w").write(new + "\n")
     # announce through notify-send while DND is still off, or right after it was switched off
-    subprocess.run(["notify-send", "-a", "Vendetta Niri", "-i", ICON, "-u", "critical" if "dnd" in MODES[new] else "normal",
+    subprocess.run(["notify-send", "-a", "Furry Niri", "-i", ICON, "-u", "critical" if "dnd" in MODES[new] else "normal",
                     "-t", "3000", "Режим: " + NAMES[new], ABOUT[new]], capture_output=True)
 
 

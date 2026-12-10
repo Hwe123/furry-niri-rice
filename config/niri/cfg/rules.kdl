@@ -123,6 +123,16 @@ layer-rule {
     }
 }
 
+// 🐾 QML shell bar: frosted glass with rounded corners (same as the Noctalia bar)
+layer-rule {
+    match namespace="^furry-"
+    geometry-corner-radius 16
+    background-effect {
+        blur true
+        xray true
+    }
+}
+
 // 🪟 Frosted-glass blur on desktop widget cards (cached xray blur = low GPU load, matches background_radius = 22.0)
 layer-rule {
     match namespace="^noctalia-desktop-widget-(clock|weather|calendar|media_player|sysmon|volume|button|label)-"
@@ -149,14 +159,14 @@ layer-rule {
     }
 }
 
-// ✝ V intro at login: solid, fullscreen
+// 🐾 paw intro at login: solid, fullscreen
 window-rule {
     match app-id=r#"^io\.furryniri\.Intro$"#
     open-fullscreen true
     opacity 1.0
 }
 
-// ✝ Vendetta Hub (Mod+X)
+// 🐾 Furry Hub (Mod+X)
 window-rule {
     match app-id=r#"^io\.furryniri\.Hub$"#
     open-floating true
@@ -164,14 +174,14 @@ window-rule {
     // size: the Hub picks it itself (1320×820, smaller on small screens)
 }
 
-// ✨ Wallpaper & Effects Studio (✝ Hub → ✨ Студия обоев, Mod+Ctrl+A)
+// ✨ Wallpaper & Effects Studio (🐾 Hub → ✨ Студия обоев, Mod+Ctrl+A)
 window-rule {
     match app-id=r#"^io\.furryniri\.WallFX$"#
     open-floating true
     opacity 0.97
 }
 
-// 📶 Wi-Fi Manager (top bar network icon, ✝ Hub → 📶 Wi-Fi, Mod+Alt+I)
+// 📶 Wi-Fi Manager (top bar network icon, 🐾 Hub → 📶 Wi-Fi, Mod+Alt+I)
 window-rule {
     match app-id=r#"^io\.furryniri\.WiFi$"#
     open-floating true

@@ -1,4 +1,4 @@
-# ✝ Vendetta Crosses desktop widgets (сменить сколько: Mod+Ctrl+D / 🧩, двигать: Mod+Ctrl+E)
+# 🐾 Paw desktop widgets (сменить сколько: Mod+Ctrl+D / 🧩, двигать: Mod+Ctrl+E)
 [desktop_widgets]
 enabled = true
 schema_version = 2
@@ -110,7 +110,7 @@ widget_order = [
     rotation = 0.0
 
         [desktop_widgets.widget."furry-banner-4@@OUTPUT@".settings]
-        title = "✝  V · V E N D E T T A · V  ✝"
+        title = "🐾  F U R R Y · N I R I  🐾"
         color = "#70b0e6"
         shadow = true
         background_color = "#14202b"

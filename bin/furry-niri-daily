@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""✝ Vendetta Niri — 📅 wallpaper of the day: every new day you log in to a different wallpaper (✝ Hub → 📅).
+"""🐾 Furry Niri — 📅 wallpaper of the day: every new day you log in to a different wallpaper (🐾 Hub → 📅).
 
   furry-niri-daily on|off     switch it on / off (default: off)
   furry-niri-daily status
@@ -22,7 +22,7 @@ DAY = os.path.join(ST, "daily-day")
 WALLS = os.path.join(HOME, "Pictures", "Wallpapers", "Furry")
 ANIM = os.path.join(HOME, "Pictures", "Wallpapers", "Live", "anim")
 BIN = os.path.dirname(os.path.realpath(__file__))
-ICON = os.path.join(HOME, ".local/share/icons/hicolor/256x256/apps/vendetta-niri.png")
+ICON = os.path.join(HOME, ".local/share/icons/hicolor/256x256/apps/furry-niri.png")
 
 
 def run(*cmd):
@@ -33,7 +33,7 @@ def run(*cmd):
 
 
 def notify(t, b=""):
-    run("notify-send", "-a", "Vendetta Niri", "-i", ICON, t, b)
+    run("notify-send", "-a", "Furry Niri", "-i", ICON, t, b)
 
 
 def pick():

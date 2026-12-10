@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""✝ Vendetta Niri — ✨ Wallpaper & Effects Studio (✝ Hub → ✨ Студия обоев, Mod+Ctrl+A).
+"""🐾 Furry Niri — ✨ Wallpaper & Effects Studio (🐾 Hub → ✨ Студия обоев, Mod+Ctrl+A).
 
   furry-niri-wallfx                                          open the GTK4 studio window
   furry-niri-wallfx <image>                                  open the studio with this image selected
@@ -27,7 +27,7 @@ BIN = os.path.dirname(os.path.realpath(__file__))
 ST = os.path.join(CFG, "furry-niri")
 WALLS = os.path.join(HOME, "Pictures", "Wallpapers", "Furry")
 CUSTOM_LIVE = os.path.join(HOME, "Pictures", "Wallpapers", "Live", "custom")
-ICON = os.path.join(HOME, ".local", "share", "icons", "hicolor", "256x256", "apps", "vendetta-niri.png")
+ICON = os.path.join(HOME, ".local", "share", "icons", "hicolor", "256x256", "apps", "furry-niri.png")
 ASSETS = next(
     (p for p in (
         os.path.join(DATA, "furry-niri-rice", "assets"),
@@ -54,10 +54,6 @@ FX_SPECS = [
     ("embers_glow",  "☄  Тлеющие угли + Боке",     ("sparks", "bokeh"),        "", None),
     ("fireflies",    "🪲  Светлячки",               ("fireflies",),             "", None),
     ("enchanted",    "🧚  Магический лес",          ("fireflies", "stars"),     "", None),
-    ("code",         "💻  Матрица / Код",           ("code",),                  "", None),
-    ("cyber_hack",   "☠  Кибер-взлом",             ("code", "glitch"),         "", None),
-    ("radar_code",   "🛸  Хакер-сканер",            ("code", "scan"),           "", None),
-    ("matrix_rain",  "🟩  Цифровой дождь",          ("code", "rain"),           "", None),
     ("glitch",       "⚡  Глитч",                   ("glitch",),                "", None),
     ("rgb_glitch",   "📺  RGB-глитч",               ("glitch",),                "rgbashift=rh=6:bh=-6:rv=-2:bv=2", None),
     ("speed_glitch", "💨  Гипер-глитч 2×",          ("glitch",),                "rgbashift=rh=8:bh=-8", "fast2x"),
@@ -140,12 +136,12 @@ LIGHT = {
 FILTER_LIST = [
     ("original",    "🖼  Оригинал",            ""),
     ("neon",        "🔥  Неон / Сочные",       "eq=contrast=1.18:saturation=1.45:brightness=0.02"),
-    ("crimson",     "🩸  Vendetta Алый",       "colorchannelmixer=rr=1.24:rg=0.08:rb=0.05:gr=0.0:gg=0.70:gb=0.05:br=0.05:bg=0.0:bb=0.76,eq=contrast=1.14:saturation=1.22"),
+    ("crimson",     "🩸  Алый",       "colorchannelmixer=rr=1.24:rg=0.08:rb=0.05:gr=0.0:gg=0.70:gb=0.05:br=0.05:bg=0.0:bb=0.76,eq=contrast=1.14:saturation=1.22"),
     ("blood_noir",  "🧛  Кровавый Нуар",       "colorchannelmixer=rr=1.30:rg=0.0:rb=0.0:gr=0.0:gg=0.45:gb=0.0:br=0.0:bg=0.0:bb=0.48,eq=contrast=1.32:brightness=-0.06"),
     ("cyber",       "🧊  Киберпанк",           "colorchannelmixer=rr=0.80:rg=0.0:rb=0.12:gr=0.0:gg=1.04:gb=0.14:br=0.08:bg=0.10:bb=1.28,eq=contrast=1.15:saturation=1.25"),
     ("synthwave",   "🌆  Синтвейв",            "colorchannelmixer=rr=1.18:rg=0.0:rb=0.16:gr=0.0:gg=0.78:gb=0.08:br=0.18:bg=0.0:bb=1.24,eq=contrast=1.16:saturation=1.30"),
     ("vaporwave",   "🌴  Вейпорвейв",          "colorchannelmixer=rr=1.06:rg=0.08:rb=0.16:gr=0.04:gg=0.98:gb=0.14:br=0.14:bg=0.10:bb=1.18,eq=brightness=0.04:saturation=1.15"),
-    ("matrix",      "🟢  Матрица",             "colorchannelmixer=rr=0.62:rg=0.05:rb=0.0:gr=0.10:gg=1.24:gb=0.08:br=0.0:bg=0.05:bb=0.68,eq=contrast=1.14"),
+    ("matrix",      "🟢  Изумруд",             "colorchannelmixer=rr=0.62:rg=0.05:rb=0.0:gr=0.10:gg=1.24:gb=0.08:br=0.0:bg=0.05:bb=0.68,eq=contrast=1.14"),
     ("toxic",       "☣  Токсик Лайм",         "colorchannelmixer=rr=0.92:rg=0.16:rb=0.0:gr=0.12:gg=1.28:gb=0.0:br=0.0:bg=0.0:bb=0.55,eq=contrast=1.18:saturation=1.35"),
     ("sunset",      "🌅  Закат / Янтарь",      "colorchannelmixer=rr=1.22:rg=0.10:rb=0.0:gr=0.06:gg=0.96:gb=0.0:br=0.0:bg=0.0:bb=0.72,eq=contrast=1.12:saturation=1.22"),
     ("golden",      "✨  Золотой час",         "colorchannelmixer=rr=1.16:rg=0.12:rb=0.02:gr=0.06:gg=1.04:gb=0.02:br=0.0:bg=0.04:bb=0.80,eq=brightness=0.03:saturation=1.15"),
@@ -173,7 +169,7 @@ FILTER_LIST = [
 # ── 14 Effect Tint Colors ──
 TINT_LIST = [
     ("auto",    "🎨  Авто (цвет обоев)"),
-    ("#ff1f3d", "🩸  Алый Vendetta"),
+    ("#ff1f3d", "🩸  Алый"),
     ("#3ee8ff", "🧊  Неон-циан"),
     ("#22ff66", "🟢  Матрица"),
     ("#ffb000", "🔥  Золото / Янтарь"),
@@ -191,13 +187,13 @@ TINT_LIST = [
 # ── 12 One-Click Studio Presets: (label, fx, cam, light, filter, tint) ──
 PRESETS = [
     ("⚡  Выбрать готовый пресет…", None, None, None, None, None),
-    ("🩸  Vendetta Глитч",       "rgb_glitch",   "drift",    "flicker",    "crimson",    "#ff1f3d"),
+    ("🩸  Алый глитч",       "rgb_glitch",   "drift",    "flicker",    "crimson",    "#ff1f3d"),
     ("🌆  Киберпанк Ливень",     "neon_rain",    "panx",     "cyber_glow", "cyber",      "#3ee8ff"),
     ("🌸  Сакура во сне",        "sakura_dream", "zoom",     "breathe",    "sakura",     "#ff7eb6"),
     ("🔥  Инферно",              "inferno",      "shake",    "flicker",    "blood_noir", "#ff6b1a"),
     ("🌌  Космос и Туманность",  "galaxy",       "orbit",    "hue",        "amethyst",   "#b44bff"),
     ("📼  Ретро VHS 1989",       "vhs",          "sway",     "flicker",    "synthwave",  "#ff2ec4"),
-    ("💻  Хакер Матрица",        "cyber_hack",   "still",    "pulse",      "matrix",     "#22ff66"),
+    ("🧚  Магический лес",       "enchanted",    "drift",    "breathe",    "matrix",     "#3dff7a"),
     ("❄  Арктическая метель",   "blizzard",     "panx",     "breathe",    "arctic",     "#ffffff"),
     ("☢  Радиоактивный пепел",  "fallout",      "drift",    "flicker",    "toxic",      "#b6ff3b"),
     ("🌈  Неоновая призма",      "prism",        "zoom_out", "rainbow",    "neon",       "auto"),
@@ -206,7 +202,7 @@ PRESETS = [
 ]
 
 FILTERS = {k: vf for k, _, vf in FILTER_LIST}
-GAIN = {"rain": 0.85, "bokeh": 0.78, "scan": 0.85, "code": 0.92}
+GAIN = {"rain": 0.85, "bokeh": 0.78, "scan": 0.85}
 
 
 def run(*cmd, timeout=300):
@@ -218,7 +214,7 @@ def run(*cmd, timeout=300):
 
 
 def notify(title, body=""):
-    run("notify-send", "-a", "Vendetta Niri", "-i", ICON, title, body, timeout=10)
+    run("notify-send", "-a", "Furry Niri", "-i", ICON, title, body, timeout=10)
 
 
 def stem(path):
@@ -560,7 +556,7 @@ def launch_gui(initial_src=""):
             existing.present()
             return
 
-        win = Gtk.ApplicationWindow(application=a, title="✝ Студия обоев и эффектов")
+        win = Gtk.ApplicationWindow(application=a, title="🐾 Студия обоев и эффектов")
         ww, wh = 1260, 800
         try:
             g = Gdk.Display.get_default().get_monitors().get_item(0).get_geometry()

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""✝ Furry Niri Rice — live (video) wallpapers.
+"""🐾 Furry Niri Rice — live (video) wallpapers.
 
   furry-niri-live              menu: pick a live wallpaper / turn it off   (🧩 → 🎞, Mod+Ctrl+V)
   furry-niri-live <file.mp4>   play this video as the wallpaper (a picture file -> same as "add")
@@ -51,7 +51,7 @@ def run(*cmd, inp=None, timeout=300):
 
 
 def notify(t, b=""):
-    run("notify-send", "-a", "Vendetta Niri", "-i", os.path.expanduser("~/.local/share/icons/hicolor/256x256/apps/vendetta-niri.png"), t, b)
+    run("notify-send", "-a", "Furry Niri", "-i", os.path.expanduser("~/.local/share/icons/hicolor/256x256/apps/furry-niri.png"), t, b)
 
 
 def _vids(d):
@@ -382,7 +382,7 @@ def add_image(src):
         stop()
         automation(True)
     run("noctalia", "msg", "wallpaper-set", dst)  # colors follow it (furry-niri-color hook)
-    notify("🖼 Твоя картинка на обоях: " + pretty(dst), "Она теперь всегда в 🖼 Обои (✝ Hub) и в автосмене обоев")
+    notify("🖼 Твоя картинка на обоях: " + pretty(dst), "Она теперь всегда в 🖼 Обои (🐾 Hub) и в автосмене обоев")
 
 
 def add(src=""):
@@ -435,7 +435,7 @@ def add(src=""):
                 break
     stop_shuffle()
     if play(dst, quiet=True):
-        notify("🎞 Твоё видео на обоях: " + pretty(dst), "Оно теперь всегда в меню 📼 Живые обои (✝ Hub)")
+        notify("🎞 Твоё видео на обоях: " + pretty(dst), "Оно теперь всегда в меню 📼 Живые обои (🐾 Hub)")
 
 
 def stem(p):

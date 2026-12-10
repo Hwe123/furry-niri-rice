@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
 # started as `sh install.sh` / from fish: re-run under bash (the script needs bash)
 if [ -z "${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi
-# ✝ FURRY NIRI RICE — installer for CachyOS / Arch
+# 🐾 FURRY NIRI RICE — installer for CachyOS / Arch
 # Niri 26.04 + Noctalia v5, binds from AngelOS-Dotfiles, wallpaper-driven colors.
 #
 #   ./install.sh               interactive (choose skin)
-#   ./install.sh --hacker      hacker skin (matrix crosses), no questions
 #   ./install.sh --furry       furry skin, no questions
 #   ./install.sh --nuclear     ☢ Nuclear Red style, no questions
 #   ./install.sh --no-packages only copy configs
@@ -18,6 +17,7 @@ if [ -z "${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi
 #   ./install.sh --sober       also install Sober (Roblox) from Flathub
 #   ./install.sh --no-live     don't make live (video) versions of the wallpapers
 #   ./install.sh --laptop      laptop extras even if no battery is seen (--no-laptop: never)
+#   ./install.sh --qml         own QML shell (Quickshell) instead of the Noctalia bar (--no-qml: Noctalia bar)
 #   ./install.sh --yes         no menu: defaults for everything not given as a flag
 # With no flags on a terminal: a menu (arrows, Space, Enter) asks skin and components.
 
@@ -46,6 +46,7 @@ SOBER=0
 LIVE=1
 AUTOLOGIN=ask
 YES=0
+QML=0   # beta: on after it is tested on real sessions
 # laptop = there is a battery (or the machine says it is a laptop / convertible)
 LAPTOP=0
 if compgen -G "/sys/class/power_supply/BAT*" >/dev/null \
@@ -54,7 +55,6 @@ declare -A GIVEN=()
 STATE_DIR="$CFG/furry-niri"
 for a in "$@"; do
   case "$a" in
-    --hacker) SKIN=hacker; SKIN_FROM_FLAG=1 ;;
     --furry) SKIN=furry; SKIN_FROM_FLAG=1 ;;
     --nuclear) SKIN=nuclear; SKIN_FROM_FLAG=1 ;;
     --no-packages) DO_PKGS=0; GIVEN[pkgs]=1 ;;
@@ -62,6 +62,8 @@ for a in "$@"; do
     --sober) SOBER=1; GIVEN[sober]=1 ;;
     --no-live) LIVE=0; GIVEN[live]=1 ;;
     --laptop) LAPTOP=1; GIVEN[laptop]=1 ;;
+    --qml) QML=1; GIVEN[qml]=1 ;;
+    --no-qml) QML=0; GIVEN[qml]=1 ;;
     --no-laptop) LAPTOP=0; GIVEN[laptop]=1 ;;
     --yes|-y) YES=1 ;;
     --dry-run) DRY=1 ;;
@@ -70,33 +72,19 @@ for a in "$@"; do
     --no-autoupdate) AUTOUPDATE=0; GIVEN[autoupdate]=1 ;;
     --eac) EAC=1; GIVEN[eac]=1 ;;
     --no-eac) EAC=0; GIVEN[eac]=1 ;;
-    -h|--help) sed -n '4,23p' "$0"; exit 0 ;;
+    -h|--help) sed -n '4,24p' "$0"; exit 0 ;;
     *) echo "unknown option: $a"; exit 1 ;;
   esac
 done
 
-# ── hacker style ────────────────────────────────────────────
-G=$'\e[1;32m'; g=$'\e[0;32m'; R=$'\e[1;31m'; W=$'\e[1;37m'; D=$'\e[2;32m'; N=$'\e[0m'
-# TTY (text console, no desktop): its font has no ✝, katakana or emoji, and no Cyrillic at all by default
-TTY_MODE=0; X="✝"; BAR="█"
+# ── furry style ─────────────────────────────────────────────
+G=$'\e[1;35m'; g=$'\e[0;35m'; R=$'\e[1;31m'; W=$'\e[1;37m'; D=$'\e[2;35m'; N=$'\e[0m'
+# TTY (text console, no desktop): its font has no emoji, and no Cyrillic at all by default
+TTY_MODE=0; X="🐾"; BAR="█"
 if [[ "${TERM:-}" == linux ]]; then
   TTY_MODE=1; X="+"; BAR="#"
   setfont cyr-sun16 2>/dev/null || true   # Russian letters readable right now (this console only)
 fi
-
-matrix_rain() {
-  [[ -t 1 ]] && ((!TTY_MODE)) || return 0
-  local cols chars="01アイウエオカキク†ケコサシスセソ✝" i j line
-  cols=$(tput cols 2>/dev/null || echo 80)
-  for ((i = 0; i < 6; i++)); do
-    line=""
-    for ((j = 0; j < cols; j++)); do
-      if ((RANDOM % 4 == 0)); then line+="${chars:RANDOM%${#chars}:1}"; else line+=" "; fi
-    done
-    printf '%s%s%s\n' "$D" "$line" "$N"
-    sleep 0.04
-  done
-}
 
 banner() {
   clear 2>/dev/null || true
@@ -104,17 +92,16 @@ banner() {
     printf '%s\n   +---------------------------------------------+\n   |   F U R R Y   N I R I   R I C E   (TTY)     |\n   |   niri + noctalia v5 . AngelOS binds        |\n   +---------------------------------------------+%s\n\n' "$G" "$N"
     return
   fi
-  matrix_rain
   cat <<EOF
 ${G}
-        ✝                 ███╗   ██╗██╗██████╗ ██╗                 ✝
-       ✝✝✝                ████╗  ██║██║██╔══██╗██║                ✝✝✝
-        ✝     ${W}┌──────┐${G}    ██╔██╗ ██║██║██████╔╝██║    ${W}┌──────┐${G}     ✝
-        ✝     ${W}│ root │${G}    ██║╚██╗██║██║██╔══██╗██║    ${W}│ 0xFF │${G}     ✝
-        ✝     ${W}└──────┘${G}    ██║ ╚████║██║██║  ██║██║    ${W}└──────┘${G}     ✝
-                          ╚═╝  ╚═══╝╚═╝╚═╝  ╚═╝╚═╝
-${R}      ✚ ━━━━━━━━━━━━  F U R R Y   N I R I   R I C E  ━━━━━━━━━━━━ ✚${N}
-${g}          niri + noctalia v5 · AngelOS binds · wallpaper colors${N}
+     🐾          ███████╗██╗   ██╗██████╗ ██████╗ ██╗   ██╗          🐾
+                 ██╔════╝██║   ██║██╔══██╗██╔══██╗╚██╗ ██╔╝
+       🐾        █████╗  ██║   ██║██████╔╝██████╔╝ ╚████╔╝        🐾
+                 ██╔══╝  ██║   ██║██╔══██╗██╔══██╗  ╚██╔╝
+     🐾          ██║     ╚██████╔╝██║  ██║██║  ██║   ██║          🐾
+                 ╚═╝      ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝   ╚═╝
+${W}      ♥ ━━━━━━━━━━━━━━  N I R I   R I C E  ━━━━━━━━━━━━━━ ♥${N}
+${g}          niri · QML · AngelOS binds · wallpaper colors${N}
 
 EOF
 }
@@ -124,7 +111,7 @@ ok()   { printf '%s[ OK ]%s %s\n' "$G" "$N" "$*"; }
 warn() { printf '%s[ !! ]%s %s\n' "$R" "$N" "$*"; }
 run()  { if ((DRY)); then printf '%s  > %s%s\n' "$D" "$*" "$N"; else "$@"; fi; }
 
-hack_progress() {
+paw_progress() {
   local msg="$1" i bar=""
   [[ -t 1 ]] && ((!DRY)) || { log "$msg"; return; }
   for ((i = 0; i <= 20; i++)); do
@@ -138,7 +125,7 @@ hack_progress() {
 # ── menu: arrows / j k move, Space ticks, Enter goes on (plain bash, works in a TTY too) ──
 UI=0
 if ((!UPDATE && !AUTO && !DRY && !YES)) && { : </dev/tty; } 2>/dev/null && [[ -t 1 ]]; then UI=1; fi
-UI_CUR="✝"; UI_AR="↑↓"; ((TTY_MODE)) && { UI_CUR=">"; UI_AR="стрелки"; }
+UI_CUR="🐾"; UI_AR="↑↓"; ((TTY_MODE)) && { UI_CUR=">"; UI_AR="стрелки"; }
 _ui_key() {  # one key from the keyboard: up down space enter a or a digit
   local k rest
   IFS= read -rsn1 k </dev/tty || { echo enter; return; }
@@ -219,6 +206,7 @@ if ((UPDATE)); then
   if ((TTY_MODE)); then printf '%s+ ---- FURRY NIRI RICE . UPDATE ---- +%s\n\n' "$R" "$N"
   else printf '%s✚ ━━━━━━━━  FURRY NIRI RICE · UPDATE  ━━━━━━━━ ✚%s\n\n' "$R" "$N"; fi
   [[ -z "$SKIN" && -f "$STATE_DIR/skin" ]] && SKIN="$(cat "$STATE_DIR/skin")"
+  [[ "$SKIN" == hacker ]] && SKIN=furry   # the hacker skin is gone (v2.4)
   [[ -z "$SKIN" ]] && SKIN=furry
 else
   banner
@@ -227,9 +215,9 @@ if [[ $EUID -eq 0 ]]; then warn "Запускай НЕ от root (без sudo) �
 command -v pacman >/dev/null || { warn "Нужен CachyOS / Arch (pacman)."; exit 1; }
 
 if [[ -z "$SKIN" ]]; then
-  ui_one "Скин:" 0 "Furry|фурри-обои, неон-сакура" "Hacker|матрица, светящиеся кресты, зелёный/красный неон" \
+  ui_one "Скин:" 0 "Furry|фурри-обои, неон-сакура" \
     "Nuclear Red|ядерно-красный стиль всей системы"
-  case "$UI_PICK" in 1) SKIN=hacker ;; 2) SKIN=nuclear ;; *) SKIN=furry ;; esac
+  case "$UI_PICK" in 1) SKIN=nuclear ;; *) SKIN=furry ;; esac
   ((UI)) && echo
 fi
 ok "Скин: $SKIN"
@@ -244,6 +232,7 @@ if ((!UPDATE && !AUTO)); then
   if [[ -z "${GIVEN[sober]:-}" ]] && ! flatpak info org.vinegarhq.Sober >/dev/null 2>&1; then
     ITEMS+=("sober|Sober (Roblox) из Flathub|скачает ≈1 ГБ|0")
   fi
+  [[ -z "${GIVEN[qml]:-}" ]] && ITEMS+=("qml|Панель на QML (бета)|своя панель на Quickshell вместо панели Noctalia|$QML")
   [[ -z "${GIVEN[laptop]:-}" ]] && ITEMS+=("laptop|Режим ноутбука|батарея на панели, энергосбережение, сон по таймеру|$LAPTOP")
   [[ -z "${GIVEN[live]:-}" ]] && ITEMS+=("live|Живые обои|видео из каждой картинки, в фоне ≈2 мин|1")
   [[ -z "${GIVEN[autoupdate]:-}" ]] && ITEMS+=("autoupdate|Автообновления райса|проверка раз в час, откат одной кнопкой|1")
@@ -256,6 +245,7 @@ if ((!UPDATE && !AUTO)); then
     [[ -n "${UI_ON[sober]+x}" ]] && SOBER=${UI_ON[sober]}
     [[ -n "${UI_ON[live]+x}" ]] && LIVE=${UI_ON[live]}
     [[ -n "${UI_ON[laptop]+x}" ]] && LAPTOP=${UI_ON[laptop]}
+    [[ -n "${UI_ON[qml]+x}" ]] && QML=${UI_ON[qml]}
     [[ -n "${UI_ON[autoupdate]+x}" ]] && AUTOUPDATE=${UI_ON[autoupdate]}
     [[ -n "${UI_ON[autologin]+x}" ]] && AUTOLOGIN=${UI_ON[autologin]}
     if ((UI)); then
@@ -271,7 +261,7 @@ if ((UPDATE)) && [[ -f "$STATE_DIR/choices" ]]; then
   # shellcheck disable=SC1091
   source "$STATE_DIR/choices"
 elif ((!UPDATE && !DRY)); then
-  mkdir -p "$STATE_DIR"; printf 'ROBLOX=%s\nLIVE=%s\nLAPTOP=%s\n' "$ROBLOX" "$LIVE" "$LAPTOP" > "$STATE_DIR/choices"
+  mkdir -p "$STATE_DIR"; printf 'ROBLOX=%s\nLIVE=%s\nLAPTOP=%s\nQML=%s\n' "$ROBLOX" "$LIVE" "$LAPTOP" "$QML" > "$STATE_DIR/choices"
 fi
 if ((DRY)); then warn "DRY-RUN: ничего не меняется"; fi
 
@@ -279,11 +269,12 @@ if ((DRY)); then warn "DRY-RUN: ничего не меняется"; fi
 PKGS=(
   niri noctalia xwayland-satellite xdg-desktop-portal-gnome xdg-desktop-portal-gtk
   kitty alacritty fuzzel fastfetch btop cava nautilus firefox qt6ct
-  ttf-jetbrains-mono-nerd noto-fonts-cjk papirus-icon-theme adw-gtk-theme wl-clipboard wtype
+  ttf-jetbrains-mono-nerd noto-fonts-cjk noto-fonts-emoji papirus-icon-theme adw-gtk-theme wl-clipboard wtype
   imagemagick yt-dlp ffmpeg python-gobject python-cairo gtk4 gtk4-layer-shell libadwaita libnotify
   zenity hyprpicker mpvpaper wf-recorder slurp grim cliphist brightnessctl playerctl
   labwc flatpak python-pillow
 )
+((QML)) && PKGS+=(quickshell)
 if ((LAPTOP)); then
   PKGS+=(upower)
   # power profiles (Noctalia's ⚡ button) — unless TLP / auto-cpufreq already run power, they fight each other
@@ -318,7 +309,7 @@ if ((!DRY)) && ((!AUTO)) && [[ -t 0 ]] && [[ -f "$SRC/state/current.env" ]]; the
   fi
 fi
 
-# the V intro covers the screen at once as a layer above everything with gtk4-layer-shell (without it: a window)
+# the paw intro covers the screen at once as a layer above everything with gtk4-layer-shell (without it: a window)
 if ((!DRY)) && ((!AUTO)) && [[ -t 0 ]] && [[ ! -e /usr/lib/libgtk4-layer-shell.so ]]; then
   log "Ставлю gtk4-layer-shell для V-интро (нужен пароль)…"
   sudo pacman -S --needed --noconfirm gtk4-layer-shell || warn "gtk4-layer-shell не поставился — интро будет обычным окном"
@@ -349,7 +340,7 @@ fi
 if ((UPDATE || AUTO)); then EAC=0; fi
 if [[ "$EAC" == 1 && "$(uname -r)" == *-eac ]]; then EAC=0; ok "Ядро EAC уже работает ($(uname -r))"; fi
 if [[ "$EAC" == 1 ]]; then
-  hack_progress "Ядро CachyOS EAC"
+  paw_progress "Ядро CachyOS EAC"
   if [[ ! -d /sys/firmware/efi ]]; then
     warn "Ядро EAC: нужен UEFI (система загружена в режиме Legacy/BIOS) — пропускаю"
   elif ! command -v eac-setup >/dev/null && ! run sudo pacman -S --needed --noconfirm cachyos-settings; then
@@ -375,10 +366,10 @@ if [[ "$EAC" == 1 ]]; then
 fi
 
 # ── backup ──────────────────────────────────────────────────
-hack_progress "Бэкап старых конфигов"
+paw_progress "Бэкап старых конфигов"
 if ((UPDATE)) && ((!DRY)); then rm -rf "$BACKUP"; fi
 run mkdir -p "$BACKUP"
-for d in niri noctalia kitty alacritty fastfetch fuzzel; do
+for d in niri noctalia quickshell kitty alacritty fastfetch fuzzel; do
   if [[ -e "$CFG/$d" ]]; then run cp -a "$CFG/$d" "$BACKUP/"; fi
 done
 ok "Бэкап: $BACKUP"
@@ -393,7 +384,7 @@ if ((UPDATE)); then
 fi
 
 # ── configs ─────────────────────────────────────────────────
-hack_progress "Внедряю конфиги"
+paw_progress "Внедряю конфиги"
 run mkdir -p "$CFG" "$BIN" "$APPS" "$WALL_DIR"
 # personal files survive updates: monitor setup, own binds
 KEEP=(niri/cfg/display.kdl niri/cfg/user.kdl niri/cfg/keyboard.kdl)
@@ -406,14 +397,14 @@ done
 # fresh install: clean folders. Update: copy OVER them — your own extra files there (themes, includes, scripts) stay;
 # only files an older rice version shipped and this one doesn't are removed
 SHIPPED="$STATE_DIR/shipped-config-files"
-NEW_SHIPPED="$(cd "$SRC/config" && find niri noctalia kitty alacritty fastfetch fuzzel -type f 2>/dev/null | sort)"
+NEW_SHIPPED="$(cd "$SRC/config" && find niri noctalia quickshell kitty alacritty fastfetch fuzzel -type f 2>/dev/null | sort)"
 if ((UPDATE)) && [[ -f "$SHIPPED" ]]; then
   while IFS= read -r old_f; do
     [[ -n "$old_f" && "$old_f" != *..* ]] || continue
     grep -qxF "$old_f" <<<"$NEW_SHIPPED" || run rm -f "$CFG/$old_f"
   done < "$SHIPPED"
 fi
-for d in niri noctalia kitty alacritty fastfetch fuzzel; do
+for d in niri noctalia quickshell kitty alacritty fastfetch fuzzel; do
   if ((UPDATE)) && [[ -d "$CFG/$d" && -f "$SHIPPED" ]]; then
     run cp -a "$SRC/config/$d/." "$CFG/$d/"
   else
@@ -469,18 +460,18 @@ run mkdir -p "$CFG/kitty/themes" "$CFG/alacritty/themes"
 ((DRY)) || { [[ -f "$CFG/kitty/themes/noctalia.conf" ]] || : > "$CFG/kitty/themes/noctalia.conf"
              [[ -f "$CFG/alacritty/themes/noctalia.toml" ]] || : > "$CFG/alacritty/themes/noctalia.toml"; }
 
-hack_progress "Скрипты и программы"
+paw_progress "Скрипты и программы"
 for f in "$SRC"/bin/*; do if [[ -f "$f" ]]; then run install -m755 "$f" "$BIN/"; fi; done
 if [[ -e "$CFG/systemd/user/furry-niri-autopublish.timer" && -f "$SRC/tools/furry-niri-publish" ]]; then
   run install -m755 "$SRC/tools/furry-niri-publish" "$BIN/furry-niri-publish"
 fi
-# ✝ notifications are Noctalia's own (animated, wallpaper colors): mako must not grab them at login
+# 🐾 notifications are Noctalia's own (animated, wallpaper colors): mako must not grab them at login
 run install -Dm644 "$SRC/config/dbus/fr.emersion.mako.service" "$HOME/.local/share/dbus-1/services/fr.emersion.mako.service"
 if ((!DRY)) && pgrep -x mako >/dev/null 2>&1; then pkill -x mako || true; fi
 # empty mode files, so niri never warns about its optional includes
 if ((!DRY)); then
   "$BIN/furry-niri-glass" init >/dev/null 2>&1 || true
-  [[ -f "$CFG/niri/cfg/gamemode.kdl" ]] || echo "// 🎮 Vendetta Niri game mode is off" > "$CFG/niri/cfg/gamemode.kdl"
+  [[ -f "$CFG/niri/cfg/gamemode.kdl" ]] || echo "// 🎮 Furry Niri game mode is off" > "$CFG/niri/cfg/gamemode.kdl"
 fi
 # Qt apps without KDE: qt6ct, colored by Noctalia's "qt" template, Papirus-Dark icons
 if ((!DRY)) && [[ ! -f "$CFG/qt6ct/qt6ct.conf" ]]; then
@@ -490,8 +481,8 @@ if ((!DRY)) && [[ ! -f "$CFG/qt6ct/qt6ct.conf" ]]; then
 fi
 # 📞 Telegram calls crash on niri's Wayland (OpenGL/EGL): Telegram starts through XWayland (furry-niri-telegram off = undo)
 if ((!DRY)); then "$BIN/furry-niri-telegram" --quiet || true; fi
-# ✝ the Vendetta crest: icon of every rice notification
-run install -Dm644 "$SRC/assets/icons/vendetta-niri.png" "$HOME/.local/share/icons/hicolor/256x256/apps/vendetta-niri.png"
+# 🐾 the paw: icon of every rice notification
+run install -Dm644 "$SRC/assets/icons/furry-niri.png" "$HOME/.local/share/icons/hicolor/256x256/apps/furry-niri.png"
 for f in "$SRC"/applications/*.desktop; do
   ((ROBLOX)) || [[ "$(basename "$f")" != sober-* ]] || continue
   ((DRY)) || sed "s#@HOME@#$HOME#g" "$f" > "$APPS/$(basename "$f")"
@@ -524,15 +515,26 @@ fi
 # Nautilus: right click → Scripts → «Скопировать изображение» (the same as the old Dolphin menu)
 if ((!DRY)); then
   mkdir -p "$HOME/.local/share/nautilus/scripts"
-  printf '#!/bin/sh\n# Vendetta Niri: copy the picture itself into the clipboard (paste with Ctrl+V anywhere)\nset -f\nIFS=\x27\n\x27\nfor f in $NAUTILUS_SCRIPT_SELECTED_FILE_PATHS; do exec "%s/.local/bin/copy-image" "$f"; done\n' "$HOME" \
+  printf '#!/bin/sh\n# Furry Niri: copy the picture itself into the clipboard (paste with Ctrl+V anywhere)\nset -f\nIFS=\x27\n\x27\nfor f in $NAUTILUS_SCRIPT_SELECTED_FILE_PATHS; do exec "%s/.local/bin/copy-image" "$f"; done\n' "$HOME" \
     > "$HOME/.local/share/nautilus/scripts/Скопировать изображение"
   chmod +x "$HOME/.local/share/nautilus/scripts/Скопировать изображение"
 fi
 # no KDE: the old Dolphin menu from earlier versions goes away
 ((DRY)) || rm -f "$HOME/.local/share/kio/servicemenus/copy-image.desktop"
 
-hack_progress "Загружаю обои"
-for _w in "$SRC"/wallpapers/*.{png,jpg,jpeg,webp} "$SRC"/wallpapers-hacker/*.{png,jpg,jpeg,webp}; do
+paw_progress "Загружаю обои"
+# wallpapers older versions shipped and this one doesn't (old skins): away from the wallpaper folder too
+if ((!DRY)); then
+  for _o in 07-hacker-cross-matrix.png 08-hacker-triple-cross.png 09-blood-code-cross.png 10-circuit-cross.png \
+            11-trinity-glitch.png 12-halo-cross.png 13-red-mask.jpg 14-vendetta-cross.png 15-vendetta-matrix.png \
+            16-vendetta-glitch.png 17-vendetta-halo.png 19-nuclear-cross.png 22-v-sigil.png 23-v-fireworks.png \
+            24-v-roses.png 25-v-matrix.png 26-v-smoke.png 27-v-smoke-ii.png 28-v-profile.png 29-v-relic.png \
+            30-v-neon.png 31-v-exhibit.png 32-v-closeup.png 33-v-daggers.png 34-v-glance.png 35-v-subway.png 36-v-alley.png; do
+    rm -f "$WALL_DIR/$_o"
+  done
+  rm -f "$HOME/Pictures/Wallpapers/Live/live-cross-rain."* "$HOME/Pictures/Wallpapers/Live/live-v-sigil."* 2>/dev/null || true
+fi
+for _w in "$SRC"/wallpapers/*.{png,jpg,jpeg,webp}; do
   if [[ -f "$_w" ]]; then run cp --update=none "$_w" "$WALL_DIR/"; fi
 done
 # every picture shows in the picker: forget a wallpaper folder the GUI may have saved over ours
@@ -544,8 +546,6 @@ echo "  обоев: $(find "$WALL_DIR" -maxdepth 1 -type f \( -name '*.png' -o -
 
 if [[ "$SKIN" == nuclear ]]; then
   DEFAULT_WALL="$WALL_DIR/18-nuclear-core.png"
-elif [[ "$SKIN" == hacker ]]; then
-  DEFAULT_WALL="$WALL_DIR/09-blood-code-cross.png"
 else
   DEFAULT_WALL="$WALL_DIR/01-twilight-furry-street.png"
 fi
@@ -646,12 +646,27 @@ if ((AUTOUPDATE)) && ((!DRY)) && [[ "$HOME" == "$REAL_HOME" ]] && command -v sys
   if ((!UPDATE)) && [[ -d "$DATA/.git" ]]; then "$BIN/furry-niri-update" --status >/dev/null 2>&1 || true; fi
 fi
 
+# ── 🐾 QML shell (Quickshell) ───────────────────────────────
+if ((QML)) && ((!DRY)) && command -v qs >/dev/null; then
+  mkdir -p "${XDG_CACHE_HOME:-$HOME/.cache}/furry-niri"
+  printf '// 🐾 written by install.sh (--no-qml removes it): the QML shell, ~/.config/quickshell/furry\nspawn-at-startup "qs" "-c" "furry"\n' \
+    > "$CFG/niri/cfg/shell.kdl"
+  # Noctalia keeps menus, notifications, lock screen and widgets for now; only its bar steps aside
+  printf '# 🐾 written by install.sh: the QML shell draws the bar\n[bar.default]\nenabled = false\n' > "$CFG/noctalia/zz-qml-shell.toml"
+  if [[ -n "${NIRI_SOCKET:-}" ]] && ! pgrep -f 'qs -c furry' >/dev/null; then (setsid qs -c furry >/dev/null 2>&1 &); fi
+  ok "Панель на QML (Quickshell)"
+elif ((!DRY)); then
+  ((QML)) && warn "Quickshell не установлен — остаётся панель Noctalia (sudo pacman -S quickshell, потом furry-niri-update --force)"
+  rm -f "$CFG/niri/cfg/shell.kdl" "$CFG/noctalia/zz-qml-shell.toml"
+  pkill -f 'qs -c furry' 2>/dev/null || true
+fi
+
 # ── laptop ─────────────────────────────────────────────────
 LAPTOP_TOML="$CFG/noctalia/laptop.toml"
 if ((LAPTOP)) && ((!DRY)); then
   # extra Noctalia settings in their own file (Noctalia reads every *.toml in its folder): your config stays as is
   cat > "$LAPTOP_TOML" <<'TOML'
-# ✝ Furry Niri Rice — laptop mode (install.sh --no-laptop removes this file)
+# 🐾 Furry Niri Rice — laptop mode (install.sh --no-laptop removes this file)
 [battery]
 warning_threshold = 15
 
@@ -728,7 +743,7 @@ if ((!DRY)) && [[ -S "${NIRI_SOCKET:-}" ]] && [[ -f "$STATE_DIR/live" ]]; then
   setsid -f "$BIN/furry-niri-live" reload >/dev/null 2>&1 < /dev/null || true
   setsid -f "$BIN/furry-niri-live" guard >/dev/null 2>&1 < /dev/null || true
 fi
-# ✝ the Hub waits in the background (opens instantly): restart it with the new code
+# 🐾 the Hub waits in the background (opens instantly): restart it with the new code
 if ((!DRY)) && [[ -S "${NIRI_SOCKET:-}" ]]; then
   pkill -f "bin/furry-niri-h[u]b" >/dev/null 2>&1 || true
   setsid -f "$BIN/furry-niri-hub" daemon >/dev/null 2>&1 < /dev/null || true
@@ -774,8 +789,8 @@ if [[ -n "${EAC_DONE:-}" ]]; then
   printf '\n%s🛡 Ядро EAC:%s после перезагрузки включи в BIOS Secure Boot (systemctl reboot --firmware-setup →\n   Secure Boot → Enabled → F10). Проверка: sudo eac-status\n' "$W" "$N"
 fi
 
-DONE_LINE="      ✚ ━━━━━━━━━━━━━━━━━━━━  ACCESS GRANTED  ━━━━━━━━━━━━━━━━━━━━ ✚"
-((TTY_MODE)) && DONE_LINE="      + -------------------  ACCESS GRANTED  ------------------- +"
+DONE_LINE="      🐾 ━━━━━━━━━━━━━━━━━━━━  ГОТОВО, ЛАПКИ!  ━━━━━━━━━━━━━━━━━━━━ 🐾"
+((TTY_MODE)) && DONE_LINE="      + -------------------  ГОТОВО  ------------------- +"
 # the TTY font has no emoji: drop them from the final text there
 tty_clean() { if ((TTY_MODE)); then sed -e 's/🩺 //g; s/🎮 //g; s/🎨 //g; s/🌐 //g; s/⬆ //g; s/☢ //g; s/↔/<->/g'; else cat; fi; }
 cat <<EOF | tty_clean

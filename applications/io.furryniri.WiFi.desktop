@@ -1,5 +1,5 @@
 [Desktop Entry]
-Name=Wi-Fi (Vendetta)
+Name=Wi-Fi (Furry)
 Comment=Выбор и подключение к Wi-Fi сетям в стиле обоев
 Exec=@HOME@/.local/bin/furry-niri-wifi
 Icon=network-wireless

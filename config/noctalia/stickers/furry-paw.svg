@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- 🐾 Furry Niri paw emblem. Colors are recolored to the wallpaper by noctalia-fastfetch-sync:
+       #ff2e4c main · #d41036 dark · #7c0018 deep · #ff1f3d ring · #ff7a90 light · #ffe5ea pale -->
+  <defs>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="9" result="b1"/>
+      <feGaussianBlur stdDeviation="18" result="b2"/>
+      <feMerge><feMergeNode in="b2"/><feMergeNode in="b1"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <linearGradient id="fur" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff7a90"/>
+      <stop offset="45%" stop-color="#ff2e4c"/>
+      <stop offset="100%" stop-color="#d41036"/>
+    </linearGradient>
+    <radialGradient id="bean" cx="40%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#ffe5ea"/>
+      <stop offset="100%" stop-color="#ff7a90"/>
+    </radialGradient>
+  </defs>
+  <g stroke="#ff1f3d" fill="none" opacity="0.7">
+    <circle cx="256" cy="256" r="214" stroke-width="2" stroke-dasharray="6 10"/>
+    <circle cx="256" cy="256" r="196" stroke-width="1.2" opacity="0.55"/>
+  </g>
+  <g filter="url(#glow)" fill="url(#fur)" stroke="#7c0018" stroke-width="6">
+    <path d="M256 228c-58 0-116 62-116 112 0 34 26 52 56 52 26 0 40-16 60-16s34 16 60 16c30 0 56-18 56-52 0-50-58-112-116-112z"/>
+    <ellipse cx="150" cy="198" rx="38" ry="50" transform="rotate(-24 150 198)"/>
+    <ellipse cx="218" cy="140" rx="38" ry="54" transform="rotate(-8 218 140)"/>
+    <ellipse cx="294" cy="140" rx="38" ry="54" transform="rotate(8 294 140)"/>
+    <ellipse cx="362" cy="198" rx="38" ry="50" transform="rotate(24 362 198)"/>
+  </g>
+  <g fill="url(#bean)" opacity="0.55">
+    <ellipse cx="236" cy="290" rx="34" ry="22"/>
+    <ellipse cx="212" cy="134" rx="12" ry="18"/>
+    <ellipse cx="288" cy="134" rx="12" ry="18"/>
+  </g>
+</svg>

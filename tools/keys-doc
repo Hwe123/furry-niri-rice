@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ✝ Furry Niri Rice — docs/keys.md from the niri configs (every bind that has hotkey-overlay-title)
+# 🐾 Furry Niri Rice — docs/keys.md from the niri configs (every bind that has hotkey-overlay-title)
 # Run from the repo root: tools/keys-doc
 set -euo pipefail
 cd "$(dirname "$0")/.."
