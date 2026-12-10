@@ -9,5 +9,5 @@ Pill {
 
     BarText { text: "🐾"; accent: true }
     BarText { text: Qt.formatDateTime(clock.date, "HH:mm") ; font.pixelSize: Theme.fontSize + 2; font.weight: Font.Bold }
-    BarText { text: Qt.formatDateTime(clock.date, "ddd d MMM"); color: Theme.onSurfaceVariant }
+    BarText { text: clock.date.toLocaleString(Qt.locale(), "ddd d MMM"); color: Theme.onSurfaceVariant }
 }

@@ -77,7 +77,7 @@ curl -fsSL https://raw.githubusercontent.com/Hwe123/furry-niri-rice/main/bootstr
 | Флаг | Что |
 |---|---|
 | `--furry` · `--nuclear` | шкура сразу |
-| `--qml` / `--no-qml` | своя панель на QML (бета) / панель Noctalia |
+| `--qml` / `--no-qml` | своя панель на QML / панель Noctalia |
 | `--eac` / `--no-eac` | ядро CachyOS EAC (игры с Easy Anti-Cheat) / не трогать ядро |
 | `--laptop` / `--no-laptop` | режим ноутбука принудительно / никогда |
 | `--no-roblox` · `--sober` | без песочницы Roblox · сразу поставить Sober |

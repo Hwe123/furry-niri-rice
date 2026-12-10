@@ -53,10 +53,17 @@ PanelWindow {
             }
             Workspaces { output: bar.modelData.name }
             Pill {
+                id: titlePill
+                // never reaches the clock in the middle
+                readonly property real room: Math.max(120, bar.width / 2 - 470)
                 visible: Niri.focusedWindow !== null
-                Layout.maximumWidth: Math.max(120, bar.width / 2 - 520)
-                implicitWidth: Math.min(title.implicitWidth + 20, Layout.maximumWidth)
-                BarText { id: title; text: Niri.focusedWindow ? Niri.focusedWindow.title : ""; width: Math.min(implicitWidth, parent.parent.width - 20) }
+                implicitWidth: Math.min(title.implicitWidth, room - 20) + 20
+                Layout.preferredWidth: implicitWidth
+                BarText {
+                    id: title
+                    text: Niri.focusedWindow ? Niri.focusedWindow.title : ""
+                    width: Math.min(implicitWidth, titlePill.room - 20)
+                }
             }
         }
 

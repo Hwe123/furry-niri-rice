@@ -46,7 +46,7 @@ SOBER=0
 LIVE=1
 AUTOLOGIN=ask
 YES=0
-QML=0   # beta: on after it is tested on real sessions
+QML=1
 # laptop = there is a battery (or the machine says it is a laptop / convertible)
 LAPTOP=0
 if compgen -G "/sys/class/power_supply/BAT*" >/dev/null \
@@ -232,7 +232,7 @@ if ((!UPDATE && !AUTO)); then
   if [[ -z "${GIVEN[sober]:-}" ]] && ! flatpak info org.vinegarhq.Sober >/dev/null 2>&1; then
     ITEMS+=("sober|Sober (Roblox) из Flathub|скачает ≈1 ГБ|0")
   fi
-  [[ -z "${GIVEN[qml]:-}" ]] && ITEMS+=("qml|Панель на QML (бета)|своя панель на Quickshell вместо панели Noctalia|$QML")
+  [[ -z "${GIVEN[qml]:-}" ]] && ITEMS+=("qml|Панель на QML|своя панель на Quickshell вместо панели Noctalia|$QML")
   [[ -z "${GIVEN[laptop]:-}" ]] && ITEMS+=("laptop|Режим ноутбука|батарея на панели, энергосбережение, сон по таймеру|$LAPTOP")
   [[ -z "${GIVEN[live]:-}" ]] && ITEMS+=("live|Живые обои|видео из каждой картинки, в фоне ≈2 мин|1")
   [[ -z "${GIVEN[autoupdate]:-}" ]] && ITEMS+=("autoupdate|Автообновления райса|проверка раз в час, откат одной кнопкой|1")
