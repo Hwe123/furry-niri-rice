@@ -12,6 +12,11 @@
 #   ./install.sh --no-autoupdate  don't enable the hourly update check
 #   ./install.sh --eac         also set up the CachyOS EAC kernel (games with Easy Anti-Cheat), no question
 #   ./install.sh --no-eac      don't touch the kernel
+#   ./install.sh --no-roblox   without the Roblox sandbox (Sober + macro in a nested labwc)
+#   ./install.sh --sober       also install Sober (Roblox) from Flathub
+#   ./install.sh --no-live     don't make live (video) versions of the wallpapers
+#   ./install.sh --yes         no menu: defaults for everything not given as a flag
+# With no flags on a terminal: a menu (arrows, Space, Enter) asks skin and components.
 
 set -euo pipefail
 # fd 9 is furry-niri-update's lock: never hand it to the background helpers we start (Hub, game watcher, …),
@@ -33,20 +38,30 @@ UPDATE=0
 AUTO=0
 AUTOUPDATE=1
 EAC=ask
+ROBLOX=1
+SOBER=0
+LIVE=1
+AUTOLOGIN=ask
+YES=0
+declare -A GIVEN=()
 STATE_DIR="$CFG/furry-niri"
 for a in "$@"; do
   case "$a" in
     --hacker) SKIN=hacker; SKIN_FROM_FLAG=1 ;;
     --furry) SKIN=furry; SKIN_FROM_FLAG=1 ;;
     --nuclear) SKIN=nuclear; SKIN_FROM_FLAG=1 ;;
-    --no-packages) DO_PKGS=0 ;;
+    --no-packages) DO_PKGS=0; GIVEN[pkgs]=1 ;;
+    --no-roblox) ROBLOX=0; GIVEN[roblox]=1 ;;
+    --sober) SOBER=1; GIVEN[sober]=1 ;;
+    --no-live) LIVE=0; GIVEN[live]=1 ;;
+    --yes|-y) YES=1 ;;
     --dry-run) DRY=1 ;;
     --update) UPDATE=1 ;;
     --auto) AUTO=1; DO_PKGS=0 ;;
-    --no-autoupdate) AUTOUPDATE=0 ;;
-    --eac) EAC=1 ;;
-    --no-eac) EAC=0 ;;
-    -h|--help) sed -n '2,14p' "$0"; exit 0 ;;
+    --no-autoupdate) AUTOUPDATE=0; GIVEN[autoupdate]=1 ;;
+    --eac) EAC=1; GIVEN[eac]=1 ;;
+    --no-eac) EAC=0; GIVEN[eac]=1 ;;
+    -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
     *) echo "unknown option: $a"; exit 1 ;;
   esac
 done
@@ -111,6 +126,85 @@ hack_progress() {
   printf '\n'
 }
 
+# ── menu: arrows / j k move, Space ticks, Enter goes on (plain bash, works in a TTY too) ──
+UI=0
+if ((!UPDATE && !AUTO && !DRY && !YES)) && { : </dev/tty; } 2>/dev/null && [[ -t 1 ]]; then UI=1; fi
+UI_CUR="✝"; UI_AR="↑↓"; ((TTY_MODE)) && { UI_CUR=">"; UI_AR="стрелки"; }
+_ui_key() {  # one key from the keyboard: up down space enter a or a digit
+  local k rest
+  IFS= read -rsn1 k </dev/tty || { echo enter; return; }
+  case "$k" in
+    $'\e') read -rsn2 -t 0.05 rest </dev/tty || true
+           case "$rest" in '[A'|'OA') echo up ;; '[B'|'OB') echo down ;; *) echo esc ;; esac ;;
+    '') echo enter ;;
+    ' ') echo space ;;
+    k|K) echo up ;; j|J) echo down ;;
+    [0-9a]) echo "$k" ;;
+    *) echo other ;;
+  esac
+}
+# ui_one "question" default_index "label|hint" … → UI_PICK (0-based)
+ui_one() {
+  local q="$1" i n key; UI_PICK="$2"; shift 2
+  local -a opts=("$@"); n=${#opts[@]}
+  ((UI)) || return 0
+  printf '\e[?25l' >/dev/tty
+  while :; do
+    printf '%s%s%s\n' "$W" "$q" "$N" >/dev/tty
+    for ((i = 0; i < n; i++)); do
+      if ((i == UI_PICK)); then printf '  %s%s %s%s  %s%s%s\n' "$G" "$UI_CUR" "${opts[i]%%|*}" "$N" "$D" "${opts[i]#*|}" "$N"
+      else printf '    %s  %s%s%s\n' "${opts[i]%%|*}" "$D" "${opts[i]#*|}" "$N"; fi
+    done >/dev/tty
+    printf '%s  '"$UI_AR"' выбрать · Enter — дальше%s\n' "$D" "$N" >/dev/tty
+    key="$(_ui_key)"
+    case "$key" in
+      up) ((UI_PICK = (UI_PICK + n - 1) % n)) ;;
+      down) ((UI_PICK = (UI_PICK + 1) % n)) ;;
+      [1-9]) ((key <= n)) && UI_PICK=$((key - 1)) ;;
+      enter) printf '\e[%dA\e[J%s%s%s %s%s%s\n' $((n + 2)) "$W" "$q" "$N" "$G" "${opts[UI_PICK]%%|*}" "$N" >/dev/tty; break ;;
+    esac
+    printf '\e[%dA\e[J' $((n + 2)) >/dev/tty
+  done
+  printf '\e[?25h' >/dev/tty
+}
+# ui_many "question" "id|label|hint|0/1" … → UI_ON[id]=1 for ticked ones
+declare -A UI_ON=()
+ui_many() {
+  local q="$1" i n key cur=0 id; shift
+  local -a opts=("$@") ids=(); n=${#opts[@]}
+  for ((i = 0; i < n; i++)); do
+    IFS='|' read -r id _ _ on <<<"${opts[i]}"; ids+=("$id"); UI_ON[$id]=$on
+  done
+  ((UI)) || return 0
+  printf '\e[?25l' >/dev/tty
+  while :; do
+    printf '%s%s%s\n' "$W" "$q" "$N" >/dev/tty
+    for ((i = 0; i < n; i++)); do
+      IFS='|' read -r id label hint _ <<<"${opts[i]}"
+      local box="[ ]"; ((UI_ON[$id])) && box="[x]"
+      if ((i == cur)); then printf '  %s%s %s %s%s  %s%s%s\n' "$G" "$UI_CUR" "$box" "$label" "$N" "$D" "$hint" "$N"
+      else printf '    %s %s  %s%s%s\n' "$box" "$label" "$D" "$hint" "$N"; fi
+    done >/dev/tty
+    printf '%s  '"$UI_AR"' двигать · Пробел — вкл/выкл · a — всё · Enter — дальше%s\n' "$D" "$N" >/dev/tty
+    key="$(_ui_key)"
+    case "$key" in
+      up) ((cur = (cur + n - 1) % n)) ;;
+      down) ((cur = (cur + 1) % n)) ;;
+      space) id="${ids[cur]}"; UI_ON[$id]=$((1 - UI_ON[$id])) ;;
+      [1-9]) ((key <= n)) && { id="${ids[key - 1]}"; UI_ON[$id]=$((1 - UI_ON[$id])); cur=$((key - 1)); } ;;
+      a) local all=1; for id in "${ids[@]}"; do ((UI_ON[$id])) || all=0; done
+         for id in "${ids[@]}"; do UI_ON[$id]=$((1 - all)); done ;;
+      enter) printf '\e[%dA\e[J%s%s%s\n' $((n + 2)) "$W" "$q" "$N" >/dev/tty
+             for ((i = 0; i < n; i++)); do IFS='|' read -r id label _ _ <<<"${opts[i]}"
+               ((UI_ON[$id])) && printf '  %s[x]%s %s\n' "$G" "$N" "$label" >/dev/tty; done
+             break ;;
+    esac
+    printf '\e[%dA\e[J' $((n + 2)) >/dev/tty
+  done
+  printf '\e[?25h' >/dev/tty
+}
+trap 'printf "\e[?25h" >/dev/tty 2>/dev/null || true' EXIT
+
 # ── checks ──────────────────────────────────────────────────
 if ((UPDATE)); then
   if ((TTY_MODE)); then printf '%s+ ---- FURRY NIRI RICE . UPDATE ---- +%s\n\n' "$R" "$N"
@@ -124,14 +218,50 @@ if [[ $EUID -eq 0 ]]; then warn "Запускай НЕ от root (без sudo) �
 command -v pacman >/dev/null || { warn "Нужен CachyOS / Arch (pacman)."; exit 1; }
 
 if [[ -z "$SKIN" ]]; then
-  printf '%sВыбери скин:%s\n' "$W" "$N"
-  printf '  %s1)%s Furry   — фурри-обои, неон-сакура\n' "$G" "$N"
-  printf '  %s2)%s Hacker  — матрица, светящиеся кресты, зелёный/красный неон\n' "$G" "$N"
-  printf '  %s3)%s Nuclear Red — ядерно-красный стиль всей системы\n' "$G" "$N"
-  read -rp "$(printf '%sroot@niri:~# %s' "$G" "$N")" choice </dev/tty || choice=1
-  case "$choice" in 2) SKIN=hacker ;; 3) SKIN=nuclear ;; *) SKIN=furry ;; esac
+  ui_one "Скин:" 0 "Furry|фурри-обои, неон-сакура" "Hacker|матрица, светящиеся кресты, зелёный/красный неон" \
+    "Nuclear Red|ядерно-красный стиль всей системы"
+  case "$UI_PICK" in 1) SKIN=hacker ;; 2) SKIN=nuclear ;; *) SKIN=furry ;; esac
+  ((UI)) && echo
 fi
 ok "Скин: $SKIN"
+
+# what to install: one screen with checkboxes (flags given on the command line are not asked)
+if ((!UPDATE && !AUTO)); then
+  DM_ON=0; systemctl is-enabled -q display-manager.service 2>/dev/null && DM_ON=1
+  ITEMS=()
+  [[ -z "${GIVEN[pkgs]:-}" ]] && ITEMS+=("pkgs|Программы райса|niri, Noctalia, kitty, шрифты… (нужен пароль)|1")
+  [[ -z "${GIVEN[eac]:-}" && "$(uname -r)" != *-eac ]] && ITEMS+=("eac|Ядро CachyOS EAC|игры с Easy Anti-Cheat, компьютер грузится в него|1")
+  [[ -z "${GIVEN[roblox]:-}" ]] && ITEMS+=("roblox|Песочница Roblox|Sober + макрос в отдельном окне (Mod+Ctrl+G)|1")
+  if [[ -z "${GIVEN[sober]:-}" ]] && ! flatpak info org.vinegarhq.Sober >/dev/null 2>&1; then
+    ITEMS+=("sober|Sober (Roblox) из Flathub|скачает ≈1 ГБ|0")
+  fi
+  [[ -z "${GIVEN[live]:-}" ]] && ITEMS+=("live|Живые обои|видео из каждой картинки, в фоне ≈2 мин|1")
+  [[ -z "${GIVEN[autoupdate]:-}" ]] && ITEMS+=("autoupdate|Автообновления райса|проверка раз в час, откат одной кнопкой|1")
+  ((DM_ON)) || ITEMS+=("autologin|Запуск niri на tty1|экрана входа нет: войди на tty1 — и сразу niri|1")
+  if ((${#ITEMS[@]})); then
+    ui_many "Что поставить:" "${ITEMS[@]}"
+    [[ -n "${UI_ON[pkgs]+x}" ]] && DO_PKGS=${UI_ON[pkgs]}
+    ((UI)) && [[ -n "${UI_ON[eac]+x}" ]] && EAC=${UI_ON[eac]}   # the kernel only when asked on screen or with --eac
+    [[ -n "${UI_ON[roblox]+x}" ]] && ROBLOX=${UI_ON[roblox]}
+    [[ -n "${UI_ON[sober]+x}" ]] && SOBER=${UI_ON[sober]}
+    [[ -n "${UI_ON[live]+x}" ]] && LIVE=${UI_ON[live]}
+    [[ -n "${UI_ON[autoupdate]+x}" ]] && AUTOUPDATE=${UI_ON[autoupdate]}
+    [[ -n "${UI_ON[autologin]+x}" ]] && AUTOLOGIN=${UI_ON[autologin]}
+    if ((UI)); then
+      echo; ui_one "Начать установку?" 0 "Да|поехали" "Нет|выйти, ничего не меняя"
+      ((UI_PICK == 0)) || { warn "Отменено — ничего не изменено"; exit 0; }
+      echo
+    fi
+  fi
+fi
+[[ "$EAC" == ask ]] && EAC=0
+# remember the picks: updates keep them (no Roblox sandbox back after an update, …)
+if ((UPDATE)) && [[ -f "$STATE_DIR/choices" ]]; then
+  # shellcheck disable=SC1091
+  source "$STATE_DIR/choices"
+elif ((!UPDATE && !DRY)); then
+  mkdir -p "$STATE_DIR"; printf 'ROBLOX=%s\nLIVE=%s\n' "$ROBLOX" "$LIVE" > "$STATE_DIR/choices"
+fi
 if ((DRY)); then warn "DRY-RUN: ничего не меняется"; fi
 
 # ── packages ────────────────────────────────────────────────
@@ -198,14 +328,7 @@ fi
 # Official CachyOS tool eac-setup (cachyos-settings): linux-cachyos-eac + driver NVIDIA, Secure Boot keys,
 # its own «CachyOS EAC» boot entry. We then put that entry first, so the PC boots straight into it.
 if ((UPDATE || AUTO)); then EAC=0; fi
-if [[ "$EAC" == ask ]]; then
-  if [[ "$(uname -r)" == *-eac ]]; then EAC=0; ok "Ядро EAC уже работает ($(uname -r))"
-  elif [[ -t 0 || -r /dev/tty ]]; then
-    printf '%sПоставить ядро CachyOS EAC (игры с Easy Anti-Cheat, система будет грузиться в него)? [Y/n]%s ' "$W" "$N"
-    read -r ans </dev/tty || ans=n
-    [[ "$ans" =~ ^[NnНн] ]] && EAC=0 || EAC=1
-  else EAC=0; fi
-fi
+if [[ "$EAC" == 1 && "$(uname -r)" == *-eac ]]; then EAC=0; ok "Ядро EAC уже работает ($(uname -r))"; fi
 if [[ "$EAC" == 1 ]]; then
   hack_progress "Ядро CachyOS EAC"
   if [[ ! -d /sys/firmware/efi ]]; then
@@ -351,6 +474,7 @@ if ((!DRY)); then "$BIN/furry-niri-telegram" --quiet || true; fi
 # ✝ the Vendetta crest: icon of every rice notification
 run install -Dm644 "$SRC/assets/icons/vendetta-niri.png" "$HOME/.local/share/icons/hicolor/256x256/apps/vendetta-niri.png"
 for f in "$SRC"/applications/*.desktop; do
+  ((ROBLOX)) || [[ "$(basename "$f")" != sober-* ]] || continue
   ((DRY)) || sed "s#@HOME@#$HOME#g" "$f" > "$APPS/$(basename "$f")"
 done
 
@@ -361,11 +485,21 @@ if ((!DRY)); then
   install -m644 "$SRC/config/fish/conf.d/furry-niri.fish" "$CFG/fish/conf.d/furry-niri.fish"
 fi
 # 🎮 Roblox sandbox: Sober + macro inside a nested labwc with its own XWayland (Mod+Ctrl+G)
-if ((!DRY)); then
+if ((!DRY)) && ((!ROBLOX)) && ((!UPDATE)); then
+  # fresh install without it: drop its keys too (they would point to missing scripts)
+  sed -i '/labwc\/scripts\/sober-\|labwc\/sober-sandbox\//d' "$CFG/niri/cfg/user.kdl"
+fi
+if ((!DRY)) && ((ROBLOX)); then
   mkdir -p "$CFG/labwc/sober-sandbox" "$CFG/labwc/scripts"
   for f in "$SRC"/config/labwc/sober-sandbox/*; do sed "s#@HOME@#$HOME#g" "$f" > "$CFG/labwc/sober-sandbox/$(basename "$f")"; done
   for f in "$SRC"/config/labwc/scripts/*; do sed "s#@HOME@#$HOME#g" "$f" > "$CFG/labwc/scripts/$(basename "$f")"; done
   chmod +x "$CFG"/labwc/sober-sandbox/*.sh "$CFG"/labwc/sober-sandbox/*.py "$CFG"/labwc/sober-sandbox/autostart "$CFG"/labwc/scripts/sober-*.sh
+fi
+if ((!DRY)) && ((SOBER)) && command -v flatpak >/dev/null; then
+  log "Sober (Roblox) из Flathub…"
+  flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo \
+    && flatpak install --user -y --noninteractive flathub org.vinegarhq.Sober \
+    && ok "Sober установлен" || warn "Sober не поставился. Вручную: flatpak install --user flathub org.vinegarhq.Sober"
 fi
 
 # Nautilus: right click → Scripts → «Скопировать изображение» (the same as the old Dolphin menu)
@@ -530,7 +664,7 @@ if ((!DRY)) && [[ -n "${OWNER_LIVE_FILE:-}" && ! -f "$STATE_DIR/live" ]]; then
 fi
 
 # every wallpaper -> live version, in the background at low priority (≈2 min, only once)
-if ((!DRY)); then setsid -f "$BIN/furry-niri-animate" >/dev/null 2>&1 < /dev/null || true; fi
+if ((!DRY)) && ((LIVE)); then setsid -f "$BIN/furry-niri-animate" >/dev/null 2>&1 < /dev/null || true; fi
 # 🎮 restart the game-mode watcher so the running one uses the new code (only inside a real niri session)
 if ((!DRY)) && [[ -S "${NIRI_SOCKET:-}" ]]; then
   pkill -f "furry-niri-game watch" >/dev/null 2>&1 || true
@@ -553,12 +687,7 @@ DM_ON=0
 systemctl is-enabled -q display-manager.service 2>/dev/null && DM_ON=1
 AUTOLOGIN_SET=0
 if ((!DRY)) && ((!UPDATE)) && ((!DM_ON)); then
-  ans=y
-  if [[ -r /dev/tty ]]; then
-    printf '\n%sЭкрана входа нет. Запускать niri сразу после входа на tty1? [Y/n]%s ' "$W" "$N"
-    read -r ans </dev/tty || ans=y
-  fi
-  if [[ ! "$ans" =~ ^[NnНн] ]]; then
+  if [[ "$AUTOLOGIN" != 0 ]]; then
     mkdir -p "$CFG/fish/conf.d"
     cat > "$CFG/fish/conf.d/furry-niri-autostart.fish" <<'FISH'
 # Furry Niri: login on tty1 starts niri (delete this file to turn it off)
@@ -623,7 +752,6 @@ EOF
 
 # started from a TTY: go straight into the new desktop
 if ((!DRY)) && ((TTY_MODE)) && [[ -z "${WAYLAND_DISPLAY:-}" ]] && command -v niri-session >/dev/null && [[ -r /dev/tty ]]; then
-  printf '\n%sЗапустить niri прямо сейчас? [Y/n]%s ' "$W" "$N"
-  read -r ans </dev/tty || ans=n
-  [[ "$ans" =~ ^[NnНн] ]] || exec niri-session </dev/tty >/dev/tty 2>&1
+  echo; UI=1; ui_one "Запустить niri прямо сейчас?" 0 "Да|сразу в новый рабочий стол" "Нет|остаться в консоли"
+  ((UI_PICK == 0)) && exec niri-session </dev/tty >/dev/tty 2>&1
 fi
