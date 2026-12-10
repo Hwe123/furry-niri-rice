@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Launches clipboard sync + Sober + Revolution Macro on the nested labwc's OWN XWayland display.
+# - Revolution Macro gets native X11 XComposite window capture (ZERO portal / PipeWire bugs!)
+#   and native X11 XTest mouse & keyboard control ONLY inside the sandbox (ZERO /dev/uinput leak!).
+# - Sober gets GPU (dri) with ZERO /dev/input (gamepad 100% blocked) and valid Flatpak sockets
+#   (ZERO "Permission Update Required"!).
+set -euo pipefail
+
+UID_NUM="$(id -u)"
+HOST_RUNTIME="/run/user/${UID_NUM}"
+SANDBOX_DIR="${HOST_RUNTIME}/sober-sandbox"
+SANDBOX_SOCK="${SANDBOX_DIR}/wayland-0"
+SANDBOX_LINK="${HOST_RUNTIME}/wayland-sober"
+SANDBOX_XDISP="${DISPLAY:-}"
+
+# Wait for nested labwc's Wayland socket and XWayland DISPLAY
+for _ in $(seq 1 50); do
+    [ -S "$SANDBOX_SOCK" ] && break
+    sleep 0.1
+done
+
+export XDG_RUNTIME_DIR="$HOST_RUNTIME"
+ln -sfn "$SANDBOX_SOCK" "$SANDBOX_LINK"
+
+if [ -n "$SANDBOX_XDISP" ]; then
+    printf '%s\n' "$SANDBOX_XDISP" > "${SANDBOX_DIR}/xdisplay"
+fi
+
+# Bidirectional text clipboard sync between main desktop (niri / host) and sandbox (wayland-sober)
+if command -v wl-copy >/dev/null 2>&1 && command -v wl-paste >/dev/null 2>&1; then
+    HOST_WAYLAND_DISPLAY="${SOBER_HOST_WAYLAND:-wayland-1}" SANDBOX_WAYLAND_DISPLAY="wayland-sober" \
+        @HOME@/.config/labwc/sober-sandbox/clip-sync.py >/dev/null 2>&1 &
+fi
+
+# Launch Sober inside the sandbox's XWayland display (gamepad/evdev 100% blocked)
+SOBER_SANDBOX=1 DISPLAY="$SANDBOX_XDISP" \
+    @HOME@/.config/labwc/scripts/sober-dispatch.sh >/tmp/sober-app.log 2>&1 &
+
+sleep 1.5
+
+# Launch Revolution Macro inside the SAME sandbox XWayland display via single-instance launcher:
+# - capture = xcomposite (direct X11 window capture, no screen-share dialogs!)
+# - input / keyboard = x11-xtest (isolated to sandbox DISPLAY only, no /dev/uinput!)
+@HOME@/.config/labwc/sober-sandbox/launch-macro.sh >/tmp/sober-macro.log 2>&1 &

@@ -10,6 +10,8 @@
 #   ./install.sh --dry-run     show what would happen, change nothing
 #   ./install.sh --update      used by furry-niri-update: same skin, keeps display.kdl/user.kdl
 #   ./install.sh --no-autoupdate  don't enable the hourly update check
+#   ./install.sh --eac         also set up the CachyOS EAC kernel (games with Easy Anti-Cheat), no question
+#   ./install.sh --no-eac      don't touch the kernel
 
 set -euo pipefail
 # fd 9 is furry-niri-update's lock: never hand it to the background helpers we start (Hub, game watcher, …),
@@ -30,6 +32,7 @@ DRY=0
 UPDATE=0
 AUTO=0
 AUTOUPDATE=1
+EAC=ask
 STATE_DIR="$CFG/furry-niri"
 for a in "$@"; do
   case "$a" in
@@ -41,7 +44,9 @@ for a in "$@"; do
     --update) UPDATE=1 ;;
     --auto) AUTO=1; DO_PKGS=0 ;;
     --no-autoupdate) AUTOUPDATE=0 ;;
-    -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
+    --eac) EAC=1 ;;
+    --no-eac) EAC=0 ;;
+    -h|--help) sed -n '2,14p' "$0"; exit 0 ;;
     *) echo "unknown option: $a"; exit 1 ;;
   esac
 done
@@ -125,6 +130,7 @@ PKGS=(
   ttf-jetbrains-mono-nerd noto-fonts-cjk breeze-icons adw-gtk-theme wl-clipboard wtype
   imagemagick yt-dlp ffmpeg python-gobject python-cairo gtk4 gtk4-layer-shell libadwaita libnotify
   zenity hyprpicker mpvpaper wf-recorder slurp grim cliphist brightnessctl playerctl
+  labwc flatpak python-pillow
 )
 if ((DO_PKGS)); then
   mapfile -t MISSING < <(pacman -T "${PKGS[@]}" || true)
@@ -175,6 +181,44 @@ if ((!DRY)) && ((!AUTO)) && [[ -t 0 && -d /proc/driver/nvidia && ! -f "$NV_PROFI
   sudo install -Dm644 "$SRC/config/nvidia/$(basename "$NV_PROFILE")" "$NV_PROFILE" \
     && ok "NVIDIA-профиль для niri установлен (заработает после перезахода)" \
     || warn "NVIDIA-профиль не поставился. Вручную: sudo install -Dm644 $SRC/config/nvidia/$(basename "$NV_PROFILE") $NV_PROFILE"
+fi
+
+# ── 🛡 CachyOS EAC kernel (Easy Anti-Cheat games) ─────────
+# Official CachyOS tool eac-setup (cachyos-settings): linux-cachyos-eac + driver NVIDIA, Secure Boot keys,
+# its own «CachyOS EAC» boot entry. We then put that entry first, so the PC boots straight into it.
+if ((UPDATE || AUTO)); then EAC=0; fi
+if [[ "$EAC" == ask ]]; then
+  if [[ "$(uname -r)" == *-eac ]]; then EAC=0; ok "Ядро EAC уже работает ($(uname -r))"
+  elif [[ -t 0 || -r /dev/tty ]]; then
+    printf '%sПоставить ядро CachyOS EAC (игры с Easy Anti-Cheat, система будет грузиться в него)? [Y/n]%s ' "$W" "$N"
+    read -r ans </dev/tty || ans=n
+    [[ "$ans" =~ ^[NnНн] ]] && EAC=0 || EAC=1
+  else EAC=0; fi
+fi
+if [[ "$EAC" == 1 ]]; then
+  hack_progress "Ядро CachyOS EAC"
+  if [[ ! -d /sys/firmware/efi ]]; then
+    warn "Ядро EAC: нужен UEFI (система загружена в режиме Legacy/BIOS) — пропускаю"
+  elif ! command -v eac-setup >/dev/null && ! run sudo pacman -S --needed --noconfirm cachyos-settings; then
+    warn "Ядро EAC: нет eac-setup (он есть только в CachyOS) — пропускаю"
+  elif ((DRY)); then
+    run sudo eac-setup -y
+  elif sudo eac-setup -y; then
+    EAC_NUM="$(efibootmgr 2>/dev/null | grep -iF '\EFI\cachyos-eac\systemd-bootx64.efi' | sed -n 's/^Boot\([0-9A-F]\{4\}\)\*.*/\1/p' | head -n1)"
+    if [[ -n "$EAC_NUM" ]]; then
+      REST="$(efibootmgr | sed -n 's/^BootOrder: //p' | tr ',' '\n' | grep -vx "$EAC_NUM" | paste -sd, -)"
+      if sudo efibootmgr --quiet --bootorder "$EAC_NUM${REST:+,$REST}"; then
+        ok "Ядро EAC стоит и грузится первым (обычное ядро осталось в меню загрузки)"
+      else
+        warn "Ядро EAC стоит, но порядок загрузки не поменялся: выбирай «CachyOS EAC» при старте или sudo eac-setup boot"
+      fi
+    else
+      warn "Ядро EAC стоит, но запись «CachyOS EAC» не найдена: запусти sudo eac-setup ещё раз"
+    fi
+    EAC_DONE=1
+  else
+    warn "eac-setup не закончил (часто нужен Setup Mode в BIOS). Повтори позже: sudo eac-setup"
+  fi
 fi
 
 # ── backup ──────────────────────────────────────────────────
@@ -298,6 +342,20 @@ run install -Dm644 "$SRC/assets/icons/vendetta-niri.png" "$HOME/.local/share/ico
 for f in "$SRC"/applications/*.desktop; do
   ((DRY)) || sed "s#@HOME@#$HOME#g" "$f" > "$APPS/$(basename "$f")"
 done
+
+# fish: fastfetch with the wallpaper photo right when a terminal opens
+if ((!DRY)); then
+  mkdir -p "$CFG/fish/functions" "$CFG/fish/conf.d"
+  install -m644 "$SRC/config/fish/functions/fastfetch.fish" "$CFG/fish/functions/fastfetch.fish"
+  install -m644 "$SRC/config/fish/conf.d/furry-niri.fish" "$CFG/fish/conf.d/furry-niri.fish"
+fi
+# 🎮 Roblox sandbox: Sober + macro inside a nested labwc with its own XWayland (Mod+Ctrl+G)
+if ((!DRY)); then
+  mkdir -p "$CFG/labwc/sober-sandbox" "$CFG/labwc/scripts"
+  for f in "$SRC"/config/labwc/sober-sandbox/*; do sed "s#@HOME@#$HOME#g" "$f" > "$CFG/labwc/sober-sandbox/$(basename "$f")"; done
+  for f in "$SRC"/config/labwc/scripts/*; do sed "s#@HOME@#$HOME#g" "$f" > "$CFG/labwc/scripts/$(basename "$f")"; done
+  chmod +x "$CFG"/labwc/sober-sandbox/*.sh "$CFG"/labwc/sober-sandbox/*.py "$CFG"/labwc/sober-sandbox/autostart "$CFG"/labwc/scripts/sober-*.sh
+fi
 
 # Nautilus: right click → Scripts → «Скопировать изображение» (the same as the old Dolphin menu)
 if ((!DRY)); then
@@ -479,6 +537,15 @@ if ((!DRY)) && [[ -S "${NIRI_SOCKET:-}" ]]; then
   setsid -f "$BIN/furry-niri-hub" daemon >/dev/null 2>&1 < /dev/null || true
 fi
 
+# 🩺 quick health check of the fresh install (report: ~/.cache/system-check/)
+if ((!DRY)) && ((!UPDATE)) && [[ -x "$BIN/system-check" ]]; then
+  log "Проверка системы после установки…"
+  "$BIN/system-check" --quick | tail -n 4 || true
+fi
+if [[ -n "${EAC_DONE:-}" ]]; then
+  printf '\n%s🛡 Ядро EAC:%s после перезагрузки включи в BIOS Secure Boot (systemctl reboot --firmware-setup →\n   Secure Boot → Enabled → F10). Проверка: sudo eac-status\n' "$W" "$N"
+fi
+
 cat <<EOF
 
 ${R}      ✚ ━━━━━━━━━━━━━━━━━━━━  ACCESS GRANTED  ━━━━━━━━━━━━━━━━━━━━ ✚${N}
@@ -490,8 +557,9 @@ ${W}Главные клавиши${N} (Mod = Win):
   ${G}Mod+Space${N}  лаунчер          ${G}Mod+T${N}  терминал        ${G}Mod+B${N} браузер
   ${G}Mod+E${N}      файлы            ${G}Mod+Q${N}  закрыть окно    ${G}Mod+Tab${N} обзор
   ${G}Mod+Ctrl+W${N} выбор обоев (цвета системы подстроятся)  ${G}Mod+V${N} буфер обмена
-  ${G}Mod+S${N}      центр управления ${G}Mod+Shift+S${N} скриншот  ${G}Mod+Alt+L${N} блокировка
+  ${G}Mod+S${N}      настройки        ${G}Mod+Shift+S${N} скриншот  ${G}Mod+Alt+L${N} блокировка
   ${G}Mod+/${N}      все клавиши
+  ${G}Mod+Ctrl+Shift+D${N} 🩺 проверка всей системы   ${G}Mod+Ctrl+G${N} 🎮 песочница Roblox (Sober + макрос)
   Картинки: ПКМ по файлу в Nautilus → Сценарии → «Скопировать изображение», ${G}Mod+V${N} — история (и картинки)
   ${G}Mod+Ctrl+P${N} / кнопка 🎨 на панели — цвет системы (любой, пипетка с обоев)
   ${G}Mod+Ctrl+N${N} — ☢ Nuclear Red ↔ цвета из обоев

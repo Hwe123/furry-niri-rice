@@ -137,6 +137,11 @@ cp "$CFG/kitty/kitty.conf" config/kitty/
 cp "$CFG/alacritty/alacritty.toml" config/alacritty/
 rm -rf config/fastfetch config/fuzzel
 cp -a "$CFG/fastfetch" "$CFG/fuzzel" config/
+# fish (fastfetch with the wallpaper photo) and the Roblox sandbox (nested labwc)
+cp "$CFG/fish/functions/fastfetch.fish" config/fish/functions/ 2>/dev/null || true
+for f in config/labwc/sober-sandbox/* config/labwc/scripts/*; do
+  src="$CFG/labwc/${f#config/labwc/}"; [[ -f "$src" ]] && cp "$src" "$f"
+done
 
 # scripts that live in the repo, updated from ~/.local/bin
 for f in bin/*; do

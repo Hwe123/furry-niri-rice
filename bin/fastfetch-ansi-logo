@@ -1,0 +1,150 @@
+#!/usr/bin/python3 -I
+"""Рисует картинку обоев для fastfetch текстом — для Alacritty и других терминалов без
+графического протокола kitty. Каждая клетка делится на 2x3 (секстанты) или 2x2 (квадранты),
+для неё подбираются два лучших цвета: в разы чётче полублоков. Цвета сочные (насыщенность,
+контраст, резкость). Вывод: ~/.cache/noctalia-fastfetch-logo.ans (44 колонки x 17 строк).
+
+  fastfetch-ansi-logo [картинка] [вывод]    FF_LOGO_MODE=sextant|quadrant (по умолчанию sextant)
+"""
+import os
+import re
+import sys
+
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
+
+HOME = os.path.expanduser("~")
+CACHE = os.environ.get("XDG_CACHE_HOME", os.path.join(HOME, ".cache"))
+SRC = sys.argv[1] if len(sys.argv) > 1 else None
+OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(CACHE, "noctalia-fastfetch-logo.ans")
+COLS, ROWS = 44, 17
+CELL_ASPECT = 2.2  # высота клетки / ширина (JetBrains Mono)
+MODE = os.environ.get("FF_LOGO_MODE", "sextant")
+SX, SY = (2, 3) if MODE == "sextant" else (2, 2)
+THEME = os.path.join(HOME, ".config/alacritty/themes/noctalia.toml")
+
+QUAD = {0: " ", 1: "▘", 2: "▝", 3: "▀", 4: "▖", 5: "▌", 6: "▞", 7: "▛",
+        8: "▗", 9: "▚", 10: "▐", 11: "▜", 12: "▄", 13: "▙", 14: "▟", 15: "█"}
+
+
+def sextant(p):
+    if p == 0:
+        return " "
+    if p == 63:
+        return "█"
+    if p == 21:
+        return "▌"
+    if p == 42:
+        return "▐"
+    return chr(0x1FB00 + p - 1 - (p > 21) - (p > 42))
+
+
+GLYPH = sextant if MODE == "sextant" else QUAD.__getitem__
+
+
+def terminal_bg():
+    try:
+        t = open(THEME, encoding="utf-8").read()
+        m = re.search(r"\[colors\.primary\][^\[]*?background\s*=\s*['\"]#([0-9a-fA-F]{6})", t)
+        if m:
+            h = m.group(1)
+            return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+    except OSError:
+        pass
+    return (0, 0, 0)
+
+
+BG = terminal_bg()
+
+
+def wallpaper():
+    meta = os.path.join(CACHE, "noctalia-fastfetch-meta.env")
+    try:
+        m = re.search(r'^WALL_IMAGE="?([^"\n]+)"?', open(meta, encoding="utf-8").read(), re.M)
+        if m and os.path.isfile(m.group(1)):
+            return m.group(1)
+    except OSError:
+        pass
+    return None
+
+
+def load():
+    src = SRC or wallpaper() or os.path.join(CACHE, "noctalia-fastfetch-logo.png")
+    im = ImageOps.exif_transpose(Image.open(src)).convert("RGB")
+    # обрезка под реальные пропорции блока 44x17 клеток
+    aspect = COLS / (ROWS * CELL_ASPECT)
+    big_h = 900
+    im = ImageOps.fit(im, (round(big_h * aspect), big_h), Image.LANCZOS, centering=(0.5, 0.4))
+    # сочно: насыщенность, контраст, чуть светлее тени
+    im = ImageEnhance.Color(im).enhance(1.45)
+    im = ImageEnhance.Contrast(im).enhance(1.12)
+    im = ImageEnhance.Brightness(im).enhance(1.06)
+    im = im.filter(ImageFilter.UnsharpMask(radius=3, percent=90, threshold=2))
+    W, H = COLS * SX, ROWS * SY
+    im = im.resize((W, H), Image.LANCZOS)
+    im = im.filter(ImageFilter.UnsharpMask(radius=1, percent=60, threshold=1))
+    # скруглённые углы (как у окон и карточек)
+    mask = Image.new("L", (COLS * 8, round(ROWS * 8 * CELL_ASPECT)), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, mask.width - 1, mask.height - 1), radius=26, fill=255)
+    mask = mask.resize((W, H), Image.LANCZOS)
+    return im, mask
+
+
+img, mask = load()
+pix, alpha = img.load(), mask.load()
+
+
+def best(cell):
+    """cell: список (rgb|None). Возвращает (маска, fg, bg); None — фон терминала."""
+    n = len(cell)
+    solid = [i for i, c in enumerate(cell) if c is not None]
+    if not solid:
+        return 0, None, None
+    if len(solid) < n:  # по краям: только непрозрачное, фон терминала остаётся
+        m = sum(1 << i for i in solid)
+        fg = tuple(sum(cell[i][k] for i in solid) // len(solid) for k in range(3))
+        return m, fg, None
+    full = (1 << n) - 1
+    avg = tuple(sum(p[k] for p in cell) / n for k in range(3))
+    flat_err = sum((p[k] - avg[k]) ** 2 for p in cell for k in range(3))
+    best_err, best_res = None, None
+    for m in range(1, 1 << (n - 1)):  # последний пиксель всегда в «фоне»: без дублей
+        a = [cell[i] for i in range(n) if m >> i & 1]
+        b = [cell[i] for i in range(n) if not m >> i & 1]
+        ca = tuple(sum(p[k] for p in a) / len(a) for k in range(3))
+        cb = tuple(sum(p[k] for p in b) / len(b) for k in range(3))
+        err = sum((p[k] - ca[k]) ** 2 for p in a for k in range(3)) + \
+            sum((p[k] - cb[k]) ** 2 for p in b for k in range(3))
+        if best_err is None or err < best_err:
+            best_err, best_res = err, (m, ca, cb)
+    if flat_err <= best_err * 1.02 + 30:
+        return full, tuple(round(v) for v in avg), None
+    m, ca, cb = best_res
+    return m, tuple(round(v) for v in ca), tuple(round(v) for v in cb)
+
+
+lines = []
+for cy in range(ROWS):
+    s = []
+    for cx in range(COLS):
+        cell = []
+        for sy in range(SY):
+            for sx in range(SX):
+                x, y = cx * SX + sx, cy * SY + sy
+                a = alpha[x, y] / 255
+                if a < 0.35:
+                    cell.append(None)
+                else:
+                    cell.append(tuple(round(c * a + bc * (1 - a)) for c, bc in zip(pix[x, y], BG)))
+        m, fg, bg = best(cell)
+        if fg is None:
+            s.append("\x1b[0m ")
+        elif bg is None:
+            s.append("\x1b[0m\x1b[38;2;%d;%d;%dm%s" % (*fg, GLYPH(m)))
+        else:
+            s.append("\x1b[38;2;%d;%d;%dm\x1b[48;2;%d;%d;%dm%s" % (*fg, *bg, GLYPH(m)))
+    lines.append("".join(s) + "\x1b[0m")
+
+tmp = OUT + ".tmp"
+with open(tmp, "w", encoding="utf-8") as f:
+    f.write("\n".join(lines) + "\n")
+os.replace(tmp, OUT)

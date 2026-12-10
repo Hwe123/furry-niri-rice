@@ -1,0 +1,81 @@
+// ────────────── Твои бинды ──────────────
+// Райс при обновлении этот файл НЕ трогает: меняй и добавляй тут свои клавиши.
+// Бинды отсюда перекрывают cfg/keybinds.kdl.
+// Не перенесены (заняты райсом): Mod+R (bemenu → в райсе Mod+Space), Mod+Up/Down, Mod+H,
+// Mod+Equal/Minus (громкость → в райсе ширина колонки, громкость на XF86-клавишах), Mod+N (в niri нет «свернуть»).
+binds {
+    // Терминал — kitty везде (Mod+Return, Mod+T, Mod+Shift+T)
+    Mod+Return hotkey-overlay-title="Терминал (kitty)" { spawn "kitty" "--single-instance"; }
+
+    // Скриншот всего экрана (Print в райсе — область с редактором)
+    Shift+Print hotkey-overlay-title="Скриншот всего экрана" { screenshot-screen; }
+    // Скриншот окна (вместо Ctrl+Shift+3, который мешал kitty)
+    Ctrl+Print repeat=false hotkey-overlay-title="Скриншот окна" { spawn-sh "noctalia msg screenshot-window"; }
+
+    // Рабочие столы, как в labwc: Mod+0 = 10-й, Mod+Shift+N — перенести окно на стол N
+    Mod+0 { focus-workspace 10; }
+    Mod+Shift+1 { move-column-to-workspace 1; }
+    Mod+Shift+2 { move-column-to-workspace 2; }
+    Mod+Shift+3 { move-column-to-workspace 3; }
+    Mod+Shift+4 { move-column-to-workspace 4; }
+    Mod+Shift+5 { move-column-to-workspace 5; }
+    Mod+Shift+6 { move-column-to-workspace 6; }
+    Mod+Shift+7 { move-column-to-workspace 7; }
+    Mod+Shift+8 { move-column-to-workspace 8; }
+    Mod+Shift+9 { move-column-to-workspace 9; }
+    Mod+Shift+0 { move-column-to-workspace 10; }
+
+    // Ctrl+Alt+←/→ — соседний рабочий стол (в niri столы идут вертикально)
+    Ctrl+Alt+Left  { focus-workspace-up; }
+    Ctrl+Alt+Right { focus-workspace-down; }
+
+    // ─── Раскладка AngelOS (github.com/MixaDoDs/AngelOS-Dotfiles) ───
+    // Клавиши как в AngelOS, программы свои: вместо оболочки angelOS — Noctalia и furry-niri-*.
+    // Бинды здесь перекрывают cfg/keybinds.kdl. Остальные клавиши AngelOS там уже такие же.
+    Mod+T        repeat=false hotkey-overlay-title="Терминал (kitty)" { spawn "kitty" "--single-instance"; }
+    Mod+Shift+T  repeat=false hotkey-overlay-title="Терминал с fastfetch (kitty)" { spawn "kitty" "--single-instance"; }
+    Ctrl+Shift+Escape repeat=false hotkey-overlay-title="Диспетчер задач (btop)" { spawn "kitty" "--class" "btop-float" "-e" "btop"; }
+    Mod+S        repeat=false allow-inhibiting=false hotkey-overlay-title="Настройки (Noctalia)" { spawn-sh "noctalia msg settings-toggle"; }
+    Mod+Shift+Comma repeat=false allow-inhibiting=false hotkey-overlay-title="Центр управления (Noctalia)" { spawn-sh "noctalia msg panel-toggle control-center"; }
+    Mod+D        repeat=false hotkey-overlay-title="Показать рабочий стол / вернуться" { spawn-sh "~/.local/bin/niri-show-desktop"; }
+    Mod+W        repeat=false hotkey-overlay-title="Все окна и столы (Mission Control)" { toggle-overview; }
+    Mod+Z        repeat=false hotkey-overlay-title="🗕 Свернуть окно" { spawn-sh "~/.local/bin/furry-niri-min"; }
+    Mod+Shift+V  repeat=false hotkey-overlay-title="🎙 Голосовой ввод вкл/выкл" { spawn-sh "~/.local/bin/furry-niri-voice"; }
+    XF86AudioStop allow-when-locked=true allow-inhibiting=false { spawn-sh "noctalia msg media pause"; }
+    Mod+WheelScrollRight cooldown-ms=150 { focus-column-right; }
+    Mod+WheelScrollLeft  cooldown-ms=150 { focus-column-left; }
+    Mod+Shift+WheelScrollDown cooldown-ms=150 { focus-column-right; }
+    Mod+Shift+WheelScrollUp   cooldown-ms=150 { focus-column-left; }
+    Mod+Ctrl+0   hotkey-overlay-title="Колонку на 10-й стол" { move-column-to-workspace 10; }
+
+    // Сдвинуты, потому что их клавиши заняла раскладка AngelOS
+    Mod+Alt+D    repeat=false hotkey-overlay-title="Загрузчик видео (FFmpeg/yt-dlp) — был Mod+D" { spawn-sh "~/.local/bin/ffmpeg-downloader"; }
+    Mod+Alt+C    repeat=false hotkey-overlay-title="Скопировать последний скриншот картинкой — был Mod+Shift+V" { spawn-sh "~/.local/bin/copy-image"; }
+
+    // 🩺 Проверка всей системы (службы, журнал, пакеты, niri, бинды, скрипты…)
+    Mod+Ctrl+Shift+D repeat=false hotkey-overlay-title="🩺 Проверка всей системы" { spawn-sh "kitty --hold --title 'Проверка системы' ~/.local/bin/system-check"; }
+
+    // 🎮 Roblox: песочница Sober + Revolution Macro
+    Mod+Ctrl+G repeat=false hotkey-overlay-title="🎮 Sober + Macro (песочница)" { spawn-sh "~/.config/labwc/scripts/sober-isolated.sh"; }
+    Mod+Alt+J  repeat=false hotkey-overlay-title="🎮 Зайти на Roblox-сервер из буфера" { spawn-sh "~/.config/labwc/scripts/sober-join-clipboard.sh"; }
+    Mod+Alt+M  repeat=false hotkey-overlay-title="🎮 Revolution Macro (в песочнице)" { spawn-sh "~/.config/labwc/sober-sandbox/launch-macro.sh"; }
+}
+
+// ────────────── Roblox: песочница Sober + Revolution Macro (как в labwc) ──────────────
+// Вложенный labwc со своим XWayland: макрос видит и кликает ТОЛЬКО внутри песочницы.
+
+// Окно песочницы: плавающее 1366×800, без прозрачности, размытия и скруглений
+window-rule {
+    match title=r#"^Sober \+ Macro Sandbox"#
+    open-floating true
+    default-column-width { fixed 1366; }
+    default-window-height { fixed 800; }
+    geometry-corner-radius 0
+    clip-to-geometry false
+    background-effect {
+        blur false
+        xray false
+    }
+    focus-ring { off; }
+    opacity 1.0
+}

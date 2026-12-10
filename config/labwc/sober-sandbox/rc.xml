@@ -1,0 +1,55 @@
+<?xml version="1.0"?>
+<labwc_config>
+  <core>
+    <decoration>server</decoration>
+    <gap>0</gap>
+  </core>
+
+  <theme>
+    <titlebar>
+      <layout>icon:iconify,max,close</layout>
+      <showTitle>yes</showTitle>
+    </titlebar>
+    <cornerRadius>4</cornerRadius>
+    <icon>Adwaita</icon>
+    <font name="Cantarell" size="9" />
+  </theme>
+
+  <menu>
+    <showIcons>yes</showIcons>
+  </menu>
+
+  <placement>
+    <policy>automatic</policy>
+  </placement>
+
+  <focus>
+    <followMouse>no</followMouse>
+  </focus>
+
+  <keyboard>
+    <default />
+    <keybind key="A-Tab">
+      <action name="NextWindow" />
+    </keybind>
+    <!-- Alt+Tab забирает niri, поэтому Sober <-> Macro внутри песочницы: Alt+Esc (как в Windows) -->
+    <keybind key="A-Escape">
+      <action name="NextWindow" />
+    </keybind>
+    <!-- Alt+Tab забирает niri, поэтому Sober ↔ Macro внутри песочницы: Alt+Esc (как в Windows) -->
+    <keybind key="A-Escape">
+      <action name="NextWindow" />
+    </keybind>
+  </keyboard>
+
+  <mouse>
+    <default />
+  </mouse>
+
+  <windowRules>
+    <!-- Sober fills the sandbox cleanly so Revolution Macro can capture it reliably -->
+    <windowRule identifier="*sober*">
+      <action name="Maximize" />
+    </windowRule>
+  </windowRules>
+</labwc_config>

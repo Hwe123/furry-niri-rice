@@ -1,0 +1,562 @@
+#!/usr/bin/python3 -I
+"""Проверка всей системы: службы, журнал, падения, пакеты, диск, сеть, видеокарта,
+niri и его бинды, Noctalia, терминалы, fish, свои скрипты, ярлыки, flatpak, песочница Roblox.
+
+  system-check            отчёт в терминал (и в ~/.cache/system-check/)
+  system-check --notify   ещё и уведомление с итогом
+  system-check --quick    без долгих проверок (обновления, целостность пакетов)
+
+Ничего не меняет в системе — только смотрит. Безвредный шум журнала отфильтрован (список HARMLESS).
+"""
+import glob
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+HOME = os.path.expanduser("~")
+CFG = os.path.join(HOME, ".config")
+BIN = os.path.join(HOME, ".local", "bin")
+QUICK = "--quick" in sys.argv
+NOTIFY = "--notify" in sys.argv
+COLOR = sys.stdout.isatty()
+
+# известный безвредный шум журнала (не баги)
+HARMLESS = [
+    r"UFW BLOCK", r"TDX not supported", r"exceeding usage max", r"NVRM: loading", r"taints kernel",
+    r"ACPI Warning: SystemIO range", r"a password is required", r"multicast RX registrations",
+    r"Could not get pidns", r"PIDFD_GET_PID_NAMESPACE", r"Failed to get percentage from UPower",
+    r"VK_ERROR_OUT_OF_DATE_KHR", r"Failed to associate portal window", r"Could not get window list",
+    r"Inhibiting other than idle not supported", r"underrun read", r"is not named after the D-Bus name",
+    r"easyanticheat_eos\.socket", r"subordinate .* but max busn", r"error loading xcursor",
+    r"event processing lagging behind", r"^\s*$", r"kernel: $",
+]
+HARMLESS_RE = re.compile("|".join(HARMLESS))
+
+results = []  # (уровень, раздел, текст)  уровень: ok / warn / bad
+
+
+def run(*cmd, timeout=60, env=None):
+    try:
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env=env)
+        return p.returncode, p.stdout, p.stderr
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return 127, "", str(e)
+
+
+def ok(sec, msg):
+    results.append(("ok", sec, msg))
+
+
+def warn(sec, msg):
+    results.append(("warn", sec, msg))
+
+
+def bad(sec, msg):
+    results.append(("bad", sec, msg))
+
+
+def have(x):
+    return shutil.which(x) is not None
+
+
+# ───────────────────────── проверки ─────────────────────────
+def check_services():
+    s = "Службы"
+    for user in (False, True):
+        args = ["systemctl"] + (["--user"] if user else []) + ["--failed", "--no-legend", "--plain"]
+        _, out, _ = run(*args)
+        units = [l.split()[0] for l in out.splitlines() if l.strip()]
+        who = "сессии" if user else "системы"
+        if units:
+            for u in units:
+                bad(s, f"упала служба {who}: {u}  (подробно: systemctl {'--user ' if user else ''}status {u})")
+        else:
+            ok(s, f"все службы {who} работают")
+
+
+def _exists_user(n):
+    import pwd
+    try:
+        pwd.getpwnam(n)
+        return True
+    except KeyError:
+        return False
+
+
+def journal_issues(user):
+    args = ["journalctl", "-b", "-p", "err" if not user else "warning", "-q", "--no-pager", "-o", "json"]
+    if user:
+        args.insert(1, "--user")
+    _, out, _ = run(*args, timeout=60)
+    import pwd
+    try:
+        greeter = {pwd.getpwnam(n).pw_uid for n in ("greeter", "sddm", "gdm", "lightdm") if _exists_user(n)}
+    except Exception:
+        greeter = set()
+    seen = {}
+    for raw in out.splitlines():
+        try:
+            j = json.loads(raw)
+        except ValueError:
+            continue
+        line = j.get("MESSAGE", "")
+        if not isinstance(line, str):
+            continue
+        if j.get("_UID") and int(j["_UID"]) in greeter:
+            continue  # экран входа до входа в систему — не твоя сессия
+        if HARMLESS_RE.search(line):
+            continue
+        key = re.sub(r"\d+", "N", line)[:140]
+        seen.setdefault(key, [0, line])[0] += 1
+    return seen
+
+
+def check_journal():
+    s = "Журнал"
+    for user, who in ((False, "системы"), (True, "сессии")):
+        issues = journal_issues(user)
+        if not issues:
+            ok(s, f"в журнале {who} нет ошибок (кроме известного безвредного шума)")
+            continue
+        for _, (n, line) in sorted(issues.items(), key=lambda kv: -kv[1][0])[:8]:
+            warn(s, f"{who}: {line[:150]}" + (f"  ×{n}" if n > 1 else ""))
+        if len(issues) > 8:
+            warn(s, f"{who}: ещё {len(issues) - 8} видов сообщений (journalctl -b -p err)")
+
+
+def check_coredumps():
+    s = "Падения"
+    if not have("coredumpctl"):
+        return
+    _, out, _ = run("coredumpctl", "list", "--since", "-1d", "--no-legend", "--no-pager", "-q")
+    rows = [l for l in out.splitlines() if l.strip()]
+    if not rows:
+        ok(s, "за сутки ни одна программа не падала")
+    for l in rows[-8:]:
+        parts = l.split()
+        exe = parts[-2] if len(parts) >= 2 else l
+        exe = next((p for p in parts if p.startswith("/")), exe)
+        warn(s, f"падала программа: {os.path.basename(exe)}  ({' '.join(parts[1:3])})  — coredumpctl info {parts[4] if len(parts) > 4 else ''}")
+
+
+def check_disk():
+    s = "Диск"
+    for mnt in ("/", "/home", "/boot", "/boot/efi"):
+        if not os.path.ismount(mnt) and mnt != "/":
+            continue
+        st = os.statvfs(mnt)
+        total = st.f_blocks * st.f_frsize
+        free = st.f_bavail * st.f_frsize
+        if not total:
+            continue
+        used = 100 - free * 100 // total
+        size = f"{free / 2**30:.0f} ГБ" if free >= 2**30 else f"{free / 2**20:.0f} МБ"
+        msg = f"{mnt}: занято {used}%, свободно {size}"
+        (bad if used >= 95 else warn if used >= 85 else ok)(s, msg)
+    _, out, _ = run("journalctl", "--disk-usage")
+    m = re.search(r"take up ([\d.]+)([KMGT])", out) or re.search(r"([\d.]+)([KMGT])", out)
+    if m and m.group(2) in "GT" and float(m.group(1)) > 2:
+        warn(s, f"журнал занимает {m.group(1)}{m.group(2)} — можно почистить: sudo journalctl --vacuum-size=500M")
+
+
+def check_memory():
+    s = "Память"
+    mem = {}
+    for l in open("/proc/meminfo"):
+        k, v = l.split(":")
+        mem[k] = int(v.split()[0])
+    avail = mem["MemAvailable"] * 100 // mem["MemTotal"]
+    (warn if avail < 10 else ok)(s, f"свободно {avail}% памяти ({mem['MemAvailable'] // 1024**2} ГБ)")
+    if mem.get("SwapTotal"):
+        used = 100 - mem["SwapFree"] * 100 // mem["SwapTotal"]
+        (warn if used > 60 else ok)(s, f"swap/zram занят на {used}%")
+
+
+def check_temps():
+    s = "Температура"
+    if have("sensors"):
+        _, out, _ = run("sensors", "-j")
+        try:
+            data = json.loads(out)
+        except ValueError:
+            data = {}
+        hot = []
+        for chip, vals in data.items():
+            for name, v in vals.items() if isinstance(vals, dict) else []:
+                if not isinstance(v, dict):
+                    continue
+                for k, t in v.items():
+                    if k.endswith("_input") and k.startswith("temp") and isinstance(t, (int, float)) and t > 85:
+                        hot.append(f"{chip}/{name} {t:.0f}°C")
+        if hot:
+            for h in hot:
+                warn(s, f"горячо: {h}")
+        else:
+            ok(s, "процессор и датчики не перегреты")
+    if have("nvidia-smi"):
+        rc, out, _ = run("nvidia-smi", "--query-gpu=name,temperature.gpu,driver_version", "--format=csv,noheader")
+        if rc == 0 and out.strip():
+            name, temp, drv = [x.strip() for x in out.strip().split(",")[:3]]
+            (warn if float(temp) > 85 else ok)("Видеокарта", f"{name}: {float(temp):.0f}°C, драйвер {drv} работает")
+        else:
+            bad("Видеокарта", "nvidia-smi не отвечает — драйвер NVIDIA не загружен или сломан")
+
+
+def check_network():
+    s = "Сеть"
+    import socket
+    try:
+        socket.getaddrinfo("archlinux.org", 443)
+        ok(s, "DNS работает")
+    except OSError:
+        bad(s, "DNS не работает: имена сайтов не находятся")
+        return
+    try:
+        socket.create_connection(("archlinux.org", 443), timeout=5).close()
+        ok(s, "интернет есть")
+    except OSError:
+        bad(s, "нет соединения с интернетом")
+
+
+def check_packages():
+    s = "Пакеты"
+    pac = glob.glob("/etc/**/*.pacnew", recursive=True) + glob.glob("/etc/**/*.pacsave", recursive=True)
+    if pac:
+        warn(s, f"{len(pac)} файлов .pacnew/.pacsave в /etc — посмотреть: pacdiff (осторожно с pacman.conf)")
+    else:
+        ok(s, "нет забытых .pacnew")
+    if os.path.exists("/var/lib/pacman/db.lck") and not run("pgrep", "-x", "pacman")[1]:
+        bad(s, "pacman заблокирован (db.lck), хотя pacman не запущен: sudo rm /var/lib/pacman/db.lck")
+    _, out, _ = run("pacman", "-Qdtq")
+    orph = out.split()
+    if orph:
+        warn(s, f"ненужные пакеты ({len(orph)}): {' '.join(orph[:6])} — убрать: sudo pacman -Rns $(pacman -Qdtq)")
+    if not QUICK:
+        if have("checkupdates"):
+            _, out, _ = run("checkupdates", timeout=120)
+            n = len(out.split("\n")) - 1 if out.strip() else 0
+            (warn if n > 50 else ok)(s, f"доступно обновлений: {n}" + (" — sudo pacman -Syu" if n else ""))
+        _, out, err = run("pacman", "-Qk", timeout=300)
+        missing = [l for l in (out + err).splitlines() if "missing" in l.lower() or "отсутств" in l.lower()]
+        missing = [l for l in missing if not re.search(r"/var/(named|lib/nfs)", l) and "0 missing" not in l
+                   and "0 отсутств" not in l]
+        real = [l for l in missing if not re.search(r":\s+\d+ total files, 0 ", l)]
+        if real:
+            warn(s, f"у пакетов пропали файлы ({len(real)}), например: {real[0][:120]}")
+        else:
+            ok(s, "файлы установленных пакетов на месте")
+    if have("flatpak"):
+        rc, out, err = run("flatpak", "list", "--app", "--columns=application")
+        ok("Flatpak", f"приложений: {len(out.split())}") if rc == 0 else bad("Flatpak", err.strip()[:150])
+
+
+def niri_binds():
+    """Все бинды так, как их видит niri: файлы по порядку include, поздние перекрывают ранние."""
+    cfgdir = os.path.join(CFG, "niri")
+    order = []
+
+    def walk(path):
+        try:
+            text = open(path, encoding="utf-8").read()
+        except OSError:
+            return
+        order.append(path)
+        for m in re.finditer(r'^\s*include\s+(?:optional=true\s+)?"([^"]+)"', text, re.M):
+            walk(os.path.normpath(os.path.join(os.path.dirname(path), m.group(1))))
+
+    walk(os.path.join(cfgdir, "config.kdl"))
+    eff, overridden = {}, []
+    for path in order:
+        depth, inside = 0, False
+        for line in open(path, encoding="utf-8"):
+            s = line.split("//")[0].strip() if not line.strip().startswith("//") else ""
+            if not s:
+                continue
+            if not inside and re.match(r"^binds\s*\{", s):
+                inside, depth = True, 1
+                continue
+            if inside:
+                m = re.match(r"^([A-Za-z0-9_+]+)\b(.*)$", s)
+                if depth == 1 and m and "{" in s:
+                    key = "+".join(sorted(p.lower() for p in m.group(1).split("+")))
+                    body = s[s.index("{") + 1:s.rindex("}")].strip() if "}" in s else ""
+                    if key in eff and eff[key][2] != body:
+                        overridden.append((m.group(1), os.path.basename(eff[key][1]), os.path.basename(path)))
+                    eff[key] = (m.group(1), path, body)
+                depth += s.count("{") - s.count("}")
+                if depth <= 0:
+                    inside = False
+    return eff, overridden
+
+
+def check_niri():
+    s = "niri"
+    if not have("niri"):
+        return
+    rc, out, err = run("niri", "validate")
+    if "config is valid" in (out + err):
+        ok(s, "конфиг niri без ошибок")
+    else:
+        bad(s, "конфиг niri с ошибкой: " + (err or out).strip().splitlines()[-1][:160])
+        return
+    if not os.environ.get("NIRI_SOCKET"):
+        warn(s, "запущено не из niri — проверка окон пропущена")
+    eff, overridden = niri_binds()
+    sb = "Бинды"
+    _, nhelp, _ = run("noctalia", "msg", "--help")
+    ncmds = set(re.findall(r"^\s{2}([a-z][a-z0-9-]+)", nhelp, re.M))
+    dead = 0
+    for key, (name, path, body) in eff.items():
+        m = re.match(r"(spawn(?:-sh)?)\s+(.*?);?$", body)
+        if not m:
+            continue
+        if m.group(1) == "spawn":
+            argv = re.findall(r'"((?:[^"\\]|\\.)*)"', m.group(2))
+            exes = [argv[0]] if argv else []
+        else:
+            sh = m.group(2).strip().strip('"').replace('\\"', '"')
+            exes = []
+            for part in re.split(r"&&|\|\||;|\|", sh):
+                w = part.split()
+                while w and (w[0] in ("exec", "!", "command", "-v") or "=" in w[0] and not w[0].startswith("~")
+                             or w[0].startswith(("[", "$(", '"', "'"))):
+                    w = w[1:]
+                if w and not w[0].startswith(("$", "-", ">", "/dev/")):
+                    exes.append(w[0].replace("color=$(", ""))
+            # «A || B»: достаточно одного
+            if " || " in sh:
+                exes = [e for e in exes if have(os.path.expanduser(e)) or os.path.exists(os.path.expanduser(e))][:1] or exes[:1]
+        for e in exes:
+            p = os.path.expanduser(e)
+            if e in ("sleep", "seq", "true", "false", "test", "grep", "notify-send") and have(e):
+                continue
+            if not (have(p) or (os.path.isfile(p) and os.access(p, os.X_OK))):
+                bad(sb, f"{name}: программы «{e}» нет — клавиша ничего не делает")
+                dead += 1
+        for c in re.findall(r"noctalia msg ([a-z0-9-]+)", body):
+            if ncmds and c not in ncmds:
+                bad(sb, f"{name}: Noctalia не знает команду «{c}» — клавиша ничего не делает")
+                dead += 1
+    if not dead:
+        ok(sb, f"все {len(eff)} клавиш niri вызывают существующие программы и команды")
+    # конфликты с раскладкой Alt+Shift
+    kb = open(os.path.join(CFG, "niri/cfg/keyboard.kdl"), encoding="utf-8").read() if os.path.exists(
+        os.path.join(CFG, "niri/cfg/keyboard.kdl")) else ""
+    if "alt_shift_toggle" in kb:
+        clash = [v[0] for k, v in eff.items() if {"alt", "shift"} <= set(k.split("+")) and "mod" not in k.split("+")]
+        clash.append("Alt+Shift+Tab (переключатель окон niri)")
+        warn(sb, "язык переключается на Alt+Shift, поэтому эти клавиши заодно меняют язык: " + ", ".join(clash))
+    # клавиши, которые niri отбирает у kitty (kitty_mod = Ctrl+Shift)
+    deliberate = {"ctrl+escape+shift"}  # Ctrl+Shift+Esc — диспетчер задач, как в Windows
+    taken = [v[0] for k, v in eff.items() if set(k.split("+")) >= {"ctrl", "shift"} and "mod" not in k.split("+")
+             and "alt" not in k.split("+") and k not in deliberate]
+    if taken:
+        warn(sb, "эти клавиши niri забирает у kitty и программ (Ctrl+Shift+…): " + ", ".join(taken))
+    for name, was, now in overridden:
+        if os.path.basename(now) == "user.kdl":
+            continue  # свои перекрытия в user.kdl — намеренные
+        warn(sb, f"{name} задана дважды: {was} и {now} — работает только последняя")
+
+
+def check_shell_and_terms():
+    s = "Терминалы"
+    for f in [x for x in [os.path.join(CFG, "fish/config.fish")] if os.path.exists(x)] + glob.glob(os.path.join(CFG, "fish/functions/*.fish")) + glob.glob(os.path.join(CFG, "fish/conf.d/*.fish")):
+        rc, _, err = run("fish", "-n", f)
+        if rc:
+            bad("fish", f"ошибка в {f.replace(HOME, '~')}: {err.strip()[:140]}")
+    ok("fish", "конфиг fish без ошибок") if not any(r[1] == "fish" for r in results) else None
+    if have("kitty"):
+        rc, out, err = run("kitty", "+runpy",
+                           "from kitty.config import load_config; import sys;"
+                           "load_config('%s/kitty/kitty.conf', accumulate_bad_lines=(b:=[]));"
+                           "print('\\n'.join(f'{x.line}: {x.exception}' for x in b))" % CFG, timeout=20)
+        if rc == 0 and out.strip():
+            for l in out.strip().splitlines()[:5]:
+                bad(s, f"kitty.conf: {l[:150]}")
+        elif rc == 0:
+            ok(s, "конфиг kitty без ошибок")
+    term = open(os.path.join(CFG, "xdg-terminals.list")).read().split()[0] if os.path.exists(
+        os.path.join(CFG, "xdg-terminals.list")) else ""
+    if term and not any(os.path.exists(os.path.join(d, term)) for d in
+                        ("/usr/share/applications", os.path.join(HOME, ".local/share/applications"))):
+        bad(s, f"терминал по умолчанию {term} не установлен")
+
+
+def check_scripts():
+    s = "Скрипты"
+    bad_n = 0
+    with tempfile.TemporaryDirectory() as tmp:
+        for f in sorted(glob.glob(os.path.join(BIN, "*")) + glob.glob(os.path.join(CFG, "labwc/scripts/*"))
+                        + glob.glob(os.path.join(CFG, "labwc/sober-sandbox/*"))):
+            if not os.path.isfile(f):
+                continue
+            try:
+                head = open(f, "rb").read(200).split(b"\n")[0]
+            except OSError:
+                continue
+            if b"python" in head:
+                rc, _, err = run(sys.executable, "-c", "import py_compile,sys;py_compile.compile(sys.argv[1],"
+                                 "cfile=sys.argv[2],doraise=True)", f, os.path.join(tmp, "x.pyc"))
+            elif b"bash" in head or b"/sh" in head:
+                rc, _, err = run("bash", "-n", f)
+            else:
+                continue
+            if rc:
+                bad(s, f"ошибка в {f.replace(HOME, '~')}: {err.strip().splitlines()[-1][:140]}")
+                bad_n += 1
+            if not os.access(f, os.X_OK) and f.startswith(BIN):
+                warn(s, f"{f.replace(HOME, '~')} не запускается (нет права на запуск): chmod +x")
+    if not bad_n:
+        ok(s, "свои скрипты (~/.local/bin, песочница) без синтаксических ошибок")
+    broken = [p for p in glob.glob(os.path.join(BIN, "*")) if os.path.islink(p) and not os.path.exists(p)]
+    for p in broken:
+        warn(s, f"битая ссылка: {p.replace(HOME, '~')}")
+
+
+def check_desktop_files():
+    s = "Ярлыки"
+    d = os.path.join(HOME, ".local/share/applications")
+    probs = 0
+    for f in glob.glob(os.path.join(d, "*.desktop")):
+        txt = open(f, encoding="utf-8", errors="replace").read()
+        m = re.search(r"^Exec=(.*)$", txt, re.M)
+        if m:
+            exe = m.group(1).split()[0].strip('"')
+            if exe in ("env",):
+                exe = next((w for w in m.group(1).split()[1:] if "=" not in w), exe)
+            if not (have(exe) or os.path.exists(os.path.expanduser(exe))):
+                warn(s, f"{os.path.basename(f)}: программы {exe} нет — ярлык не запустится")
+                probs += 1
+    if not probs:
+        ok(s, "все свои ярлыки в лаунчере запускают существующие программы")
+    # обработчики ссылок
+    mime = os.path.join(CFG, "mimeapps.list")
+    if os.path.exists(mime):
+        dirs = [d, "/usr/share/applications", os.path.join(HOME, ".local/share/flatpak/exports/share/applications"),
+                "/var/lib/flatpak/exports/share/applications"]
+        missing = set()
+        for l in open(mime, encoding="utf-8", errors="replace"):
+            if "=" in l and not l.startswith("["):
+                for app in l.split("=", 1)[1].strip().strip(";").split(";"):
+                    if app and not any(os.path.exists(os.path.join(x, app)) for x in dirs):
+                        missing.add(app)
+        for app in sorted(missing)[:6]:
+            warn(s, f"в mimeapps.list указан несуществующий {app}")
+
+
+def check_desktop():
+    s = "Рабочий стол"
+    for proc, what in ((r"^noctalia( |$)", "панель Noctalia"), (r"^xwayland-satellite( |$)", "XWayland (старые программы)"),
+                       (r"(^|/)pipewire( |$)", "звук PipeWire"), (r"(^|/)wireplumber( |$)", "звук WirePlumber"),
+                       (r"^/usr/lib/xdg-desktop-portal( |$)", "порталы (скриншоты, файлы)")):
+        rc, _, _ = run("pgrep", "-f", proc)
+        (ok if rc == 0 else bad)(s, f"{what} {'работает' if rc == 0 else 'НЕ запущен'}")
+    rc, out, _ = run("busctl", "--user", "status", "org.freedesktop.Notifications")
+    m = re.search(r"^Comm=(.*)$", out, re.M)
+    if m:
+        ok(s, f"уведомления показывает {m.group(1)}")
+    else:
+        bad(s, "уведомления никто не показывает")
+    gm = os.path.join(CFG, "niri/cfg/gamemode.kdl")
+    if os.path.exists(gm) and "animations" in open(gm).read():
+        rc, out, _ = run("flatpak", "ps", "--columns=application")
+        if not re.search(r"Sober|steam|game", out, re.I) and not run("pgrep", "-f", "steam_app|gamescope")[1]:
+            warn(s, "игровой режим включён, хотя игр не видно — выключить: Mod+G")
+
+
+def check_sandbox():
+    s = "Песочница Roblox"
+    need = [os.path.join(CFG, "labwc/scripts/sober-isolated.sh"), os.path.join(CFG, "labwc/scripts/sober-dispatch.sh"),
+            os.path.join(CFG, "labwc/sober-sandbox/autostart"), os.path.join(CFG, "labwc/sober-sandbox/launch-macro.sh")]
+    if not os.path.exists(need[0]):
+        return
+    for f in need:
+        if not os.access(f, os.X_OK):
+            bad(s, f"{f.replace(HOME, '~')} отсутствует или не запускается")
+    if not have("labwc"):
+        bad(s, "labwc не установлен — песочница не откроется: sudo pacman -S labwc")
+    _, out, _ = run("flatpak", "list", "--app", "--columns=application")
+    for app, name in (("org.vinegarhq.Sober", "Sober"), ("com.revolutionmacro.RevolutionMacro", "Revolution Macro")):
+        if app not in out:
+            warn(s, f"{name} не установлен — песочница без него неполная")
+    if not any(r[1] == s and r[0] != "ok" for r in results):
+        ok(s, "labwc, Sober, Revolution Macro и скрипты на месте")
+
+
+def check_eac():
+    s = "Ядро EAC"
+    _, pk, _ = run("pacman", "-Qq", "linux-cachyos-eac")
+    if "linux-cachyos-eac" not in pk:
+        return
+    kern = os.uname().release
+    if not kern.endswith("-eac"):
+        warn(s, f"ядро EAC стоит, но загружено {kern}: при старте выбери «CachyOS EAC» или sudo eac-setup boot")
+    sb = None
+    for f in glob.glob("/sys/firmware/efi/efivars/SecureBoot-*"):
+        try:
+            sb = open(f, "rb").read()[-1] == 1
+        except OSError:
+            pass
+    if sb is False:
+        warn(s, "Secure Boot выключен — античит EAC не пустит в игры: systemctl reboot --firmware-setup → Secure Boot → Enabled")
+    if kern.endswith("-eac") and sb is not False:
+        ok(s, f"загружено {kern}" + (", Secure Boot включён" if sb else ""))
+    _, nv, _ = run("pacman", "-Qq", "nvidia-utils")
+    if "nvidia-utils" in nv:
+        _, m, _ = run("pacman", "-Qq", "linux-cachyos-eac-nvidia-open", "linux-cachyos-eac-nvidia-580xx")
+        if not m.strip():
+            bad(s, "нет драйвера NVIDIA для ядра EAC: sudo pacman -S linux-cachyos-eac-nvidia-open")
+
+
+# ───────────────────────── отчёт ─────────────────────────
+def main():
+    t0 = time.time()
+    checks = [check_services, check_journal, check_coredumps, check_disk, check_memory, check_temps,
+              check_network, check_packages, check_niri, check_shell_and_terms, check_scripts,
+              check_desktop_files, check_desktop, check_sandbox, check_eac]
+    for c in checks:
+        try:
+            c()
+        except Exception as e:  # одна сломанная проверка не валит остальные
+            warn("Проверка", f"{c.__name__} не выполнилась: {e}")
+    icon = {"ok": "✔", "warn": "⚠", "bad": "✘"}
+    col = {"ok": "\x1b[32m", "warn": "\x1b[33m", "bad": "\x1b[31m"}
+    lines, plain = [], []
+    order = []
+    for lvl, sec, msg in results:
+        if sec not in order:
+            order.append(sec)
+    for sec in order:
+        lines.append(("\x1b[1m" if COLOR else "") + f"── {sec}" + ("\x1b[0m" if COLOR else ""))
+        plain.append(f"── {sec}")
+        for lvl, s2, msg in results:
+            if s2 == sec:
+                c, r = (col[lvl], "\x1b[0m") if COLOR else ("", "")
+                lines.append(f"  {c}{icon[lvl]}{r} {msg}")
+                plain.append(f"  {icon[lvl]} {msg}")
+    n_bad = sum(1 for r in results if r[0] == "bad")
+    n_warn = sum(1 for r in results if r[0] == "warn")
+    summary = (f"Итог: {n_bad} ошибок, {n_warn} предупреждений, "
+               f"{sum(1 for r in results if r[0] == 'ok')} в порядке  ({time.time() - t0:.0f} с)")
+    print("\n".join(lines))
+    print()
+    print(summary)
+    outdir = os.path.join(HOME, ".cache/system-check")
+    os.makedirs(outdir, exist_ok=True)
+    path = os.path.join(outdir, time.strftime("report-%Y-%m-%d_%H-%M.txt"))
+    open(path, "w", encoding="utf-8").write("\n".join(plain) + "\n\n" + summary + "\n")
+    print(f"Отчёт: {path.replace(HOME, '~')}")
+    if NOTIFY and have("notify-send"):
+        top = [m for l, _, m in results if l == "bad"][:3] or [m for l, _, m in results if l == "warn"][:3]
+        run("notify-send", "-a", "Проверка системы", "-u", "critical" if n_bad else "normal",
+            "✔ Система в порядке" if not n_bad and not n_warn else summary, "\n".join(top)[:400])
+    sys.exit(1 if n_bad else 0)
+
+
+if __name__ == "__main__":
+    main()

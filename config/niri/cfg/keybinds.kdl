@@ -44,8 +44,10 @@ binds {
     Mod+Alt+T                           repeat=false hotkey-overlay-title="Светлая / тёмная тема" { spawn-sh "noctalia msg theme-mode-toggle"; }
 
     // ─── Alt+Tab Window Switcher ───
-    Alt+Tab                             { spawn-sh "noctalia msg window-switcher hold"; }
-    Alt+Shift+Tab                       { spawn-sh "noctalia msg window-switcher hold reverse"; }
+    // Как в AngelOS: Alt+Tab / Alt+Shift+Tab — встроенный переключатель niri (recent-windows),
+    // с превью и мышью. Переключатель Noctalia (window-switcher hold) отключён: он терял окна.
+    // Alt+Tab                             { spawn-sh "noctalia msg window-switcher hold"; }
+    // Alt+Shift+Tab                       { spawn-sh "noctalia msg window-switcher hold reverse"; }
 
     // ─── Media & Volume Controls ───
     XF86AudioRaiseVolume                allow-when-locked=true allow-inhibiting=false { spawn-sh "noctalia msg volume-up"; }
@@ -172,8 +174,10 @@ binds {
     // ─── Screenshots, Recording & Color Picker (AngelOS binds) ───
     Mod+Shift+S                         repeat=false allow-inhibiting=false hotkey-overlay-title="Скриншот области с редактором" { spawn-sh "noctalia msg screenshot-region --annotate"; }
     Print                               repeat=false allow-inhibiting=false hotkey-overlay-title="Скриншот области с редактором" { spawn-sh "noctalia msg screenshot-region --annotate"; }
-    Ctrl+Shift+2                        repeat=false hotkey-overlay-title="Скриншот экрана" { spawn-sh "noctalia msg screenshot-fullscreen"; }
-    Ctrl+Shift+3                        repeat=false hotkey-overlay-title="Скриншот окна" { spawn-sh "noctalia msg screenshot-window"; }
+    // Ctrl+Shift+2/3 отключены: мешали kitty (переход по окнам) и программам.
+    // Скриншот экрана — Shift+Print, окна — Ctrl+Print (cfg/user.kdl).
+    // Ctrl+Shift+2                        repeat=false hotkey-overlay-title="Скриншот экрана" { spawn-sh "noctalia msg screenshot-fullscreen"; }
+    // Ctrl+Shift+3                        repeat=false hotkey-overlay-title="Скриншот окна" { spawn-sh "noctalia msg screenshot-window"; }
     Mod+Shift+R                         repeat=false hotkey-overlay-title="Запись области экрана (вкл/выкл)" { spawn-sh "~/.local/bin/furry-record-region"; }
     Mod+Shift+C                         repeat=false hotkey-overlay-title="Пипетка цвета" { spawn-sh "color=$(hyprpicker -a); [ -n \"$color\" ] && noctalia msg notification-show 'Цвет скопирован' \"$color\""; }
 

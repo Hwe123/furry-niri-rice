@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Sober + Macro (песочница)
+Comment=Roblox (Sober) и Revolution Macro в изолированной вложенной сессии
+Icon=org.vinegarhq.Sober
+Exec=@HOME@/.config/labwc/scripts/sober-isolated.sh
+Terminal=false
+Categories=Game;
+Keywords=roblox;sober;macro;revolution;sandbox;песочница;

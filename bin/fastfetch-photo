@@ -1,0 +1,53 @@
+#!/usr/bin/python3 -I
+"""Сочное фото обоев для fastfetch в kitty: насыщенность, контраст, резкость,
+скруглённые углы и мягкий край только справа (к тексту). Размер под 44x17 клеток.
+Вывод: ~/.cache/fastfetch-photo.png. Пересобирается обёрткой fastfetch при смене обоев."""
+import os
+import re
+import sys
+
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageOps
+
+HOME = os.path.expanduser("~")
+CACHE = os.environ.get("XDG_CACHE_HOME", os.path.join(HOME, ".cache"))
+OUT = os.path.join(CACHE, "fastfetch-photo.png")
+W, H = 708, 600  # как у карточки райса: 44x17 клеток без растяжения
+
+
+def wallpaper():
+    if len(sys.argv) > 1:
+        return sys.argv[1]
+    try:
+        m = re.search(r'^WALL_IMAGE="?([^"\n]+)"?',
+                      open(os.path.join(CACHE, "noctalia-fastfetch-meta.env"), encoding="utf-8").read(), re.M)
+        if m and os.path.isfile(m.group(1)):
+            return m.group(1)
+    except OSError:
+        pass
+    return os.path.join(CACHE, "noctalia-fastfetch-logo.png")
+
+
+im = ImageOps.exif_transpose(Image.open(wallpaper())).convert("RGB")
+im = ImageOps.fit(im, (W, H), Image.LANCZOS, centering=(0.5, 0.4))
+im = ImageEnhance.Color(im).enhance(1.45)
+im = ImageEnhance.Contrast(im).enhance(1.15)
+im = ImageEnhance.Brightness(im).enhance(1.05)
+im = im.filter(ImageFilter.UnsharpMask(radius=2, percent=70, threshold=2))
+
+# скруглённые углы со сглаживанием (рисуем в 4x и уменьшаем)
+S = 4
+corners = Image.new("L", (W * S, H * S), 0)
+ImageDraw.Draw(corners).rounded_rectangle((0, 0, W * S - 1, H * S - 1), radius=34 * S, fill=255)
+corners = corners.resize((W, H), Image.LANCZOS)
+# мягкий край только справа: последние 18% плавно уходят в фон терминала
+start = int(W * 0.82)
+row = [255 if x < start else int(255 * (1 - (x - start) / (W - start)) ** 1.6) for x in range(W)]
+fade = Image.new("L", (W, 1))
+fade.putdata(row)
+fade = fade.resize((W, H))
+alpha = ImageChops.multiply(corners, fade)
+
+im.putalpha(alpha)
+tmp = OUT + ".tmp.png"
+im.save(tmp, optimize=False)
+os.replace(tmp, OUT)

@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""Mod+D, как в AngelOS: показать рабочий стол (пустой стол на этом мониторе),
+повторное нажатие возвращает туда, где был."""
+import json
+import os
+import subprocess
+
+STATE = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "niri-show-desktop")
+
+
+def niri(*args):
+    return subprocess.run(["niri", "msg", *args], capture_output=True, text=True).stdout
+
+
+wss = json.loads(niri("-j", "workspaces"))
+wins = json.loads(niri("-j", "windows"))
+busy = {w.get("workspace_id") for w in wins}
+cur = next(w for w in wss if w["is_focused"])
+
+if cur["id"] not in busy:
+    # уже на пустом столе — вернуться обратно
+    try:
+        back = int(open(STATE).read().strip())
+        os.remove(STATE)
+    except (OSError, ValueError):
+        back = None
+    if back is not None and any(w["id"] == back for w in wss):
+        niri("action", "focus-workspace", str(next(w["idx"] for w in wss if w["id"] == back)))
+    else:
+        niri("action", "focus-workspace-previous")
+else:
+    empty = [w for w in wss if w["output"] == cur["output"] and w["id"] not in busy]
+    if empty:
+        with open(STATE, "w") as f:
+            f.write(str(cur["id"]))
+        niri("action", "focus-workspace", str(max(empty, key=lambda w: w["idx"])["idx"]))

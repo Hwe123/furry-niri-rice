@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Зайти на Roblox-сервер из буфера
+Comment=Открыть ссылку на сервер Roblox из буфера обмена в Sober
+Icon=org.vinegarhq.Sober
+Exec=@HOME@/.config/labwc/scripts/sober-join-clipboard.sh
+Terminal=false
+Categories=Game;
+Keywords=roblox;sober;join;server;сервер;
