@@ -161,12 +161,73 @@ def off(quiet=False):
         notify("✝ Игровой режим выключен", "Всё вернулось как было")
 
 
+def is_game(w):
+    return bool(GAME_RE.match(w.get("app_id") or "") or GAME_TITLE_RE.search(w.get("title") or ""))
+
+
 def game_open():
     try:
         wins = json.loads(run("niri", "msg", "-j", "windows") or "[]")
     except ValueError:
         return False
-    return any(GAME_RE.match(w.get("app_id") or "") or GAME_TITLE_RE.search(w.get("title") or "") for w in wins)
+    return any(is_game(w) for w in wins)
+
+
+def react(game, pending_off):
+    """One step of the auto mode. Returns when to switch off (game closed: wait 3 s, it may be a launcher → game)."""
+    if os.path.exists(AUTO_OFF):
+        return None
+    if game:
+        if not is_on():
+            on("auto", quiet=True)
+            notify("🎮 Игра запущена — игровой режим", "Всё лишнее выключено, вернётся после игры")
+        return None
+    if read_mode() == "auto":
+        return pending_off or time.time() + 3
+    return None
+
+
+def watch_events():
+    """Event-driven: niri tells us about every window change (no polling, game mode switches on at once).
+    Returns False if the event stream isn't available (old niri), True when niri is gone."""
+    import select
+    try:
+        p = subprocess.Popen(["niri", "msg", "-j", "event-stream"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    except OSError:
+        return False
+    fd, buf, wins, pending, got = p.stdout.fileno(), b"", {}, None, False
+    while True:
+        r, _, _ = select.select([fd], [], [], max(0.0, pending - time.time()) if pending else None)
+        if not r:  # the 3 s after the last game window closed are over
+            if not any(is_game(w) for w in wins.values()) and read_mode() == "auto" and not os.path.exists(AUTO_OFF):
+                off(quiet=True)
+            pending = None
+            continue
+        chunk = os.read(fd, 65536)
+        if not chunk:
+            p.wait()
+            return got
+        buf += chunk
+        changed = False
+        while b"\n" in buf:
+            line, buf = buf.split(b"\n", 1)
+            try:
+                ev = json.loads(line)
+            except ValueError:
+                continue
+            got = True
+            if "WindowsChanged" in ev:
+                wins = {w["id"]: w for w in ev["WindowsChanged"].get("windows", [])}
+            elif "WindowOpenedOrChanged" in ev:
+                w = ev["WindowOpenedOrChanged"].get("window") or {}
+                wins[w.get("id")] = w
+            elif "WindowClosed" in ev:
+                wins.pop(ev["WindowClosed"].get("id"), None)
+            else:
+                continue
+            changed = True
+        if changed:
+            pending = react(any(is_game(w) for w in wins.values()), pending)
 
 
 def watch():
@@ -185,16 +246,15 @@ def watch():
     if not is_on():  # left over from before a reboot / first start: an empty file, no warnings
         os.makedirs(os.path.dirname(NIRI_FILE), exist_ok=True)
         open(NIRI_FILE, "w").write(NIRI_IDLE)
+    if watch_events():
+        return  # niri exited: the session is over
+    pending = None  # fallback for a niri without event-stream: look every 3 s
     while True:
         time.sleep(3)
-        if os.path.exists(AUTO_OFF):
-            continue
-        game = game_open()
-        if game and not is_on():
-            on("auto", quiet=True)
-            notify("🎮 Игра запущена — игровой режим", "Всё лишнее выключено, вернётся после игры")
-        elif not game and read_mode() == "auto":
+        pending = react(game_open(), pending)
+        if pending and time.time() >= pending:
             off(quiet=True)
+            pending = None
 
 
 def main():
