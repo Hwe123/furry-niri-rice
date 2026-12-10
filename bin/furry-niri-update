@@ -544,13 +544,21 @@ def restore_snapshot(snap):
             shutil.copy2(os.path.join(sb, n), os.path.join(BIN, n))
 
 
-def save_deployed(release_dir):
-    """What install.sh just wrote = the 'base' of the next 3-way merge."""
+def save_deployed(release_dir, from_tree=False):
+    """What install.sh just wrote = the 'base' of the next 3-way merge.
+    from_tree: an install made before v2 — your files may already be edited, so the base is the release's own
+    files (with @HOME@ filled in), never your live ones."""
     dep = os.path.join(release_dir, ".deployed")
     shutil.rmtree(dep, ignore_errors=True)
-    for rel, p in managed_files(CFG).items():
-        os.makedirs(os.path.dirname(os.path.join(dep, rel)), exist_ok=True)
-        shutil.copy2(p, os.path.join(dep, rel))
+    src = managed_files(os.path.join(release_dir, "config")) if from_tree else managed_files(CFG)
+    for rel, p in src.items():
+        dst = os.path.join(dep, rel)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        if from_tree:
+            data = open(p, "rb").read().replace(b"@HOME@", HOME.encode())
+            open(dst, "wb").write(data)
+        else:
+            shutil.copy2(p, dst)
 
 
 def merge_user_edits(old_release, snap):
@@ -1214,7 +1222,7 @@ def adopt_legacy():
     if os.path.isdir(final):
         shutil.rmtree(final)
     os.replace(staging, final)
-    save_deployed(final)
+    save_deployed(final, from_tree=True)
     switch_current(final)
     open(VERSION_FILE, "w").write(info["version"] + "\n")
     hist = load_json(HISTORY, [])
