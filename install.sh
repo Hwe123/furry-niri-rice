@@ -167,6 +167,16 @@ if ((!DRY)) && ((!AUTO)) && [[ -t 0 ]] && ! command -v mpvpaper >/dev/null; then
     || warn "mpvpaper не поставился — живые обои не будут работать. Вручную: sudo pacman -S --needed --noconfirm mpvpaper (или paru -S mpvpaper)"
 fi
 
+# NVIDIA: niri keeps ~1 GiB of free video memory without this driver profile (niri wiki → Nvidia).
+# The game gets that VRAM back. Needs root once; updates in the background never ask.
+NV_PROFILE=/etc/nvidia/nvidia-application-profiles-rc.d/50-limit-free-buffer-pool-in-wayland-compositors.json
+if ((!DRY)) && ((!AUTO)) && [[ -t 0 && -d /proc/driver/nvidia && ! -f "$NV_PROFILE" ]]; then
+  log "NVIDIA: профиль драйвера для niri (возвращает играм ~1 ГБ видеопамяти, нужен пароль)…"
+  sudo install -Dm644 "$SRC/config/nvidia/$(basename "$NV_PROFILE")" "$NV_PROFILE" \
+    && ok "NVIDIA-профиль для niri установлен (заработает после перезахода)" \
+    || warn "NVIDIA-профиль не поставился. Вручную: sudo install -Dm644 $SRC/config/nvidia/$(basename "$NV_PROFILE") $NV_PROFILE"
+fi
+
 # ── backup ──────────────────────────────────────────────────
 hack_progress "Бэкап старых конфигов"
 if ((UPDATE)) && ((!DRY)); then rm -rf "$BACKUP"; fi
