@@ -5,6 +5,7 @@
 - Установка как в AngelOS: `git clone https://github.com/Hwe123/furry-niri-rice.git && cd furry-niri-rice && ./install.sh`.
 - Обновления берут копию из этой папки, а не качают райс второй раз; папку потом можно удалить.
 - `sh install.sh` и запуск из fish сами перезапускаются в bash.
+
 ## v2.2.0
 
 **🧭 Установщик с меню — выбираешь, что ставить**
