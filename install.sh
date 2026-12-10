@@ -196,10 +196,25 @@ OLD_PLACE="$(awk '/^\[/{p=($0=="[location]"||$0=="[weather]")} p' "$CFG/noctalia
 for k in "${KEEP[@]}"; do
   if [[ -f "$CFG/$k" ]]; then mkdir -p "$KEEP_TMP/$(dirname "$k")"; cp -a "$CFG/$k" "$KEEP_TMP/$k"; fi
 done
+# fresh install: clean folders. Update: copy OVER them — your own extra files there (themes, includes, scripts) stay;
+# only files an older rice version shipped and this one doesn't are removed
+SHIPPED="$STATE_DIR/shipped-config-files"
+NEW_SHIPPED="$(cd "$SRC/config" && find niri noctalia kitty alacritty fastfetch fuzzel -type f 2>/dev/null | sort)"
+if ((UPDATE)) && [[ -f "$SHIPPED" ]]; then
+  while IFS= read -r old_f; do
+    [[ -n "$old_f" && "$old_f" != *..* ]] || continue
+    grep -qxF "$old_f" <<<"$NEW_SHIPPED" || run rm -f "$CFG/$old_f"
+  done < "$SHIPPED"
+fi
 for d in niri noctalia kitty alacritty fastfetch fuzzel; do
-  run rm -rf "$CFG/$d"
-  run cp -a "$SRC/config/$d" "$CFG/$d"
+  if ((UPDATE)) && [[ -d "$CFG/$d" && -f "$SHIPPED" ]]; then
+    run cp -a "$SRC/config/$d/." "$CFG/$d/"
+  else
+    run rm -rf "$CFG/$d"
+    run cp -a "$SRC/config/$d" "$CFG/$d"
+  fi
 done
+if ((!DRY)); then mkdir -p "$STATE_DIR"; printf '%s\n' "$NEW_SHIPPED" > "$SHIPPED"; fi
 if ((!DRY)); then
   cp -a "$KEEP_TMP/." "$CFG/" 2>/dev/null || true
 fi
