@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""✝ Furry Niri Rice — updater v2 (releases, channels, staging, rollback, whole-system update).
+"""✝ Furry Niri Rice — updater v2 (furry-niri-updater-v2) (releases, channels, staging, rollback, whole-system update).
 
   furry-niri-update                 update the rice now (from a terminal; same as --apply)
   furry-niri-update --check         light check (git ls-remote); auto-applies when allowed, else notifies
@@ -657,6 +657,31 @@ def deploy(release_dir):
         raise UpdateError(f"install.sh --update завершился с кодом {rc}:\n" + "\n".join(tail))
 
 
+UPDATER_MARK = b"furry-niri-updater-v2"
+
+
+def keep_updater(old_release, snap):
+    """Rolling back to a version made before v2 must not bring the old updater back (no rollback / channels there):
+    the updater, its window and its systemd units stay at the newest one."""
+    try:
+        if UPDATER_MARK in open(os.path.join(BIN, "furry-niri-update"), "rb").read():
+            return
+    except OSError:
+        pass
+    for n in ("furry-niri-update", "furry-niri-update-center"):
+        src = os.path.join(snap, "bin", n)
+        if os.path.isfile(src):
+            shutil.copy2(src, os.path.join(BIN, n))
+    units = os.path.join(old_release or "", "systemd")
+    dst = os.path.join(CFG, "systemd", "user")
+    if old_release and os.path.isdir(units) and os.path.isdir(dst):
+        for n in ("furry-niri-update.service", "furry-niri-update.timer"):
+            if os.path.isfile(os.path.join(units, n)):
+                shutil.copy2(os.path.join(units, n), os.path.join(dst, n))
+        subprocess.run(["systemctl", "--user", "daemon-reload"], capture_output=True)
+    log("Апдейтер v2 оставлен (версия, на которую откатились, старше него)")
+
+
 def switch_current(release_dir):
     tmp = CURRENT + ".new"
     try:
@@ -799,6 +824,7 @@ def apply_release_dir(release_dir, reason_label="обновление", new_info
     try:
         progress(45, "deploy", f"Устанавливаю {version}")
         deploy(release_dir)
+        keep_updater(old, snap)
         progress(75, "merge", "Сохраняю твои правки")
         save_deployed(release_dir)
         conflicts = merge_user_edits(old if old != release_dir else None, snap)
