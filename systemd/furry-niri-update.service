@@ -1,8 +1,10 @@
 [Unit]
-Description=Furry Niri Rice — auto-update from GitHub when changes arrive
+Description=Furry Niri Rice — light update check (git ls-remote); applies only when you are not gaming
 After=network-online.target graphical-session.target
+Wants=network-online.target
 
 [Service]
 Type=oneshot
 Nice=19
-ExecStart=%h/.local/bin/furry-niri-update --auto
+IOSchedulingClass=idle
+ExecStart=%h/.local/bin/furry-niri-update --check

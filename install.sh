@@ -9,7 +9,7 @@
 #   ./install.sh --no-packages only copy configs
 #   ./install.sh --dry-run     show what would happen, change nothing
 #   ./install.sh --update      used by furry-niri-update: same skin, keeps display.kdl/user.kdl
-#   ./install.sh --no-autoupdate  don't enable the update checker
+#   ./install.sh --no-autoupdate  don't enable the hourly update check
 
 set -euo pipefail
 # fd 9 is furry-niri-update's lock: never hand it to the background helpers we start (Hub, game watcher, …),
@@ -393,8 +393,10 @@ if ((AUTOUPDATE)) && ((!DRY)) && [[ "$HOME" == "$REAL_HOME" ]] && command -v sys
   fi
   systemctl --user daemon-reload 2>/dev/null || true
   if systemctl --user enable --now furry-niri-update.timer >/dev/null 2>&1; then
-    ok "Автообновления с GitHub: проверка каждые 2 минуты (furry-niri-update --auto)"
+    ok "Обновления: лёгкая проверка раз в час + при входе (канал: $("$BIN/furry-niri-update" --version 2>/dev/null | sed 's/.*· //'))"
   fi
+  # first install: remember what is installed now as a release (rollback base); updates do this themselves
+  if ((!UPDATE)) && [[ -d "$DATA/.git" ]]; then "$BIN/furry-niri-update" --status >/dev/null 2>&1 || true; fi
 fi
 
 # ── validate / reload ──────────────────────────────────────
@@ -469,6 +471,6 @@ ${W}Главные клавиши${N} (Mod = Win):
   ${G}Mod+Ctrl+P${N} / кнопка 🎨 на панели — цвет системы (любой, пипетка с обоев)
   ${G}Mod+Ctrl+N${N} — ☢ Nuclear Red ↔ цвета из обоев
   ${G}🌐 на панели${N} — языки: переключить, добавить любой, убрать (Alt+Shift — переключение)
-  Обновить вручную: ${G}furry-niri-update${N}
+  Обновления: ${G}⬆ на панели${N} / Hub → «Обновления», «Обновить всё», «Откатить»; в терминале ${G}furry-niri-update --help${N}
   Загрузчик видео: в лаунчере ищи «${G}FFmpeg Загрузчик${N}»
 EOF

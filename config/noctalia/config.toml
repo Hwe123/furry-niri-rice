@@ -97,7 +97,7 @@ icon_color           = "primary"
 
 start  = ["launcher", "hub", "keyboard_layout", "date", "weather", "workspaces", "active_window"]
 center = ["clock"]
-end    = ["media", "tray", "notifications", "clipboard", "volume", "control-center", "session"]
+end    = ["media", "tray", "update", "notifications", "clipboard", "volume", "control-center", "session"]
 
 [widget.launcher]
 capsule_fill       = "primary"
@@ -138,6 +138,19 @@ icon_color  = "primary"
     [widget.hub.actions]
     left  = "exec @HOME@/.local/bin/furry-niri-hub"
     right = "exec @HOME@/.local/bin/furry-niri-game"
+
+# ⬆ updates: the label shows progress while updating ("42%"), "↑" when a new version waits, "✗" after an error
+#   left = Update Center, right = check now
+[widget.update]
+type        = "custom_button"
+glyph       = "refresh"
+label       = ""
+tooltip     = "Обновления райса и системы: ЛКМ — Update Center, ПКМ — проверить сейчас"
+icon_color  = "primary"
+
+    [widget.update.actions]
+    left  = "exec @HOME@/.local/bin/furry-niri-update-center"
+    right = "exec @HOME@/.local/bin/furry-niri-update-center --check"
 
 # ▦ desktop widgets: left = hide all / bring them back, right = pick a layout from pictures
 [widget.deskwidgets]

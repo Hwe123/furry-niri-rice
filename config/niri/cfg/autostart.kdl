@@ -16,3 +16,6 @@ spawn-sh-at-startup "~/.local/bin/furry-niri-game watch"
 spawn-sh-at-startup "~/.local/bin/furry-niri-daily login"
 // ✝ Hub waits in the background, so ✝ / Mod+X open it instantly
 spawn-sh-at-startup "sleep 6; exec ~/.local/bin/furry-niri-hub daemon"
+
+// ⬆ updates: health of the last update (auto-rollback if the session crashed right after it) + a light check
+spawn-sh-at-startup "~/.local/bin/furry-niri-update --login"

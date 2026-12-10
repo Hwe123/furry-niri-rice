@@ -1,0 +1,414 @@
+#!/usr/bin/env python3
+"""✝ Vendetta Niri — Update Center (wallpaper colors, ✝ / 🐾 by skin).
+
+  furry-niri-update-center              the window: version, channel, Проверить / Обновить райс / Обновить всё,
+                                        Откатить, Показать лог, конфликты твоих файлов, живой прогресс
+  furry-niri-update-center --whatsnew   «Что нового» after an update: changes by version + release screenshots
+  furry-niri-update-center --log        straight to the log
+  furry-niri-update-center --all        start «Обновить всё» right away (Hub tile)
+  furry-niri-update-center --rollback   the window, to pick a version to roll back to (Hub tile)
+  furry-niri-update-center --check      check now (⬆ on the bar, right click)
+"""
+import importlib.machinery
+import importlib.util
+import json
+import os
+import re
+import subprocess
+import sys
+import threading
+import urllib.request
+
+HOME = os.path.expanduser("~")
+CFG = os.environ.get("XDG_CONFIG_HOME") or os.path.join(HOME, ".config")
+STATE = os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.join(HOME, ".local", "state"), "furry-niri")
+CACHE = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.join(HOME, ".cache"), "furry-niri", "releases")
+RT = os.environ.get("XDG_RUNTIME_DIR") or "/tmp"
+BIN = os.path.dirname(os.path.realpath(__file__))
+UPD = os.path.join(BIN, "furry-niri-update")
+PROGRESS = os.path.join(RT, "furry-niri-update.progress")
+LOG = os.path.join(STATE, "update.log")
+GH_API = "https://api.github.com/repos/Hwe123/furry-niri-rice"
+
+
+def skin_glyph():
+    try:
+        skin = open(os.path.join(CFG, "furry-niri", "skin")).read().strip()
+    except OSError:
+        skin = "furry"
+    return "🐾" if skin == "furry" else ("☢" if skin == "nuclear" else "✝")
+
+
+def hub_css():
+    """Reuse the Hub's wallpaper-colored CSS so both windows always match."""
+    try:
+        loader = importlib.machinery.SourceFileLoader("furry_hub", os.path.join(BIN, "furry-niri-hub"))
+        spec = importlib.util.spec_from_loader("furry_hub", loader)
+        mod = importlib.util.module_from_spec(spec)
+        loader.exec_module(mod)
+        base = mod.dynamic_css().decode()
+    except Exception:  # noqa: BLE001 — a plain dark window is fine too
+        base = "window { background: #120b10; } .title { color: #ff2442; font-size: 200%; font-weight: 900; }"
+    return (base + """
+      .ver { font-size: 150%; font-weight: 800; }
+      .mono { font-family: monospace; font-size: 92%; }
+      .big { padding: 10px 18px; font-weight: bold; }
+      progressbar trough { min-height: 10px; border-radius: 6px; }
+      progressbar progress { min-height: 10px; border-radius: 6px; }
+      .verhead { font-size: 125%; font-weight: 800; }
+      .item { font-size: 105%; }
+      .shot { border-radius: 12px; }
+    """).encode()
+
+
+def status():
+    try:
+        return json.loads(subprocess.run([UPD, "--status", "--json"], capture_output=True, text=True, timeout=20).stdout)
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return {"version": "?", "channel": "stable", "kept": [], "conflicts": [], "auto_apply": "yes"}
+
+
+def history():
+    try:
+        return json.load(open(os.path.join(STATE, "history.json"), encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+
+
+def release_notes(version):
+    """GitHub release body + screenshots (markdown images), cached; None offline / for dev builds."""
+    if not re.fullmatch(r"v\d+\.\d+\.\d+", version or ""):
+        return None
+    os.makedirs(CACHE, exist_ok=True)
+    cf = os.path.join(CACHE, version + ".json")
+    try:
+        return json.load(open(cf, encoding="utf-8"))
+    except (OSError, ValueError):
+        pass
+    try:
+        req = urllib.request.Request(f"{GH_API}/releases/tags/{version}", headers={"User-Agent": "furry-niri-update"})
+        rel = json.load(urllib.request.urlopen(req, timeout=10))
+    except Exception:  # noqa: BLE001
+        return None
+    body = rel.get("body") or ""
+    shots = []
+    for i, url in enumerate(re.findall(r"!\[[^\]]*\]\((https?://[^)\s]+)\)", body)[:4]):
+        dst = os.path.join(CACHE, f"{version}-{i}{os.path.splitext(url)[1][:5] or '.png'}")
+        try:
+            if not os.path.exists(dst):
+                urllib.request.urlretrieve(url, dst)
+            shots.append(dst)
+        except Exception:  # noqa: BLE001
+            pass
+    for a in rel.get("assets") or []:
+        if len(shots) >= 4:
+            break
+        if (a.get("content_type") or "").startswith("image/"):
+            dst = os.path.join(CACHE, f"{version}-a-{a['name']}")
+            try:
+                if not os.path.exists(dst):
+                    urllib.request.urlretrieve(a["browser_download_url"], dst)
+                shots.append(dst)
+            except Exception:  # noqa: BLE001
+                pass
+    data = {"name": rel.get("name") or version, "body": re.sub(r"!\[[^\]]*\]\([^)]*\)", "", body).strip(), "shots": shots}
+    json.dump(data, open(cf, "w", encoding="utf-8"), ensure_ascii=False)
+    return data
+
+
+def main():
+    mode = sys.argv[1] if len(sys.argv) > 1 else ""
+    import warnings
+    warnings.filterwarnings("ignore", category=DeprecationWarning)
+    import gi
+    gi.require_version("Gtk", "4.0")
+    gi.require_version("Gdk", "4.0")
+    from gi.repository import Gdk, GLib, Gtk
+
+    css = Gtk.CssProvider()
+    css.load_from_data(hub_css(), -1)
+    Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    app = Gtk.Application(application_id="io.furryniri.UpdateCenter" + ("WhatsNew" if mode == "--whatsnew" else ""))
+    G = skin_glyph()
+    ui = {}
+
+    def label(text, cls=None, xalign=0.0, wrap=True, sel=False):
+        lab = Gtk.Label(label=text, xalign=xalign, wrap=wrap, selectable=sel)
+        if cls:
+            for c in cls.split():
+                lab.add_css_class(c)
+        return lab
+
+    def button(text, cb, cls="mode big"):
+        b = Gtk.Button(label=text)
+        for c in cls.split():
+            b.add_css_class(c)
+        b.connect("clicked", lambda *_: cb())
+        return b
+
+    # ── running the engine with live progress ──
+    def run_engine(args, title):
+        if ui.get("proc") and ui["proc"].poll() is None:
+            return
+        ui["bar"].set_fraction(0.0)
+        ui["bar"].set_text(title)
+        ui["out"].get_buffer().set_text("")
+        try:
+            os.remove(PROGRESS)
+        except OSError:
+            pass
+        ui["proc"] = subprocess.Popen([UPD, *args, "--progress"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                      stdin=subprocess.DEVNULL, text=True, start_new_session=True)
+        set_busy(True)
+
+        def reader(p):
+            for line in p.stdout:
+                GLib.idle_add(append, line)
+            p.wait()
+            GLib.idle_add(finished, p.returncode)
+
+        threading.Thread(target=reader, args=(ui["proc"],), daemon=True).start()
+
+    def append(line):
+        buf = ui["out"].get_buffer()
+        buf.insert(buf.get_end_iter(), line)
+        ui["out"].scroll_to_iter(buf.get_end_iter(), 0, False, 0, 0)
+        return False
+
+    def poll():
+        try:
+            p = json.load(open(PROGRESS, encoding="utf-8"))
+            ui["bar"].set_fraction(max(0, min(1, p.get("percent", 0) / 100)))
+            ui["bar"].set_text(f"{p.get('percent', 0)}%  ·  {p.get('text') or p.get('stage')}")
+        except (OSError, ValueError):
+            pass
+        return True
+
+    def finished(rc):
+        set_busy(False)
+        ui["bar"].set_fraction(1.0)
+        ui["bar"].set_text("✓ Готово" if rc == 0 else "✗ Ошибка — подробности ниже и в логе")
+        refresh()
+        return False
+
+    def set_busy(b):
+        for w in ui.get("actions", []):
+            w.set_sensitive(not b)
+
+    def refresh():
+        st = status()
+        ui["ver"].set_label(f"{G}  Furry Niri Rice {st.get('version', '?')}")
+        lc = st.get("last_check") or {}
+        info = f"канал: {st.get('channel')}  ·  автоприменение: {'вкл' if st.get('auto_apply') == 'yes' else 'выкл'}"
+        if lc:
+            info += f"  ·  на GitHub: {lc.get('latest')}  (проверено {lc.get('time', '')[5:16]})"
+        if st.get("owner"):
+            info += "  ·  ПК автора (свежие правки сначала публикуются)"
+        ui["info"].set_label(info)
+        ui["chan"].set_active(st.get("channel") == "dev")
+        ui["auto"].set_active(st.get("auto_apply") == "yes")
+        # rollback targets
+        model = Gtk.StringList()
+        ui["kept"] = [k for k in st.get("kept", []) if k.get("version") != st.get("version")]
+        for k in ui["kept"]:
+            model.append(f"{k['version']}  ·  {k.get('date', '')[:16]}  ·  {k.get('how', '')}")
+        if not ui["kept"]:
+            model.append("нет сохранённых версий")
+        ui["rb"].set_model(model)
+        ui["rbbtn"].set_sensitive(bool(ui["kept"]))
+        # conflicts
+        box = ui["conf"]
+        while (c := box.get_first_child()) is not None:
+            box.remove(c)
+        confs = st.get("conflicts", [])
+        ui["confhead"].set_visible(bool(confs))
+        for rel in confs:
+            row = Gtk.Box(spacing=8)
+            row.append(label(f"⚠ ~/.config/{rel}", "name", wrap=False))
+            row.append(Gtk.Box(hexpand=True))
+            row.append(button("Diff", lambda r=rel: show_diff(r), "mode"))
+            row.append(button("Оставить моё", lambda r=rel: resolve(r, "mine"), "mode"))
+            row.append(button("Взять новое", lambda r=rel: resolve(r, "new"), "mode"))
+            row.append(button("Объединить", lambda r=rel: resolve(r, "merge"), "mode"))
+            box.append(row)
+
+    def resolve(rel, choice):
+        subprocess.run([UPD, "--resolve", rel, choice])
+        if choice == "merge":
+            subprocess.Popen(["xdg-open", os.path.join(CFG, rel)], start_new_session=True)
+        refresh()
+
+    def show_diff(rel):
+        base = os.path.join(STATE, "conflicts", rel)
+        r = subprocess.run(["git", "diff", "--no-index", "--no-color", "--", os.path.join(CFG, rel), base + ".new"],
+                           capture_output=True, text=True)
+        text_window(f"Diff: моё → новое · {rel}", r.stdout or "Нет различий")
+
+    def text_window(title, text):
+        w = Gtk.Window(title=title, transient_for=ui["win"], default_width=900, default_height=600)
+        tv = Gtk.TextView(editable=False, monospace=True, wrap_mode=Gtk.WrapMode.NONE)
+        tv.add_css_class("mono")
+        tv.get_buffer().set_text(text)
+        sc = Gtk.ScrolledWindow()
+        sc.set_child(tv)
+        w.set_child(sc)
+        w.present()
+        if text and title.startswith("Лог"):
+            GLib.idle_add(lambda: (tv.scroll_to_iter(tv.get_buffer().get_end_iter(), 0, False, 0, 0), False)[1])
+
+    def show_log():
+        txt = ""
+        for f in (LOG + ".1", LOG):
+            try:
+                txt += open(f, encoding="utf-8", errors="replace").read()
+            except OSError:
+                pass
+        text_window("Лог обновлений · ~/.local/state/furry-niri/update.log", txt[-200000:] or "Лог пуст")
+
+    def do_rollback():
+        i = ui["rb"].get_selected()
+        if 0 <= i < len(ui["kept"]):
+            run_engine(["--rollback", ui["kept"][i]["version"]], "Откат…")
+
+    def build_center(win):
+        root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        for m in ("top", "bottom", "start", "end"):
+            getattr(root, "set_margin_" + m)(20)
+        root.append(label(f"{G}  U P D A T E   C E N T E R  {G}", "title", xalign=0.5))
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        card.add_css_class("card")
+        ui["ver"] = label("…", "ver wall")
+        ui["info"] = label("", "sub")
+        card.append(ui["ver"])
+        card.append(ui["info"])
+        sw = Gtk.Box(spacing=10)
+        sw.append(label("Канал: stable", "name", wrap=False))
+        ui["chan"] = Gtk.Switch(valign=Gtk.Align.CENTER)
+        ui["chan"].connect("state-set", lambda _s, on: (subprocess.run([UPD, "--channel", "dev" if on else "stable"]),
+                                                        refresh(), False)[2])
+        sw.append(ui["chan"])
+        sw.append(label("dev (каждый коммит)", "name", wrap=False))
+        sw.append(Gtk.Box(hexpand=True))
+        sw.append(label("Обновлять райс само (не в игре)", "name", wrap=False))
+        ui["auto"] = Gtk.Switch(valign=Gtk.Align.CENTER)
+        ui["auto"].connect("state-set", lambda _s, on: (subprocess.run([UPD, "--auto-apply", "on" if on else "off"]),
+                                                        False)[1])
+        sw.append(ui["auto"])
+        card.append(sw)
+        root.append(card)
+
+        acts = Gtk.Box(spacing=10, homogeneous=True)
+        ui["actions"] = [
+            button("🔍 Проверить", lambda: run_engine(["--check", "--force", "--notify"], "Проверка…")),
+            button(f"{G} Обновить райс", lambda: run_engine(["--apply"], "Обновление райса…")),
+            button("⬆ Обновить всё", lambda: run_engine(["--all"], "Райс + система…")),
+            button("✨ Что нового", lambda: subprocess.Popen([os.path.realpath(__file__), "--whatsnew"],
+                                                            start_new_session=True)),
+            button("📜 Показать лог", show_log),
+        ]
+        for b in ui["actions"]:
+            acts.append(b)
+        root.append(acts)
+
+        rb = Gtk.Box(spacing=10)
+        rb.append(label("↶ Откатить на:", "name", wrap=False))
+        ui["rb"] = Gtk.DropDown(hexpand=True)
+        rb.append(ui["rb"])
+        ui["rbbtn"] = button("Откатить", do_rollback)
+        ui["actions"].append(ui["rbbtn"])
+        rb.append(ui["rbbtn"])
+        root.append(rb)
+
+        ui["confhead"] = label("⚠ Конфликты: ты и новая версия поменяли один файл. Сейчас работает ТВОЙ файл — выбери:",
+                               "wall")
+        root.append(ui["confhead"])
+        ui["conf"] = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        root.append(ui["conf"])
+
+        ui["bar"] = Gtk.ProgressBar(show_text=True)
+        ui["bar"].set_text("Готов")
+        root.append(ui["bar"])
+        ui["out"] = Gtk.TextView(editable=False, monospace=True, cursor_visible=False)
+        ui["out"].add_css_class("mono")
+        sc = Gtk.ScrolledWindow(vexpand=True)
+        sc.set_child(ui["out"])
+        sc.add_css_class("card")
+        root.append(sc)
+        root.append(label("«Обновить всё» = райс → новости Arch → снапшот snapper → pacman -Syu → AUR → flatpak → прошивки. "
+                          "Пароль спросит окно polkit.", "foot"))
+        win.set_child(root)
+        refresh()
+        GLib.timeout_add(400, poll)
+
+    def build_whatsnew(win):
+        root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        for m in ("top", "bottom", "start", "end"):
+            getattr(root, "set_margin_" + m)(22)
+        hist = history()
+        cur = hist[-1] if hist else {}
+        root.append(label(f"{G}  Ч Т О   Н О В О Г О  {G}", "title", xalign=0.5))
+        root.append(label(f"Теперь у тебя {cur.get('version', '?')}" + (f"  ·  {cur.get('date', '')[:16]}" if cur else ""),
+                          "quote", xalign=0.5))
+        col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        sc = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
+        sc.set_child(col)
+        root.append(sc)
+        for h in reversed(hist[-6:]):
+            card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+            card.add_css_class("card")
+            card.append(label(f"{G} {h.get('version')}   ·   {h.get('date', '')[:16]}   ·   {h.get('how', '')}", "verhead wall"))
+            notes = release_notes(h.get("version"))
+            if notes and notes.get("body"):
+                card.append(label(notes["body"], "item", sel=True))
+            for c in h.get("changes") or []:
+                if not c.startswith("Авто-обновление"):
+                    card.append(label(f"{G} {c}", "item"))
+            if notes and notes.get("shots"):
+                shots = Gtk.Box(spacing=10)
+                for p in notes["shots"]:
+                    pic = Gtk.Picture.new_for_filename(p)
+                    pic.set_size_request(300, 170)
+                    pic.set_can_shrink(True)
+                    pic.add_css_class("shot")
+                    shots.append(pic)
+                card.append(shots)
+            col.append(card)
+        if not hist:
+            col.append(label("История появится после первого обновления.", "sub"))
+        row = Gtk.Box(spacing=10, halign=Gtk.Align.END)
+        row.append(button("↶ Откатить", lambda: (subprocess.Popen([UPD, "--rollback"], start_new_session=True),
+                                                 win.close())))
+        row.append(button("Update Center", lambda: (subprocess.Popen([os.path.realpath(__file__)], start_new_session=True),
+                                                    win.close())))
+        row.append(button(f"Круто {G}", win.close))
+        root.append(row)
+        win.set_child(root)
+
+    def activate(a):
+        title = "✝ Что нового" if mode == "--whatsnew" else "✝ Vendetta Update Center"
+        win = Gtk.ApplicationWindow(application=a, title=title, default_width=1000, default_height=720)
+        ui["win"] = win
+        key = Gtk.EventControllerKey()
+        key.connect("key-pressed", lambda _c, kv, *_: (win.close(), True)[1] if kv == Gdk.KEY_Escape else False)
+        win.add_controller(key)
+        if mode == "--whatsnew":
+            build_whatsnew(win)
+        else:
+            build_center(win)
+            if mode == "--log":
+                GLib.idle_add(lambda: (show_log(), False)[1])
+            elif mode == "--all":
+                GLib.idle_add(lambda: (run_engine(["--all"], "Райс + система…"), False)[1])
+            elif mode == "--check":
+                GLib.idle_add(lambda: (run_engine(["--check", "--force", "--notify"], "Проверка…"), False)[1])
+        win.present()
+
+    app.connect("activate", activate)
+    app.run([])
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] in (["-h"], ["--help"]):
+        print(__doc__)
+    else:
+        main()

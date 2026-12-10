@@ -1,92 +1,1307 @@
-#!/usr/bin/env bash
-# ✝ Furry Niri Rice — updater
-#   furry-niri-update           download the newest rice from GitHub and apply it
-#   furry-niri-update --auto    silent auto-update when GitHub has new commits (systemd timer)
-#   furry-niri-update --check   check only; show notification with "Обновить" button
-# Your own monitor settings (cfg/display.kdl) and binds (cfg/user.kdl) are kept.
-set -euo pipefail
+#!/usr/bin/env python3
+"""✝ Furry Niri Rice — updater v2 (releases, channels, staging, rollback, whole-system update).
 
-REPO_URL="https://github.com/Hwe123/furry-niri-rice.git"
-DIR="${XDG_DATA_HOME:-$HOME/.local/share}/furry-niri-rice"
-RT="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
-LOCK="$RT/furry-niri-sync.lock"
+  furry-niri-update                 update the rice now (from a terminal; same as --apply)
+  furry-niri-update --check         light check (git ls-remote); auto-applies when allowed, else notifies
+  furry-niri-update --login         at login: health of the last update + a check
+  furry-niri-update --apply [REF]   stage → validate → switch to the newest version of the channel (or REF)
+  furry-niri-update --all           ✝ «Обновить всё»: rice + Arch news + snapshot + pacman + AUR + flatpak + firmware
+  furry-niri-update --rollback [V]  back to the previous kept version (or version V)
+  furry-niri-update --channel stable|dev   choose the channel (stable = only git tags vX.Y.Z, dev = main)
+  furry-niri-update --version       one line for fastfetch / Hub: "v2.0.0 · stable"
+  furry-niri-update --status        version, channel, kept versions, pending conflicts (--json for the GUI)
+  furry-niri-update --log           show the update log
+  furry-niri-update --gui           open the Update Center window (furry-niri-update-center)
+  furry-niri-update --force         with --apply/--check: ignore battery / metered / game checks, re-apply same version
+  furry-niri-update --auto          old name of --check (systemd units of older versions call it)
 
-# Ensure Wayland / Niri / D-Bus env vars are set when launched from a systemd user timer
-export XDG_RUNTIME_DIR="$RT"
-if [[ -z "${DBUS_SESSION_BUS_ADDRESS:-}" && -S "$RT/bus" ]]; then
-  export DBUS_SESSION_BUS_ADDRESS="unix:path=$RT/bus"
+Files: ~/.local/share/furry-niri/releases/<version>  (last 3 kept, `current` -> active one)
+       ~/.local/state/furry-niri/update.log          (rotated, 3 × 1 MiB)
+       ~/.config/furry-niri/update.conf             (channel, auto_apply)
+Your own edits in the rice's configs survive: every update is a 3-way merge
+(last shipped file ↔ your file ↔ new file); a real conflict keeps YOUR file and asks you (Update Center → Конфликты).
+"""
+import datetime
+import fcntl
+import filecmp
+import hashlib
+import json
+import os
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
+import xml.etree.ElementTree as ET
+
+REPO_URL = os.environ.get("FURRY_NIRI_REPO", "https://github.com/Hwe123/furry-niri-rice.git")
+GH_API = "https://api.github.com/repos/Hwe123/furry-niri-rice"
+HOME = os.path.expanduser("~")
+CFG = os.environ.get("XDG_CONFIG_HOME") or os.path.join(HOME, ".config")
+DATA = os.environ.get("XDG_DATA_HOME") or os.path.join(HOME, ".local", "share")
+STATE_HOME = os.environ.get("XDG_STATE_HOME") or os.path.join(HOME, ".local", "state")
+CACHE = os.environ.get("XDG_CACHE_HOME") or os.path.join(HOME, ".cache")
+RT = os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
+BIN = os.path.join(HOME, ".local", "bin")
+GIT_DIR = os.path.join(DATA, "furry-niri-rice")          # git clone (on the owner's PC: the working copy)
+ROOT = os.path.join(DATA, "furry-niri")
+RELEASES = os.path.join(ROOT, "releases")
+CURRENT = os.path.join(RELEASES, "current")
+STATE = os.path.join(STATE_HOME, "furry-niri")
+LOG = os.path.join(STATE, "update.log")
+HISTORY = os.path.join(STATE, "history.json")
+CONFLICTS = os.path.join(STATE, "conflicts.json")
+VERSION_FILE = os.path.join(STATE, "version")
+HEALTH = os.path.join(STATE, "health-pending.json")
+RICE_ST = os.path.join(CFG, "furry-niri")
+CONF = os.path.join(RICE_ST, "update.conf")
+PROGRESS = os.path.join(RT, "furry-niri-update.progress")
+LOCK = os.path.join(RT, "furry-niri-sync.lock")
+ICON = os.path.join(DATA, "icons", "hicolor", "256x256", "apps", "vendetta-niri.png")
+KEEP = 3
+OWNER_TIMER = os.path.join(CFG, "systemd", "user", "furry-niri-autopublish.timer")
+
+# configs the rice ships into ~/.config (install.sh copies these whole folders)
+MANAGED_DIRS = ["niri", "noctalia", "kitty", "alacritty", "fastfetch", "fuzzel"]
+# written by programs / by you on purpose — never merged, never reported as "your edit"
+UNMANAGED = re.compile(
+    r"^(niri/cfg/(display|user|keyboard|gamemode|solid|glitch-anim|switcher-glow)\.kdl"
+    r"|niri/noctalia\.kdl|niri/fx/.*"
+    r"|noctalia/(desktop-widgets|owner-settings)\.toml|noctalia/palettes/.*|noctalia/stickers/.*"
+    r"|kitty/themes/.*|kitty/current-theme\.conf|alacritty/themes/.*"
+    r"|fastfetch/config\.jsonc|fuzzel/.*colors.*|.*\.(png|jpg|jpeg|webp|gif|mp4|pyc|bak|new|orig))$")
+# niri files that are yours (or generated) and must be present to validate the new config like it will run
+NIRI_LOCAL = ["cfg/display.kdl", "cfg/user.kdl", "cfg/keyboard.kdl", "cfg/gamemode.kdl", "cfg/solid.kdl",
+              "cfg/glitch-anim.kdl", "cfg/switcher-glow.kdl", "noctalia.kdl"]
+
+QUIET = False
+PROGRESS_ON = False
+
+
+# ───────────────────────── small helpers ─────────────────────────
+class UpdateError(Exception):
+    pass
+
+
+def now():
+    return datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+
+def rotate_log():
+    try:
+        if os.path.getsize(LOG) < 1024 * 1024:
+            return
+    except OSError:
+        return
+    for i in (2, 1):
+        if os.path.exists(f"{LOG}.{i}"):
+            os.replace(f"{LOG}.{i}", f"{LOG}.{i + 1}")
+    os.replace(LOG, f"{LOG}.1")
+
+
+def log(msg, level="INFO", echo=True):
+    os.makedirs(STATE, exist_ok=True)
+    rotate_log()
+    with open(LOG, "a", encoding="utf-8") as f:
+        for line in str(msg).splitlines() or [""]:
+            f.write(f"{now()} [{level}] {line}\n")
+    if echo and not QUIET:
+        print(msg, flush=True)
+
+
+SCALE = [0, 100]  # «Обновить всё» runs the rice update as its first 0–15 %
+_bar = {"t": 0.0, "label": None}
+
+
+def bar_label(text, force=False):
+    """⬆ on the Noctalia bar shows the update progress ("42%"), "↑" when an update waits, "✗" after an error."""
+    if _bar["label"] == text or (not force and time.time() - _bar["t"] < 1.5):
+        return
+    if subprocess.run(["pgrep", "-x", "noctalia"], capture_output=True).returncode != 0:
+        return
+    _bar.update(t=time.time(), label=text)
+    try:
+        subprocess.run(["noctalia", "msg", "config-set", "widget.update.label", json.dumps(text)],
+                       capture_output=True, timeout=5)
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+
+
+def progress(percent, stage, text=""):
+    """Progress for the bar widget / Update Center: $XDG_RUNTIME_DIR/furry-niri-update.progress (JSON)."""
+    if not PROGRESS_ON:
+        return
+    percent = SCALE[0] + SCALE[1] * percent / 100
+    bar_label(f"{int(percent)}%", force=stage in ("done", "error"))
+    tmp = PROGRESS + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump({"percent": int(percent), "stage": stage, "text": text, "pid": os.getpid(), "time": time.time()}, f,
+                  ensure_ascii=False)
+    os.replace(tmp, PROGRESS)
+
+
+def progress_done(ok, text):
+    if not PROGRESS_ON or SCALE != [0, 100]:
+        return  # nested in «Обновить всё»: the outer run reports the end
+    progress(100, "done" if ok else "error", text)
+    bar_label("" if ok else "✗", force=True)
+
+
+def run(cmd, cwd=None, check=True, capture=True, env=None, timeout=None):
+    r = subprocess.run(cmd, cwd=cwd, env=env, timeout=timeout, text=True,
+                       stdout=subprocess.PIPE if capture else None, stderr=subprocess.STDOUT if capture else None)
+    if check and r.returncode != 0:
+        out = (r.stdout or "").strip()
+        raise UpdateError(f"{' '.join(cmd)} → код {r.returncode}\n{out[-3000:]}")
+    return r
+
+
+def git(*args, check=True, cwd=GIT_DIR):
+    return run(["git", "-C", cwd, *args], check=check)
+
+
+def notify(title, body="", urgency="normal", actions=None, wait=False):
+    cmd = ["notify-send", "-a", "Vendetta Niri", "-i", ICON, "-u", urgency]
+    for key, label in (actions or []):
+        cmd.append(f"--action={key}={label}")
+    if wait:
+        cmd += ["-w", "-t", "0"]
+    cmd += [title, body]
+    try:
+        r = subprocess.run(cmd, text=True, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                           timeout=None if wait else 10)
+        return r.stdout.strip()
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+
+
+def session_env():
+    """Find the Wayland / niri / D-Bus session when started from a systemd user timer."""
+    os.environ.setdefault("XDG_RUNTIME_DIR", RT)
+    if not os.environ.get("DBUS_SESSION_BUS_ADDRESS") and os.path.exists(os.path.join(RT, "bus")):
+        os.environ["DBUS_SESSION_BUS_ADDRESS"] = f"unix:path={RT}/bus"
+    try:
+        names = os.listdir(RT)
+    except OSError:
+        names = []
+    if not os.environ.get("WAYLAND_DISPLAY"):
+        for n in sorted(names):
+            if re.fullmatch(r"wayland-\d+", n):
+                os.environ["WAYLAND_DISPLAY"] = n
+                break
+    sock = os.environ.get("NIRI_SOCKET")
+    if not sock or not os.path.exists(sock):
+        for n in sorted(names):
+            if n.startswith("niri.") and n.endswith(".sock"):
+                os.environ["NIRI_SOCKET"] = os.path.join(RT, n)
+                break
+
+
+def read_conf():
+    conf = {"channel": "", "auto_apply": "yes"}
+    try:
+        for line in open(CONF, encoding="utf-8"):
+            if "=" in line and not line.lstrip().startswith("#"):
+                k, v = line.split("=", 1)
+                conf[k.strip()] = v.strip().strip('"')
+    except OSError:
+        pass
+    if conf["channel"] not in ("stable", "dev"):
+        conf["channel"] = "dev" if is_owner() else "stable"
+    return conf
+
+
+def write_conf(conf):
+    os.makedirs(RICE_ST, exist_ok=True)
+    with open(CONF, "w", encoding="utf-8") as f:
+        f.write("# ✝ furry-niri-update settings (Update Center changes them too)\n")
+        f.write("# channel: stable = only releases (git tags vX.Y.Z), dev = every commit on main\n")
+        for k in ("channel", "auto_apply"):
+            f.write(f"{k} = {conf[k]}\n")
+
+
+def is_owner():
+    return os.path.exists(OWNER_TIMER) or os.path.exists(os.path.join(RICE_ST, "owner"))
+
+
+def load_json(path, default):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return default
+
+
+def save_json(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, path)
+
+
+def current_release():
+    try:
+        return os.path.realpath(CURRENT) if os.path.islink(CURRENT) else None
+    except OSError:
+        return None
+
+
+def release_info(path):
+    return load_json(os.path.join(path, ".furry-release.json"), {}) if path else {}
+
+
+def current_version():
+    info = release_info(current_release())
+    if info:
+        return info.get("version", "?"), info.get("sha", "")
+    return "legacy", ""
+
+
+# ───────────────────────── conditions ─────────────────────────
+def on_battery():
+    base = "/sys/class/power_supply"
+    try:
+        sup = os.listdir(base)
+    except OSError:
+        return False
+    ac_online, has_bat = None, False
+    for s in sup:
+        try:
+            typ = open(f"{base}/{s}/type").read().strip()
+        except OSError:
+            continue
+        if typ == "Mains":
+            try:
+                ac_online = (ac_online or False) or open(f"{base}/{s}/online").read().strip() == "1"
+            except OSError:
+                pass
+        elif typ == "Battery":
+            try:
+                if open(f"{base}/{s}/scope").read().strip().lower() == "device":
+                    continue  # mouse / gamepad battery
+            except OSError:
+                pass
+            has_bat = True
+    return has_bat and ac_online is False
+
+
+def metered():
+    try:
+        r = subprocess.run(["busctl", "get-property", "org.freedesktop.NetworkManager", "/org/freedesktop/NetworkManager",
+                            "org.freedesktop.NetworkManager", "Metered"], text=True, capture_output=True, timeout=5)
+        m = re.search(r"u (\d+)", r.stdout)
+        return bool(m) and m.group(1) in ("1", "3")  # yes / guess-yes
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
+def in_game():
+    return os.path.exists(os.path.join(RT, "furry-niri-gamemode"))
+
+
+def fullscreen():
+    """True when the focused window covers its whole monitor (a game / film)."""
+    if not os.environ.get("NIRI_SOCKET"):
+        return False
+    try:
+        w = json.loads(run(["niri", "msg", "-j", "focused-window"], check=False).stdout or "null")
+        if not w:
+            return False
+        if w.get("is_fullscreen"):
+            return True
+        outs = json.loads(run(["niri", "msg", "-j", "outputs"], check=False).stdout or "{}")
+        ws = json.loads(run(["niri", "msg", "-j", "workspaces"], check=False).stdout or "[]")
+        out = next((x.get("output") for x in ws if x.get("id") == w.get("workspace_id")), None)
+        mode = (outs.get(out) or {}).get("logical") or {}
+        size = (w.get("layout") or {}).get("window_size") or []
+        return bool(size and mode) and size[0] >= mode.get("width", 1 << 30) and size[1] >= mode.get("height", 1 << 30)
+    except (OSError, ValueError, AttributeError, TypeError, subprocess.SubprocessError):
+        return False
+
+
+def busy_reason(for_check):
+    if in_game():
+        return "идёт игра (игровой режим)"
+    if fullscreen():
+        return "открыто полноэкранное окно"
+    if for_check and on_battery():
+        return "ноутбук на батарее"
+    if for_check and metered():
+        return "лимитная сеть"
+    return ""
+
+
+# ───────────────────────── git / versions ─────────────────────────
+VER_RE = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
+
+
+def vkey(tag):
+    m = VER_RE.match(tag)
+    return tuple(map(int, m.groups())) if m else (-1,)
+
+
+def ensure_clone():
+    if not os.path.isdir(os.path.join(GIT_DIR, ".git")):
+        log(f"Клонирую {REPO_URL}…")
+        run(["git", "clone", "-q", "--filter=blob:none", REPO_URL, GIT_DIR])
+
+
+def remote_heads():
+    """Lightweight: one `git ls-remote` (no download). -> (main_sha, {tag: sha})"""
+    r = run(["git", "ls-remote", "--tags", "--heads", REPO_URL], timeout=40)
+    main, tags = "", {}
+    for line in r.stdout.splitlines():
+        sha, _, ref = line.partition("\t")
+        if ref == "refs/heads/main":
+            main = sha
+        elif ref.startswith("refs/tags/"):
+            name = ref[len("refs/tags/"):]
+            if name.endswith("^{}"):
+                tags[name[:-3]] = sha  # peeled annotated tag -> the commit
+            else:
+                tags.setdefault(name, sha)
+    return main, {t: s for t, s in tags.items() if VER_RE.match(t)}
+
+
+def latest_target(channel):
+    """-> (version_label, commit_sha) the channel points at, using ls-remote only."""
+    main, tags = remote_heads()
+    if channel == "stable" and tags:
+        tag = max(tags, key=vkey)
+        return tag, tags[tag]
+    if channel == "stable":
+        return "main", main  # no release yet: stable falls back to main
+    return "main", main
+
+
+def fetch():
+    git("fetch", "-q", "--tags", "--force", "origin", "+refs/heads/main:refs/remotes/origin/main")
+
+
+def describe(sha):
+    r = git("describe", "--tags", "--match", "v[0-9]*", sha, check=False)
+    d = r.stdout.strip()
+    return d or f"0.0.0-g{sha[:7]}"
+
+
+def changelog_between(old_sha, new_sha):
+    if not old_sha:
+        return []
+    r = git("log", "--no-merges", "--format=%s", f"{old_sha}..{new_sha}", check=False)
+    return [l for l in r.stdout.splitlines() if l.strip()][:40]
+
+
+# ───────────────────────── staging / validation ─────────────────────────
+def stage(sha, label, channel):
+    os.makedirs(RELEASES, exist_ok=True)
+    version = label if VER_RE.match(label) else describe(sha)
+    final = os.path.join(RELEASES, version)
+    staging = os.path.join(RELEASES, f".staging-{sha[:12]}")
+    shutil.rmtree(staging, ignore_errors=True)
+    os.makedirs(staging)
+    arch = subprocess.Popen(["git", "-C", GIT_DIR, "archive", "--format=tar", sha], stdout=subprocess.PIPE)
+    tar = subprocess.run(["tar", "-x", "-C", staging], stdin=arch.stdout, capture_output=True, text=True)
+    arch.stdout.close()
+    if arch.wait() != 0 or tar.returncode != 0:
+        shutil.rmtree(staging, ignore_errors=True)
+        raise UpdateError(f"git archive {sha[:7]} не распаковался: {tar.stderr}")
+    info = {"version": version, "sha": sha, "channel": channel, "staged": now(),
+            "subject": git("log", "-1", "--format=%s", sha, check=False).stdout.strip()}
+    save_json(os.path.join(staging, ".furry-release.json"), info)
+    return staging, final, info
+
+
+def script_kind(path):
+    try:
+        with open(path, "rb") as f:
+            first = f.readline(200).decode("utf-8", "replace")
+    except OSError:
+        return None
+    if not first.startswith("#!"):
+        return "bash" if path.endswith(".sh") else None
+    if "python" in first:
+        return "python"
+    if re.search(r"\b(bash|sh)\b", first):
+        return "bash"
+    return None
+
+
+def validate(tree, quiet_ok=False):
+    """niri validate (with YOUR display/user/keyboard files) + bash -n / shellcheck / py_compile. Raises on error."""
+    errors = []
+    # 1. niri config exactly as it will be used on this PC
+    niri_bin = shutil.which("niri")
+    if niri_bin and os.path.isdir(os.path.join(tree, "config", "niri")):
+        tmp = tempfile.mkdtemp(prefix="furry-niri-validate-")
+        try:
+            shutil.copytree(os.path.join(tree, "config", "niri"), os.path.join(tmp, "niri"))
+            for rel in NIRI_LOCAL:
+                live = os.path.join(CFG, "niri", rel)
+                if os.path.isfile(live):
+                    os.makedirs(os.path.dirname(os.path.join(tmp, "niri", rel)), exist_ok=True)
+                    shutil.copy2(live, os.path.join(tmp, "niri", rel))
+            for dp, _, fs in os.walk(os.path.join(tmp, "niri")):
+                for fn in fs:
+                    if fn.endswith(".kdl"):
+                        p = os.path.join(dp, fn)
+                        s = open(p, encoding="utf-8", errors="replace").read()
+                        if "@HOME@" in s:
+                            open(p, "w", encoding="utf-8").write(s.replace("@HOME@", HOME))
+            r = run([niri_bin, "validate", "-c", os.path.join(tmp, "niri", "config.kdl")], check=False)
+            if r.returncode != 0:
+                errors.append("niri validate:\n" + r.stdout.strip()[-2500:])
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+    elif not niri_bin:
+        log("niri не установлен — проверку niri validate пропускаю", "WARN")
+    # 2. every script of the release
+    sc = shutil.which("shellcheck")
+    pyc = tempfile.mkdtemp(prefix="furry-niri-pyc-")
+    try:
+        cand = [os.path.join(tree, f) for f in ("install.sh", "bootstrap.sh")]
+        for d in ("bin", "tools"):
+            for dp, _, fs in os.walk(os.path.join(tree, d)):
+                cand += [os.path.join(dp, f) for f in fs]
+        for p in cand:
+            kind = script_kind(p) if os.path.isfile(p) else None
+            rel = os.path.relpath(p, tree)
+            if kind == "bash":
+                r = run(["bash", "-n", p], check=False)
+                if r.returncode:
+                    errors.append(f"bash -n {rel}:\n{r.stdout.strip()}")
+                elif sc:
+                    r = run([sc, "-S", "error", "-x", p], check=False)
+                    if r.returncode:
+                        errors.append(f"shellcheck {rel}:\n{r.stdout.strip()[-1500:]}")
+            elif kind == "python":
+                r = run([sys.executable, "-c", "import sys,py_compile; py_compile.compile(sys.argv[1], doraise=True)", p],
+                        check=False, env={**os.environ, "PYTHONPYCACHEPREFIX": pyc})
+                if r.returncode:
+                    errors.append(f"python {rel}:\n{r.stdout.strip()[-1500:]}")
+    finally:
+        shutil.rmtree(pyc, ignore_errors=True)
+    if errors:
+        raise UpdateError("Проверка новой версии не прошла:\n\n" + "\n\n".join(errors))
+    if not quiet_ok:
+        log("✓ Проверка: niri validate и синтаксис всех скриптов — без ошибок")
+
+
+# ───────────────────────── your edits: 3-way merge ─────────────────────────
+def managed_files(root):
+    out = {}
+    for d in MANAGED_DIRS:
+        base = os.path.join(root, d)
+        for dp, dn, fs in os.walk(base):
+            dn[:] = [x for x in dn if x not in ("__pycache__",)]
+            for fn in fs:
+                p = os.path.join(dp, fn)
+                rel = os.path.relpath(p, root)
+                if UNMANAGED.match(rel) or os.path.islink(p):
+                    continue
+                try:
+                    if os.path.getsize(p) > 512 * 1024:
+                        continue
+                    with open(p, "rb") as f:
+                        if b"\0" in f.read(4096):
+                            continue
+                except OSError:
+                    continue
+                out[rel] = p
+    return out
+
+
+def snapshot_live(dest):
+    """Copy the managed configs + rice scripts as they are now (= rollback point if this update fails)."""
+    os.makedirs(dest, exist_ok=True)
+    for d in MANAGED_DIRS:
+        src = os.path.join(CFG, d)
+        if os.path.isdir(src):
+            shutil.copytree(src, os.path.join(dest, "config", d), symlinks=True, dirs_exist_ok=True)
+    os.makedirs(os.path.join(dest, "bin"), exist_ok=True)
+    cur = current_release()
+    names = set(os.listdir(os.path.join(cur, "bin"))) if cur and os.path.isdir(os.path.join(cur, "bin")) else set()
+    names |= {n for n in os.listdir(BIN) if n.startswith(("furry-", "noctalia-fastfetch", "copy-image", "ffmpeg-downloader"))} \
+        if os.path.isdir(BIN) else set()
+    for n in names:
+        p = os.path.join(BIN, n)
+        if os.path.isfile(p):
+            shutil.copy2(p, os.path.join(dest, "bin", n))
+
+
+def restore_snapshot(snap):
+    for d in MANAGED_DIRS:
+        src = os.path.join(snap, "config", d)
+        if os.path.isdir(src):
+            shutil.rmtree(os.path.join(CFG, d), ignore_errors=True)
+            shutil.copytree(src, os.path.join(CFG, d), symlinks=True)
+    sb = os.path.join(snap, "bin")
+    if os.path.isdir(sb):
+        for n in os.listdir(sb):
+            shutil.copy2(os.path.join(sb, n), os.path.join(BIN, n))
+
+
+def save_deployed(release_dir):
+    """What install.sh just wrote = the 'base' of the next 3-way merge."""
+    dep = os.path.join(release_dir, ".deployed")
+    shutil.rmtree(dep, ignore_errors=True)
+    for rel, p in managed_files(CFG).items():
+        os.makedirs(os.path.dirname(os.path.join(dep, rel)), exist_ok=True)
+        shutil.copy2(p, os.path.join(dep, rel))
+
+
+def merge_user_edits(old_release, snap):
+    """base = what the previous version installed, ours = your file before the update, theirs = what was just installed."""
+    base_root = os.path.join(old_release, ".deployed") if old_release else None
+    if not base_root or not os.path.isdir(base_root):
+        log("Первое обновление новой системой: базы для сравнения ещё нет — твои правки начнут отслеживаться со следующего раза")
+        return []
+    ours_root = os.path.join(snap, "config")
+    conflicts, kept, merged = [], [], []
+    conf_dir = os.path.join(STATE, "conflicts")
+    for rel, base in managed_files(base_root).items():
+        ours = os.path.join(ours_root, rel)
+        theirs = os.path.join(CFG, rel)
+        if not os.path.isfile(ours) or filecmp.cmp(base, ours, shallow=False):
+            continue  # you didn't touch it -> the new file stays
+        if not os.path.isfile(theirs):
+            # the rice removed / renamed it, but you edited it: keep yours
+            os.makedirs(os.path.dirname(theirs), exist_ok=True)
+            shutil.copy2(ours, theirs)
+            kept.append(rel)
+            continue
+        if filecmp.cmp(base, theirs, shallow=False) or filecmp.cmp(ours, theirs, shallow=False):
+            shutil.copy2(ours, theirs)  # only you changed it
+            kept.append(rel)
+            continue
+        # both changed: real 3-way merge
+        tmp = theirs + ".furry-merge"
+        shutil.copy2(ours, tmp)
+        r = run(["git", "merge-file", "-L", "мои правки", "-L", "прошлая версия", "-L", "новая версия",
+                 tmp, base, theirs], check=False)
+        if r.returncode == 0:
+            os.replace(tmp, theirs)
+            merged.append(rel)
+            continue
+        # conflict: YOUR file stays active, the new one + the merge proposal wait for your choice
+        dst = os.path.join(conf_dir, rel)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copy2(theirs, dst + ".new")
+        shutil.move(tmp, dst + ".merge")
+        shutil.copy2(base, dst + ".base")
+        shutil.copy2(ours, theirs)
+        conflicts.append(rel)
+    if kept:
+        log("Твои правки сохранены: " + ", ".join(kept))
+    if merged:
+        log("Твои правки объединены с новой версией: " + ", ".join(merged))
+    if conflicts:
+        log("⚠ Конфликт (оставлен ТВОЙ файл, выбери в Update Center → Конфликты): " + ", ".join(conflicts), "WARN")
+    old = load_json(CONFLICTS, [])
+    save_json(CONFLICTS, sorted(set(old) | set(conflicts)))
+    return conflicts
+
+
+def resolve_conflict(rel, choice):
+    """choice: mine | new | merge (the file with <<<<<<< markers, for you to edit)."""
+    base = os.path.join(STATE, "conflicts", rel)
+    live = os.path.join(CFG, rel)
+    if choice == "new":
+        shutil.copy2(base + ".new", live)
+    elif choice == "merge":
+        shutil.copy2(base + ".merge", live)
+    elif choice != "mine":
+        raise UpdateError("выбор: mine | new | merge")
+    for ext in (".new", ".merge", ".base"):
+        try:
+            os.remove(base + ext)
+        except OSError:
+            pass
+    save_json(CONFLICTS, [c for c in load_json(CONFLICTS, []) if c != rel])
+    log(f"Конфликт {rel}: выбрано «{ {'mine': 'моё', 'new': 'новое', 'merge': 'объединение'}[choice] }»")
+    if rel.startswith("niri/") and shutil.which("niri"):
+        r = run(["niri", "validate", "-c", os.path.join(CFG, "niri", "config.kdl")], check=False)
+        if r.returncode:
+            log("⚠ niri validate после выбора нашёл ошибку:\n" + r.stdout, "WARN")
+            return False
+    return True
+
+
+# ───────────────────────── deploy / switch ─────────────────────────
+def deploy(release_dir):
+    """Run the release's own installer in update mode. Its output goes to the log, its exit code counts."""
+    log(f"→ install.sh --update из {os.path.basename(release_dir)}", echo=False)
+    env = {**os.environ, "FURRY_NIRI_UPDATER": "2"}
+    p = subprocess.Popen([os.path.join(release_dir, "install.sh"), "--update", "--auto"], cwd=release_dir, env=env,
+                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, text=True,
+                         pass_fds=())
+    tail = []
+    for line in p.stdout:
+        clean = re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", line.rstrip()).replace("\r", "")
+        if clean:
+            log(clean, echo=False)
+            tail = (tail + [clean])[-25:]
+    rc = p.wait()
+    if rc != 0:
+        raise UpdateError(f"install.sh --update завершился с кодом {rc}:\n" + "\n".join(tail))
+
+
+def switch_current(release_dir):
+    tmp = CURRENT + ".new"
+    try:
+        os.remove(tmp)
+    except OSError:
+        pass
+    os.symlink(os.path.basename(release_dir), tmp)
+    os.replace(tmp, CURRENT)  # atomic: one rename
+
+
+def prune():
+    hist = load_json(HISTORY, [])
+    keep_names = []
+    for h in reversed(hist):
+        if h.get("dir") not in keep_names and os.path.isdir(os.path.join(RELEASES, h.get("dir", "-"))):
+            keep_names.append(h["dir"])
+        if len(keep_names) >= KEEP:
+            break
+    cur = current_release()
+    if cur:
+        keep_names.append(os.path.basename(cur))
+    for n in os.listdir(RELEASES):
+        p = os.path.join(RELEASES, n)
+        if n == "current" or not os.path.isdir(p) or os.path.islink(p):
+            continue
+        if n.startswith(".staging-") or n not in keep_names:
+            shutil.rmtree(p, ignore_errors=True)
+    save_json(HISTORY, [h for h in hist if h.get("dir") in keep_names][-20:])
+
+
+def kept_versions():
+    hist = load_json(HISTORY, [])
+    seen, out = set(), []
+    for h in reversed(hist):
+        d = h.get("dir")
+        if d and d not in seen and os.path.isdir(os.path.join(RELEASES, d)):
+            seen.add(d)
+            out.append(h)
+    return out
+
+
+def start_health_watch(version, prev_dir):
+    """niri / Noctalia must survive 60 s with the new version, else automatic rollback.
+    Runs as its own systemd user unit, so it survives even if niri itself crashes."""
+    noct = subprocess.run(["pgrep", "-x", "noctalia"], capture_output=True).returncode == 0
+    niri = os.environ.get("NIRI_SOCKET", "")
+    save_json(HEALTH, {"version": version, "prev": prev_dir, "time": time.time(), "noctalia": noct,
+                       "niri_socket": niri if niri and os.path.exists(niri) else ""})
+    me = os.path.realpath(__file__)
+    cmd = ["systemd-run", "--user", "--collect", "--quiet", f"--unit=furry-niri-health-{int(time.time())}",
+           "--setenv=XDG_RUNTIME_DIR=" + RT, me, "--health-watch"]
+    if subprocess.run(cmd, capture_output=True).returncode != 0:
+        subprocess.Popen([me, "--health-watch"], start_new_session=True, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
+
+
+def health_watch():
+    h = load_json(HEALTH, None)
+    if not h:
+        return 0
+    deadline = h["time"] + 60
+    reason = ""
+    while time.time() < deadline:
+        time.sleep(3)
+        if h.get("niri_socket") and not os.path.exists(h["niri_socket"]):
+            reason = "niri упал"
+            break
+        if h.get("noctalia") and subprocess.run(["pgrep", "-x", "noctalia"], capture_output=True).returncode != 0:
+            time.sleep(4)  # install.sh may be restarting it
+            if subprocess.run(["pgrep", "-x", "noctalia"], capture_output=True).returncode != 0:
+                reason = "Noctalia упала"
+                break
+    try:
+        os.remove(HEALTH)
+    except OSError:
+        pass
+    if not reason:
+        log(f"✓ {h['version']}: niri и Noctalia работают 60 с — обновление принято", echo=False)
+        return 0
+    log(f"✗ {reason} в первые 60 с после обновления до {h['version']} — автоматический откат", "ERROR")
+    prev = h.get("prev")
+    try:
+        with locked(wait=True):
+            if prev and os.path.isdir(prev):
+                apply_release_dir(prev, reason_label="авто-откат")
+                hold(h["version"])
+        session_env()
+        if reason == "Noctalia упала" and subprocess.run(["pgrep", "-x", "noctalia"]).returncode != 0 \
+                and os.environ.get("WAYLAND_DISPLAY"):
+            subprocess.Popen(["noctalia"], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        notify("✝ Обновление откачено", f"{reason} после обновления до {h['version']}.\n"
+               f"Вернул {release_info(prev).get('version', 'прошлую версию')}. Подробности: Hub → Показать лог",
+               urgency="critical")
+    except UpdateError as e:
+        log(str(e), "ERROR")
+        notify("✝ Авто-откат не удался", str(e)[:400], urgency="critical")
+    return 1
+
+
+def hold(version):
+    """After a rollback, don't auto-install the same broken version again (a newer one is fine)."""
+    os.makedirs(STATE, exist_ok=True)
+    open(os.path.join(STATE, "hold"), "w").write(version + "\n")
+
+
+def held():
+    try:
+        return open(os.path.join(STATE, "hold")).read().strip()
+    except OSError:
+        return ""
+
+
+class locked:
+    def __init__(self, wait):
+        self.wait = wait
+
+    def __enter__(self):
+        os.makedirs(os.path.dirname(LOCK), exist_ok=True)
+        self.f = open(LOCK, "w")
+        try:
+            fcntl.flock(self.f, fcntl.LOCK_EX | (0 if self.wait else fcntl.LOCK_NB))
+        except OSError:
+            raise UpdateError("Уже идёт обновление или публикация — попробуй через минуту")
+        return self
+
+    def __exit__(self, *a):
+        self.f.close()
+
+
+def apply_release_dir(release_dir, reason_label="обновление", new_info=None, old_sha=None, staged=False):
+    """Core: snapshot → deploy → merge your edits → niri validate → switch. Any failure = full restore."""
+    session_env()
+    old = current_release()
+    info = new_info or release_info(release_dir)
+    version = info.get("version", os.path.basename(release_dir))
+    ts = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+    snap = os.path.join(STATE, "snapshots", ts)
+    progress(35, "snapshot", "Сохраняю текущие конфиги")
+    snapshot_live(snap)
+    try:
+        progress(45, "deploy", f"Устанавливаю {version}")
+        deploy(release_dir)
+        progress(75, "merge", "Сохраняю твои правки")
+        save_deployed(release_dir)
+        conflicts = merge_user_edits(old if old != release_dir else None, snap)
+        progress(85, "check", "Проверяю итоговый конфиг niri")
+        if shutil.which("niri"):
+            r = run(["niri", "validate", "-c", os.path.join(CFG, "niri", "config.kdl")], check=False)
+            if r.returncode:
+                raise UpdateError("niri validate после установки:\n" + r.stdout[-2500:])
+    except Exception as e:  # noqa: BLE001 — anything at all -> the old version comes back
+        log(f"✗ {reason_label} до {version} не удалось — возвращаю всё как было", "ERROR")
+        restore_snapshot(snap)
+        if staged:
+            shutil.rmtree(release_dir, ignore_errors=True)
+        if os.environ.get("NIRI_SOCKET"):
+            subprocess.run(["niri", "msg", "action", "load-config-file"], capture_output=True)
+            subprocess.run(["noctalia", "msg", "config-reload"], capture_output=True)
+        raise UpdateError(str(e)) from e
+    switch_current(release_dir)
+    open(VERSION_FILE, "w").write(version + "\n")
+    hist = load_json(HISTORY, [])
+    hist.append({"version": version, "dir": os.path.basename(release_dir), "sha": info.get("sha", ""),
+                 "channel": info.get("channel", ""), "date": now(), "how": reason_label,
+                 "changes": changelog_between(old_sha, info.get("sha", "")) if old_sha else []})
+    save_json(HISTORY, hist)
+    prune()
+    # the snapshot of THIS update stays until the next one (instant undo); older ones go
+    sdir = os.path.join(STATE, "snapshots")
+    for n in sorted(os.listdir(sdir))[:-2]:
+        shutil.rmtree(os.path.join(sdir, n), ignore_errors=True)
+    log(f"✓ Версия {version} активна ({reason_label})")
+    return conflicts
+
+
+# ───────────────────────── commands ─────────────────────────
+def owner_sync():
+    """On the owner's PC: commit fresh local edits first (furry-niri-publish), never pull over them."""
+    pub = shutil.which("furry-niri-publish") or os.path.join(BIN, "furry-niri-publish")
+    if os.path.exists(pub):
+        log("ПК автора: сначала сохраняю твои свежие изменения (furry-niri-publish --commit-only)")
+        r = run([pub, "--commit-only"], check=False)
+        log(r.stdout.strip(), echo=False)
+        if r.returncode != 0:
+            raise UpdateError("furry-niri-publish --commit-only не прошёл — обновление отложено, твои файлы не тронуты:\n"
+                              + r.stdout[-1500:])
+    dirty = git("status", "--porcelain", check=False).stdout.strip()
+    if dirty:
+        raise UpdateError("В рабочей копии райса есть незакоммиченные изменения — автообновление их не тронет.\n"
+                          "Опубликуй (furry-niri-publish) или закоммить их, потом обнови.\n" + dirty[:800])
+    r = git("pull", "--rebase", "-q", "origin", "main", check=False)
+    if r.returncode != 0:
+        git("rebase", "--abort", check=False)
+        raise UpdateError("git pull --rebase не прошёл (конфликт с GitHub) — реши вручную в " + GIT_DIR + "\n" + r.stdout)
+
+
+def cmd_apply(ref=None, force=False, interactive=True, whatsnew=True):
+    global PROGRESS_ON
+    PROGRESS_ON = True
+    conf = read_conf()
+    channel = conf["channel"]
+    ensure_clone()
+    progress(5, "fetch", "Скачиваю новую версию")
+    with locked(wait=interactive):
+        if is_owner():
+            owner_sync()
+        fetch()
+        if ref:
+            sha = git("rev-parse", f"{ref}^{{commit}}").stdout.strip()
+            label = ref if VER_RE.match(ref) else describe(sha)
+        elif channel == "stable":
+            tags = sorted((t for t in git("tag", "-l", "v*").stdout.split() if VER_RE.match(t)), key=vkey)
+            label = tags[-1] if tags else "main"
+            sha = git("rev-parse", (tags[-1] + "^{commit}") if tags else "origin/main").stdout.strip()
+        else:
+            sha = git("rev-parse", "origin/main").stdout.strip()
+            label = describe(sha)
+        cur_ver, cur_sha = current_version()
+        if is_owner() and channel == "dev":
+            sha = git("rev-parse", "HEAD").stdout.strip()  # after pull --rebase HEAD has GitHub + your commits
+            label = describe(sha)
+        if sha == cur_sha and not force:
+            log(f"Уже последняя версия: {cur_ver} ({channel})")
+            progress_done(True, "Уже последняя версия")
+            return 0
+        if cur_sha and not ref and not force:
+            r = git("merge-base", "--is-ancestor", sha, cur_sha, check=False)
+            if r.returncode == 0:
+                log(f"У тебя версия новее канала {channel} ({cur_ver}) — ничего не делаю")
+                progress_done(True, "Версия новее канала")
+                return 0
+        log(f"━━ Обновление {cur_ver} → {label} (канал {channel}) ━━")
+        progress(15, "stage", "Готовлю staging")
+        staging, final, info = stage(sha, label, channel)
+        progress(25, "validate", "Проверяю новую версию")
+        try:
+            validate(staging)
+        except UpdateError:
+            shutil.rmtree(staging, ignore_errors=True)
+            raise
+        if os.path.isdir(final):
+            shutil.rmtree(final)
+        os.replace(staging, final)
+        prev = current_release()
+        conflicts = apply_release_dir(final, "обновление", info, old_sha=cur_sha, staged=True)
+    try:
+        os.remove(os.path.join(STATE, "hold"))
+    except OSError:
+        pass
+    start_health_watch(info["version"], prev)
+    progress_done(True, f"Готово: {info['version']}")
+    changes = changelog_between(cur_sha, sha) if cur_sha else []
+    body = "\n".join("• " + c for c in changes[:6]) or info.get("subject", "")
+    if conflicts:
+        body += f"\n⚠ Конфликтов в твоих файлах: {len(conflicts)} — открой Update Center"
+    notify(f"✝ Райс обновлён до {info['version']}", body)
+    if whatsnew and not busy_reason(False):
+        gui("--whatsnew")
+    return 0
+
+
+def cmd_check(force=False, auto=True):
+    session_env()
+    conf = read_conf()
+    if not force:
+        why = busy_reason(True)
+        if why:
+            log(f"Проверка пропущена: {why}", echo=False)
+            return 0
+    try:
+        label, sha = latest_target(conf["channel"])
+    except (UpdateError, subprocess.TimeoutExpired) as e:
+        log(f"Проверка: GitHub недоступен ({str(e).splitlines()[0]})", "WARN", echo=False)
+        return 0
+    cur_ver, cur_sha = current_version()
+    save_json(os.path.join(STATE, "last-check.json"), {"time": now(), "latest": label, "sha": sha,
+                                                         "current": cur_ver, "channel": conf["channel"]})
+    if not sha or sha == cur_sha:
+        bar_label("", force=True)
+        log(f"Проверка: обновлений нет ({cur_ver}, {conf['channel']})", echo=False)
+        if not auto:
+            notify("✝ Обновлений нет", f"У тебя {cur_ver} · канал {conf['channel']}")
+        return 0
+    if held() and held() in (label, describe_remote_safe(sha)):
+        log(f"Проверка: {label} отложена после отката", echo=False)
+        return 0
+    log(f"Проверка: есть {label} (у тебя {cur_ver})")
+    bar_label("↑", force=True)
+    if auto and conf["auto_apply"] == "yes" and not busy_reason(False) and not (is_owner() and conf["channel"] == "dev"):
+        return cmd_apply(force=False, interactive=False)
+    ans = notify("✝ Есть обновление райса", f"{cur_ver} → {label} · канал {conf['channel']}",
+                 actions=[("update", "Обновить"), ("center", "Подробнее"), ("later", "Позже")], wait=True)
+    if ans == "update":
+        return cmd_apply(force=False, interactive=True)
+    if ans == "center":
+        gui()
+    return 0
+
+
+def describe_remote_safe(sha):
+    try:
+        return describe(sha)
+    except UpdateError:
+        return sha[:7]
+
+
+def cmd_rollback(version=None):
+    vers = kept_versions()
+    cur = current_release()
+    cand = [h for h in vers if os.path.join(RELEASES, h["dir"]) != cur]
+    if version:
+        cand = [h for h in cand if h["version"] == version or h["dir"] == version]
+    if not cand:
+        raise UpdateError("Нет сохранённой версии для отката" + (f" «{version}»" if version else "") +
+                          ". Хранятся: " + (", ".join(h["version"] for h in vers) or "ничего"))
+    target = cand[0]
+    cur_ver, _ = current_version()
+    log(f"━━ Откат {cur_ver} → {target['version']} ━━")
+    with locked(wait=True):
+        d = os.path.join(RELEASES, target["dir"])
+        validate(d)
+        apply_release_dir(d, "откат")
+    hold(cur_ver)
+    start_health_watch(target["version"], None)
+    notify("✝ Откат выполнен", f"{cur_ver} → {target['version']}. Автообновление пропустит {cur_ver}.")
+    return 0
+
+
+def cmd_login():
+    """At login: unfinished health check from a crashed session -> rollback; then a normal check."""
+    session_env()
+    h = load_json(HEALTH, None)
+    if h and time.time() - h.get("time", 0) < 600 and h.get("prev"):
+        # the session ended (niri crashed / you logged out) within 60 s of an update and the watcher didn't confirm it
+        log(f"При входе: обновление до {h['version']} не подтверждено (сессия завершилась раньше 60 с) — откат", "WARN")
+        try:
+            os.remove(HEALTH)
+        except OSError:
+            pass
+        with locked(wait=True):
+            apply_release_dir(h["prev"], "авто-откат")
+        hold(h["version"])
+        notify("✝ Обновление откачено", f"Сессия упала сразу после обновления до {h['version']} — вернул прошлую версию",
+               urgency="critical")
+        return 0
+    time.sleep(20)  # let the desktop settle first
+    return cmd_check(auto=True)
+
+
+# ───────────────────────── «Обновить всё» ─────────────────────────
+def arch_news_since():
+    """Arch news newer than your last full system upgrade (manual intervention notices)."""
+    last = None
+    try:
+        with open("/var/log/pacman.log", encoding="utf-8", errors="replace") as f:
+            for line in f:
+                if "starting full system upgrade" in line:
+                    m = re.match(r"\[(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)", line)
+                    if m:
+                        last = m.group(1)
+    except OSError:
+        pass
+    since = datetime.datetime.fromisoformat(last) if last else datetime.datetime.now() - datetime.timedelta(days=30)
+    req = urllib.request.Request("https://archlinux.org/feeds/news/", headers={"User-Agent": "furry-niri-update"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        root = ET.fromstring(r.read())
+    out = []
+    for it in root.iter("item"):
+        try:
+            d = datetime.datetime.strptime(it.findtext("pubDate", ""), "%a, %d %b %Y %H:%M:%S %z")
+        except ValueError:
+            continue
+        if d.replace(tzinfo=None) > since - datetime.timedelta(days=1):
+            out.append({"title": it.findtext("title", ""), "link": it.findtext("link", ""),
+                        "date": d.strftime("%Y-%m-%d")})
+    return out
+
+
+def root_helper_script():
+    return r"""#!/bin/bash
+# furry-niri-update: root part of «Обновить всё» (started once through pkexec)
+set -uo pipefail
+SNAP_DESC="furry-niri-update: before system upgrade"
+if command -v snapper >/dev/null && snapper list-configs 2>/dev/null | grep -q '^root'; then
+  echo "@@STAGE snapshot"
+  snapper -c root create -t single -c number -d "$SNAP_DESC" --print-number || { echo "@@FAIL snapshot"; exit 20; }
+elif command -v timeshift >/dev/null; then
+  echo "@@STAGE snapshot"
+  timeshift --create --comments "$SNAP_DESC" --scripted || { echo "@@FAIL snapshot"; exit 20; }
+else
+  echo "@@WARN нет snapper / timeshift — снапшот не сделан"
 fi
-if [[ -z "${WAYLAND_DISPLAY:-}" ]]; then
-  for w in "$RT"/wayland-[0-9]*; do
-    [[ -S "$w" && "$w" != *.lock ]] && { WAYLAND_DISPLAY="$(basename "$w")"; export WAYLAND_DISPLAY; break; }
-  done
-fi
-if [[ -z "${NIRI_SOCKET:-}" ]]; then
-  for s in "$RT"/niri.*.sock; do
-    [[ -S "$s" ]] && { export NIRI_SOCKET="$s"; break; }
-  done
-fi
+echo "@@STAGE pacman"
+pacman -Syu --noconfirm || { echo "@@FAIL pacman"; exit 21; }
+echo "@@STAGE pacman-done"
+"""
 
-[[ "${1:-}" == "--auto" || "${1:-}" == "--check" ]] || echo "✝ Проверяю обновления…"
-exec 9>"$LOCK"
-# is a real update running right now? (not just a background helper that inherited the lock from an old version)
-updating() { pgrep -f "install\.sh --update" >/dev/null 2>&1; }
-if ! flock -n 9; then
-  if updating; then
-    [[ "${1:-}" == "--auto" || "${1:-}" == "--check" ]] && exit 0
-    echo "Уже идёт обновление — жду, пока оно закончится…"
-    flock -w 600 9 || { echo "Обновление не закончилось за 10 минут. Перезайди в систему и попробуй снова."; exit 1; }
-  fi
-  # else: a stale lock held by a helper (Hub / game watcher) started by an older updater -> just go on
-fi
 
-if [[ ! -d "$DIR/.git" ]]; then
-  git clone -q --depth 1 "$REPO_URL" "$DIR"
-fi
+def stream(cmd, base, span, stage, env=None):
+    """Run a command, log every line, turn pacman-style (i/n) lines into progress."""
+    log(f"$ {' '.join(cmd)}", echo=False)
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, text=True,
+                         env=env)
+    for line in p.stdout:
+        line = re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", line.rstrip())
+        if not line:
+            continue
+        log(line, echo=not QUIET)
+        m = re.search(r"\((\d+)/(\d+)\)", line)
+        if m and int(m.group(2)):
+            progress(base + span * int(m.group(1)) / int(m.group(2)), stage, line[-80:])
+        elif line.startswith("@@STAGE"):
+            progress(base, line.split()[1], "")
+    return p.wait()
 
-behind() {
-  git -C "$DIR" fetch -q origin main || return 1
-  [[ "$(git -C "$DIR" rev-list --count HEAD..origin/main 2>/dev/null || echo 0)" -gt 0 ]]
-}
 
-changes() {
-  git -C "$DIR" log --format='• %s' HEAD..origin/main | head -6
-}
+def cmd_all(yes=False):
+    """Rice + system. Root steps go through ONE pkexec (polkit window, no terminal password)."""
+    session_env()
+    report = []
+    global PROGRESS_ON
+    PROGRESS_ON = True
+    progress(1, "rice", "Обновляю райс")
+    SCALE[:] = [0, 15]  # the rice update reports its own 0–100 inside the first 15 %
+    try:
+        cmd_apply(force=False, interactive=True, whatsnew=False)
+        report.append("✓ райс")
+    except UpdateError as e:
+        log(str(e), "ERROR")
+        report.append("✗ райс (оставлена старая версия)")
+    finally:
+        SCALE[:] = [0, 100]
+        PROGRESS_ON = True
+    progress(15, "news", "Читаю новости Arch")
+    try:
+        news = arch_news_since()
+    except Exception as e:  # noqa: BLE001
+        news = None
+        log(f"Новости Arch не загрузились: {e}", "WARN")
+    if news:
+        txt = "\n".join(f"• {n['date']}  {n['title']}\n  {n['link']}" for n in news)
+        log("Новости Arch после твоего последнего обновления:\n" + txt, "WARN")
+        if not yes:
+            ok = confirm("Новости Arch: возможно ручное вмешательство",
+                         "После твоего прошлого обновления вышли новости Arch.\nПрочитай их перед обновлением системы:\n\n"
+                         + txt + "\n\nПродолжить обновление системы?")
+            if not ok:
+                progress_done(False, "Отменено: новости Arch")
+                log("Системное обновление отменено пользователем после новостей Arch")
+                return 1
+    elif news is None and not yes:
+        if not confirm("Новости Arch недоступны", "Не удалось проверить новости Arch (нет сети?).\nВсё равно обновить систему?"):
+            progress_done(False, "Отменено")
+            return 1
+    # root part: snapshot + pacman -Syu
+    progress(20, "snapshot", "Снапшот и pacman (окно пароля polkit)")
+    helper = os.path.join(RT, "furry-niri-root-update.sh")
+    with open(helper, "w") as f:
+        f.write(root_helper_script())
+    os.chmod(helper, 0o700)
+    rc = stream(["pkexec", "/usr/bin/bash", helper], 20, 50, "pacman")
+    os.remove(helper)
+    if rc == 126 or rc == 127:
+        report.append("✗ система: пароль не введён (pkexec отменён)")
+        progress_done(False, "pkexec отменён")
+        finish_all(report, False)
+        return 1
+    if rc != 0:
+        report.append("✗ снапшот — система НЕ обновлялась" if rc == 20 else f"✗ pacman -Syu (код {rc}), см. лог")
+        finish_all(report, False)
+        return 1
+    report.append("✓ снапшот + pacman -Syu")
+    # AUR as your user, root steps through pkexec as well
+    aur = shutil.which("paru") or shutil.which("yay")
+    if aur:
+        progress(70, "aur", f"AUR ({os.path.basename(aur)})")
+        # root steps of paru / yay go through pkexec too (polkit window), never a terminal password
+        flags = ["--sudo", "pkexec"] if aur.endswith("paru") else ["--sudo", "pkexec", "--sudoflags", ""]
+        rc = stream([aur, "-Sua", "--noconfirm", *flags], 70, 15, "aur")
+        report.append(f"{'✓' if rc == 0 else '✗'} AUR ({os.path.basename(aur)})")
+    else:
+        report.append("· AUR: нет paru / yay — пропущено")
+    if shutil.which("flatpak"):
+        progress(86, "flatpak", "Flatpak")
+        rc = stream(["flatpak", "update", "-y", "--noninteractive"], 86, 8, "flatpak")
+        report.append(f"{'✓' if rc == 0 else '✗'} flatpak")
+    if shutil.which("fwupdmgr"):
+        progress(95, "firmware", "Прошивки (fwupd)")
+        stream(["fwupdmgr", "refresh", "--force"], 95, 1, "firmware")
+        rc = stream(["fwupdmgr", "update", "-y", "--no-reboot-check"], 96, 3, "firmware")
+        report.append(f"{'✓' if rc in (0, 2) else '✗'} прошивки")  # 2 = nothing to do
+    ok = not any(r.startswith("✗") for r in report)
+    finish_all(report, ok)
+    return 0 if ok else 1
 
-if [[ "${1:-}" == "--auto" ]]; then
-  # the rice owner's PC publishes (furry-niri-autopublish) — never pull over its own fresh changes
-  # (unless furry-niri-publish itself asked us to sync remote commits first via --allow-owner)
-  if [[ "${2:-}" != "--allow-owner" && -e "${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/furry-niri-autopublish.timer" ]]; then
-    exit 0
-  fi
-  behind || exit 0
-  LOG="$(changes)"
-  git -C "$DIR" reset -q --hard origin/main
-  "$DIR/install.sh" --update --auto >/dev/null 2>&1 9>&- || true
-  notify-send -a "Vendetta Niri" -i "$HOME/.local/share/icons/hicolor/256x256/apps/vendetta-niri.png" \
-    "✝ Автообновление с GitHub" "${LOG:-Изменения применены автоматически}" 2>/dev/null || true
-  exit 0
-fi
 
-if [[ "${1:-}" == "--check" ]]; then
-  behind || exit 0
-  answer="$(notify-send -a "Vendetta Niri" -i "$HOME/.local/share/icons/hicolor/256x256/apps/vendetta-niri.png" -w -t 0 \
-    --action=update="Обновить" --action=later="Позже" \
-    "✝ Есть обновление рисa" "$(changes)" || true)"
-  if [[ "$answer" == update ]]; then
-    exec kitty --class furry-niri-update --title "Furry Niri — обновление" -e "$0"
-  fi
-  exit 0
-fi
+def finish_all(report, ok):
+    txt = "\n".join(report)
+    log("Итог «Обновить всё»:\n" + txt)
+    reboot = ""
+    try:
+        run_k = os.uname().release
+        if not os.path.isdir(f"/usr/lib/modules/{run_k}"):
+            reboot = "\n⟳ Обновилось ядро — перезагрузись"
+    except OSError:
+        pass
+    progress_done(ok, "Готово" if ok else "Есть ошибки — см. лог")
+    notify("✝ Обновить всё: готово" if ok else "✝ Обновить всё: есть ошибки", txt + reboot,
+           urgency="normal" if ok else "critical")
 
-if ! behind && [[ "${1:-}" != "--force" ]]; then
-  echo "Уже последняя версия."
-  [[ -t 0 ]] && read -rp "Enter — закрыть" _
-  exit 0
-fi
-changes
-git -C "$DIR" reset -q --hard origin/main
-"$DIR/install.sh" --update 9>&-
-notify-send -a "Vendetta Niri" -i "$HOME/.local/share/icons/hicolor/256x256/apps/vendetta-niri.png" "✝ Рис обновлён" "Изменения уже применены" || true
-[[ -t 0 ]] && read -rp "Готово. Enter — закрыть" _
-exit 0
+
+def confirm(title, text):
+    if os.environ.get("WAYLAND_DISPLAY") and shutil.which("zenity"):
+        r = subprocess.run(["zenity", "--question", "--title", title, "--text", text, "--width", "620",
+                            "--ok-label", "Продолжить", "--cancel-label", "Отмена"], capture_output=True)
+        return r.returncode == 0
+    if sys.stdin.isatty():
+        print(f"\n{title}\n{text}")
+        return input("[y/N] ").strip().lower() in ("y", "д", "yes", "да")
+    return False
+
+
+# ───────────────────────── status / misc ─────────────────────────
+def cmd_status(as_json):
+    conf = read_conf()
+    ver, sha = current_version()
+    data = {"version": ver, "sha": sha, "channel": conf["channel"], "auto_apply": conf["auto_apply"],
+            "owner": is_owner(), "kept": [{"version": h["version"], "date": h.get("date", ""), "how": h.get("how", "")}
+                                          for h in kept_versions()],
+            "conflicts": load_json(CONFLICTS, []), "last_check": load_json(os.path.join(STATE, "last-check.json"), {}),
+            "hold": held(), "log": LOG}
+    if as_json:
+        print(json.dumps(data, ensure_ascii=False))
+    else:
+        print(f"✝ Furry Niri Rice {ver}  ·  канал {conf['channel']}  ·  автоприменение {conf['auto_apply']}"
+              + ("  ·  ПК автора" if data["owner"] else ""))
+        lc = data["last_check"]
+        if lc:
+            print(f"  последняя проверка: {lc.get('time')} → на GitHub {lc.get('latest')}")
+        print("  сохранённые версии: " + (", ".join(f"{k['version']} ({k['date']})" for k in data["kept"]) or "—"))
+        if data["conflicts"]:
+            print("  ⚠ конфликты: " + ", ".join(data["conflicts"]))
+    return 0
+
+
+def gui(*args):
+    exe = shutil.which("furry-niri-update-center") or os.path.join(BIN, "furry-niri-update-center")
+    if os.path.exists(exe) and os.environ.get("WAYLAND_DISPLAY"):
+        subprocess.Popen([exe, *args], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                         stdin=subprocess.DEVNULL)
+
+
+def adopt_legacy():
+    """First run after the v1 updater: register what is installed now as a release, so rollback has a base."""
+    if current_release() or not os.path.isdir(os.path.join(GIT_DIR, ".git")):
+        return
+    sha = git("rev-parse", "HEAD", check=False).stdout.strip()
+    if not sha:
+        return
+    os.makedirs(RELEASES, exist_ok=True)
+    staging, final, info = stage(sha, describe(sha), read_conf()["channel"])
+    info["how"] = "установлено до v2"
+    if os.path.isdir(final):
+        shutil.rmtree(final)
+    os.replace(staging, final)
+    save_deployed(final)
+    switch_current(final)
+    open(VERSION_FILE, "w").write(info["version"] + "\n")
+    hist = load_json(HISTORY, [])
+    hist.append({"version": info["version"], "dir": os.path.basename(final), "sha": sha, "channel": info["channel"],
+                 "date": now(), "how": "установлено до v2", "changes": []})
+    save_json(HISTORY, hist)
+    log(f"Текущая установка зарегистрирована как версия {info['version']}", echo=False)
+
+
+def main(argv):
+    global QUIET, PROGRESS_ON
+    args = list(argv)
+    force = "--force" in args
+    yes = "--yes" in args
+    args = [a for a in args if a not in ("--force", "--yes")]
+    cmd = args[0] if args else "--apply"
+    if cmd in ("-h", "--help"):
+        print(__doc__)
+        return 0
+    if cmd == "--health-watch":
+        QUIET = True
+        return health_watch()
+    if cmd == "--version":  # fastfetch / Hub: instant, no network
+        ver, _ = current_version()
+        if ver == "legacy":
+            try:
+                ver = open(VERSION_FILE).read().strip() or ver
+            except OSError:
+                pass
+        print(f"{ver} · {read_conf()['channel']}")
+        return 0
+    if cmd == "--status":
+        return cmd_status("--json" in args)
+    if cmd == "--log":
+        os.execvp("less", ["less", "+G", LOG]) if sys.stdout.isatty() else print(open(LOG).read())
+        return 0
+    if cmd == "--gui":
+        gui(*args[1:])
+        return 0
+    if cmd == "--channel":
+        if len(args) < 2 or args[1] not in ("stable", "dev"):
+            print("furry-niri-update --channel stable|dev")
+            return 2
+        conf = read_conf()
+        conf["channel"] = args[1]
+        write_conf(conf)
+        log(f"Канал обновлений: {args[1]}")
+        return 0
+    if cmd == "--auto-apply":
+        conf = read_conf()
+        conf["auto_apply"] = "yes" if args[1:2] == ["on"] else "no"
+        write_conf(conf)
+        log(f"Автоприменение: {conf['auto_apply']}")
+        return 0
+    if cmd == "--resolve":
+        return 0 if resolve_conflict(args[1], args[2]) else 1
+    QUIET = cmd in ("--check", "--auto", "--login") and not sys.stdout.isatty()
+    PROGRESS_ON = cmd in ("--apply", "--all", "--rollback") or "--progress" in args
+    args = [a for a in args if a != "--progress"]
+    try:
+        session_env()
+        ensure_clone()
+        adopt_legacy()
+        if cmd in ("--check", "--auto"):
+            return cmd_check(force=force, auto=cmd == "--auto" or "--notify" not in args)
+        if cmd == "--login":
+            return cmd_login()
+        if cmd == "--apply":
+            return cmd_apply(args[1] if len(args) > 1 else None, force=force)
+        if cmd == "--all":
+            return cmd_all(yes=yes)
+        if cmd == "--rollback":
+            return cmd_rollback(args[1] if len(args) > 1 else None)
+        print(__doc__)
+        return 2
+    except UpdateError as e:
+        log(str(e), "ERROR")
+        progress_done(False, str(e).splitlines()[0][:120])
+        notify("✝ Обновление не применено", str(e)[:500] + "\n\nОсталась прежняя версия. Hub → Показать лог",
+               urgency="critical")
+        return 1
+    except subprocess.TimeoutExpired as e:
+        log(f"Таймаут: {e}", "ERROR")
+        progress_done(False, "Таймаут сети")
+        return 1
+
+
+if __name__ == "__main__":
+    signal.signal(signal.SIGPIPE, signal.SIG_DFL)
+    sys.exit(main(sys.argv[1:]))

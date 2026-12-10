@@ -5,7 +5,7 @@
   furry-niri-hub daemon   start hidden in the background (at login)
 
 Tiles: wallpapers, live wallpaper on/off, desktop widget layouts, game mode, auto game mode, colors,
-bar widgets, weather city, languages, hotkeys, update from GitHub.
+bar widgets, weather city, languages, hotkeys, updates (version, channel, «Обновить всё», rollback, log).
 """
 import datetime
 import fcntl
@@ -51,9 +51,19 @@ def tiles():
         solid = False
     daily = os.path.exists(os.path.join(ST, "daily-on"))
     intro = not os.path.exists(os.path.join(ST, "intro-off"))
-    update = (("📤", "Опубликовать", "Отправить мои изменения другу на GitHub", [b("furry-niri-publish"), "--auto"])
-              if OWNER else
-              ("⬆", "Обновить", "Скачать новую версию с GitHub", ["kitty", "--hold", b("furry-niri-update")]))
+    ver, chan = rice_version()
+    other = "dev" if chan == "stable" else "stable"
+    updates = [
+        ("⬆", "Обновления", f"{ver} · канал {chan} — проверить, обновить райс", [b("furry-niri-update-center")]),
+        ("🚀", "Обновить всё", "райс + pacman + AUR + flatpak + прошивки, со снапшотом",
+         [b("furry-niri-update-center"), "--all"]),
+        ("🔀", f"Канал: {chan}", f"нажми — {other}" + (" (только релизы)" if other == "stable" else " (каждый коммит)"),
+         [b("furry-niri-update"), "--channel", other]),
+        ("↶", "Откатить", "вернуть прошлую версию райса", [b("furry-niri-update-center"), "--rollback"]),
+        ("📜", "Показать лог", "журнал обновлений", [b("furry-niri-update-center"), "--log"]),
+    ]
+    if OWNER:
+        updates.insert(0, ("📤", "Опубликовать", "Отправить мои изменения на GitHub", [b("furry-niri-publish"), "--auto"]))
     return [
         ("🖼", "Обои", wall, ["noctalia", "msg", "panel-toggle", "wallpaper"]),
         ("✨", "Студия обоев", "любые обои + эффекты, фильтры, анимация", [b("furry-niri-wallfx")]),
@@ -82,8 +92,27 @@ def tiles():
         ("✝", "Интро", "V-заставка при входе: вкл" if intro else "V-заставка при входе: выкл",
          [b("furry-niri-intro"), "off" if intro else "on"]),
         ("⚙", "Настройки", "Noctalia: всё остальное", ["noctalia", "msg", "settings-toggle"]),
-        update,
+        *updates,
     ]
+
+
+def rice_version():
+    """("v2.0.0", "stable") from furry-niri-update's state files — no subprocess, the Hub opens instantly."""
+    st = os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.join(HOME, ".local", "state"), "furry-niri")
+    try:
+        ver = open(os.path.join(st, "version")).read().strip() or "—"
+    except OSError:
+        ver = "—"
+    chan = ""
+    try:
+        for line in open(os.path.join(ST, "update.conf")):
+            if line.split("=")[0].strip() == "channel":
+                chan = line.split("=", 1)[1].strip()
+    except OSError:
+        pass
+    if chan not in ("stable", "dev"):
+        chan = "dev" if OWNER else "stable"
+    return ver, chan
 
 
 MODES = [("normal", "✝ Обычный"), ("film", "🎬 Кино"), ("night", "🌙 Ночь"), ("focus", "🧘 Фокус")]
@@ -259,6 +288,7 @@ def main(mode="toggle"):
         for m in ("top", "bottom", "start", "end"):
             getattr(root, "set_margin_" + m)(22)
         t = Gtk.Label(label="✝ V E N D E T T A   N I R I ✝")
+        t.set_tooltip_text("Версия райса: {} · канал {}".format(*rice_version()))
         t.add_css_class("title")
         root.append(t)
         today = datetime.date.today()
@@ -328,7 +358,8 @@ def main(mode="toggle"):
         sc = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
         sc.set_child(grid)
         root.append(sc)
-        f = Gtk.Label(label="Mod+X — открыть / закрыть  ·  Esc — закрыть  ·  Mod+G — игровой режим")
+        f = Gtk.Label(label="Mod+X — открыть / закрыть  ·  Esc — закрыть  ·  Mod+G — игровой режим  ·  райс {} ({})".format(
+            *rice_version()))
         f.add_css_class("foot")
         root.append(f)
         win.set_child(root)
