@@ -10,9 +10,14 @@ Singleton {
     property var items: []          // [{id, text, image}] newest first
 
     // the watcher lives as long as the shell
+    // a watcher left over from an earlier start of the shell would store everything twice
+    Process {
+        running: true
+        command: ["pkill", "-f", "^(/usr/bin/)?wl-paste --watch cliphist"]
+        onExited: watcher.running = true
+    }
     Process {
         id: watcher
-        running: true
         command: ["wl-paste", "--watch", "cliphist", "-max-items", "200", "store"]
         onExited: restart.start()
     }
