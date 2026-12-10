@@ -39,6 +39,8 @@ MODES = {"normal": [], "film": ["dnd", "widgets"], "night": ["night", "dnd"], "f
 def msg(*a):
     try:
         subprocess.run(["noctalia", "msg", *a], capture_output=True, timeout=10)
+        if a[0] == "notification-dnd-set":  # notifications of the QML shell (qs -c furry)
+            subprocess.run(["qs", "-c", "furry", "ipc", "call", "furry", "dnd", a[1]], capture_output=True, timeout=10)
     except (OSError, subprocess.TimeoutExpired):
         pass
 

@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
 Name=Цвет системы
-Comment=Перекрасить всю систему в любой цвет: пресеты, пипетка с обоев, Nuclear Red
+Comment=Перекрасить всю систему в любой цвет: пресеты, пипетка с обоев
 Exec=@HOME@/.local/bin/furry-niri-color
 Icon=preferences-desktop-color
 Terminal=false
 Categories=Settings;DesktopSettings;
-Keywords=color;palette;theme;цвет;палитра;тема;nuclear;
+Keywords=color;palette;theme;цвет;палитра;тема;

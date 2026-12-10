@@ -26,7 +26,6 @@ TOML = os.path.join(CFG, "noctalia", "config.toml")
 STATE = os.path.join(CFG, "furry-niri", "style")
 
 PRESETS = [
-    ("☢  Nuclear Red", "nuclear"),
     ("🩸  Blood Red", "#c8102e"),
     ("🌸  Sakura Pink", "#ff7eb6"),
     ("💜  Neon Purple", "#b44bff"),
@@ -154,11 +153,6 @@ def save_state(v):
 
 
 def apply_color(color):
-    if color == "nuclear":
-        set_theme("custom", "NuclearRed")
-        save_state("nuclear")
-        notify("Стиль: ☢ Nuclear Red")
-        return
     os.makedirs(PALETTES, exist_ok=True)
     with open(os.path.join(PALETTES, "Custom.json"), "w") as f:
         json.dump(build(color), f, indent=2)
@@ -179,7 +173,7 @@ LAST_WALL = os.path.join(CFG, "furry-niri", "last-wallpaper")
 
 def follow():
     """Noctalia hook on every wallpaper change: style + colors follow the new wallpaper.
-    ☢ nuclear wallpapers -> Nuclear Red style, any other -> colors taken from the wallpaper."""
+    Colors are taken from the wallpaper unless a fixed color was chosen."""
     wall = os.environ.get("NOCTALIA_WALLPAPER_PATH") or run("noctalia", "msg", "wallpaper-get")
     if not wall:
         return
@@ -200,14 +194,7 @@ def follow():
         cur = "wallpaper"
     if cur.startswith("custom "):  # an explicitly chosen color stays fixed across wallpaper changes
         return
-    want = "nuclear" if "nuclear" in os.path.basename(wall).lower() else "wallpaper"
-    if cur == want:
-        return
-    if want == "nuclear":
-        set_theme("custom", "NuclearRed")
-        save_state("nuclear")
-        notify("Стиль под обои: ☢ Nuclear Red")
-    else:
+    if cur != "wallpaper":
         wallpaper_mode(quiet=True)
 
 
@@ -263,8 +250,6 @@ def main():
         return follow()
     if a in ("wallpaper", "auto"):
         return wallpaper_mode()
-    if a == "nuclear":
-        return apply_color("nuclear")
     if a == "pick":
         c = pick()
         return apply_color(c) if c else None
@@ -275,9 +260,7 @@ def main():
             return
         if st and st[0] == "custom" and len(st) > 1:
             return apply_color(st[1])
-        if st and st[0] == "nuclear":
-            return apply_color("nuclear")
-        if st and st[0] == "wallpaper":
+        if st and st[0] in ("wallpaper", "nuclear"):  # nuclear: the old Nuclear Red style (gone in v2.5)
             return wallpaper_mode()
         return
     c = parse(a)

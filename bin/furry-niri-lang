@@ -173,7 +173,8 @@ def set_switch_key(name):
     s = _kb()
     if re.search(r'options\s+"[^"]*"', s):
         def fix(m):
-            opts = [o for o in m.group(1).split(",") if o and not o.startswith("grp:")] + [opt]
+            # grp_led:* lights Scroll Lock on every language switch (the OSD then says "Scroll Lock on"): never keep it
+            opts = [o for o in m.group(1).split(",") if o and not o.startswith(("grp:", "grp_led:"))] + [opt]
             return f'options "{",".join(opts)}"'
         s = re.sub(r'options\s+"([^"]*)"', fix, s, count=1)
     else:

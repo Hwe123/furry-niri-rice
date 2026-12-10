@@ -36,7 +36,7 @@ binds {
     Mod+Shift+T  repeat=false hotkey-overlay-title="Терминал с fastfetch (kitty)" { spawn "kitty" "--single-instance"; }
     Ctrl+Shift+Escape repeat=false hotkey-overlay-title="Диспетчер задач (btop)" { spawn "kitty" "--class" "btop-float" "-e" "btop"; }
     Mod+S        repeat=false allow-inhibiting=false hotkey-overlay-title="Настройки (Noctalia)" { spawn-sh "noctalia msg settings-toggle"; }
-    Mod+Shift+Comma repeat=false allow-inhibiting=false hotkey-overlay-title="Центр управления (Noctalia)" { spawn-sh "noctalia msg panel-toggle control-center"; }
+    Mod+Shift+Comma repeat=false allow-inhibiting=false hotkey-overlay-title="Центр управления" { spawn-sh "qs -c furry ipc call furry toggle control 2>/dev/null || noctalia msg panel-toggle control-center"; }
     Mod+D        repeat=false hotkey-overlay-title="Показать рабочий стол / вернуться" { spawn-sh "~/.local/bin/niri-show-desktop"; }
     Mod+W        repeat=false hotkey-overlay-title="Все окна и столы (Mission Control)" { toggle-overview; }
     Mod+Z        repeat=false hotkey-overlay-title="🗕 Свернуть окно" { spawn-sh "~/.local/bin/furry-niri-min"; }

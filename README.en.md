@@ -18,7 +18,7 @@ BROADCAST ........ #FUR-3112
 FREQUENCY ........ channel 05, night broadcast, 23:00–00:00
 HOST ............. a fox. ginger, ears up, tail always in shot
 EQUIPMENT ........ CachyOS, niri 26.04, a QML bar, -eac kernel
-                   two skins on a USB stick: Furry and Nuclear Red
+                   own shell: Hub, menus, notifications — all QML
                    a mug of cocoa, gone cold
                    a laptop with a 🐾 sticker (battery holds, tail keeps it warm)
 CONDITION ........ signal clean. colours follow every wallpaper
@@ -42,14 +42,14 @@ cd furry-niri-rice
 Or in one line: `curl -fsSL https://raw.githubusercontent.com/Hwe123/furry-niri-rice/main/bootstrap.sh | bash`
 
 Needs CachyOS or Arch, internet and a normal user with `sudo`. Works from fish, bash and a **TTY**.
-Flags: `--furry` `--nuclear` · `--qml` / `--no-qml` · `--eac` / `--no-eac` · `--laptop` / `--no-laptop` · `--no-roblox` `--sober` ·
+Flags: `--qml` / `--no-qml` · `--eac` / `--no-eac` · `--laptop` / `--no-laptop` · `--no-roblox` `--sober` ·
 `--no-live` `--no-autoupdate` `--no-packages` · `--yes` (no menu) · `--dry-run`.
 
 ## What you get
 
-<img src="docs/img/skins.jpg" alt="Two skins: FURRY and NUCLEAR RED" width="100%">
+<img src="docs/img/hub.jpg" alt="Furry Hub: wallpaper, CPU load, modes and tiles of every setting" width="100%">
 
-- **Two skins** — Furry and Nuclear Red. Panel, window borders, terminal, Alt+Tab and fastfetch follow the wallpaper colours.
+- **Own QML shell** (Quickshell) — bar, 🐾 Hub, launcher, power menu, control center, wallpaper picker, notifications and OSD. Panel, window borders, terminal, Alt+Tab and fastfetch follow the wallpaper colours.
 - **Own QML bar** ([Quickshell](https://quickshell.org)) — glass in the wallpaper colours, workspaces, tray, volume on the wheel, battery on laptops. Menus, Hub and the lock screen move to QML next.
 - **Live wallpapers** — every picture gets its own motion (rain, snow, fireflies, fireworks, petals, ash, sparks…). Frozen when covered, unloaded in games.
 - **🐾 Hub** (`Mod + X`) — wallpapers, widgets, game mode, colour, panel, weather, languages, keys and updates in one window.

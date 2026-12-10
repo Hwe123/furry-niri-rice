@@ -14,7 +14,7 @@ Pill {
     PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
 
     onClicked: if (ready) sink.audio.muted = !sink.audio.muted
-    onRightClicked: Quickshell.execDetached(["noctalia", "msg", "panel-toggle", "control-center"])
+    onRightClicked: Ui.toggle("control")
     onWheel: down => { if (ready) sink.audio.volume = Math.max(0, Math.min(1.5, sink.audio.volume + (down ? -0.05 : 0.05))) }
 
     BarText {

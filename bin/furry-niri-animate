@@ -33,9 +33,6 @@ STYLES = {
     "01-twilight-furry-street": ("rain", "panx", "flicker"), "02-cyber-cat-bedroom": ("bokeh", "drift", "hue"),
     "03-cozy-raccoon-room": ("snow", "zoom", "flicker"), "04-campfire-fox-friends": ("sparks", "zoom", "flicker"),
     "05-greenhouse-raccoon": ("fireflies", "panx", "none"), "06-furry-cozy-cafe": ("bokeh", "tilt", "pulse"),
-    "18-nuclear-core": ("sparks", "zoom", "flicker"),
-    "20-nuclear-hazard": ("scan", "drift", "flicker"),
-    "21-nuclear-fallout": ("ash", "panx", "none"),
     "37-anime-jojo": ("sparks", "drift", "hue"), "38-anime-naruto": ("petals", "panx", "pulse"),
     "39-anime-one-piece": ("stars", "zoom", "pulse"), "40-anime-bleach": ("ash", "zoom", "flicker"),
     "41-anime-made-in-abyss": ("fireflies", "drift", "pulse"), "42-anime-attack-on-titan": ("ash", "zoom", "flicker"),
@@ -51,7 +48,7 @@ KEYWORDS = [("rain", "rain"), ("street", "rain"), ("city", "rain"), ("snow", "sn
             ("cozy", "snow"), ("room", "snow"),
             ("glitch", "glitch"), ("neon", "glitch"), ("circuit", "scan"), ("cyber", "scan"), ("forest", "fireflies"),
             ("garden", "fireflies"), ("green", "fireflies"), ("fire", "sparks"), ("camp", "sparks"),
-            ("nuclear", "ash"), ("smoke", "ash"), ("rose", "petals"), ("flower", "petals"), ("sakura", "petals"),
+            ("smoke", "ash"), ("rose", "petals"), ("flower", "petals"), ("sakura", "petals"),
             ("star", "stars"), ("night", "stars"), ("space", "stars"), ("cafe", "bokeh"), ("light", "bokeh")]
 EFFECTS = ["sparks", "snow", "rain", "fireflies", "glitch", "petals", "fireworks", "ash", "bokeh", "scan", "stars"]
 GAIN = {"rain": 0.8, "bokeh": 0.75, "scan": 0.8}

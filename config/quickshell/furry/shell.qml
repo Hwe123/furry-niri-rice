@@ -1,11 +1,14 @@
 //@ pragma UseQApplication
-// 🐾 Furry Niri Rice — own shell on Quickshell (QML). Stage 1: the bar.
-// Start: qs -c furry   ·   Noctalia still draws menus, notifications, lock screen and desktop widgets
-// until the next stages move them here. Noctalia's own bar is off by ~/.config/noctalia/zz-qml-shell.toml (install.sh).
+// 🐾 Furry Niri Rice — own shell on Quickshell (QML).
+// Bar, Hub, launcher, power menu, control center, wallpaper picker, notifications, OSD.
+// Noctalia still draws the wallpaper, makes the colors, the lock screen, clipboard and desktop widgets.
+// Keys and scripts talk to it with:  qs -c furry ipc call furry <function> [arg]
 import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.bar
+import qs.popups
+import qs.services
 
 ShellRoot {
     Variants {
@@ -13,11 +16,28 @@ ShellRoot {
         delegate: Bar {}
     }
 
-    // `qs -c furry ipc call bar reload` etc. later stages hook in here
+    Hub {}
+    Launcher {}
+    Power {}
+    Control {}
+    Walls {}
+    Osd {}
+    Toasts {}
+
     IpcHandler {
         target: "furry"
-        function noctaliaBar(show: bool): void {
-            Quickshell.execDetached(["noctalia", "msg", show ? "bar-show" : "bar-hide"])
+        // hub | launcher | power | control | walls
+        function toggle(name: string): void { Ui.toggle(name) }
+        function close(): void { Ui.close() }
+        function volume(how: string): void {
+            if (how === "up") Audio.step(0.05)
+            else if (how === "down") Audio.step(-0.05)
+            else if (how === "mute") Audio.toggleMute()
+            else if (how === "mic") Audio.toggleMic()
         }
+        function brightness(how: string): void { Brightness.step(how === "down" ? -0.05 : 0.05) }
+        // on | off | toggle
+        function dnd(how: string): void { Notifs.setDnd(how === "toggle" ? !Notifs.dnd : how === "on") }
+        function clearNotifications(): void { Notifs.clearAll() }
     }
 }

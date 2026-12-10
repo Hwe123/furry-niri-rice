@@ -4,12 +4,11 @@ if [ -z "${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi
 # 🐾 FURRY NIRI RICE — installer for CachyOS / Arch
 # Niri 26.04 + Noctalia v5, binds from AngelOS-Dotfiles, wallpaper-driven colors.
 #
-#   ./install.sh               interactive (choose skin)
-#   ./install.sh --furry       furry skin, no questions
-#   ./install.sh --nuclear     ☢ Nuclear Red style, no questions
+#   ./install.sh               interactive (choose components)
+#   ./install.sh --furry       no questions about the look
 #   ./install.sh --no-packages only copy configs
 #   ./install.sh --dry-run     show what would happen, change nothing
-#   ./install.sh --update      used by furry-niri-update: same skin, keeps display.kdl/user.kdl
+#   ./install.sh --update      used by furry-niri-update: keeps display.kdl/user.kdl
 #   ./install.sh --no-autoupdate  don't enable the hourly update check
 #   ./install.sh --eac         also set up the CachyOS EAC kernel (games with Easy Anti-Cheat), no question
 #   ./install.sh --no-eac      don't touch the kernel
@@ -19,7 +18,7 @@ if [ -z "${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi
 #   ./install.sh --laptop      laptop extras even if no battery is seen (--no-laptop: never)
 #   ./install.sh --qml         own QML shell (Quickshell) instead of the Noctalia bar (--no-qml: Noctalia bar)
 #   ./install.sh --yes         no menu: defaults for everything not given as a flag
-# With no flags on a terminal: a menu (arrows, Space, Enter) asks skin and components.
+# With no flags on a terminal: a menu (arrows, Space, Enter) asks which components.
 
 set -euo pipefail
 # fd 9 is furry-niri-update's lock: never hand it to the background helpers we start (Hub, game watcher, …),
@@ -56,7 +55,7 @@ STATE_DIR="$CFG/furry-niri"
 for a in "$@"; do
   case "$a" in
     --furry) SKIN=furry; SKIN_FROM_FLAG=1 ;;
-    --nuclear) SKIN=nuclear; SKIN_FROM_FLAG=1 ;;
+    --nuclear) SKIN=furry; SKIN_FROM_FLAG=1 ;;   # old flag: the Nuclear Red skin is gone (v2.5)
     --no-packages) DO_PKGS=0; GIVEN[pkgs]=1 ;;
     --no-roblox) ROBLOX=0; GIVEN[roblox]=1 ;;
     --sober) SOBER=1; GIVEN[sober]=1 ;;
@@ -206,21 +205,14 @@ if ((UPDATE)); then
   if ((TTY_MODE)); then printf '%s+ ---- FURRY NIRI RICE . UPDATE ---- +%s\n\n' "$R" "$N"
   else printf '%s✚ ━━━━━━━━  FURRY NIRI RICE · UPDATE  ━━━━━━━━ ✚%s\n\n' "$R" "$N"; fi
   [[ -z "$SKIN" && -f "$STATE_DIR/skin" ]] && SKIN="$(cat "$STATE_DIR/skin")"
-  [[ "$SKIN" == hacker ]] && SKIN=furry   # the hacker skin is gone (v2.4)
-  [[ -z "$SKIN" ]] && SKIN=furry
+  SKIN=furry   # one skin since v2.5 (Hacker and Nuclear Red are gone)
 else
   banner
 fi
 if [[ $EUID -eq 0 ]]; then warn "Запускай НЕ от root (без sudo) — пароль спросят сами."; exit 1; fi
 command -v pacman >/dev/null || { warn "Нужен CachyOS / Arch (pacman)."; exit 1; }
 
-if [[ -z "$SKIN" ]]; then
-  ui_one "Скин:" 0 "Furry|фурри-обои, неон-сакура" \
-    "Nuclear Red|ядерно-красный стиль всей системы"
-  case "$UI_PICK" in 1) SKIN=nuclear ;; *) SKIN=furry ;; esac
-  ((UI)) && echo
-fi
-ok "Скин: $SKIN"
+SKIN=furry
 
 # what to install: one screen with checkboxes (flags given on the command line are not asked)
 if ((!UPDATE && !AUTO)); then
@@ -527,12 +519,12 @@ paw_progress "Загружаю обои"
 if ((!DRY)); then
   for _o in 07-hacker-cross-matrix.png 08-hacker-triple-cross.png 09-blood-code-cross.png 10-circuit-cross.png \
             11-trinity-glitch.png 12-halo-cross.png 13-red-mask.jpg 14-vendetta-cross.png 15-vendetta-matrix.png \
-            16-vendetta-glitch.png 17-vendetta-halo.png 19-nuclear-cross.png 22-v-sigil.png 23-v-fireworks.png \
+            16-vendetta-glitch.png 17-vendetta-halo.png 18-nuclear-core.png 19-nuclear-cross.png 20-nuclear-hazard.png 21-nuclear-fallout.png 22-v-sigil.png 23-v-fireworks.png \
             24-v-roses.png 25-v-matrix.png 26-v-smoke.png 27-v-smoke-ii.png 28-v-profile.png 29-v-relic.png \
             30-v-neon.png 31-v-exhibit.png 32-v-closeup.png 33-v-daggers.png 34-v-glance.png 35-v-subway.png 36-v-alley.png; do
     rm -f "$WALL_DIR/$_o"
   done
-  rm -f "$HOME/Pictures/Wallpapers/Live/live-cross-rain."* "$HOME/Pictures/Wallpapers/Live/live-v-sigil."* 2>/dev/null || true
+  rm -f "$HOME/Pictures/Wallpapers/Live/live-cross-rain."* "$HOME/Pictures/Wallpapers/Live/live-v-sigil."* "$HOME/Pictures/Wallpapers/Live/live-nuclear."* 2>/dev/null || true
 fi
 for _w in "$SRC"/wallpapers/*.{png,jpg,jpeg,webp}; do
   if [[ -f "$_w" ]]; then run cp --update=none "$_w" "$WALL_DIR/"; fi
@@ -544,11 +536,7 @@ if ((!DRY)) && [[ -f "$ST" ]]; then
 fi
 echo "  обоев: $(find "$WALL_DIR" -maxdepth 1 -type f \( -name '*.png' -o -name '*.jpg' \) | wc -l)"
 
-if [[ "$SKIN" == nuclear ]]; then
-  DEFAULT_WALL="$WALL_DIR/18-nuclear-core.png"
-else
-  DEFAULT_WALL="$WALL_DIR/01-twilight-furry-street.png"
-fi
+DEFAULT_WALL="$WALL_DIR/01-twilight-furry-street.png"
 if ((!DRY)); then
   sed -i "s#@HOME@#$HOME#g" "$CFG/noctalia/config.toml"
   # 🔄 wallpaper rotation every 10 min: on, unless THIS PC plays a live video wallpaper (it would change colors under it)
@@ -608,12 +596,13 @@ if ((!DRY)); then
   mkdir -p "$STATE_DIR"
   # the wallpaper hook must not treat the installer's own wallpaper-set as "user changed the wallpaper"
   echo "$DEFAULT_WALL" > "$STATE_DIR/last-wallpaper"
+  [[ "$(head -c7 "$STATE_DIR/style" 2>/dev/null)" == nuclear ]] && echo wallpaper > "$STATE_DIR/style"   # Nuclear Red is gone (v2.5)
+  rm -f "$HOME/.local/bin/furry-niri-skin" "$CFG/noctalia/palettes/NuclearRed.json"
   if ((UPDATE)) && [[ -s "$STATE_DIR/style" ]]; then
     "$BIN/furry-niri-color" apply >/dev/null 2>&1 || true
   elif [[ -n "$OWNER_STYLE" ]]; then
     echo "$OWNER_STYLE" > "$STATE_DIR/style"
     "$BIN/furry-niri-color" apply >/dev/null 2>&1 || true
-  elif [[ "$SKIN" == nuclear ]]; then "$BIN/furry-niri-color" nuclear >/dev/null 2>&1 || true
   else "$BIN/furry-niri-color" wallpaper >/dev/null 2>&1 || true; fi
 fi
 
@@ -652,7 +641,7 @@ if ((QML)) && ((!DRY)) && command -v qs >/dev/null; then
   printf '// 🐾 written by install.sh (--no-qml removes it): the QML shell, ~/.config/quickshell/furry\nspawn-at-startup "qs" "-c" "furry"\n' \
     > "$CFG/niri/cfg/shell.kdl"
   # Noctalia keeps menus, notifications, lock screen and widgets for now; only its bar steps aside
-  printf '# 🐾 written by install.sh: the QML shell draws the bar\n[bar.default]\nenabled = false\n' > "$CFG/noctalia/zz-qml-shell.toml"
+  printf '# 🐾 written by install.sh: the QML shell draws the bar, notifications and OSD\n[bar.default]\nenabled = false\n\n[notification]\nenable_daemon = false\n\n[osd]\nenabled = false\n' > "$CFG/noctalia/zz-qml-shell.toml"
   if [[ -n "${NIRI_SOCKET:-}" ]] && ! pgrep -f 'qs -c furry' >/dev/null; then (setsid qs -c furry >/dev/null 2>&1 &); fi
   ok "Панель на QML (Quickshell)"
 elif ((!DRY)); then
@@ -660,6 +649,9 @@ elif ((!DRY)); then
   rm -f "$CFG/niri/cfg/shell.kdl" "$CFG/noctalia/zz-qml-shell.toml"
   pkill -f 'qs -c furry' 2>/dev/null || true
 fi
+
+# grp_led:scroll (layout shown on the Scroll Lock LED) makes the OSD say "Scroll Lock on" at every language switch
+((DRY)) || sed -i -E 's/,?grp_led:[a-z]+//; s/options ",/options "/' "$CFG/niri/cfg/keyboard.kdl" 2>/dev/null || true
 
 # ── laptop ─────────────────────────────────────────────────
 LAPTOP_TOML="$CFG/noctalia/laptop.toml"
@@ -792,7 +784,7 @@ fi
 DONE_LINE="      🐾 ━━━━━━━━━━━━━━━━━━━━  ГОТОВО, ЛАПКИ!  ━━━━━━━━━━━━━━━━━━━━ 🐾"
 ((TTY_MODE)) && DONE_LINE="      + -------------------  ГОТОВО  ------------------- +"
 # the TTY font has no emoji: drop them from the final text there
-tty_clean() { if ((TTY_MODE)); then sed -e 's/🩺 //g; s/🎮 //g; s/🎨 //g; s/🌐 //g; s/⬆ //g; s/☢ //g; s/↔/<->/g'; else cat; fi; }
+tty_clean() { if ((TTY_MODE)); then sed -e 's/🩺 //g; s/🎮 //g; s/🎨 //g; s/🌐 //g; s/⬆ //g; s/↔/<->/g'; else cat; fi; }
 cat <<EOF | tty_clean
 
 ${R}${DONE_LINE}${N}
@@ -811,7 +803,6 @@ ${W}Главные клавиши${N} (Mod = Win):
   ${G}Mod+Ctrl+Shift+D${N} 🩺 проверка всей системы   ${G}Mod+Ctrl+G${N} 🎮 песочница Roblox (Sober + макрос)
   Картинки: ПКМ по файлу в Nautilus → Сценарии → «Скопировать изображение», ${G}Mod+V${N} — история (и картинки)
   ${G}Mod+Ctrl+P${N} / кнопка 🎨 на панели — цвет системы (любой, пипетка с обоев)
-  ${G}Mod+Ctrl+N${N} — ☢ Nuclear Red ↔ цвета из обоев
   ${G}🌐 на панели${N} — языки: переключить, добавить любой, убрать (Alt+Shift — переключение)
   Обновления: ${G}⬆ на панели${N} / Hub → «Обновления», «Обновить всё», «Откатить»; в терминале ${G}furry-niri-update --help${N}
   Загрузчик видео: в лаунчере ищи «${G}FFmpeg Загрузчик${N}»

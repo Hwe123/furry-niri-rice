@@ -229,7 +229,7 @@ pause_on_fullscreen = true
 [wallpaper.default]
 path = "@HOME@/Pictures/Wallpapers/Furry/01-twilight-furry-street.png"
 
-# 🐾 new wallpaper -> matching style and colors (☢ nuclear wallpapers -> Nuclear Red)
+# 🐾 new wallpaper -> colors of the whole rice follow it
 [hooks]
 wallpaper_changed = "@HOME@/.local/bin/furry-niri-color follow"
 

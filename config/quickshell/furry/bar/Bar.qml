@@ -35,12 +35,12 @@ PanelWindow {
             spacing: 6
 
             Pill {
-                onClicked: bar.run(bar.bin + "furry-niri-hub")
+                onClicked: Ui.toggle("hub")
                 onRightClicked: bar.run(bar.bin + "furry-niri-game", "toggle")
                 BarText { text: "🐾"; accent: true; font.pixelSize: Theme.fontSize + 4; font.weight: Font.Black }
             }
             Pill {
-                onClicked: bar.run("noctalia", "msg", "panel-toggle", "launcher")
+                onClicked: Ui.toggle("launcher")
                 BarText { text: "󰀻"; accent: true; font.pixelSize: Theme.fontSize + 3 }
             }
             Pill {
@@ -84,11 +84,11 @@ PanelWindow {
             Battery {}
             Volume {}
             Pill {
-                onClicked: bar.run("noctalia", "msg", "panel-toggle", "control-center")
+                onClicked: Ui.toggle("control")
                 BarText { text: "󰒓"; accent: true; font.pixelSize: Theme.fontSize + 3 }
             }
             Pill {
-                onClicked: bar.run("noctalia", "msg", "panel-toggle", "session")
+                onClicked: Ui.toggle("power")
                 BarText { text: "⏻"; color: Theme.danger; font.pixelSize: Theme.fontSize + 2 }
             }
         }
