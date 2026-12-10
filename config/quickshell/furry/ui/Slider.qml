@@ -25,7 +25,7 @@ Item {
         width: 46
         horizontalAlignment: Text.AlignRight
         text: Math.round(s.value * 100) + "%"
-        color: Theme.onSurfaceVariant
+        color: Theme.textDim
         font { family: Theme.font; pixelSize: 13 }
     }
     Rectangle {
@@ -44,7 +44,7 @@ Item {
         Rectangle {
             x: parent.width * Math.min(1, s.value) - width / 2; anchors.verticalCenter: parent.verticalCenter
             width: 18; height: 18; radius: 9
-            color: Theme.onSurface; border.width: 3; border.color: Theme.primary
+            color: Theme.text; border.width: 3; border.color: Theme.primary
         }
         MouseArea {
             anchors.fill: parent; anchors.margins: -10

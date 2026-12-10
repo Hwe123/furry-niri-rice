@@ -91,7 +91,7 @@ PanelWindow {
             Text {
                 Layout.fillWidth: osd.value < 0
                 text: osd.value >= 0 ? Math.round(osd.value * 100) + "%" : osd.text
-                color: Theme.onSurface
+                color: Theme.text
                 elide: Text.ElideRight
                 horizontalAlignment: osd.value < 0 ? Text.AlignHCenter : Text.AlignRight
                 font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold }

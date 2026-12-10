@@ -52,18 +52,18 @@ Popup {
                     id: search
                     anchors { fill: parent; leftMargin: 16; rightMargin: 16 }
                     verticalAlignment: TextInput.AlignVCenter
-                    color: Theme.onSurface
+                    color: Theme.text
                     font { family: Theme.font; pixelSize: 13 }
                     onTextChanged: wp.filter = text
                     Keys.onEscapePressed: Ui.close()
                     Keys.onDownPressed: grid.forceActiveFocus()
-                    Text { visible: !search.text; anchors.verticalCenter: parent.verticalCenter; text: "поиск…"; color: Theme.onSurfaceVariant; font: search.font }
+                    Text { visible: !search.text; anchors.verticalCenter: parent.verticalCenter; text: "поиск…"; color: Theme.textDim; font: search.font }
                 }
             }
             Rectangle {
                 Layout.preferredWidth: 120; Layout.preferredHeight: 36; radius: 18
                 color: rm.containsMouse ? Theme.primary : Theme.alpha(Theme.surfaceHigh, 0.85)
-                Text { anchors.centerIn: parent; text: "🎲 Случайные"; color: rm.containsMouse ? Theme.onPrimary : Theme.onSurface; font { family: Theme.font; pixelSize: 12 } }
+                Text { anchors.centerIn: parent; text: "🎲 Случайные"; color: rm.containsMouse ? Theme.textOnPrimary : Theme.text; font { family: Theme.font; pixelSize: 12 } }
                 MouseArea { id: rm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                             onClicked: wp.pick(wp.shown[Math.floor(Math.random() * wp.shown.length)]) }
             }
@@ -115,7 +115,7 @@ Popup {
                             horizontalAlignment: Text.AlignHCenter
                             elide: Text.ElideRight
                             text: (frame.cur ? "🐾 " : "") + wp.pretty(modelData)
-                            color: Theme.onSurface
+                            color: Theme.text
                             font { family: Theme.font; pixelSize: 11 }
                         }
                     }
@@ -127,7 +127,7 @@ Popup {
         Text {
             Layout.alignment: Qt.AlignHCenter
             text: wp.shown.length + " обоев   ·   стрелки + Enter   ·   живые обои и эффекты — в Hub"
-            color: Theme.alpha(Theme.onSurfaceVariant, 0.8)
+            color: Theme.alpha(Theme.textDim, 0.8)
             font { family: Theme.font; pixelSize: 11 }
         }
     }

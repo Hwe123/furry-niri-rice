@@ -51,7 +51,7 @@ Popup {
             TextInput {
                 id: input
                 anchors { left: lens.right; right: parent.right; leftMargin: 12; rightMargin: 18; verticalCenter: parent.verticalCenter }
-                color: Theme.onSurface
+                color: Theme.text
                 selectionColor: Theme.primary
                 font { family: Theme.font; pixelSize: 16 }
                 clip: true
@@ -66,7 +66,7 @@ Popup {
                     visible: !input.text
                     anchors.verticalCenter: parent.verticalCenter
                     text: "Найти программу…"
-                    color: Theme.onSurfaceVariant
+                    color: Theme.textDim
                     font: input.font
                 }
             }
@@ -104,7 +104,7 @@ Popup {
                         Text {
                             Layout.fillWidth: true
                             text: modelData.name
-                            color: Theme.onSurface
+                            color: Theme.text
                             elide: Text.ElideRight
                             font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold }
                         }
@@ -112,7 +112,7 @@ Popup {
                             Layout.fillWidth: true
                             visible: text !== ""
                             text: modelData.comment || modelData.genericName || ""
-                            color: Theme.onSurfaceVariant
+                            color: Theme.textDim
                             elide: Text.ElideRight
                             font { family: Theme.font; pixelSize: 11 }
                         }
@@ -130,7 +130,7 @@ Popup {
         Text {
             Layout.alignment: Qt.AlignHCenter
             text: la.apps.length + " программ   ·   ↑↓ выбрать   ·   Enter запустить   ·   Esc закрыть"
-            color: Theme.alpha(Theme.onSurfaceVariant, 0.8)
+            color: Theme.alpha(Theme.textDim, 0.8)
             font { family: Theme.font; pixelSize: 11 }
         }
     }

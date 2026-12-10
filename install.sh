@@ -641,7 +641,7 @@ if ((QML)) && ((!DRY)) && command -v qs >/dev/null; then
   printf '// 🐾 written by install.sh (--no-qml removes it): the QML shell, ~/.config/quickshell/furry\nspawn-at-startup "qs" "-c" "furry"\n' \
     > "$CFG/niri/cfg/shell.kdl"
   # Noctalia keeps menus, notifications, lock screen and widgets for now; only its bar steps aside
-  printf '# 🐾 written by install.sh: the QML shell draws the bar, notifications and OSD\n[bar.default]\nenabled = false\n\n[notification]\nenable_daemon = false\n\n[osd]\nenabled = false\n' > "$CFG/noctalia/zz-qml-shell.toml"
+  printf '# 🐾 written by install.sh: the QML shell draws the bar, notifications, OSD and clipboard\n[bar.default]\nenabled = false\n\n[shell]\nclipboard_enabled = false\n\n[notification]\nenable_daemon = false\n\n[osd]\nenabled = false\n' > "$CFG/noctalia/zz-qml-shell.toml"
   if [[ -n "${NIRI_SOCKET:-}" ]] && ! pgrep -f 'qs -c furry' >/dev/null; then (setsid qs -c furry >/dev/null 2>&1 &); fi
   ok "Панель на QML (Quickshell)"
 elif ((!DRY)); then

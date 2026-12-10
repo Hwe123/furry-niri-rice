@@ -28,7 +28,7 @@ Rectangle {
         Text {
             anchors.centerIn: parent
             text: btn.icon
-            color: btn.on ? Theme.onPrimary : Theme.onSurface
+            color: btn.on ? Theme.textOnPrimary : Theme.text
             font { family: Theme.font; pixelSize: btn.size * 0.42 }
         }
     }
@@ -37,7 +37,7 @@ Rectangle {
         visible: btn.label !== ""
         anchors { top: disc.bottom; topMargin: 6; horizontalCenter: parent.horizontalCenter }
         text: btn.label
-        color: Theme.onSurfaceVariant
+        color: Theme.textDim
         font { family: Theme.font; pixelSize: 12 }
     }
     MouseArea { id: mouse; anchors.fill: disc; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: btn.clicked() }

@@ -35,7 +35,7 @@ Popup {
             ["🎨", "Цвет системы", "любой цвет / пипетка с обоев", [b("furry-niri-color")]],
             ["💧", "Пипетка", "взять цвет системы прямо с обоев", [b("furry-niri-color"), "pick"]],
             ["☁", "Погода", "свой город, °C / °F", [b("furry-niri-weather")]],
-            ["📶", "Wi-Fi", "выбор сети, пароль, сигнал", [b("furry-niri-wifi")]],
+            ["📶", "Wi-Fi", "выбор сети, пароль, сигнал", ["qs", "-c", "furry", "ipc", "call", "furry", "toggle", "wifi"]],
             ["🌐", "Языки", "раскладки клавиатуры", [b("furry-niri-lang")]],
             ["⌨", "Клавиши", "шпаргалка всех горячих клавиш", ["niri", "msg", "action", "show-hotkey-overlay"]],
             ["🪟", "Окна", s.solid ? "обычные — нажми для стекла" : "стеклянные — нажми для обычных", [b("furry-niri-glass"), "toggle"]],
@@ -70,7 +70,7 @@ Popup {
                 readonly property var d: new Date()
                 text: (d.getMonth() === 11 && d.getDate() === 31) || (d.getMonth() === 0 && d.getDate() === 1)
                       ? "С Новым годом, пушистик!" : "STAY SOFT · STAY WILD"
-                color: Theme.onSurfaceVariant
+                color: Theme.textDim
                 font { family: Theme.font; pixelSize: 13; letterSpacing: 4 }
             }
         }
@@ -110,14 +110,14 @@ Popup {
                     spacing: 10
                     Text {
                         text: "🖼  " + RiceState.wallName
-                        color: Theme.onSurface
+                        color: Theme.text
                         font { family: Theme.font; pixelSize: 16; weight: Font.Bold }
                         elide: Text.ElideRight
                         Layout.fillWidth: true
                     }
                     Text {
                         text: RiceState.stats || "…"
-                        color: Theme.onSurfaceVariant
+                        color: Theme.textDim
                         font { family: Theme.font; pixelSize: 13 }
                     }
                     Row {
@@ -137,7 +137,7 @@ Popup {
                                     id: modeText
                                     anchors.centerIn: parent
                                     text: parent.modelData[1]
-                                    color: parent.on ? Theme.onPrimary : Theme.onSurface
+                                    color: parent.on ? Theme.textOnPrimary : Theme.text
                                     font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold }
                                 }
                                 MouseArea {
@@ -200,14 +200,14 @@ Popup {
                             spacing: 2
                             Text {
                                 text: modelData[1]
-                                color: Theme.onSurface
+                                color: Theme.text
                                 font { family: Theme.font; pixelSize: 14; weight: Font.Bold }
                                 elide: Text.ElideRight
                                 Layout.fillWidth: true
                             }
                             Text {
                                 text: modelData[2]
-                                color: Theme.onSurfaceVariant
+                                color: Theme.textDim
                                 font { family: Theme.font; pixelSize: 11 }
                                 wrapMode: Text.WordWrap
                                 maximumLineCount: 2
@@ -230,7 +230,7 @@ Popup {
         Text {
             Layout.alignment: Qt.AlignHCenter
             text: "Furry Niri Rice " + RiceState.version + " · канал " + RiceState.channel + "   ·   Esc — закрыть"
-            color: Theme.alpha(Theme.onSurfaceVariant, 0.8)
+            color: Theme.alpha(Theme.textDim, 0.8)
             font { family: Theme.font; pixelSize: 11 }
         }
     }

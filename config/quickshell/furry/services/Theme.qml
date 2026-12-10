@@ -12,14 +12,14 @@ Singleton {
     readonly property string cacheDir: (Quickshell.env("XDG_CACHE_HOME") || (Quickshell.env("HOME") + "/.cache")) + "/furry-niri"
 
     readonly property color primary: c.primary
-    readonly property color onPrimary: c.on_primary
+    readonly property color textOnPrimary: c.text_on_primary
     readonly property color secondary: c.secondary
     readonly property color tertiary: c.tertiary
     readonly property color danger: c.error
     readonly property color surface: c.surface
     readonly property color surfaceHigh: c.surface_container_high
-    readonly property color onSurface: c.on_surface
-    readonly property color onSurfaceVariant: c.on_surface_variant
+    readonly property color text: c.text
+    readonly property color textDim: c.text_dim
     readonly property color outline: c.outline_variant
 
     // look of the bar (same as the Noctalia bar of the rice)
@@ -41,16 +41,17 @@ Singleton {
 
         JsonAdapter {
             id: c
-            // Furry fallback until Noctalia has written the wallpaper colors
+            // Furry fallback until Noctalia has written the wallpaper colors.
+            // (no key may start with "on": QML reads such names as signal handlers and they stay black)
             property string primary: "#ff7ab8"
-            property string on_primary: "#2b0718"
+            property string text_on_primary: "#2b0718"
             property string secondary: "#b46bff"
             property string tertiary: "#7ad7ff"
             property string error: "#ff4d6d"
             property string surface: "#160d1a"
             property string surface_container_high: "#2a1d30"
-            property string on_surface: "#f4e9ff"
-            property string on_surface_variant: "#d7c6ee"
+            property string text: "#f4e9ff"
+            property string text_dim: "#d7c6ee"
             property string outline_variant: "#4d3a55"
         }
     }

@@ -18,10 +18,10 @@ Pill {
 
     BarText {
         accent: !low
-        color: low ? Theme.onPrimary : Theme.primary
+        color: low ? Theme.textOnPrimary : Theme.primary
         font.pixelSize: Theme.fontSize + 3
         text: charging ? "󰂄"
             : ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"][Math.min(10, Math.floor(pct / 10))]
     }
-    BarText { text: pct + "%"; color: low ? Theme.onPrimary : Theme.onSurface }
+    BarText { text: pct + "%"; color: low ? Theme.textOnPrimary : Theme.text }
 }

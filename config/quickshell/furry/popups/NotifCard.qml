@@ -76,7 +76,7 @@ Rectangle {
                     }
                     Text {
                         text: "✕"
-                        color: Theme.onSurfaceVariant
+                        color: Theme.textDim
                         font { family: Theme.font; pixelSize: 13 }
                         MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: nc.notif.dismiss() }
                     }
@@ -84,7 +84,7 @@ Rectangle {
                 Text {
                     Layout.fillWidth: true
                     text: nc.notif ? nc.notif.summary : ""
-                    color: Theme.onSurface
+                    color: Theme.text
                     wrapMode: Text.Wrap
                     maximumLineCount: 2
                     elide: Text.ElideRight
@@ -95,7 +95,7 @@ Rectangle {
                     visible: text !== ""
                     text: nc.notif ? nc.notif.body : ""
                     textFormat: Text.StyledText
-                    color: Theme.onSurfaceVariant
+                    color: Theme.textDim
                     wrapMode: Text.Wrap
                     maximumLineCount: 4
                     elide: Text.ElideRight
@@ -121,7 +121,7 @@ Rectangle {
                         id: at
                         anchors.centerIn: parent
                         text: parent.modelData.text
-                        color: am.containsMouse ? Theme.onPrimary : Theme.onSurface
+                        color: am.containsMouse ? Theme.textOnPrimary : Theme.text
                         font { family: Theme.font; pixelSize: 12 }
                     }
                     MouseArea { id: am; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { parent.modelData.invoke(); nc.done() } }

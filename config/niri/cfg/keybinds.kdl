@@ -22,7 +22,7 @@ binds {
     Mod+Shift+Comma                     repeat=false hotkey-overlay-title="Настройки (Noctalia)" { spawn-sh "noctalia msg settings-toggle"; }
     Mod+Shift+Return                    repeat=false hotkey-overlay-title="Выбор обоев" { spawn-sh "qs -c furry ipc call furry toggle walls 2>/dev/null || noctalia msg panel-toggle wallpaper"; }
     Mod+Ctrl+W                          repeat=false hotkey-overlay-title="Выбор обоев" { spawn-sh "qs -c furry ipc call furry toggle walls 2>/dev/null || noctalia msg panel-toggle wallpaper"; }
-    Mod+V                               repeat=false hotkey-overlay-title="Буфер обмена (Noctalia)" { spawn-sh "noctalia msg panel-toggle clipboard"; }
+    Mod+V                               repeat=false hotkey-overlay-title="Буфер обмена" { spawn-sh "qs -c furry ipc call furry toggle clip 2>/dev/null || noctalia msg panel-toggle clipboard"; }
     Mod+Alt+L                           repeat=false hotkey-overlay-title="Блокировка экрана" { spawn-sh "noctalia msg session lock"; }
     Mod+Shift+Q                         repeat=false hotkey-overlay-title="Меню питания / выход" { spawn-sh "qs -c furry ipc call furry toggle power 2>/dev/null || noctalia msg panel-toggle session"; }
     Ctrl+Alt+Delete                     repeat=false hotkey-overlay-title="Меню питания / выход" { spawn-sh "qs -c furry ipc call furry toggle power 2>/dev/null || noctalia msg panel-toggle session"; }

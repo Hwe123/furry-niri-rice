@@ -3,7 +3,7 @@ import qs.services
 
 Text {
     property bool accent: false
-    color: accent ? Theme.primary : Theme.onSurface
+    color: accent ? Theme.primary : Theme.text
     font.family: Theme.font
     font.pixelSize: Theme.fontSize
     font.weight: Font.DemiBold

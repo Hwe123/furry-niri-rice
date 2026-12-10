@@ -14,17 +14,15 @@ Popup {
     cardWidth: 440
     cardHeight: 820
 
-    property bool wifi: false
     property bool bt: false
     property bool night: false
-    onOpened: { stateProc.running = true; RiceState.refresh(); Brightness.refresh(); body.forceActiveFocus() }
+    onOpened: { stateProc.running = true; Wifi.refresh(false); RiceState.refresh(); Brightness.refresh(); body.forceActiveFocus() }
 
     Process {
         id: stateProc
-        command: ["sh", "-c", "echo wifi=$(nmcli radio wifi 2>/dev/null); echo bt=$(bluetoothctl show 2>/dev/null | sed -n 's/.*Powered: //p' | head -1)"]
+        command: ["sh", "-c", "echo bt=$(bluetoothctl show 2>/dev/null | sed -n 's/.*Powered: //p' | head -1)"]
         stdout: SplitParser {
             onRead: l => {
-                if (l.startsWith("wifi=")) cc.wifi = l.slice(5).trim() === "enabled"
                 if (l.startsWith("bt=")) cc.bt = l.slice(3).trim() === "yes"
             }
         }
@@ -53,12 +51,12 @@ Popup {
                 Layout.fillWidth: true
                 Text {
                     text: Quickshell.env("USER")
-                    color: Theme.onSurface
+                    color: Theme.text
                     font { family: Theme.font; pixelSize: 16; weight: Font.Bold }
                 }
                 Text {
                     text: "Furry Niri " + RiceState.version
-                    color: Theme.onSurfaceVariant
+                    color: Theme.textDim
                     font { family: Theme.font; pixelSize: 11 }
                 }
             }
@@ -99,8 +97,9 @@ Popup {
             columns: 4
             columnSpacing: 6
             rowSpacing: 10
-            Btn { Layout.alignment: Qt.AlignHCenter; icon: cc.wifi ? "󰖩" : "󰖪"; label: "Wi-Fi"; on: cc.wifi
-                  onClicked: { cc.wifi = !cc.wifi; Ui.run(["nmcli", "radio", "wifi", cc.wifi ? "on" : "off"]) } }
+            Btn { Layout.alignment: Qt.AlignHCenter; icon: Wifi.enabled ? "󰖩" : "󰖪"; on: Wifi.enabled
+                  label: Wifi.active ? (Wifi.active.ssid.length > 10 ? Wifi.active.ssid.slice(0, 9) + "…" : Wifi.active.ssid) : "Wi-Fi ›"
+                  onClicked: Ui.show("wifi") }
             Btn { Layout.alignment: Qt.AlignHCenter; icon: cc.bt ? "󰂯" : "󰂲"; label: "Bluetooth"; on: cc.bt
                   onClicked: { cc.bt = !cc.bt; Ui.run(["bluetoothctl", "power", cc.bt ? "on" : "off"]) } }
             Btn { Layout.alignment: Qt.AlignHCenter; icon: Audio.micMuted ? "󰍭" : "󰍬"; label: "Микрофон"; on: !Audio.micMuted
@@ -137,8 +136,8 @@ Popup {
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 2
-                    Text { Layout.fillWidth: true; text: cc.player ? (cc.player.trackTitle || cc.player.identity) : ""; color: Theme.onSurface; elide: Text.ElideRight; font { family: Theme.font; pixelSize: 13; weight: Font.Bold } }
-                    Text { Layout.fillWidth: true; text: cc.player ? (cc.player.trackArtist || "") : ""; color: Theme.onSurfaceVariant; elide: Text.ElideRight; font { family: Theme.font; pixelSize: 11 } }
+                    Text { Layout.fillWidth: true; text: cc.player ? (cc.player.trackTitle || cc.player.identity) : ""; color: Theme.text; elide: Text.ElideRight; font { family: Theme.font; pixelSize: 13; weight: Font.Bold } }
+                    Text { Layout.fillWidth: true; text: cc.player ? (cc.player.trackArtist || "") : ""; color: Theme.textDim; elide: Text.ElideRight; font { family: Theme.font; pixelSize: 11 } }
                     Row {
                         spacing: 8
                         Btn { size: 30; icon: "󰒮"; onClicked: if (cc.player) cc.player.previous() }
@@ -155,7 +154,7 @@ Popup {
             Text {
                 Layout.fillWidth: true
                 text: "Уведомления" + (Notifs.history.length ? "  ·  " + Notifs.history.length : "")
-                color: Theme.onSurface
+                color: Theme.text
                 font { family: Theme.font; pixelSize: 14; weight: Font.Bold }
             }
             Text {
@@ -183,7 +182,7 @@ Popup {
                 anchors.centerIn: parent
                 visible: Notifs.history.length === 0
                 text: "🐾  Тихо и уютно — новых нет"
-                color: Theme.onSurfaceVariant
+                color: Theme.textDim
                 font { family: Theme.font; pixelSize: 13 }
             }
         }

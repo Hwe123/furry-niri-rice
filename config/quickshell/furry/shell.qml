@@ -1,7 +1,7 @@
 //@ pragma UseQApplication
 // 🐾 Furry Niri Rice — own shell on Quickshell (QML).
-// Bar, Hub, launcher, power menu, control center, wallpaper picker, notifications, OSD.
-// Noctalia still draws the wallpaper, makes the colors, the lock screen, clipboard and desktop widgets.
+// Bar, Hub, launcher, power menu, control center, Wi-Fi, clipboard, wallpaper picker, notifications, OSD.
+// Noctalia still draws the wallpaper, makes the colors, the lock screen and desktop widgets.
 // Keys and scripts talk to it with:  qs -c furry ipc call furry <function> [arg]
 import QtQuick
 import Quickshell
@@ -21,12 +21,14 @@ ShellRoot {
     Power {}
     Control {}
     Walls {}
+    WifiPanel {}
+    Clipboard {}
     Osd {}
     Toasts {}
 
     IpcHandler {
         target: "furry"
-        // hub | launcher | power | control | walls
+        // hub | launcher | power | control | walls | wifi | clip
         function toggle(name: string): void { Ui.toggle(name) }
         function close(): void { Ui.close() }
         function volume(how: string): void {

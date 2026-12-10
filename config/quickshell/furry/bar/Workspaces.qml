@@ -18,7 +18,7 @@ Pill {
             radius: 5
             color: modelData.is_urgent ? Theme.danger
                  : modelData.is_active ? Theme.primary
-                 : Theme.alpha(Theme.onSurface, busy ? 0.75 : 0.28)
+                 : Theme.alpha(Theme.text, busy ? 0.75 : 0.28)
             Behavior on width { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
             Behavior on color { ColorAnimation { duration: 160 } }
 
