@@ -10,6 +10,16 @@ GUI-загрузчик видео (yt-dlp/ffmpeg без терминала).
 curl -fsSL https://raw.githubusercontent.com/Hwe123/furry-niri-rice/main/bootstrap.sh | bash
 ```
 
+Или как в AngelOS — скачать папку и запустить установщик:
+
+```bash
+git clone https://github.com/Hwe123/furry-niri-rice.git
+cd furry-niri-rice
+./install.sh
+```
+
+Папку после установки можно удалить: для обновлений райс держит свою копию.
+
 Установщик спрашивает всё **меню**: стрелки — двигать, Пробел — вкл/выкл, Enter — дальше. Сначала скин, потом галочки,
 что ставить (программы, ядро EAC, песочница Roblox, Sober, живые обои, автообновления), потом «Начать установку?».
 Без вопросов, всё по умолчанию: `… | bash -s -- --yes`.

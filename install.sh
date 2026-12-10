@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# started as `sh install.sh` / from fish: re-run under bash (the script needs bash)
+if [ -z "${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi
 # ✝ FURRY NIRI RICE — installer for CachyOS / Arch
 # Niri 26.04 + Noctalia v5, binds from AngelOS-Dotfiles, wallpaper-driven colors.
 #
@@ -61,7 +63,7 @@ for a in "$@"; do
     --no-autoupdate) AUTOUPDATE=0; GIVEN[autoupdate]=1 ;;
     --eac) EAC=1; GIVEN[eac]=1 ;;
     --no-eac) EAC=0; GIVEN[eac]=1 ;;
-    -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
+    -h|--help) sed -n '4,22p' "$0"; exit 0 ;;
     *) echo "unknown option: $a"; exit 1 ;;
   esac
 done
@@ -617,7 +619,12 @@ if ((AUTOUPDATE)) && ((!DRY)) && [[ "$HOME" == "$REAL_HOME" ]] && command -v sys
   # keep a git copy of the rice for updates
   DATA="${XDG_DATA_HOME:-$HOME/.local/share}/furry-niri-rice"
   if [[ "$SRC" != "$DATA" && ! -d "$DATA/.git" ]]; then
-    git clone -q --depth 1 https://github.com/Hwe123/furry-niri-rice.git "$DATA" 2>/dev/null || true
+    # installed from `git clone … && ./install.sh`: reuse that clone (no second download), point it at GitHub
+    if [[ -d "$SRC/.git" ]] && git clone -q "$SRC" "$DATA" 2>/dev/null; then
+      git -C "$DATA" remote set-url origin https://github.com/Hwe123/furry-niri-rice.git
+    else
+      git clone -q --depth 1 https://github.com/Hwe123/furry-niri-rice.git "$DATA" 2>/dev/null || true
+    fi
   fi
   systemctl --user daemon-reload 2>/dev/null || true
   if systemctl --user enable --now furry-niri-update.timer >/dev/null 2>&1; then
