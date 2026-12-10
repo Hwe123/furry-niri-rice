@@ -13,4 +13,6 @@ else
   rm -rf "$DIR"
   git clone --depth 1 "$REPO" "$DIR"
 fi
+# curl … | bash: stdin is the pipe — give the installer the real keyboard (questions, sudo, TTY)
+if [[ ! -t 0 ]] && { : </dev/tty; } 2>/dev/null; then exec "$DIR/install.sh" "$@" </dev/tty; fi
 exec "$DIR/install.sh" "$@"

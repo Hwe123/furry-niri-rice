@@ -53,9 +53,15 @@ done
 
 # ── hacker style ────────────────────────────────────────────
 G=$'\e[1;32m'; g=$'\e[0;32m'; R=$'\e[1;31m'; W=$'\e[1;37m'; D=$'\e[2;32m'; N=$'\e[0m'
+# TTY (text console, no desktop): its font has no ✝, katakana or emoji, and no Cyrillic at all by default
+TTY_MODE=0; X="✝"; BAR="█"
+if [[ "${TERM:-}" == linux ]]; then
+  TTY_MODE=1; X="+"; BAR="#"
+  setfont cyr-sun16 2>/dev/null || true   # Russian letters readable right now (this console only)
+fi
 
 matrix_rain() {
-  [[ -t 1 ]] || return 0
+  [[ -t 1 ]] && ((!TTY_MODE)) || return 0
   local cols chars="01アイウエオカキク†ケコサシスセソ✝" i j line
   cols=$(tput cols 2>/dev/null || echo 80)
   for ((i = 0; i < 6; i++)); do
@@ -70,6 +76,10 @@ matrix_rain() {
 
 banner() {
   clear 2>/dev/null || true
+  if ((TTY_MODE)); then
+    printf '%s\n   +---------------------------------------------+\n   |   F U R R Y   N I R I   R I C E   (TTY)     |\n   |   niri + noctalia v5 . AngelOS binds        |\n   +---------------------------------------------+%s\n\n' "$G" "$N"
+    return
+  fi
   matrix_rain
   cat <<EOF
 ${G}
@@ -85,7 +95,7 @@ ${g}          niri + noctalia v5 · AngelOS binds · wallpaper colors${N}
 EOF
 }
 
-log()  { printf '%s[ ✝ ]%s %s\n' "$G" "$N" "$*"; }
+log()  { printf '%s[ %s ]%s %s\n' "$G" "$X" "$N" "$*"; }
 ok()   { printf '%s[ OK ]%s %s\n' "$G" "$N" "$*"; }
 warn() { printf '%s[ !! ]%s %s\n' "$R" "$N" "$*"; }
 run()  { if ((DRY)); then printf '%s  > %s%s\n' "$D" "$*" "$N"; else "$@"; fi; }
@@ -94,8 +104,8 @@ hack_progress() {
   local msg="$1" i bar=""
   [[ -t 1 ]] && ((!DRY)) || { log "$msg"; return; }
   for ((i = 0; i <= 20; i++)); do
-    bar=$(printf '%*s' "$i" '' | tr ' ' '█')
-    printf '\r%s[ ✝ ]%s %-34s %s[%-20s]%s %3d%%' "$G" "$N" "$msg" "$g" "$bar" "$N" $((i * 5))
+    bar=$(printf '%*s' "$i" '' | tr ' ' "$BAR")
+    printf '\r%s[ '"$X"' ]%s %-34s %s[%-20s]%s %3d%%' "$G" "$N" "$msg" "$g" "$bar" "$N" $((i * 5))
     sleep 0.015
   done
   printf '\n'
@@ -103,7 +113,8 @@ hack_progress() {
 
 # ── checks ──────────────────────────────────────────────────
 if ((UPDATE)); then
-  printf '%s✚ ━━━━━━━━  FURRY NIRI RICE · UPDATE  ━━━━━━━━ ✚%s\n\n' "$R" "$N"
+  if ((TTY_MODE)); then printf '%s+ ---- FURRY NIRI RICE . UPDATE ---- +%s\n\n' "$R" "$N"
+  else printf '%s✚ ━━━━━━━━  FURRY NIRI RICE · UPDATE  ━━━━━━━━ ✚%s\n\n' "$R" "$N"; fi
   [[ -z "$SKIN" && -f "$STATE_DIR/skin" ]] && SKIN="$(cat "$STATE_DIR/skin")"
   [[ -z "$SKIN" ]] && SKIN=furry
 else
@@ -114,9 +125,9 @@ command -v pacman >/dev/null || { warn "Нужен CachyOS / Arch (pacman)."; ex
 
 if [[ -z "$SKIN" ]]; then
   printf '%sВыбери скин:%s\n' "$W" "$N"
-  printf '  %s1)%s 🐾 Furry   — фурри-обои, неон-сакура\n' "$G" "$N"
-  printf '  %s2)%s ✝  Hacker  — матрица, светящиеся кресты, зелёный/красный неон\n' "$G" "$N"
-  printf '  %s3)%s ☢  Nuclear Red — ядерно-красный стиль всей системы\n' "$G" "$N"
+  printf '  %s1)%s Furry   — фурри-обои, неон-сакура\n' "$G" "$N"
+  printf '  %s2)%s Hacker  — матрица, светящиеся кресты, зелёный/красный неон\n' "$G" "$N"
+  printf '  %s3)%s Nuclear Red — ядерно-красный стиль всей системы\n' "$G" "$N"
   read -rp "$(printf '%sroot@niri:~# %s' "$G" "$N")" choice </dev/tty || choice=1
   case "$choice" in 2) SKIN=hacker ;; 3) SKIN=nuclear ;; *) SKIN=furry ;; esac
 fi
@@ -537,6 +548,42 @@ if ((!DRY)) && [[ -S "${NIRI_SOCKET:-}" ]]; then
   setsid -f "$BIN/furry-niri-hub" daemon >/dev/null 2>&1 < /dev/null || true
 fi
 
+# ── login into niri when there is no login screen (installed from a TTY / minimal CachyOS) ──
+DM_ON=0
+systemctl is-enabled -q display-manager.service 2>/dev/null && DM_ON=1
+AUTOLOGIN_SET=0
+if ((!DRY)) && ((!UPDATE)) && ((!DM_ON)); then
+  ans=y
+  if [[ -r /dev/tty ]]; then
+    printf '\n%sЭкрана входа нет. Запускать niri сразу после входа на tty1? [Y/n]%s ' "$W" "$N"
+    read -r ans </dev/tty || ans=y
+  fi
+  if [[ ! "$ans" =~ ^[NnНн] ]]; then
+    mkdir -p "$CFG/fish/conf.d"
+    cat > "$CFG/fish/conf.d/furry-niri-autostart.fish" <<'FISH'
+# Furry Niri: login on tty1 starts niri (delete this file to turn it off)
+if status is-login; and test (tty) = /dev/tty1; and not set -q WAYLAND_DISPLAY; and not set -q DISPLAY
+    exec niri-session
+end
+FISH
+    SNIP='# furry-niri-autostart: login on tty1 starts niri
+if [ "$(tty)" = /dev/tty1 ] && [ -z "${WAYLAND_DISPLAY:-}" ] && [ -z "${DISPLAY:-}" ]; then exec niri-session; fi'
+    for prof in "$HOME/.bash_profile" "$HOME/.zprofile"; do
+      case "$prof" in
+        *bash_profile) [[ -f "$prof" || "$(getent passwd "$(id -un)" | cut -d: -f7)" == */bash ]] || continue ;;
+        *zprofile) [[ -f "$prof" || "$(getent passwd "$(id -un)" | cut -d: -f7)" == */zsh ]] || continue ;;
+      esac
+      grep -q furry-niri-autostart "$prof" 2>/dev/null || printf '\n%s\n' "$SNIP" >> "$prof"
+    done
+    AUTOLOGIN_SET=1
+    ok "Вход на tty1 сразу запускает niri (выключить: удали ~/.config/fish/conf.d/furry-niri-autostart.fish)"
+  fi
+fi
+# Russian letters in every TTY from now on (the default console font has no Cyrillic)
+if ((!DRY)) && ((TTY_MODE)) && ! grep -q '^FONT=' /etc/vconsole.conf 2>/dev/null; then
+  echo FONT=cyr-sun16 | sudo tee -a /etc/vconsole.conf >/dev/null && ok "Шрифт консоли с русскими буквами: cyr-sun16" || true
+fi
+
 # 🩺 quick health check of the fresh install (report: ~/.cache/system-check/)
 if ((!DRY)) && ((!UPDATE)) && [[ -x "$BIN/system-check" ]]; then
   log "Проверка системы после установки…"
@@ -546,11 +593,17 @@ if [[ -n "${EAC_DONE:-}" ]]; then
   printf '\n%s🛡 Ядро EAC:%s после перезагрузки включи в BIOS Secure Boot (systemctl reboot --firmware-setup →\n   Secure Boot → Enabled → F10). Проверка: sudo eac-status\n' "$W" "$N"
 fi
 
-cat <<EOF
+DONE_LINE="      ✚ ━━━━━━━━━━━━━━━━━━━━  ACCESS GRANTED  ━━━━━━━━━━━━━━━━━━━━ ✚"
+((TTY_MODE)) && DONE_LINE="      + -------------------  ACCESS GRANTED  ------------------- +"
+# the TTY font has no emoji: drop them from the final text there
+tty_clean() { if ((TTY_MODE)); then sed -e 's/🩺 //g; s/🎮 //g; s/🎨 //g; s/🌐 //g; s/⬆ //g; s/☢ //g; s/↔/<->/g'; else cat; fi; }
+cat <<EOF | tty_clean
 
-${R}      ✚ ━━━━━━━━━━━━━━━━━━━━  ACCESS GRANTED  ━━━━━━━━━━━━━━━━━━━━ ✚${N}
+${R}${DONE_LINE}${N}
 
-${W}Дальше:${N} выйди из сессии → на экране входа выбери ${G}Niri${N} → войди.
+$(if ((DM_ON)); then echo "${W}Дальше:${N} выйди из сессии → на экране входа выбери ${G}Niri${N} → войди."
+elif ((AUTOLOGIN_SET)); then echo "${W}Дальше:${N} войди на ${G}tty1${N} (Ctrl+Alt+F1) — niri запустится сам. Или прямо сейчас: ${G}niri-session${N}"
+else echo "${W}Дальше:${N} запусти ${G}niri-session${N} из консоли."; fi)
 Монитор (частота/разрешение): ${g}~/.config/niri/cfg/display.kdl${N}  (смотри ${g}niri msg outputs${N})
 
 ${W}Главные клавиши${N} (Mod = Win):
@@ -567,3 +620,10 @@ ${W}Главные клавиши${N} (Mod = Win):
   Обновления: ${G}⬆ на панели${N} / Hub → «Обновления», «Обновить всё», «Откатить»; в терминале ${G}furry-niri-update --help${N}
   Загрузчик видео: в лаунчере ищи «${G}FFmpeg Загрузчик${N}»
 EOF
+
+# started from a TTY: go straight into the new desktop
+if ((!DRY)) && ((TTY_MODE)) && [[ -z "${WAYLAND_DISPLAY:-}" ]] && command -v niri-session >/dev/null && [[ -r /dev/tty ]]; then
+  printf '\n%sЗапустить niri прямо сейчас? [Y/n]%s ' "$W" "$N"
+  read -r ans </dev/tty || ans=n
+  [[ "$ans" =~ ^[NnНн] ]] || exec niri-session </dev/tty >/dev/tty 2>&1
+fi

@@ -18,7 +18,8 @@ curl -fsSL https://raw.githubusercontent.com/Hwe123/furry-niri-rice/main/bootstr
 curl -fsSL https://raw.githubusercontent.com/Hwe123/furry-niri-rice/main/bootstrap.sh | bash -s -- --hacker
 ```
 
-Работает и в fish, и в bash.
+Работает и в fish, и в bash — и из **TTY** (текстовой консоли, `Ctrl+Alt+F2`): установщик там пишет простым
+текстом с русскими буквами, а если экрана входа нет — настроит запуск niri при входе на tty1 и предложит запустить его сразу.
 
 ### 🛡 Сразу с ядром CachyOS EAC (игры с Easy Anti-Cheat)
 
