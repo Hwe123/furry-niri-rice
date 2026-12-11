@@ -16,7 +16,7 @@ if [ -z "${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi
 #   ./install.sh --sober       also install Sober (Roblox) from Flathub
 #   ./install.sh --no-live     don't make live (video) versions of the wallpapers
 #   ./install.sh --laptop      laptop extras even if no battery is seen (--no-laptop: never)
-#   ./install.sh --qml         own QML shell (Quickshell) instead of the Noctalia bar (--no-qml: Noctalia bar)
+#   (the shell is always the own QML one on Quickshell since v2.7; --qml / --no-qml are accepted and do nothing)
 #   ./install.sh --yes         no menu: defaults for everything not given as a flag
 # With no flags on a terminal: a menu (arrows, Space, Enter) asks which components.
 
@@ -62,7 +62,7 @@ for a in "$@"; do
     --no-live) LIVE=0; GIVEN[live]=1 ;;
     --laptop) LAPTOP=1; GIVEN[laptop]=1 ;;
     --qml) QML=1; GIVEN[qml]=1 ;;
-    --no-qml) QML=0; GIVEN[qml]=1 ;;
+    --no-qml) QML=1; GIVEN[qml]=1; echo "🐾 --no-qml больше не нужен: вся оболочка теперь на QML (Quickshell)" ;;
     --no-laptop) LAPTOP=0; GIVEN[laptop]=1 ;;
     --yes|-y) YES=1 ;;
     --dry-run) DRY=1 ;;
@@ -224,7 +224,6 @@ if ((!UPDATE && !AUTO)); then
   if [[ -z "${GIVEN[sober]:-}" ]] && ! flatpak info org.vinegarhq.Sober >/dev/null 2>&1; then
     ITEMS+=("sober|Sober (Roblox) из Flathub|скачает ≈1 ГБ|0")
   fi
-  [[ -z "${GIVEN[qml]:-}" ]] && ITEMS+=("qml|Панель на QML|своя панель на Quickshell вместо панели Noctalia|$QML")
   [[ -z "${GIVEN[laptop]:-}" ]] && ITEMS+=("laptop|Режим ноутбука|батарея на панели, энергосбережение, сон по таймеру|$LAPTOP")
   [[ -z "${GIVEN[live]:-}" ]] && ITEMS+=("live|Живые обои|видео из каждой картинки, в фоне ≈2 мин|1")
   [[ -z "${GIVEN[autoupdate]:-}" ]] && ITEMS+=("autoupdate|Автообновления райса|проверка раз в час, откат одной кнопкой|1")
@@ -598,6 +597,9 @@ if ((!DRY)); then
   echo "$DEFAULT_WALL" > "$STATE_DIR/last-wallpaper"
   [[ "$(head -c7 "$STATE_DIR/style" 2>/dev/null)" == nuclear ]] && echo wallpaper > "$STATE_DIR/style"   # Nuclear Red is gone (v2.5)
   rm -f "$HOME/.local/bin/furry-niri-skin" "$CFG/noctalia/palettes/NuclearRed.json"
+  # v2.7: Hub, Wi-Fi and the weather city moved from Python (GTK) into the QML shell
+  pkill -f "bin/furry-niri-h[u]b" >/dev/null 2>&1 || true
+  rm -f "$HOME/.local/bin/furry-niri-hub" "$HOME/.local/bin/furry-niri-wifi" "$HOME/.local/bin/furry-niri-weather"
   if ((UPDATE)) && [[ -s "$STATE_DIR/style" ]]; then
     "$BIN/furry-niri-color" apply >/dev/null 2>&1 || true
   elif [[ -n "$OWNER_STYLE" ]]; then
@@ -734,11 +736,6 @@ if ((!DRY)) && [[ -S "${NIRI_SOCKET:-}" ]] && [[ -f "$STATE_DIR/live" ]]; then
   pkill -f "furry-niri-live guard" >/dev/null 2>&1 || true
   setsid -f "$BIN/furry-niri-live" reload >/dev/null 2>&1 < /dev/null || true
   setsid -f "$BIN/furry-niri-live" guard >/dev/null 2>&1 < /dev/null || true
-fi
-# 🐾 the Hub waits in the background (opens instantly): restart it with the new code
-if ((!DRY)) && [[ -S "${NIRI_SOCKET:-}" ]]; then
-  pkill -f "bin/furry-niri-h[u]b" >/dev/null 2>&1 || true
-  setsid -f "$BIN/furry-niri-hub" daemon >/dev/null 2>&1 < /dev/null || true
 fi
 
 # ── login into niri when there is no login screen (installed from a TTY / minimal CachyOS) ──

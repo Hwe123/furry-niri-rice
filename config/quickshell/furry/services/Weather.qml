@@ -5,7 +5,7 @@ import Quickshell
 import Quickshell.Io
 
 // 🐾 weather from Open-Meteo (no key). The city comes from ~/.config/noctalia/config.toml [location] address,
-// set with furry-niri-weather; °C / °F from [weather] unit. Refreshes every 20 minutes while the widget is on.
+// chosen in the "weather" popup (WeatherPanel); °C / °F from [weather] unit. Refreshes every 20 minutes while the widget is on.
 Singleton {
     id: root
 
@@ -53,8 +53,82 @@ Singleton {
         }
     }
 
+    // ── changing the city / units: edits [location] / [weather] of config.toml (Noctalia reads it too) ──
+    readonly property string recentFile: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/furry-niri/cities"
+    property var recent: []
+    FileView {
+        id: recentView
+        path: root.recentFile
+        printErrors: false
+        onLoaded: root.recent = text().split("\n").map(s => s.trim()).filter(s => s)
+    }
+
+    function setKeys(section, values) {
+        const lines = conf.text().split("\n")
+        let start = -1, end = lines.length
+        for (let i = 0; i < lines.length; i++) {
+            const h = lines[i].match(/^\s*\[([^\]]+)\]/)
+            if (!h) continue
+            if (start >= 0) { end = i; break }
+            if (h[1].trim() === section) start = i
+        }
+        if (start < 0) {
+            while (lines.length && lines[lines.length - 1].trim() === "") lines.pop()
+            lines.push("", "[" + section + "]")
+            start = lines.length - 1; end = lines.length
+        }
+        for (const k in values) {
+            const v = values[k], line = k + " = " + (typeof v === "string" ? JSON.stringify(v) : String(v))
+            let done = false
+            for (let i = start + 1; i < end; i++) {
+                if (new RegExp("^\\s*" + k + "\\s*=").test(lines[i])) { lines[i] = line; done = true; break }
+            }
+            if (!done) { lines.splice(start + 1, 0, line); end++ }
+        }
+        conf.setText(lines.join("\n") + (lines[lines.length - 1] === "" ? "" : "\n"))
+        Quickshell.execDetached(["sh", "-c", "pgrep -x noctalia >/dev/null && noctalia msg config-reload"])
+    }
+    function setCity(name) {
+        name = name.trim()
+        if (!name) return
+        setKeys("location", { address: name, auto_locate: false })
+        recent = [name].concat(recent.filter(c => c.toLowerCase() !== name.toLowerCase())).slice(0, 8)
+        recentView.setText(recent.join("\n") + "\n")
+        city = name; autoLocate = false; ok = false
+        refresh()
+    }
+    function setAuto() {
+        setKeys("location", { address: "", auto_locate: true })
+        city = ""; autoLocate = true; ok = false
+        refresh()
+    }
+    function setImperial(on) {
+        setKeys("weather", { unit: on ? "imperial" : "metric" })
+        imperial = on
+        refresh()
+    }
+
+    // city suggestions while typing (Open-Meteo geocoding, Russian names)
+    property var found: []
+    property bool searching: false
+    function search(q) {
+        q = q.trim()
+        if (q.length < 2) { found = []; return }
+        searchProc.query = q
+        searchDelay.restart()
+    }
+    Timer { id: searchDelay; interval: 350; onTriggered: { root.searching = true; searchProc.running = false; searchProc.running = true } }
+    Process {
+        id: searchProc
+        property string query: ""
+        environment: ({ Q: query })
+        command: ["sh", "-c", "curl -fsS -m 10 \"https://geocoding-api.open-meteo.com/v1/search?count=6&language=ru&name=$(printf %s \"$Q\" | jq -sRr @uri)\" | jq -c '[.results[]? | {name, country: (.country // \"\"), admin: (.admin1 // \"\")}]'"]
+        stdout: SplitParser { onRead: l => { try { root.found = JSON.parse(l) } catch (e) { root.found = [] } } }
+        onExited: root.searching = false
+    }
+
     function refresh() {
-        if (!Desk.wantWeather || !hasPlace || fetch.running) return
+        if (!(Desk.wantWeather || Ui.open === "weather") || !hasPlace || fetch.running) return
         busy = true
         fetch.running = true
     }

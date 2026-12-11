@@ -11,14 +11,19 @@ PanelWindow {
     property alias card: card
     property int cardWidth: 720
     property int cardHeight: 520
-    property bool side: false       // true: card under the bar on the right (control center)
+    property bool side: false
+    property real cardX: -1         // >= 0: the card's left edge (tray menu under its icon)       // true: card under the bar on the right (control center)
     default property alias content: inner.data
     signal opened()
     // what gets the keyboard right after opening (the search field): set by the popup
     property Item focusItem: null
 
     readonly property bool shown: Ui.open === name
-    visible: shown
+    // switching to another popup: stay on screen a moment longer, until the next one is drawn,
+    // so the desktop never shows through for a frame
+    property bool handingOver: false
+    visible: shown || handingOver
+    Timer { id: handOver; interval: 180; onTriggered: popup.handingOver = false }
     screen: Ui.focusedScreen
     anchors { top: true; bottom: true; left: true; right: true }
     exclusionMode: ExclusionMode.Ignore
@@ -27,7 +32,8 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: shown ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
-    onShownChanged: if (shown) { fade.restart(); opened(); grabFocus.n = 0; grabFocus.restart() }
+    onShownChanged: if (!shown && Ui.open !== "") { card.opacity = 0; handingOver = true; handOver.restart() }
+    else if (shown) { fade.restart(); opened(); grabFocus.n = 0; grabFocus.restart() }
 
     // the keyboard reaches a layer window a moment after it is mapped, and the card takes focus on show:
     // keep putting the cursor into focusItem for a short while, so typing works at once
@@ -51,7 +57,8 @@ PanelWindow {
         id: card
         width: Math.min(popup.cardWidth, popup.width - 40)
         height: Math.min(popup.cardHeight, popup.height - 80)
-        x: popup.side ? parent.width - width - Theme.barMargin * 2 : (parent.width - width) / 2
+        x: popup.cardX >= 0 ? Math.max(Theme.barMargin * 2, Math.min(parent.width - width - Theme.barMargin * 2, popup.cardX))
+           : popup.side ? parent.width - width - Theme.barMargin * 2 : (parent.width - width) / 2
         y: popup.side ? Theme.barHeight + Theme.barMargin * 3 : (parent.height - height) / 2
         radius: 24
         color: Theme.alpha(Theme.surface, 0.9)

@@ -15,7 +15,11 @@ Popup {
     onShownChanged: RiceState.watching = shown
 
     function b(n) { return Ui.bin + n }
-    function go(cmd) { Ui.close(); Ui.run(cmd) }
+    // a name = another window of this shell: switch straight to it (no close + reopen, so the desktop never flashes)
+    function go(cmd) {
+        if (typeof cmd === "string") { Ui.show(cmd); return }
+        Ui.launch(cmd)
+    }
 
     readonly property var modes: [["normal", "🐾 Обычный"], ["film", "🎬 Кино"], ["night", "🌙 Ночь"], ["focus", "🧘 Фокус"]]
 
@@ -23,7 +27,7 @@ Popup {
         const s = RiceState
         const other = s.channel === "stable" ? "dev" : "stable"
         const t = [
-            ["🖼", "Обои", s.wallName, ["qs", "-c", "furry", "ipc", "call", "furry", "toggle", "walls"]],
+            ["🖼", "Обои", s.wallName, "walls"],
             ["✨", "Студия обоев", "любые обои + эффекты, фильтры, анимация", [b("furry-niri-wallfx")]],
             ["🎞", "Живые обои", s.live ? "включены — нажми, чтобы выключить" : "выключены — нажми, чтобы включить", [b("furry-niri-live"), "toggle"]],
             ["📼", "Выбрать видео", "конкретные живые обои / перемешать", [b("furry-niri-live")]],
@@ -34,8 +38,8 @@ Popup {
             ["👁", "Убрать / вернуть", "все виджеты с рабочего стола", [b("furry-niri-widgets"), "toggle"]],
             ["🎨", "Цвет системы", "любой цвет / пипетка с обоев", [b("furry-niri-color")]],
             ["💧", "Пипетка", "взять цвет системы прямо с обоев", [b("furry-niri-color"), "pick"]],
-            ["☁", "Погода", "свой город, °C / °F", [b("furry-niri-weather")]],
-            ["📶", "Wi-Fi", "выбор сети, пароль, сигнал", ["qs", "-c", "furry", "ipc", "call", "furry", "toggle", "wifi"]],
+            ["☁", "Погода", "свой город, °C / °F, прогноз", "weather"],
+            ["📶", "Wi-Fi", "выбор сети, пароль, сигнал", "wifi"],
             ["🌐", "Языки", "раскладки клавиатуры", [b("furry-niri-lang")]],
             ["⌨", "Клавиши", "шпаргалка всех горячих клавиш", ["niri", "msg", "action", "show-hotkey-overlay"]],
             ["🪟", "Окна", s.solid ? "обычные — нажми для стекла" : "стеклянные — нажми для обычных", [b("furry-niri-glass"), "toggle"]],
@@ -102,7 +106,7 @@ Popup {
                         sourceSize.width: 448
                         asynchronous: true
                     }
-                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: hub.go(["qs", "-c", "furry", "ipc", "call", "furry", "toggle", "walls"]) }
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: hub.go("walls") }
                 }
 
                 ColumnLayout {

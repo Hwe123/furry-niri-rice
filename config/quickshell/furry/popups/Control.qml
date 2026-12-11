@@ -60,7 +60,7 @@ Popup {
                     font { family: Theme.font; pixelSize: 11 }
                 }
             }
-            Btn { size: 38; icon: "󰒓"; onClicked: { Ui.close(); Ui.run(["noctalia", "msg", "settings-toggle"]) } }
+            Btn { size: 38; icon: "󰒓"; onClicked: Ui.launch(["noctalia", "msg", "settings-toggle"]) }
             Btn { size: 38; icon: "⏻"; danger: true; onClicked: Ui.show("power") }
         }
 

@@ -401,8 +401,8 @@ def has_location():
 
 
 def weather_cmd(*args):
-    w = os.path.join(os.path.dirname(os.path.realpath(__file__)), "furry-niri-weather")
-    subprocess.Popen([w if os.access(w, os.X_OK) else "furry-niri-weather", *args])
+    # the city / °C °F window lives in the QML shell now
+    subprocess.Popen(["qs", "-c", "furry", "ipc", "call", "furry", "toggle", "weather"])
 
 
 def desk_edit():

@@ -14,8 +14,7 @@ Item {
         cursorShape: Qt.PointingHandCursor
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         onClicked: e => {
-            if (e.button === Qt.RightButton || !Weather.hasPlace) Ui.run([Ui.bin + "furry-niri-weather"])
-            else Weather.refresh()
+            Ui.show("weather")
         }
     }
 

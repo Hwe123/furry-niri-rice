@@ -6,16 +6,29 @@
 
 <a href="https://github.com/Hwe123/furry-niri-rice/releases"><img alt="release" src="https://img.shields.io/github/v/release/Hwe123/furry-niri-rice?style=flat-square&labelColor=1a0f1f&color=ff3d7f"></a>
 <img alt="niri 26.04" src="https://img.shields.io/badge/niri-26.04-b46bff?style=flat-square&labelColor=1a0f1f">
-<img alt="Quickshell" src="https://img.shields.io/badge/Quickshell-QML-7ad7ff?style=flat-square&labelColor=1a0f1f">
+<img alt="Quickshell" src="https://img.shields.io/badge/shell-QML%20·%20Quickshell-7ad7ff?style=flat-square&labelColor=1a0f1f">
 <img alt="CachyOS / Arch" src="https://img.shields.io/badge/CachyOS%20%2F%20Arch-3dffb0?style=flat-square&labelColor=1a0f1f">
+<img alt="4K" src="https://img.shields.io/badge/wallpapers-4K-ffb03d?style=flat-square&labelColor=1a0f1f">
+
+### 🐾 A cozy niri desktop. Its own shell, written in QML. Everything in the wallpaper's colours.
 
 </div>
 
-My [niri](https://github.com/YaLTeR/niri) setup for CachyOS and Arch. The bar and menus are written in QML (Quickshell), colours follow the wallpaper, no KDE required.
+<img src="docs/img/desktop.jpg" alt="Desktop: bar, clock, weather, calendar, CPU and GPU graphs, player, volume" width="100%">
 
-<img src="docs/img/hub.jpg" alt="Hub: wallpapers, modes and settings" width="100%">
+<div align="center">
 
-## Install
+**glass · live wallpapers · 26 wallpapers in 4K · widgets · own lock screen · game mode · no KDE**
+
+</div>
+
+## ⚡ Install
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Hwe123/furry-niri-rice/main/bootstrap.sh | bash
+```
+
+<details><summary>Or with git, and all flags</summary>
 
 ```bash
 git clone https://github.com/Hwe123/furry-niri-rice.git
@@ -23,31 +36,110 @@ cd furry-niri-rice
 ./install.sh
 ```
 
-Or in one line:
+| Flag | What it does |
+|---|---|
+| `--eac` / `--no-eac` | install the CachyOS EAC kernel (anti-cheat, Secure Boot) or not |
+| `--laptop` / `--no-laptop` | laptop settings on or off |
+| `--no-roblox`, `--sober` | no Roblox sandbox / install Sober right away |
+| `--no-live`, `--no-autoupdate`, `--no-packages` | no live wallpapers / no auto-updates / configs only |
+| `--yes` | no questions, all defaults |
+| `--dry-run` | show what would be done |
+
+With curl: `... | bash -s -- --eac --no-roblox`.
+</details>
+
+Needs CachyOS or Arch and a user with `sudo`. The installer asks what to install and changes nothing without confirmation; old configs go to a backup. You can install from a TTY: without a login screen, niri starts on tty1.
+
+## 🐾 The QML shell
+
+Bar, menus, windows and widgets are written from scratch in [Quickshell](https://quickshell.org) (QML). Colours come from the wallpaper and change with it.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/img/hub.jpg" alt="Hub"><br><b>Hub</b> <code>Mod+X</code> — wallpaper, modes, every setting as a tile</td>
+<td width="50%"><img src="docs/img/control.jpg" alt="Control center"><br><b>Control center</b> <code>Mod+S</code> — sound, brightness, Wi-Fi, Bluetooth, music, notifications</td>
+</tr>
+<tr>
+<td><img src="docs/img/launcher.jpg" alt="Launcher"><br><b>Launcher</b> <code>Mod+Space</code> — type right away, Enter starts</td>
+<td><img src="docs/img/walls.jpg" alt="Wallpaper picker"><br><b>Wallpapers</b> <code>Mod+Ctrl+W</code> — search, previews, shuffle</td>
+</tr>
+<tr>
+<td><img src="docs/img/weather.jpg" alt="Weather"><br><b>Weather</b> <code>Mod+Ctrl+O</code> — city with suggestions, °C / °F, forecast</td>
+<td><img src="docs/img/lock.jpg" alt="Lock screen"><br><b>Lock screen</b> — blurred wallpaper, clock, password, layout</td>
+</tr>
+</table>
+
+Also QML: power menu, Wi-Fi with password, clipboard with images (`Mod+V`), notifications and volume / brightness / layout popups, tray icon menus (right click: open, quit…).
+
+## 🧩 Desktop widgets
+
+Analog and digital clock, weather with forecast, calendar, player with a blurred cover, equalizer, volume, live CPU, GPU (NVIDIA), RAM and network graphs. Pick a set with `Mod+Ctrl+D`; `Mod+Ctrl+E` lets you drag cards and resize them by the corner. In games and in the Film and Focus modes widgets hide themselves.
+
+## 🎞 Live wallpapers
+
+<img src="docs/img/live.webp" alt="Live wallpaper: foxes at a campfire, sparks flying" width="100%">
+
+Every picture has its own motion: rain, snow, fireflies, sparks, petals, ash. Cover the desktop with windows and the animation pauses at 0 % CPU; start a game and the video is unloaded. Wallpapers change by themselves every 10 minutes.
+
+<img src="docs/img/wallpapers.jpg" alt="Furry wallpapers in 4K" width="100%">
+
+All 26 wallpapers are 4K (3840×2160). Your own pictures and videos: 🐾 Hub → ➕.
+
+## 🎮 Gaming
+
+- CachyOS EAC kernel with Secure Boot keys — anti-cheat games work.
+- Game mode (`Mod+G`) turns on by itself when a game starts: no animations, blur, widgets or live wallpapers.
+- Roblox sandbox (Sober).
+
+## 💻 Laptops
+
+Battery, brightness and power profile on the bar, touchpad gestures, auto lock and sleep, `prime-run` for hybrid NVIDIA graphics.
+
+## ⌨ Keys
+
+| Keys | Action | Keys | Action |
+|---|---|---|---|
+| `Mod + X` | 🐾 Hub | `Mod + V` | clipboard |
+| `Mod + Space` | launcher | `Mod + Ctrl + W` | wallpapers |
+| `Mod + T` | terminal | `Mod + Ctrl + P` | system colour |
+| `Mod + S` | control center | `Mod + Ctrl + E` | move widgets |
+| `Mod + Tab` / `Alt + Tab` | overview / windows | `Mod + G` | game mode |
+| `Mod + Shift + Q` | power | `Mod + /` | all keys |
+
+Full list: [docs/keys.md](docs/keys.md). Layout based on [AngelOS](https://github.com/MixaDoDs/AngelOS-Dotfiles).
+
+## 🔒 New lock screen
+
+For now `Mod+Alt+L` locks with Noctalia's lock screen. Try the new one, unlock with your password:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Hwe123/furry-niri-rice/main/bootstrap.sh | bash
+furry-niri-lock test
 ```
 
-Requires CachyOS or Arch and a user with `sudo`. The installer asks what to set up and changes nothing until you confirm. Existing configs are backed up. Works from a TTY too.
+Like it? Put it on `Mod+Alt+L` and the power menu:
 
-Flags: `--qml`/`--no-qml`, `--eac`/`--no-eac`, `--laptop`/`--no-laptop`, `--no-roblox`, `--sober`, `--no-live`, `--no-autoupdate`, `--no-packages`, `--yes`, `--dry-run`.
+```bash
+furry-niri-lock qml on
+```
 
-## Features
+Wrong passwords never lock the account. If the shell ever crashes on a locked screen: `Ctrl+Alt+F3`, log in, run `noctalia msg session lock`, switch back and unlock.
 
-- **Quickshell shell**: bar, Hub, launcher, power menu, control center, Wi-Fi, clipboard, notifications, volume OSD, desktop widgets (move with Mod+Ctrl+E) and a lock screen (turn on: `furry-niri-lock qml on`).
-- **Live wallpapers**: animated effects over the image, paused when covered and unloaded in games.
-- **Wallpaper colours**: bar, window borders, terminal and Alt+Tab use the wallpaper palette.
-- **Gaming**: CachyOS EAC kernel with Secure Boot keys, automatic game mode, Roblox sandbox (Sober).
-- **Laptops**: battery, brightness and power profile on the bar, touchpad gestures, auto lock and sleep, `prime-run` for hybrid NVIDIA.
-- **Extras**: local Whisper voice input, clipboard history with images, video downloader, system check.
-- **Updates**: validated before applying, rolled back if niri crashes. `display.kdl`, `user.kdl` and `keyboard.kdl` are left alone. See [docs/updates.md](docs/updates.md) (Russian).
+## 🔄 Updates
 
-<img src="docs/img/live.gif" alt="Live wallpaper" width="100%">
+The new config is checked before it is applied, and if niri does not start, everything rolls back. Your `display.kdl`, `user.kdl` and `keyboard.kdl` are never overwritten. More: [docs/updates.md](docs/updates.md).
 
-## Keys
+## 📁 Layout
 
-`Mod + X` Hub · `Mod + Space` launcher · `Mod + T` terminal · `Mod + Tab` overview · `Mod + G` game mode · `Mod + /` all keys.
-Full list: [docs/keys.md](docs/keys.md).
+```
+install.sh, bootstrap.sh     install
+config/quickshell/furry/     the QML shell: bar, windows, widgets, lock screen
+config/niri/                 niri: keys, window rules, glass
+config/                      noctalia (wallpaper and colours), kitty, fish, fastfetch and more
+bin/                         updates, live wallpapers, games, voice, system check
+wallpapers/                  4K wallpapers
+docs/                        keys, updates, pictures
+```
 
-Wallpaper credits: [wallpapers/CREDITS.md](wallpapers/CREDITS.md). Changes: [CHANGELOG.md](CHANGELOG.md).
+Noctalia still draws the wallpaper itself, makes the colours from it and opens its own settings. Everything else is the own shell.
+
+Wallpapers: [wallpapers/CREDITS.md](wallpapers/CREDITS.md) (02, 03, 04, 06 and the anime ones were upscaled to 4K with Real-ESRGAN). Anime wallpapers are for personal, non-commercial use only. Changes: [CHANGELOG.md](CHANGELOG.md).

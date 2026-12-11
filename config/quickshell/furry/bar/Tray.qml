@@ -4,7 +4,7 @@ import Quickshell.Widgets
 import Quickshell.Services.SystemTray
 import qs.services
 
-// tray icons (Telegram, Steam, Discord…): click = open, right click = its menu
+// tray icons (Telegram, Steam, Discord…): click = open, right click = its menu (TrayMenu), middle = second action
 Pill {
     id: tray
     required property var barWindow
@@ -26,9 +26,9 @@ Pill {
                 onClicked: e => {
                     const item = icon.modelData
                     if (e.button === Qt.MiddleButton) item.secondaryActivate()
-                    else if (e.button === Qt.RightButton || item.onlyMenu) {
-                        const p = icon.mapToItem(null, 0, icon.height + 8)
-                        item.display(tray.barWindow, p.x, p.y)
+                    else if ((e.button === Qt.RightButton || item.onlyMenu) && item.hasMenu) {
+                        const p = icon.mapToItem(null, icon.width / 2, 0)
+                        Ui.trayMenu(item, p.x)
                     } else item.activate()
                 }
             }

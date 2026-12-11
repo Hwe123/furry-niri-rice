@@ -1,7 +1,7 @@
 [Desktop Entry]
 Name=Wi-Fi (Furry)
 Comment=Выбор и подключение к Wi-Fi сетям в стиле обоев
-Exec=@HOME@/.local/bin/furry-niri-wifi
+Exec=qs -c furry ipc call furry toggle wifi
 Icon=network-wireless
 Terminal=false
 Type=Application

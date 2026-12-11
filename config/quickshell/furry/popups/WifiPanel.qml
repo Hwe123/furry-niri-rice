@@ -18,7 +18,7 @@ Popup {
     function icon(s) { return s >= 75 ? "󰤨" : s >= 50 ? "󰤥" : s >= 25 ? "󰤢" : "󰤟" }
     function tap(n) {
         if (n.active) return
-        if (!n.saved && n.secure) { asking = n.ssid; pass.text = ""; pass.forceActiveFocus(); return }
+        if (!n.saved && n.secure) { asking = n.ssid; return }   // the password row of that network opens and takes the cursor
         Wifi.connect(n, "")
     }
 
@@ -147,6 +147,7 @@ Popup {
                         // password line
                         RowLayout {
                             visible: row.ask
+                            onVisibleChanged: if (visible) { pass.text = ""; pass.forceActiveFocus() }
                             x: 12; y: 54; width: parent.width - 24; height: 40
                             spacing: 8
                             Rectangle {

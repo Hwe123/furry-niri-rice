@@ -35,13 +35,15 @@ ShellRoot {
     Control {}
     Walls {}
     WifiPanel {}
+    WeatherPanel {}
+    TrayMenu {}
     Clipboard {}
     Osd {}
     Toasts {}
 
     IpcHandler {
         target: "furry"
-        // hub | launcher | power | control | walls | wifi | clip
+        // hub | launcher | power | control | walls | wifi | weather | clip
         function toggle(name: string): void { Ui.toggle(name) }
         function close(): void { Ui.close() }
         function volume(how: string): void {

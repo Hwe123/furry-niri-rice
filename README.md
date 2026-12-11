@@ -6,16 +6,29 @@
 
 <a href="https://github.com/Hwe123/furry-niri-rice/releases"><img alt="release" src="https://img.shields.io/github/v/release/Hwe123/furry-niri-rice?style=flat-square&labelColor=1a0f1f&color=ff3d7f"></a>
 <img alt="niri 26.04" src="https://img.shields.io/badge/niri-26.04-b46bff?style=flat-square&labelColor=1a0f1f">
-<img alt="Quickshell" src="https://img.shields.io/badge/Quickshell-QML-7ad7ff?style=flat-square&labelColor=1a0f1f">
+<img alt="Quickshell" src="https://img.shields.io/badge/оболочка-QML%20·%20Quickshell-7ad7ff?style=flat-square&labelColor=1a0f1f">
 <img alt="CachyOS / Arch" src="https://img.shields.io/badge/CachyOS%20%2F%20Arch-3dffb0?style=flat-square&labelColor=1a0f1f">
+<img alt="4K" src="https://img.shields.io/badge/обои-4K-ffb03d?style=flat-square&labelColor=1a0f1f">
+
+### 🐾 Уютный рабочий стол на niri. Вся оболочка своя, на QML. Всё в цвет обоев.
 
 </div>
 
-Мой рабочий стол на [niri](https://github.com/YaLTeR/niri) для CachyOS и Arch. Панель и меню написаны на QML (Quickshell), цвета подстраиваются под обои, KDE не нужен.
+<img src="docs/img/desktop.jpg" alt="Рабочий стол: панель, часы, погода, календарь, графики CPU и GPU, плеер, громкость" width="100%">
 
-<img src="docs/img/hub.jpg" alt="Hub: обои, режимы и настройки" width="100%">
+<div align="center">
 
-## Установка
+**стекло · живые обои · 26 обоев в 4K · виджеты · свой экран блокировки · игровой режим · без KDE**
+
+</div>
+
+## ⚡ Установка
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Hwe123/furry-niri-rice/main/bootstrap.sh | bash
+```
+
+<details><summary>Или через git, и все флаги</summary>
 
 ```bash
 git clone https://github.com/Hwe123/furry-niri-rice.git
@@ -23,20 +36,9 @@ cd furry-niri-rice
 ./install.sh
 ```
 
-Или одной командой:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/Hwe123/furry-niri-rice/main/bootstrap.sh | bash
-```
-
-Нужен CachyOS или Arch и пользователь с `sudo`. Установщик спросит, что ставить, и ничего не поменяет без подтверждения. Старые конфиги сохраняются в бэкап. Можно запускать из TTY: если нет экрана входа, niri будет стартовать на tty1.
-
-<details><summary>Флаги</summary>
-
 | Флаг | Что делает |
 |---|---|
-| `--qml` / `--no-qml` | своя панель на QML или панель Noctalia |
-| `--eac` / `--no-eac` | ставить ли ядро CachyOS EAC |
+| `--eac` / `--no-eac` | ставить ли ядро CachyOS EAC (античит, Secure Boot) |
 | `--laptop` / `--no-laptop` | включить или выключить настройки для ноутбука |
 | `--no-roblox`, `--sober` | без песочницы Roblox / сразу поставить Sober |
 | `--no-live`, `--no-autoupdate`, `--no-packages` | без живых обоев / без автообновлений / только конфиги |
@@ -46,43 +48,98 @@ curl -fsSL https://raw.githubusercontent.com/Hwe123/furry-niri-rice/main/bootstr
 С curl: `... | bash -s -- --eac --no-roblox`.
 </details>
 
-## Что есть
+Нужен CachyOS или Arch и пользователь с `sudo`. Установщик спрашивает, что ставить, и ничего не меняет без подтверждения, старые конфиги уходят в бэкап. Можно ставить прямо из TTY: если нет экрана входа, niri запустится на tty1.
 
-- **Оболочка на Quickshell**: панель, Hub, лаунчер, меню питания, центр управления, Wi-Fi, буфер обмена, уведомления, OSD громкости, виджеты на столе (двигать: Mod+Ctrl+E) и экран блокировки (включить: `furry-niri-lock qml on`).
-- **Живые обои**: анимация поверх картинки (дождь, снег, искры и т.д.). Ставятся на паузу, когда стол закрыт окнами, и выгружаются в играх.
-- **Цвета из обоев**: панель, рамки окон, терминал и Alt+Tab берут цвет с обоев. Свой цвет: `furry-niri-color '#ff3d7f'` или `furry-niri-color pick`.
-- **Игры**: ядро CachyOS EAC с ключами Secure Boot, игровой режим (включается сам при запуске игры), песочница для Roblox (Sober).
-- **Ноутбуки**: батарея, яркость и профиль питания на панели, жесты тачпада, автоблокировка и сон, `prime-run` для гибридной графики NVIDIA.
-- **Мелочи**: голосовой ввод через локальный Whisper, история буфера с картинками, загрузчик видео, проверка системы (`Mod + Ctrl + Shift + D`).
-- **Обновления**: перед применением конфиг проверяется, при падении niri откатывается назад. `display.kdl`, `user.kdl` и `keyboard.kdl` не перезаписываются. Подробнее в [docs/updates.md](docs/updates.md).
+## 🐾 Оболочка на QML
 
-<img src="docs/img/live.gif" alt="Живые обои" width="100%">
+Панель, меню, окна и виджеты написаны с нуля на [Quickshell](https://quickshell.org) (QML). Цвета берутся из обоев и меняются вместе с ними.
 
-## Основные клавиши
+<table>
+<tr>
+<td width="50%"><img src="docs/img/hub.jpg" alt="Hub"><br><b>Hub</b> <code>Mod+X</code> — обои, режимы, все настройки плитками</td>
+<td width="50%"><img src="docs/img/control.jpg" alt="Центр управления"><br><b>Центр управления</b> <code>Mod+S</code> — звук, яркость, Wi-Fi, Bluetooth, музыка, уведомления</td>
+</tr>
+<tr>
+<td><img src="docs/img/launcher.jpg" alt="Запуск программ"><br><b>Программы</b> <code>Mod+Space</code> — печатай сразу, Enter запускает</td>
+<td><img src="docs/img/walls.jpg" alt="Выбор обоев"><br><b>Обои</b> <code>Mod+Ctrl+W</code> — поиск, превью, случайные</td>
+</tr>
+<tr>
+<td><img src="docs/img/weather.jpg" alt="Погода"><br><b>Погода</b> <code>Mod+Ctrl+O</code> — город с подсказками, °C / °F, прогноз</td>
+<td><img src="docs/img/lock.jpg" alt="Экран блокировки"><br><b>Блокировка</b> — размытые обои, часы, пароль, раскладка</td>
+</tr>
+</table>
 
-| Клавиши | Действие |
-|---|---|
-| `Mod + X` | Hub |
-| `Mod + Space` | запуск программ |
-| `Mod + T` | терминал |
-| `Mod + S` | центр управления |
-| `Mod + Tab` / `Alt + Tab` | обзор / переключение окон |
-| `Mod + Ctrl + W` | выбор обоев |
-| `Mod + Ctrl + P` | цвет системы |
-| `Mod + G` | игровой режим |
-| `Mod + V` | буфер обмена |
-| `Mod + /` | все клавиши |
+Ещё на QML: меню питания, Wi-Fi с паролем, буфер обмена с картинками (`Mod+V`), уведомления и всплывашки громкости, яркости и языка, меню значков в трее (правый клик: открыть, выйти…).
 
-Полный список в [docs/keys.md](docs/keys.md). Раскладка основана на [AngelOS](https://github.com/MixaDoDs/AngelOS-Dotfiles).
+## 🧩 Виджеты на столе
 
-## Структура
+Часы стрелочные и цифровые, погода с прогнозом, календарь, плеер с размытой обложкой, эквалайзер, громкость, живые графики CPU, GPU (NVIDIA), RAM и сети. Набор выбирается в `Mod+Ctrl+D`, а `Mod+Ctrl+E` включает режим, где карточки можно тащить мышкой и тянуть за угол. В игре и в режимах «Кино» и «Фокус» виджеты прячутся сами.
+
+## 🎞 Живые обои
+
+<img src="docs/img/live.webp" alt="Живые обои: лисы у костра, летят искры" width="100%">
+
+На каждой картинке своё движение: дождь, снег, светлячки, искры, лепестки, пепел. Закрыл стол окнами — анимация на паузе и не ест процессор, запустил игру — видео выгружается. Обои меняются сами каждые 10 минут.
+
+<img src="docs/img/wallpapers.jpg" alt="Фурри-обои в 4K" width="100%">
+
+Все 26 обоев в 4K (3840×2160). Свои картинки и видео: 🐾 Hub → ➕.
+
+## 🎮 Для игр
+
+- Ядро CachyOS EAC с ключами Secure Boot — игры с античитом.
+- Игровой режим (`Mod+G`) включается сам при запуске игры: без анимаций, размытия, виджетов и живых обоев.
+- Песочница для Roblox (Sober).
+
+## 💻 Ноутбуки
+
+Батарея, яркость и профиль питания на панели, жесты тачпада, автоблокировка и сон, `prime-run` для гибридной графики NVIDIA.
+
+## ⌨ Клавиши
+
+| Клавиши | Действие | Клавиши | Действие |
+|---|---|---|---|
+| `Mod + X` | 🐾 Hub | `Mod + V` | буфер обмена |
+| `Mod + Space` | программы | `Mod + Ctrl + W` | обои |
+| `Mod + T` | терминал | `Mod + Ctrl + P` | цвет системы |
+| `Mod + S` | центр управления | `Mod + Ctrl + E` | двигать виджеты |
+| `Mod + Tab` / `Alt + Tab` | обзор / окна | `Mod + G` | игровой режим |
+| `Mod + Shift + Q` | питание | `Mod + /` | все клавиши |
+
+Полный список: [docs/keys.md](docs/keys.md). Раскладка основана на [AngelOS](https://github.com/MixaDoDs/AngelOS-Dotfiles).
+
+## 🔒 Новый экран блокировки
+
+Пока `Mod+Alt+L` блокирует экраном Noctalia. Попробуй новый, разблокируешь своим паролем:
+
+```bash
+furry-niri-lock test
+```
+
+Понравился — поставь его на `Mod+Alt+L` и в меню питания:
+
+```bash
+furry-niri-lock qml on
+```
+
+Неверный пароль никогда не запирает учётную запись. Если оболочка вдруг упадёт на заблокированном экране: `Ctrl+Alt+F3`, войди, выполни `noctalia msg session lock`, вернись и разблокируй.
+
+## 🔄 Обновления
+
+Перед применением новый конфиг проверяется, а если niri не стартует, всё откатывается назад. Твои `display.kdl`, `user.kdl` и `keyboard.kdl` не перезаписываются. Подробнее: [docs/updates.md](docs/updates.md).
+
+## 📁 Что где
 
 ```
-install.sh, bootstrap.sh   установка
-config/                    niri, quickshell, noctalia, kitty, fish, fastfetch и др.
-bin/                       скрипты: Hub, обои, обновления, голос, проверка системы
-wallpapers/                обои
-docs/                      клавиши, обновления, картинки
+install.sh, bootstrap.sh     установка
+config/quickshell/furry/     оболочка на QML: панель, окна, виджеты, блокировка
+config/niri/                 niri: клавиши, правила окон, стекло
+config/                      noctalia (обои и цвета), kitty, fish, fastfetch и др.
+bin/                         обновления, живые обои, игры, голос, проверка системы
+wallpapers/                  обои в 4K
+docs/                        клавиши, обновления, картинки
 ```
 
-Обои: [wallpapers/CREDITS.md](wallpapers/CREDITS.md). Аниме-обои только для личного некоммерческого использования. Изменения: [CHANGELOG.md](CHANGELOG.md).
+Noctalia пока рисует сами обои, делает из них цвета и открывает свои настройки. Всё остальное — своя оболочка.
+
+Обои: [wallpapers/CREDITS.md](wallpapers/CREDITS.md) (02, 03, 04, 06 и аниме увеличены до 4K нейросетью Real-ESRGAN). Аниме-обои только для личного некоммерческого использования. Изменения: [CHANGELOG.md](CHANGELOG.md).

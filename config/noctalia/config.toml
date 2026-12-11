@@ -140,7 +140,7 @@ tooltip     = "🐾 Furry Hub — обои, живые обои, виджеты,
 icon_color  = "primary"
 
     [widget.hub.actions]
-    left  = "exec @HOME@/.local/bin/furry-niri-hub"
+    left  = "exec qs -c furry ipc call furry toggle hub"
     right = "exec @HOME@/.local/bin/furry-niri-game"
 
 # ⬆ updates: the label shows progress while updating ("42%"), "↑" when a new version waits, "✗" after an error
@@ -183,7 +183,7 @@ type        = "weather"
 
     [widget.weather.actions]
     left  = "panel-toggle control-center weather"
-    right = "exec @HOME@/.local/bin/furry-niri-weather"
+    right = "exec qs -c furry ipc call furry toggle weather"
 
 [widget.lang]
 type        = "custom_button"

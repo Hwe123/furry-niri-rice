@@ -12,6 +12,11 @@ Singleton {
     function show(name) { open = name }
     function close() { open = "" }
 
+    // tray menu: which tray item and where its icon is (x on the screen)
+    property var trayItem: null
+    property real trayX: 0
+    function trayMenu(item, x) { trayItem = item; trayX = x; show("tray") }
+
     // the monitor with keyboard focus (niri), so popups appear where you look
     readonly property var focusedScreen: {
         const ws = Niri.workspaces.find(w => w.is_focused)
@@ -22,4 +27,8 @@ Singleton {
     readonly property string home: Quickshell.env("HOME")
     readonly property string bin: home + "/.local/bin/"
     function run(cmd) { Quickshell.execDetached(cmd) }
+    // start a program and close the popup a moment later, when its window is already there
+    // (closing first shows the bare desktop until the program draws itself)
+    function launch(cmd) { Quickshell.execDetached(cmd); closeLater.restart() }
+    Timer { id: closeLater; interval: 450; onTriggered: root.close() }
 }
