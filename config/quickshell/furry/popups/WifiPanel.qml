@@ -9,8 +9,8 @@ Popup {
     id: wf
     name: "wifi"
     side: true
-    cardWidth: 440
-    cardHeight: 700
+    cardWidth: 386
+    cardHeight: Wifi.enabled ? Math.min(620, Math.max(240, lists.implicitHeight + 120)) : 144
 
     property string asking: ""      // ssid waiting for a password
     onOpened: { asking = ""; Wifi.error = ""; Wifi.refresh(true); body.forceActiveFocus() }
@@ -65,12 +65,32 @@ Popup {
             font { family: Theme.font; pixelSize: 12 }
         }
 
-        Text {
+        Rectangle {
             Layout.fillWidth: true
             visible: !Wifi.enabled
-            text: "Wi-Fi выключен — включи переключателем сверху"
-            color: Theme.textDim
-            font { family: Theme.font; pixelSize: 13 }
+            implicitHeight: 54
+            radius: 14
+            color: Theme.alpha(Theme.surfaceHigh, 0.55)
+            border.width: 1
+            border.color: Theme.alpha(Theme.outline, 0.6)
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 12; anchors.rightMargin: 12
+                spacing: 10
+                Text { text: "󰖪"; color: Theme.primary; font { family: Theme.font; pixelSize: 20 } }
+                Text {
+                    Layout.fillWidth: true
+                    text: "Wi-Fi выключен — включи переключателем сверху"
+                    color: Theme.textDim
+                    wrapMode: Text.WordWrap
+                    font { family: Theme.font; pixelSize: 12 }
+                }
+            }
+        }
+
+        Item {
+            visible: !Wifi.enabled
+            Layout.fillHeight: true
         }
 
         Flickable {
