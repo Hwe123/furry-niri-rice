@@ -440,15 +440,23 @@ if ((!DRY)); then
   cp -a "$KEEP_TMP/." "$CFG/" 2>/dev/null || true
 fi
 rm -rf "$KEEP_TMP"
+# 🦀 Build native Rust CLI backend (furry-rice-rs) if cargo is available
+_CARGO="$(command -v cargo || true)"
+[[ -z "$_CARGO" && -x "$HOME/.cargo/bin/cargo" ]] && _CARGO="$HOME/.cargo/bin/cargo"
+if ((!DRY)) && [[ -n "$_CARGO" && -f "$SRC/rust/Cargo.toml" ]]; then
+  if "$_CARGO" build --release --manifest-path "$SRC/rust/Cargo.toml" >/dev/null 2>&1; then
+    install -m755 "$SRC/rust/target/release/furry-rice-rs" "$BIN/furry-rice-rs"
+  fi
+fi
 # Let the bundled widgets and bar take effect while retaining the local theme on update.
-if ((!DRY)); then
+if ((!DRY)) && [[ -x "$BIN/furry-rice-rs" ]]; then
   if ((UPDATE)); then
-    python3 "$SRC/bin/furry-rice-state-clean" --all --keep-theme --keep-widgets >/dev/null 2>&1 || true
+    "$BIN/furry-rice-rs" state-clean --all --keep-theme --keep-widgets >/dev/null 2>&1 || true
     if [[ -d "$BACKUP/noctalia/palettes" ]]; then
       cp -r --update=none "$BACKUP/noctalia/palettes/." "$CFG/noctalia/palettes/"
     fi
   else
-    python3 "$SRC/bin/furry-rice-state-clean" --all >/dev/null 2>&1 || true
+    "$BIN/furry-rice-rs" state-clean --all >/dev/null 2>&1 || true
   fi
 fi
 # desktop widgets: put this machine's monitor name and $HOME in (or drop the file if we can't tell)

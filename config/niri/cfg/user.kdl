@@ -53,7 +53,7 @@ binds {
     Mod+Alt+C    repeat=false hotkey-overlay-title="Скопировать последний скриншот картинкой — был Mod+Shift+V" { spawn-sh "~/.local/bin/copy-image"; }
 
     // 🩺 Проверка всей системы (службы, журнал, пакеты, niri, бинды, скрипты…)
-    Mod+Ctrl+Shift+D repeat=false hotkey-overlay-title="🩺 Проверка всей системы" { spawn-sh "kitty --hold --title 'Проверка системы' ~/.local/bin/system-check"; }
+    Mod+Ctrl+Shift+D repeat=false hotkey-overlay-title="🩺 Проверка всей системы" { spawn-sh "~/.local/bin/system-check"; }
 
     // 🎮 Roblox: песочница Sober + Revolution Macro
     Mod+Ctrl+G repeat=false hotkey-overlay-title="🎮 Sober + Macro (песочница)" { spawn-sh "~/.config/labwc/scripts/sober-isolated.sh"; }

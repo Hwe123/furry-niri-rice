@@ -43,6 +43,9 @@ ShellRoot {
     Control {}
     SysmonPanel {}
     DefaultAppsPanel {}
+    WallFxPanel {}
+    DownloaderPanel {}
+    SysCheckPanel {}
     CalendarPanel {}
     Walls {}
     WifiPanel {}
@@ -62,9 +65,13 @@ ShellRoot {
 
     IpcHandler {
         target: "furry"
-        // hub | launcher | power | control | sysmon | defaults | walls | wifi | weather | clip | min | color | update | lang | widgets | live | calendar
+        // hub | launcher | power | control | sysmon | defaults | wallfx | downloader | syscheck | walls | wifi | weather | clip | min | color | update | lang | widgets | live | calendar
         function toggle(name: string): void { Ui.toggle(name) }
         function close(): void { Ui.close() }
+        // ✨ wallfx studio: open (optionally with an image path)
+        function wallfx(path: string): void { WallFx.openWith(path) }
+        // 🎞 batch live wallpaper animator
+        function animate(how: string): void { WallFx.animateAll(how === "force") }
         // 🎨 system colour: menu | "#rrggbb" | pick | wallpaper | apply | "follow <wallpaper path>"
         function color(how: string): void { Colors.command(how) }
         // 🌐 languages: menu | next | "add de" | "remove de" | "key alt-shift|ctrl-shift|caps" | "repeat fast|normal|slow"
