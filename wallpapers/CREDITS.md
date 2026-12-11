@@ -23,3 +23,7 @@ Wallpapers 37–56 are enhanced 1920×1080 anime fan wallpapers sourced from Wal
 - **54-anime-frieren.jpg** — https://wallhaven.cc/w/p9m13e
 - **55-anime-your-name.jpg** — https://wallhaven.cc/w/8oy372
 - **56-anime-dragon-ball.jpg** — https://wallhaven.cc/w/g7jgk3
+
+## License
+
+The MIT license in [LICENSE](../LICENSE) covers the code only. It does not cover the wallpapers in this folder.
