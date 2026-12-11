@@ -12,6 +12,8 @@ import datetime
 import math
 import os
 import random
+import shutil
+import subprocess
 import sys
 
 CFG = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
@@ -19,6 +21,7 @@ OFF = os.path.join(CFG, "furry-niri", "intro-off")
 CREST = os.path.join(CFG, "noctalia", "stickers", "furry-paw.png")
 TITLE = "♥ FURRY NIRI RICE ♥"  # ♥ exists in every font, 🐾 does not
 TOTAL = 4.2  # seconds, fade-out included
+QML = os.path.join(CFG, "quickshell", "furry", "intro.qml")
 def accent_color():
     meta = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"),
                         "noctalia-fastfetch-meta.env")
@@ -49,7 +52,7 @@ def show():
     # window animation. It must be loaded before Wayland, so the script restarts itself with it preloaded once.
     if os.path.exists(LAYER_LIB) and LAYER_LIB not in os.environ.get("LD_PRELOAD", ""):
         env = dict(os.environ, LD_PRELOAD=(LAYER_LIB + " " + os.environ.get("LD_PRELOAD", "")).strip())
-        os.execve(sys.executable, [sys.executable, os.path.abspath(__file__), "show"], env)
+        os.execve(sys.executable, [sys.executable, os.path.abspath(__file__), "gtk"], env)
     import gi
     gi.require_version("Gtk", "4.0")
     gi.require_version("Gdk", "4.0")
@@ -188,6 +191,18 @@ def show():
     app.run([])
 
 
+def show_qml():
+    """The Quickshell intro. False -> not available or failed, use the GTK one."""
+    if not (shutil.which("qs") and os.path.exists(QML)):
+        return False
+    try:
+        return subprocess.run(["qs", "-p", QML], timeout=TOTAL + 4).returncode == 0
+    except subprocess.TimeoutExpired:  # it was on screen and is killed now: do not show a second intro
+        return True
+    except OSError:
+        return False
+
+
 def main():
     a = sys.argv[1:]
     cmd = a[0] if a else "show"
@@ -202,7 +217,9 @@ def main():
         return
     if cmd == "login" and os.path.exists(OFF):
         return
-    show()
+    # "gtk" is how the GTK fallback restarts itself (or to ask for the old intro by hand)
+    if cmd == "gtk" or not show_qml():
+        show()
 
 
 if __name__ == "__main__":
