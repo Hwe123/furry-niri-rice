@@ -1,0 +1,7 @@
+#!/bin/sh
+# 🐾 Furry Rice — 🗕 minimize windows (lives in the QML shell, services/Wins.qml).
+#   furry-rice-min          minimize the focused window (Mod+Z)
+#   furry-rice-min menu     minimized windows (Mod+Shift+N)
+#   furry-rice-min last     bring back the last one (Mod+Alt+W)
+#   furry-rice-min all      bring back everything
+exec qs -c furry ipc call furry win "${1:-min}"

@@ -7,32 +7,32 @@ import qs.services
 // 🐾 the paw intro when you log in (~4 s; a click or any key skips it).
 // The paw spins in out of the dark, sparks rise, the title types itself in letter by letter with a glitch
 // flicker, the slogan follows, a line sweeps out — then it all fades into the desktop.
-// Shown once per login (a flag in $XDG_RUNTIME_DIR), unless ~/.config/furry-niri/intro-off exists.
+// Shown once per login (a flag in $XDG_RUNTIME_DIR), unless ~/.config/furry-rice/intro-off exists.
 // `qs -c furry ipc call furry intro on|off|play`
 Scope {
     id: intro
 
     property bool playing: false
     readonly property real total: 4.2
-    readonly property string title: "♥ FURRY NIRI RICE ♥"
+    readonly property string title: "♥ FURRY RICE ♥"
     readonly property string slogan: {
         const d = new Date()
         return (d.getMonth() === 11 && d.getDate() === 31) || (d.getMonth() === 0 && d.getDate() === 1)
             ? "HAPPY NEW YEAR, FLUFFBALL" : "STAY SOFT · STAY WILD"
     }
     readonly property string cfg: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config"))
-    readonly property string flag: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/furry-niri-intro.shown"
+    readonly property string flag: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/furry-rice-intro.shown"
 
     function play() { playing = true }
     function setOn(on) {
-        Quickshell.execDetached(["sh", "-c", on ? `rm -f "$0/furry-niri/intro-off"` : `mkdir -p "$0/furry-niri"; : > "$0/furry-niri/intro-off"`, cfg])
+        Quickshell.execDetached(["sh", "-c", on ? `rm -f "$0/furry-rice/intro-off"` : `mkdir -p "$0/furry-rice"; : > "$0/furry-rice/intro-off"`, cfg])
         RiceState.intro = on
     }
 
     // at the shell's first start in this session
     Process {
         running: true
-        command: ["sh", "-c", `[ -e "$1" ] && exit 0; : > "$1"; [ -e "$0/furry-niri/intro-off" ] || echo PLAY`, intro.cfg, intro.flag]
+        command: ["sh", "-c", `[ -e "$1" ] && exit 0; : > "$1"; [ -e "$0/furry-rice/intro-off" ] || echo PLAY`, intro.cfg, intro.flag]
         stdout: StdioCollector { onStreamFinished: if (text.includes("PLAY")) intro.play() }
     }
 

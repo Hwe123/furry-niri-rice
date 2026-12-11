@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="docs/img/banner.svg" alt="Furry Niri Rice" width="100%">
+<img src="docs/img/banner.svg" alt="Furry Rice" width="100%">
 
 [Русский](README.md) · **English**
 
-<a href="https://github.com/Hwe123/furry-niri-rice/releases"><img alt="release" src="https://img.shields.io/github/v/release/Hwe123/furry-niri-rice?style=flat-square&labelColor=1a0f1f&color=ff3d7f"></a>
+<a href="https://github.com/Hwe123/furry-rice/releases"><img alt="release" src="https://img.shields.io/github/v/release/Hwe123/furry-rice?style=flat-square&labelColor=1a0f1f&color=ff3d7f"></a>
 <img alt="niri 26.04" src="https://img.shields.io/badge/niri-26.04-b46bff?style=flat-square&labelColor=1a0f1f">
 <img alt="Quickshell" src="https://img.shields.io/badge/shell-QML%20·%20Quickshell-7ad7ff?style=flat-square&labelColor=1a0f1f">
 <img alt="CachyOS / Arch" src="https://img.shields.io/badge/CachyOS%20%2F%20Arch-3dffb0?style=flat-square&labelColor=1a0f1f">
@@ -25,14 +25,14 @@
 ## ⚡ Install
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Hwe123/furry-niri-rice/main/bootstrap.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Hwe123/furry-rice/main/bootstrap.sh | bash
 ```
 
 <details><summary>Or with git, and all flags</summary>
 
 ```bash
-git clone https://github.com/Hwe123/furry-niri-rice.git
-cd furry-niri-rice
+git clone https://github.com/Hwe123/furry-rice.git
+cd furry-rice
 ./install.sh
 ```
 
@@ -113,13 +113,13 @@ Full list: [docs/keys.md](docs/keys.md). Layout based on [AngelOS](https://githu
 For now `Mod+Alt+L` locks with Noctalia's lock screen. Try the new one, unlock with your password:
 
 ```bash
-furry-niri-lock test
+furry-rice-lock test
 ```
 
 Like it? Put it on `Mod+Alt+L` and the power menu:
 
 ```bash
-furry-niri-lock qml on
+furry-rice-lock qml on
 ```
 
 Wrong passwords never lock the account. If the shell ever crashes on a locked screen: `Ctrl+Alt+F3`, log in, run `noctalia msg session lock`, switch back and unlock.

@@ -51,7 +51,7 @@ Singleton {
     function wipe() { Quickshell.execDetached(["cliphist", "wipe"]); items = [] }
 
     // picture preview: decoded once into the cache
-    readonly property string thumbDir: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/furry-niri/clip"
+    readonly property string thumbDir: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/furry-rice/clip"
     function thumb(item) {
         const f = thumbDir + "/" + item.id + ".png"
         Quickshell.execDetached(["sh", "-c", "mkdir -p \"$2\"; [ -s \"$3\" ] || printf '%s' \"$1\" | cliphist decode > \"$3\"", "sh", item.id + "\t" + item.text, thumbDir, f])

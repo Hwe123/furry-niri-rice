@@ -1,0 +1,15 @@
+#!/bin/sh
+# 🐾 Furry Rice — 🎨 recolor the whole system with ANY color (lives in the QML shell: services/Colors.qml,
+# popups/ColorPicker.qml). Builds a full Noctalia palette from one color and applies it live.
+#   furry-rice-color              the colour window (Mod+Ctrl+P)
+#   furry-rice-color '#ff1f2e'    apply a colour
+#   furry-rice-color pick         eyedropper
+#   furry-rice-color wallpaper    colours follow the wallpaper again
+#   furry-rice-color apply        re-apply the saved choice (after updates)
+#   furry-rice-color follow       (Noctalia hook) a new wallpaper -> matching colours
+a=${1:-menu}
+[ "$a" = follow ] && a="follow ${NOCTALIA_WALLPAPER_PATH:-$(noctalia msg wallpaper-get 2>/dev/null)}"
+qs -c furry ipc call furry color "$a" 2>/dev/null && exit 0
+# the shell is not running yet (a fresh install): it does it when it starts
+case "$a" in menu|pick|follow*) exit 0 ;; esac
+printf '%s\n' "$a" > "${XDG_RUNTIME_DIR:-/tmp}/furry-rice-color.pending"

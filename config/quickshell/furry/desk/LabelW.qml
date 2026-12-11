@@ -1,7 +1,7 @@
 import QtQuick
 import qs.services
 
-// 🐾 a line of text (the "🐾 F U R R Y · N I R I 🐾" banner)
+// 🐾 a line of text (the "🐾 F U R R Y · R I C E 🐾" banner)
 Item {
     id: root
     property var s: ({})

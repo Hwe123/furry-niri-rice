@@ -1,0 +1,19 @@
+#!/bin/sh
+# 🐾 Furry Rice — 🎞 live (video) wallpapers (live in the QML shell: services/Live.qml, popups/LivePicker.qml).
+#   furry-rice-live              the window: every live wallpaper with its picture (Mod+Ctrl+V)
+#   furry-rice-live <file>       a video plays as the wallpaper, a picture becomes the wallpaper
+#   furry-rice-live add [file]   your own video or picture (a file picker without a file)
+#   furry-rice-live toggle | off | shuffle | reload
+case "$1" in
+  "") a=menu ;;
+  guard|restore|shuffle-loop) exit 0 ;;   # the shell does these itself
+  add) a="add${2:+ $(realpath "$2")}" ;;
+  follow) a="follow ${2:-$NOCTALIA_WALLPAPER_PATH}" ;;
+  toggle|off|shuffle|reload) a=$1 ;;
+  *) [ -e "$1" ] || { sed -n '2,7p' "$0"; exit 1; }; a=$(realpath "$1") ;;
+esac
+qs -c furry ipc call furry live "$a" 2>/dev/null && exit 0
+# the shell is not running yet (installing outside a session): it starts this at the next login
+case "$a" in
+  shuffle|/*) mkdir -p "${XDG_CONFIG_HOME:-$HOME/.config}/furry-rice"; echo "$a" > "${XDG_CONFIG_HOME:-$HOME/.config}/furry-rice/live" ;;
+esac

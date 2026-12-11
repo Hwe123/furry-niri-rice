@@ -19,10 +19,10 @@ include "noctalia.kdl"
 // 🐾 glow, glass hover ring (from the wallpaper colors) — after noctalia.kdl so it wins
 include optional=true "./cfg/switcher-glow.kdl"
 
-// 🪟 solid windows instead of glass (🐾 Hub → 🪟): written by furry-niri-glass, absent = glass
+// 🪟 solid windows instead of glass (🐾 Hub → 🪟): written by furry-rice-glass, absent = glass
 include optional=true "./cfg/solid.kdl"
 
-// 🎮 game mode (Mod+G / auto when a game starts): written by furry-niri-game, absent otherwise
+// 🎮 game mode (Mod+G / auto when a game starts): written by furry-rice-game, absent otherwise
 include optional=true "./cfg/gamemode.kdl"
 // 🐾 QML shell (Quickshell): written by install.sh, absent = Noctalia only
 include optional=true "./cfg/shell.kdl"

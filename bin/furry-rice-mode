@@ -1,0 +1,6 @@
+#!/bin/sh
+# 🐾 Furry Rice — 🎭 modes (lives in the QML shell, services/Modes.qml).
+#   furry-rice-mode                        next: Обычный → Кино → Ночь → Фокус
+#   furry-rice-mode normal|film|night|focus
+#   furry-rice-mode status
+exec qs -c furry ipc call furry mode "${1:-next}"

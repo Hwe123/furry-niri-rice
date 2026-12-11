@@ -1,5 +1,0 @@
-#!/bin/sh
-# 🐾 Furry Niri — 📅 wallpaper of the day (lives in the QML shell, services/Daily.qml).
-#   furry-niri-daily on|off|status|now
-[ "$1" = login ] && exit 0   # the shell does it at login itself
-exec qs -c furry ipc call furry daily "${1:-status}"

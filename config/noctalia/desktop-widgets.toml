@@ -111,7 +111,7 @@ widget_order = [
     rotation = 0.0
 
         [desktop_widgets.widget."furry-banner-4@@OUTPUT@".settings]
-        title = "🐾  F U R R Y · N I R I  🐾"
+        title = "🐾  F U R R Y · R I C E  🐾"
         color = "#70b0e6"
         shadow = true
         background_color = "#14202b"

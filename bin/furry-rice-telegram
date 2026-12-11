@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# 🐾 Furry Niri — 📞 Telegram calls fix
-#   furry-niri-telegram          (= fix) Telegram starts through XWayland: calls / video stop crashing it
-#   furry-niri-telegram off      back to native Wayland Telegram
-#   furry-niri-telegram status
-#   furry-niri-telegram log      start Telegram from here and save its output to ~/telegram-log.txt (to send in an Issue)
+# 🐾 Furry Rice — 📞 Telegram calls fix
+#   furry-rice-telegram          (= fix) Telegram starts through XWayland: calls / video stop crashing it
+#   furry-rice-telegram off      back to native Wayland Telegram
+#   furry-rice-telegram status
+#   furry-rice-telegram log      start Telegram from here and save its output to ~/telegram-log.txt (to send in an Issue)
 # Why: Telegram Desktop's call window (OpenGL video) crashes on niri's Wayland (EGL). Under XWayland it is stable.
 # Works for the pacman package (telegram-desktop / -bin) and the Flatpak. Restart Telegram after switching.
 set -uo pipefail
 APPS="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 OUT="$APPS/org.telegram.desktop.desktop"
-MARK="X-Furry-Niri=telegram-xcb"
-ICON="$HOME/.local/share/icons/hicolor/256x256/apps/furry-niri.png"
+MARK="X-Furry-Rice=telegram-xcb"
+ICON="$HOME/.local/share/icons/hicolor/256x256/apps/furry-rice.png"
 
 find_src() {
   local d
@@ -24,7 +24,7 @@ find_src() {
 
 ours() { [[ -f "$OUT" ]] && grep -q "$MARK" "$OUT"; }
 
-say() { notify-send -a "Furry Niri" -i "$ICON" "$@" 2>/dev/null || true; }
+say() { notify-send -a "Furry Rice" -i "$ICON" "$@" 2>/dev/null || true; }
 
 fix() {
   local src quiet=${1:-}

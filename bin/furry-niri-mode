@@ -1,6 +1,0 @@
-#!/bin/sh
-# 🐾 Furry Niri — 🎭 modes (lives in the QML shell, services/Modes.qml).
-#   furry-niri-mode                        next: Обычный → Кино → Ночь → Фокус
-#   furry-niri-mode normal|film|night|focus
-#   furry-niri-mode status
-exec qs -c furry ipc call furry mode "${1:-next}"

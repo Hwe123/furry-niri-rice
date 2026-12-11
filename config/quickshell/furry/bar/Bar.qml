@@ -4,7 +4,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs.services
 
-// 🐾 the Furry Niri Rice bar: floating glass, wallpaper colors, one per monitor
+// 🐾 the Furry Rice bar: floating glass, wallpaper colors, one per monitor
 PanelWindow {
     id: bar
     required property var modelData

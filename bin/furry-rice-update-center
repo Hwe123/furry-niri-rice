@@ -1,0 +1,10 @@
+#!/bin/sh
+# 🐾 Furry Rice — ⬆ Update Center (lives in the QML shell, popups/UpdateCenter.qml; the engine is furry-rice-update).
+#   furry-rice-update-center              the window
+#   furry-rice-update-center --whatsnew   «Что нового»
+#   furry-rice-update-center --log        the log
+#   furry-rice-update-center --all | --check | --rollback
+case "$1" in
+  --whatsnew) a=news ;; --log) a=log ;; --all) a=all ;; --check) a=check ;; *) a=on ;;
+esac
+exec qs -c furry ipc call furry update "$a"

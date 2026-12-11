@@ -30,7 +30,7 @@ binds {
     Ctrl+Alt+Right { focus-workspace-down; }
 
     // ─── Раскладка AngelOS (github.com/MixaDoDs/AngelOS-Dotfiles) ───
-    // Клавиши как в AngelOS, программы свои: вместо оболочки angelOS — Noctalia и furry-niri-*.
+    // Клавиши как в AngelOS, программы свои: вместо оболочки angelOS — Noctalia и furry-rice-*.
     // Бинды здесь перекрывают cfg/keybinds.kdl. Остальные клавиши AngelOS там уже такие же.
     Mod+T        repeat=false hotkey-overlay-title="Терминал (kitty)" { spawn "kitty" "--single-instance"; }
     Mod+Shift+T  repeat=false hotkey-overlay-title="Терминал с fastfetch (kitty)" { spawn "kitty" "--single-instance"; }
@@ -39,8 +39,8 @@ binds {
     Mod+Shift+Comma repeat=false allow-inhibiting=false hotkey-overlay-title="Центр управления" { spawn-sh "qs -c furry ipc call furry toggle control 2>/dev/null || noctalia msg panel-toggle control-center"; }
     Mod+D        repeat=false hotkey-overlay-title="Показать рабочий стол / вернуться" { spawn-sh "~/.local/bin/niri-show-desktop"; }
     Mod+W        repeat=false hotkey-overlay-title="Все окна и столы (Mission Control)" { toggle-overview; }
-    Mod+Z        repeat=false hotkey-overlay-title="🗕 Свернуть окно" { spawn-sh "~/.local/bin/furry-niri-min"; }
-    Mod+Shift+V  repeat=false hotkey-overlay-title="🎙 Голосовой ввод вкл/выкл" { spawn-sh "~/.local/bin/furry-niri-voice"; }
+    Mod+Z        repeat=false hotkey-overlay-title="🗕 Свернуть окно" { spawn-sh "~/.local/bin/furry-rice-min"; }
+    Mod+Shift+V  repeat=false hotkey-overlay-title="🎙 Голосовой ввод вкл/выкл" { spawn-sh "~/.local/bin/furry-rice-voice"; }
     XF86AudioStop allow-when-locked=true allow-inhibiting=false { spawn-sh "noctalia msg media pause"; }
     Mod+WheelScrollRight cooldown-ms=150 { focus-column-right; }
     Mod+WheelScrollLeft  cooldown-ms=150 { focus-column-left; }

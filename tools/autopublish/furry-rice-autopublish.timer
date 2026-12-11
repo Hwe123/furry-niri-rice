@@ -1,5 +1,5 @@
 [Unit]
-Description=Furry Niri Rice: auto-publish every 15 minutes (owner's PC only)
+Description=Furry Rice: auto-publish every 15 minutes (owner's PC only)
 
 [Timer]
 OnBootSec=10min

@@ -79,7 +79,7 @@ Singleton {
         }
     }
 
-    function notify(t, b) { Quickshell.execDetached(["notify-send", "-a", "Furry Niri", "-i", Ui.icon, t, b || ""]) }
+    function notify(t, b) { Quickshell.execDetached(["notify-send", "-a", "Furry Rice", "-i", Ui.icon, t, b || ""]) }
     function save(s) { kb = s; file.setText(s) }
     function base() {
         return kb || 'input {\n    keyboard {\n        xkb {\n            layout "us"\n            options "grp:alt_shift_toggle"\n        }\n    }\n}\n'

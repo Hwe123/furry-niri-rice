@@ -6,14 +6,14 @@ import Quickshell.Io
 
 // 🐾 ▦ desktop widget layouts: 0 / 2 / 4 / 5 / 6 / 8 / 10 / 11 widgets, or your own set, one by one.
 // Writes ~/.config/noctalia/desktop-widgets.toml (Desk.qml draws it) in the colours of the wallpaper,
-// and remembers the set in ~/.config/furry-niri/desktop-widgets.json. Picker: popups/WidgetPicker.qml.
+// and remembers the set in ~/.config/furry-rice/desktop-widgets.json. Picker: popups/WidgetPicker.qml.
 Singleton {
     id: root
 
     readonly property string cfg: Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")
     readonly property string deskToml: cfg + "/noctalia/desktop-widgets.toml"
-    readonly property string stateFile: cfg + "/furry-niri/desktop-widgets.json"
-    readonly property string lastFile: cfg + "/furry-niri/desktop-widgets-last.json"
+    readonly property string stateFile: cfg + "/furry-rice/desktop-widgets.json"
+    readonly property string lastFile: cfg + "/furry-rice/desktop-widgets-last.json"
 
     // id, label, type, box [cx, cy, w, h] on a 1920×1080 screen, settings
     readonly property var catalog: [
@@ -23,9 +23,9 @@ Singleton {
         {"id": "calendar", "label": "Календарь", "type": "calendar", "box": [216.0, 598.0, 384.0, 272.0], "settings": {"show_events": false, "show_week_numbers": false, "background_color": "#100b10", "background_opacity": 0.52, "background_radius": 22.0, "background_padding": 20.0}},
         {"id": "media", "label": "Плеер (размытая обложка + эквалайзер)", "type": "media_player", "box": [216.0, 840.0, 384.0, 180.0], "settings": {"layout": "horizontal", "album_art_background": true, "album_art_blur": 24, "audio_visualizer": true, "hide_when_no_media": false, "shadow": true, "background_color": "#100b10", "background_opacity": 0.52, "background_radius": 22.0, "background_padding": 20.0}},
         {"id": "volume", "label": "Громкость (алый ползунок)", "type": "volume", "box": [216.0, 994.0, 384.0, 96.0], "settings": {"show_device": true, "track_color": "#ff1f3d", "background_color": "#100b10", "background_opacity": 0.52, "background_radius": 22.0, "background_padding": 12.0}},
-        {"id": "banner", "label": "Надпись FURRY NIRI (🐾 F U R R Y · N I R I 🐾)", "type": "label", "box": [960.0, 1032.0, 380.0, 44.0], "settings": {"title": "🐾  F U R R Y · N I R I  🐾", "color": "#ff2442", "shadow": true, "background_color": "#100b10", "background_opacity": 0.42, "background_radius": 22.0, "background_padding": 10.0}},
+        {"id": "banner", "label": "Надпись FURRY RICE (🐾 F U R R Y · R I C E 🐾)", "type": "label", "box": [960.0, 1032.0, 380.0, 44.0], "settings": {"title": "🐾  F U R R Y · R I C E  🐾", "color": "#ff2442", "shadow": true, "background_color": "#100b10", "background_opacity": 0.42, "background_radius": 22.0, "background_padding": 10.0}},
         {"id": "crest", "label": "Лапка (эмблема по центру)", "type": "sticker", "box": [960.0, 768.0, 132.0, 132.0], "settings": {"image_path": "@CFG@/noctalia/stickers/furry-paw.png", "opacity": 0.96, "background_opacity": 0.0, "background_padding": 0.0}},
-        {"id": "visualizer", "label": "Эквалайзер вокруг надписи FURRY NIRI", "type": "audio_visualizer", "box": [960.0, 978.0, 520.0, 64.0], "settings": {"mirrored": true, "show_wave": false, "show_when_idle": false, "background_opacity": 0.0, "background_padding": 0.0}},
+        {"id": "visualizer", "label": "Эквалайзер вокруг надписи FURRY RICE", "type": "audio_visualizer", "box": [960.0, 978.0, 520.0, 64.0], "settings": {"mirrored": true, "show_wave": false, "show_when_idle": false, "background_opacity": 0.0, "background_padding": 0.0}},
         {"id": "cpu", "label": "CPU график + температура", "type": "sysmon", "box": [1732.0, 170.0, 328.0, 192.0], "settings": {"display": "graph", "stat": "cpu_usage", "stat2": "cpu_temp", "highlight_color": "#ff1f3d", "background_color": "#100b10", "background_opacity": 0.52, "background_radius": 22.0, "background_padding": 20.0}},
         {"id": "gpu", "label": "GPU график + температура", "type": "sysmon", "box": [1732.0, 382.0, 328.0, 192.0], "settings": {"display": "graph", "stat": "gpu_usage", "stat2": "gpu_temp", "highlight_color": "#c8102e", "background_color": "#100b10", "background_opacity": 0.52, "background_radius": 22.0, "background_padding": 20.0}},
         {"id": "mem", "label": "RAM + VRAM живой график", "type": "sysmon", "box": [1732.0, 594.0, 328.0, 192.0], "settings": {"display": "graph", "stat": "ram_pct", "stat2": "gpu_vram", "highlight_color": "#e63956", "background_color": "#100b10", "background_opacity": 0.52, "background_radius": 22.0, "background_padding": 20.0}},
@@ -33,7 +33,7 @@ Singleton {
     ]
     readonly property var variants: [
         {"key": "0", "label": "0 виджетов  — чистый рабочий стол (только обои)", "ids": [], "over": {}},
-        {"key": "2", "label": "2 виджета   — Тень (часы + надпись FURRY NIRI)", "ids": ["clock", "banner"], "over": {"clock": [1704.0, 148.0, 384.0, 148.0]}},
+        {"key": "2", "label": "2 виджета   — Тень (часы + надпись FURRY RICE)", "ids": ["clock", "banner"], "over": {"clock": [1704.0, 148.0, 384.0, 148.0]}},
         {"key": "4", "label": "4 виджета   — Минимал (часы, погода+прогноз, плеер, надпись)", "ids": ["clock", "weather", "media", "banner"], "over": {"clock": [1704.0, 148.0, 384.0, 148.0], "weather": [1704.0, 342.0, 384.0, 208.0], "media": [1704.0, 932.0, 384.0, 184.0]}},
         {"key": "5", "label": "5 виджетов  — Аналоговые (стрелочные часы, погода, плеер, надпись, эквалайзер)", "ids": ["clock_analog", "weather", "media", "banner", "visualizer"], "over": {"clock_analog": [1736.0, 214.0, 280.0, 280.0], "weather": [1704.0, 474.0, 384.0, 208.0], "media": [1704.0, 932.0, 384.0, 184.0]}},
         {"key": "6", "label": "6 виджетов  — Фурри Стиль (часы, погода, плеер, звук, надпись, эквалайзер)", "ids": ["clock", "weather", "media", "volume", "banner", "visualizer"], "over": {"clock": [1704.0, 148.0, 384.0, 148.0], "weather": [1704.0, 342.0, 384.0, 208.0], "media": [1704.0, 932.0, 384.0, 184.0]}},
@@ -41,7 +41,7 @@ Singleton {
         {"key": "10", "label": "10 виджетов — Баланс (часы, погода, плеер, звук, надпись, эквалайзер, CPU/GPU/RAM/Сеть)", "ids": ["clock", "weather", "media", "volume", "banner", "visualizer", "cpu", "gpu", "mem", "net"], "over": {}},
         {"key": "11", "label": "11 виджетов — Максимум (все виджеты)", "ids": ["clock", "weather", "calendar", "media", "volume", "banner", "visualizer", "cpu", "gpu", "mem", "net"], "over": {}}
     ]
-    readonly property var short: {"clock": "часы", "clock_analog": "часы", "weather": "погода", "calendar": "календарь", "media": "плеер", "volume": "звук", "banner": "FURRY·NIRI", "crest": "лапка", "visualizer": "▮▯▮", "cpu": "CPU", "gpu": "GPU", "mem": "RAM", "net": "сеть"}
+    readonly property var short: {"clock": "часы", "clock_analog": "часы", "weather": "погода", "calendar": "календарь", "media": "плеер", "volume": "звук", "banner": "FURRY·RICE", "crest": "лапка", "visualizer": "▮▯▮", "cpu": "CPU", "gpu": "GPU", "mem": "RAM", "net": "сеть"}
     readonly property var byId: { const m = {}; for (const c of catalog) m[c.id] = c; return m }
     readonly property var aliases: ({ none: "0", off: "0", shadow: "2", ultra: "2", minimal: "4", "minimal-neon": "4", analog: "5", "analog-lounge": "5",
                                       style: "6", furry: "6", gamer: "8", "gamer-hud": "8", balanced: "10", "12": "11", full: "11", max: "11", "cyber-hud": "11" })
@@ -91,7 +91,7 @@ Singleton {
             order.splice(order.indexOf("banner"), 0, "visualizer")
         }
         const names = order.map((w, i) => "furry-" + w + "-" + i + "@" + out)
-        const L = ["# 🐾 Furry Niri Rice — paw desktop widgets", "# Сменить раскладку: ПКМ по ▦ на панели или Mod+Ctrl+D", "# Передвинуть вручную: Mod+Ctrl+E", "",
+        const L = ["# 🐾 Furry Rice — paw desktop widgets", "# Сменить раскладку: ПКМ по ▦ на панели или Mod+Ctrl+D", "# Передвинуть вручную: Mod+Ctrl+E", "",
                    "[desktop_widgets]", "enabled = false   # Noctalia's own widgets stay off: the QML shell draws them",
                    "shell_enabled = " + (order.length ? "true" : "false"), "schema_version = 2"]
         if (names.length) { L.push("widget_order = ["); for (const n of names) L.push('    "' + n + '",'); L.push("]") }
@@ -114,7 +114,7 @@ Singleton {
         tomlOut.setText(text)
         Desk.parse(text)                 // our own write does not come back as a file change
         stateOut.setText(JSON.stringify({ preset: presetName || "custom", widgets: order }, null, 2) + "\n")
-        if (!quiet) Quickshell.execDetached(["notify-send", "-a", "Furry Niri", "-i", Ui.icon, "🐾 Виджеты рабочего стола обновлены",
+        if (!quiet) Quickshell.execDetached(["notify-send", "-a", "Furry Rice", "-i", Ui.icon, "🐾 Виджеты рабочего стола обновлены",
                                              "Активно виджетов: " + order.length + (presetName ? " (" + presetName + ")" : "")])
     }
 
@@ -175,7 +175,7 @@ Singleton {
         if (active.length) {
             lastView.setText(JSON.stringify({ widgets: active }))
             write([], {}, "0 шт.", true)
-            Quickshell.execDetached(["notify-send", "-a", "Furry Niri", "-i", Ui.icon, "🐾 Виджеты убраны", "Вернуть — ЛКМ по кнопке ▦ на панели, выбрать другие — ПКМ"])
+            Quickshell.execDetached(["notify-send", "-a", "Furry Rice", "-i", Ui.icon, "🐾 Виджеты убраны", "Вернуть — ЛКМ по кнопке ▦ на панели, выбрать другие — ПКМ"])
             return
         }
         let last = []

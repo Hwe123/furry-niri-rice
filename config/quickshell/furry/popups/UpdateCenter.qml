@@ -5,7 +5,7 @@ import qs.ui
 
 // 🐾 ⬆ Update Center: version, channel, check / update the rice / update everything with live progress,
 // roll back, conflicts of your files, «Что нового» with release notes, and the log.
-// Open: ⬆ on the bar, 🐾 Hub → Обновления, `furry-niri-update-center`.
+// Open: ⬆ on the bar, 🐾 Hub → Обновления, `furry-rice-update-center`.
 Popup {
     id: uc
     name: "update"
@@ -36,7 +36,7 @@ Popup {
             Text { text: "󰚰"; color: Theme.primary; font { family: Theme.font; pixelSize: 30 } }
             ColumnLayout {
                 spacing: 0
-                Text { text: "Furry Niri Rice " + (Updates.st.version || "?"); color: Theme.text; font { family: Theme.font; pixelSize: 20; weight: Font.Bold } }
+                Text { text: "Furry Rice " + (Updates.st.version || "?"); color: Theme.text; font { family: Theme.font; pixelSize: 20; weight: Font.Bold } }
                 Caption {
                     text: {
                         const s = Updates.st, lc = s.last_check || {}

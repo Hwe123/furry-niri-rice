@@ -1,0 +1,10 @@
+[Unit]
+Description=Furry Rice — light update check (git ls-remote); applies only when you are not gaming
+After=network-online.target graphical-session.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+Nice=19
+IOSchedulingClass=idle
+ExecStart=%h/.local/bin/furry-rice-update --check

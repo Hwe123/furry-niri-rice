@@ -10,7 +10,7 @@ Singleton {
     id: root
 
     readonly property string home: Quickshell.env("HOME")
-    readonly property string st: (Quickshell.env("XDG_CONFIG_HOME") || (home + "/.config")) + "/furry-niri"
+    readonly property string st: (Quickshell.env("XDG_CONFIG_HOME") || (home + "/.config")) + "/furry-rice"
     property bool on: false
 
     function today() {
@@ -34,7 +34,7 @@ Singleton {
     function setOn(want) {
         on = want
         Quickshell.execDetached(["sh", "-c", want ? `mkdir -p "${root.st}"; : > "${root.st}/daily-on"` : `rm -f "${root.st}/daily-on"`])
-        Quickshell.execDetached(["notify-send", "-a", "Furry Niri", "-i", Ui.icon, "📅 Обои дня: " + (want ? "вкл" : "выкл"),
+        Quickshell.execDetached(["notify-send", "-a", "Furry Rice", "-i", Ui.icon, "📅 Обои дня: " + (want ? "вкл" : "выкл"),
                                  want ? "Каждый новый день — новые обои при входе" : "Обои меняешь только ты"])
     }
 
@@ -50,11 +50,11 @@ Singleton {
             n=$(( $(printf %s "$TODAY" | cksum | cut -d' ' -f1) % $# + 1 ))
             eval f=\\\${$n}
             stem=\${f%.*}; live=$(cat "$ST/live" 2>/dev/null)
-            if [ -n "$live" ] && [ "$live" != shuffle ] && [ -e "$A/$stem.mp4" ]; then "$HOME/.local/bin/furry-niri-live" "$A/$stem.mp4"
+            if [ -n "$live" ] && [ "$live" != shuffle ] && [ -e "$A/$stem.mp4" ]; then "$HOME/.local/bin/furry-rice-live" "$A/$stem.mp4"
             else noctalia msg wallpaper-set "$W/$f"; fi
             echo "$TODAY" > "$ST/daily-day"
             name=$(printf %s "$stem" | sed 's/^[0-9-]*//; s/-/ /g')
-            notify-send -a "Furry Niri" -i "$HOME/.local/share/icons/hicolor/256x256/apps/furry-niri.png" "📅 Обои дня" "$name"
+            notify-send -a "Furry Rice" -i "$HOME/.local/share/icons/hicolor/256x256/apps/furry-rice.png" "📅 Обои дня" "$name"
         `]
     }
 }

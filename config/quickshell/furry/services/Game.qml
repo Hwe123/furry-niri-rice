@@ -8,14 +8,14 @@ import Quickshell.Io
 // On = niri animations, blur and shadows off (cfg/gamemode.kdl), desktop widgets hidden,
 // live video wallpaper stopped (the still picture stays), the wallpaper encoder paused.
 // Auto: switches on by itself when a game window opens and off 3 s after the last one closes.
-// The flag file $XDG_RUNTIME_DIR/furry-niri-gamemode ("auto" / "manual") is read by the live wallpaper and the updater.
+// The flag file $XDG_RUNTIME_DIR/furry-rice-gamemode ("auto" / "manual") is read by the live wallpaper and the updater.
 Singleton {
     id: root
 
     readonly property string rt: Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"
     readonly property string cfg: Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")
-    readonly property string flag: rt + "/furry-niri-gamemode"
-    readonly property string autoOffFile: cfg + "/furry-niri/game-auto-off"
+    readonly property string flag: rt + "/furry-rice-gamemode"
+    readonly property string autoOffFile: cfg + "/furry-rice/game-auto-off"
 
     property bool active: false
     property string how: ""          // "auto" | "manual"
@@ -28,8 +28,8 @@ Singleton {
     function isGame(w) { return appRe.test(w.app_id || "") || titleRe.test(w.title || "") }
     readonly property bool gameOpen: Object.values(Niri.windows).some(w => isGame(w))
 
-    readonly property string idleRules: "// 🎮 Furry Niri game mode is off (Mod+G writes its rules here)\n"
-    readonly property string gameRules: `// 🎮 Furry Niri game mode — removed again when game mode is turned off.
+    readonly property string idleRules: "// 🎮 Furry Rice game mode is off (Mod+G writes its rules here)\n"
+    readonly property string gameRules: `// 🎮 Furry Rice game mode — removed again when game mode is turned off.
 animations {
     off
 }
@@ -77,14 +77,14 @@ layer-rule {
         }
     }
 
-    function notify(title, body) { Quickshell.execDetached(["notify-send", "-a", "Furry Niri", "-i", Ui.icon, title, body]) }
+    function notify(title, body) { Quickshell.execDetached(["notify-send", "-a", "Furry Rice", "-i", Ui.icon, title, body]) }
 
     function enable(mode, quiet) {
         if (active) return
         active = true; how = mode
-        Quickshell.execDetached(["sh", "-c", `printf '%s\\n' "$1" > "${root.flag}"; echo 1 > "${root.rt}/furry-niri-live.game"
+        Quickshell.execDetached(["sh", "-c", `printf '%s\\n' "$1" > "${root.flag}"; echo 1 > "${root.rt}/furry-rice-live.game"
             pkill -x mpvpaper; for i in 1 2 3 4 5 6 7 8; do pgrep -x mpvpaper >/dev/null || break; sleep 0.05; done; pkill -9 -x mpvpaper
-            for p in $(pgrep -f furry-niri-animate); do pkill -STOP -P "$p"; kill -STOP "$p"; done; true`, "sh", mode])
+            for p in $(pgrep -f furry-rice-animate); do pkill -STOP -P "$p"; kill -STOP "$p"; done; true`, "sh", mode])
         rules.setText(gameRules)          // niri reloads its config by itself
         Desk.setHidden("hide")
         if (!quiet) notify("🎮 Игровой режим включён", "Анимации, размытие, виджеты, видео-обои и фоновый рендер выключены. Выключить: Mod+G")
@@ -94,8 +94,8 @@ layer-rule {
         if (!active) return
         active = false; how = ""
         rules.setText(idleRules)          // kept (empty), so niri never warns about a missing include
-        Quickshell.execDetached(["sh", "-c", `rm -f "${root.flag}" "${root.rt}/furry-niri-live.game"
-            for p in $(pgrep -f furry-niri-animate); do pkill -CONT -P "$p"; kill -CONT "$p"; done; true`])   // Live brings the video back itself
+        Quickshell.execDetached(["sh", "-c", `rm -f "${root.flag}" "${root.rt}/furry-rice-live.game"
+            for p in $(pgrep -f furry-rice-animate); do pkill -CONT -P "$p"; kill -CONT "$p"; done; true`])   // Live brings the video back itself
         if (Modes.mode !== "film" && Modes.mode !== "focus") Desk.setHidden("on")   // those modes keep widgets hidden
         if (!quiet) notify("🐾 Игровой режим выключен", "Всё вернулось как было")
     }

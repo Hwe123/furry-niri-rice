@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # started as `sh install.sh` / from fish: re-run under bash (the script needs bash)
 if [ -z "${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi
-# 🐾 FURRY NIRI RICE — installer for CachyOS / Arch
+# 🐾 FURRY RICE — installer for CachyOS / Arch
 # Niri 26.04 + Noctalia v5, binds from AngelOS-Dotfiles, wallpaper-driven colors.
 #
 #   ./install.sh               interactive (choose components)
 #   ./install.sh --furry       no questions about the look
 #   ./install.sh --no-packages only copy configs
 #   ./install.sh --dry-run     show what would happen, change nothing
-#   ./install.sh --update      used by furry-niri-update: keeps display.kdl/user.kdl
+#   ./install.sh --update      used by furry-rice-update: keeps display.kdl/user.kdl
 #   ./install.sh --no-autoupdate  don't enable the hourly update check
 #   ./install.sh --eac         also set up the CachyOS EAC kernel (games with Easy Anti-Cheat), no question
 #   ./install.sh --no-eac      don't touch the kernel
@@ -21,7 +21,7 @@ if [ -z "${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi
 # With no flags on a terminal: a menu (arrows, Space, Enter) asks which components.
 
 set -euo pipefail
-# fd 9 is furry-niri-update's lock: never hand it to the background helpers we start (Hub, game watcher, …),
+# fd 9 is furry-rice-update's lock: never hand it to the background helpers we start (Hub, game watcher, …),
 # or they keep the lock forever and every later update silently skips / hangs
 exec 9>&- 2>/dev/null || true
 
@@ -30,8 +30,8 @@ CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 BIN="$HOME/.local/bin"
 APPS="$HOME/.local/share/applications"
 WALL_DIR="$HOME/Pictures/Wallpapers/Furry"
-BACKUP="$HOME/.config-backup-furry-niri-$(date +%Y%m%d-%H%M%S)"
-[[ " $* " == *" --update "* ]] && BACKUP="$HOME/.config-backup-furry-niri-before-update"
+BACKUP="$HOME/.config-backup-furry-rice-$(date +%Y%m%d-%H%M%S)"
+[[ " $* " == *" --update "* ]] && BACKUP="$HOME/.config-backup-furry-rice-before-update"
 
 SKIN=""
 DO_PKGS=1
@@ -51,7 +51,39 @@ LAPTOP=0
 if compgen -G "/sys/class/power_supply/BAT*" >/dev/null \
    || [[ "$(hostnamectl chassis 2>/dev/null)" =~ ^(laptop|notebook|convertible|tablet)$ ]]; then LAPTOP=1; fi
 declare -A GIVEN=()
-STATE_DIR="$CFG/furry-niri"
+STATE_DIR="$CFG/furry-rice"
+
+# 🐾 v3.0: the rice is called Furry Rice now. Its folders, programs and units move over to the new name, once.
+# A link stays at each old place for the old updater that may be running this very update; furry-rice-update
+# removes those links on its next run.
+OLD=furry-niri
+if ((!DRY)); then
+  _D="${XDG_DATA_HOME:-$HOME/.local/share}" _S="${XDG_STATE_HOME:-$HOME/.local/state}" _K="${XDG_CACHE_HOME:-$HOME/.cache}"
+  for _p in "$CFG/$OLD|$CFG/furry-rice" "$_S/$OLD|$_S/furry-rice" "$_K/$OLD|$_K/furry-rice" \
+            "$_D/$OLD|$_D/furry-rice-updates" "$_D/$OLD-rice|$_D/furry-rice"; do
+    _o=${_p%%|*} _n=${_p#*|}
+    if [[ -d "$_o" && ! -L "$_o" && ! -e "$_n" ]]; then mv "$_o" "$_n" && ln -s "$_n" "$_o"; fi
+  done
+  for _f in "$BIN/$OLD"-*; do
+    [[ -e "$_f" && ! -L "$_f" ]] || continue
+    rm -f "$_f"; ln -s "$BIN/furry-rice-${_f##*/$OLD-}" "$_f"
+  done
+  for _u in update autopublish; do
+    if [[ -e "$CFG/systemd/user/$OLD-$_u.timer" ]]; then
+      systemctl --user disable --now "$OLD-$_u.timer" >/dev/null 2>&1 || true
+      rm -f "$CFG/systemd/user/$OLD-$_u".{service,timer}
+      [[ $_u == autopublish && -d "$SRC/tools/autopublish" ]] && \
+        cp "$SRC"/tools/autopublish/furry-rice-autopublish.{service,timer} "$CFG/systemd/user/" && _PUB=1
+    fi
+  done
+  rm -f "$_D/applications/io.${OLD/-/}."*.desktop "$_D/icons/hicolor/256x256/apps/$OLD.png" "$CFG/fish/conf.d/$OLD.fish"
+  [[ -f "$CFG/fish/conf.d/$OLD-autostart.fish" ]] && mv "$CFG/fish/conf.d/$OLD-autostart.fish" "$CFG/fish/conf.d/furry-rice-autostart.fish"
+  # your own files that call the old programs (own keys in user.kdl, panel buttons, login snippet)
+  for _f in "$CFG"/niri/cfg/*.kdl "$CFG"/noctalia/*.toml "$CFG/fish/conf.d/furry-rice-autostart.fish" "$HOME"/.{profile,bash_profile,zprofile}; do
+    [[ -f "$_f" ]] && grep -q "$OLD\|${OLD/-/}" "$_f" && sed -i "s/$OLD-rice/furry-rice/g; s/$OLD/furry-rice/g; s/${OLD/-/}/furryrice/g" "$_f"
+  done
+  systemctl --user daemon-reload >/dev/null 2>&1 || true
+fi
 for a in "$@"; do
   case "$a" in
     --furry) SKIN=furry; SKIN_FROM_FLAG=1 ;;
@@ -88,7 +120,7 @@ fi
 banner() {
   clear 2>/dev/null || true
   if ((TTY_MODE)); then
-    printf '%s\n   +---------------------------------------------+\n   |   F U R R Y   N I R I   R I C E   (TTY)     |\n   |   niri + noctalia v5 . AngelOS binds        |\n   +---------------------------------------------+%s\n\n' "$G" "$N"
+    printf '%s\n   +---------------------------------------------+\n   |   F U R R Y   R I C E   (TTY)               |\n   |   niri + noctalia v5 . AngelOS binds        |\n   +---------------------------------------------+%s\n\n' "$G" "$N"
     return
   fi
   cat <<EOF
@@ -99,7 +131,7 @@ ${G}
                  ██╔══╝  ██║   ██║██╔══██╗██╔══██╗  ╚██╔╝
      🐾          ██║     ╚██████╔╝██║  ██║██║  ██║   ██║          🐾
                  ╚═╝      ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝   ╚═╝
-${W}      ♥ ━━━━━━━━━━━━━━  N I R I   R I C E  ━━━━━━━━━━━━━━ ♥${N}
+${W}      ♥ ━━━━━━━━━━━━━━━━━━━━  R I C E  ━━━━━━━━━━━━━━━━━━━━ ♥${N}
 ${g}          niri · QML · AngelOS binds · wallpaper colors${N}
 
 EOF
@@ -202,8 +234,8 @@ trap 'printf "\e[?25h" >/dev/tty 2>/dev/null || true' EXIT
 
 # ── checks ──────────────────────────────────────────────────
 if ((UPDATE)); then
-  if ((TTY_MODE)); then printf '%s+ ---- FURRY NIRI RICE . UPDATE ---- +%s\n\n' "$R" "$N"
-  else printf '%s✚ ━━━━━━━━  FURRY NIRI RICE · UPDATE  ━━━━━━━━ ✚%s\n\n' "$R" "$N"; fi
+  if ((TTY_MODE)); then printf '%s+ ---- FURRY RICE . UPDATE ---- +%s\n\n' "$R" "$N"
+  else printf '%s✚ ━━━━━━━━  FURRY RICE · UPDATE  ━━━━━━━━ ✚%s\n\n' "$R" "$N"; fi
   [[ -z "$SKIN" && -f "$STATE_DIR/skin" ]] && SKIN="$(cat "$STATE_DIR/skin")"
   SKIN=furry   # one skin since v2.5 (Hacker and Nuclear Red are gone)
 else
@@ -296,7 +328,7 @@ if ((!DRY)) && ((!AUTO)) && [[ -t 0 ]] && [[ -f "$SRC/state/current.env" ]]; the
   done
   if ((${#NEED_UP[@]})); then
     log "Устарели: ${NEED_UP[*]} — обновляю систему (sudo pacman -Syu), иначе не все эффекты заработают…"
-    sudo pacman -Syu --noconfirm || warn "Обновление системы не прошло. Сделай вручную: sudo pacman -Syu — и потом furry-niri-update --force"
+    sudo pacman -Syu --noconfirm || warn "Обновление системы не прошло. Сделай вручную: sudo pacman -Syu — и потом furry-rice-update --force"
   fi
 fi
 
@@ -411,12 +443,12 @@ rm -rf "$KEEP_TMP"
 # Let the bundled widgets and bar take effect while retaining the local theme on update.
 if ((!DRY)); then
   if ((UPDATE)); then
-    python3 "$SRC/bin/furry-niri-state-clean" --all --keep-theme --keep-widgets >/dev/null 2>&1 || true
+    python3 "$SRC/bin/furry-rice-state-clean" --all --keep-theme --keep-widgets >/dev/null 2>&1 || true
     if [[ -d "$BACKUP/noctalia/palettes" ]]; then
       cp -r --update=none "$BACKUP/noctalia/palettes/." "$CFG/noctalia/palettes/"
     fi
   else
-    python3 "$SRC/bin/furry-niri-state-clean" --all >/dev/null 2>&1 || true
+    python3 "$SRC/bin/furry-rice-state-clean" --all >/dev/null 2>&1 || true
   fi
 fi
 # desktop widgets: put this machine's monitor name and $HOME in (or drop the file if we can't tell)
@@ -459,16 +491,17 @@ run mkdir -p "$CFG/kitty/themes" "$CFG/alacritty/themes"
 
 paw_progress "Скрипты и программы"
 for f in "$SRC"/bin/*; do if [[ -f "$f" ]]; then run install -m755 "$f" "$BIN/"; fi; done
-if [[ -e "$CFG/systemd/user/furry-niri-autopublish.timer" && -f "$SRC/tools/furry-niri-publish" ]]; then
-  run install -m755 "$SRC/tools/furry-niri-publish" "$BIN/furry-niri-publish"
+if [[ -e "$CFG/systemd/user/furry-rice-autopublish.timer" && -f "$SRC/tools/furry-rice-publish" ]]; then
+  run install -m755 "$SRC/tools/furry-rice-publish" "$BIN/furry-rice-publish"
+  ((${_PUB:-0})) && systemctl --user daemon-reload >/dev/null 2>&1 && systemctl --user enable --now furry-rice-autopublish.timer >/dev/null 2>&1 || true
 fi
 # 🐾 notifications are Noctalia's own (animated, wallpaper colors): mako must not grab them at login
 run install -Dm644 "$SRC/config/dbus/fr.emersion.mako.service" "$HOME/.local/share/dbus-1/services/fr.emersion.mako.service"
 if ((!DRY)) && pgrep -x mako >/dev/null 2>&1; then pkill -x mako || true; fi
 # empty mode files, so niri never warns about its optional includes
 if ((!DRY)); then
-  "$BIN/furry-niri-glass" init >/dev/null 2>&1 || true
-  [[ -f "$CFG/niri/cfg/gamemode.kdl" ]] || echo "// 🎮 Furry Niri game mode is off" > "$CFG/niri/cfg/gamemode.kdl"
+  "$BIN/furry-rice-glass" init >/dev/null 2>&1 || true
+  [[ -f "$CFG/niri/cfg/gamemode.kdl" ]] || echo "// 🎮 Furry Rice game mode is off" > "$CFG/niri/cfg/gamemode.kdl"
 fi
 # Qt apps without KDE: qt6ct, colored by Noctalia's "qt" template, Papirus-Dark icons
 if ((!DRY)) && [[ ! -f "$CFG/qt6ct/qt6ct.conf" ]]; then
@@ -476,10 +509,10 @@ if ((!DRY)) && [[ ! -f "$CFG/qt6ct/qt6ct.conf" ]]; then
   printf '[Appearance]\ncolor_scheme_path=%s\ncustom_palette=true\nicon_theme=Papirus-Dark\nstandard_dialogs=xdgdesktopportal\nstyle=Fusion\n' \
     "$CFG/qt6ct/colors/noctalia.conf" > "$CFG/qt6ct/qt6ct.conf"
 fi
-# 📞 Telegram calls crash on niri's Wayland (OpenGL/EGL): Telegram starts through XWayland (furry-niri-telegram off = undo)
-if ((!DRY)); then "$BIN/furry-niri-telegram" --quiet || true; fi
+# 📞 Telegram calls crash on niri's Wayland (OpenGL/EGL): Telegram starts through XWayland (furry-rice-telegram off = undo)
+if ((!DRY)); then "$BIN/furry-rice-telegram" --quiet || true; fi
 # 🐾 the paw: icon of every rice notification
-run install -Dm644 "$SRC/assets/icons/furry-niri.png" "$HOME/.local/share/icons/hicolor/256x256/apps/furry-niri.png"
+run install -Dm644 "$SRC/assets/icons/furry-rice.png" "$HOME/.local/share/icons/hicolor/256x256/apps/furry-rice.png"
 for f in "$SRC"/applications/*.desktop; do
   ((ROBLOX)) || [[ "$(basename "$f")" != sober-* ]] || continue
   ((DRY)) || sed "s#@HOME@#$HOME#g" "$f" > "$APPS/$(basename "$f")"
@@ -489,7 +522,7 @@ done
 if ((!DRY)); then
   mkdir -p "$CFG/fish/functions" "$CFG/fish/conf.d"
   install -m644 "$SRC/config/fish/functions/fastfetch.fish" "$CFG/fish/functions/fastfetch.fish"
-  install -m644 "$SRC/config/fish/conf.d/furry-niri.fish" "$CFG/fish/conf.d/furry-niri.fish"
+  install -m644 "$SRC/config/fish/conf.d/furry-rice.fish" "$CFG/fish/conf.d/furry-rice.fish"
 fi
 # 🎮 Roblox sandbox: Sober + macro inside a nested labwc with its own XWayland (Mod+Ctrl+G)
 if ((!DRY)) && ((!ROBLOX)) && ((!UPDATE)); then
@@ -512,7 +545,7 @@ fi
 # Nautilus: right click → Scripts → «Скопировать изображение» (the same as the old Dolphin menu)
 if ((!DRY)); then
   mkdir -p "$HOME/.local/share/nautilus/scripts"
-  printf '#!/bin/sh\n# Furry Niri: copy the picture itself into the clipboard (paste with Ctrl+V anywhere)\nset -f\nIFS=\x27\n\x27\nfor f in $NAUTILUS_SCRIPT_SELECTED_FILE_PATHS; do exec "%s/.local/bin/copy-image" "$f"; done\n' "$HOME" \
+  printf '#!/bin/sh\n# Furry Rice: copy the picture itself into the clipboard (paste with Ctrl+V anywhere)\nset -f\nIFS=\x27\n\x27\nfor f in $NAUTILUS_SCRIPT_SELECTED_FILE_PATHS; do exec "%s/.local/bin/copy-image" "$f"; done\n' "$HOME" \
     > "$HOME/.local/share/nautilus/scripts/Скопировать изображение"
   chmod +x "$HOME/.local/share/nautilus/scripts/Скопировать изображение"
 fi
@@ -602,18 +635,18 @@ if ((!DRY)); then
   # the wallpaper hook must not treat the installer's own wallpaper-set as "user changed the wallpaper"
   echo "$DEFAULT_WALL" > "$STATE_DIR/last-wallpaper"
   [[ "$(head -c7 "$STATE_DIR/style" 2>/dev/null)" == nuclear ]] && echo wallpaper > "$STATE_DIR/style"   # Nuclear Red is gone (v2.5)
-  rm -f "$HOME/.local/bin/furry-niri-skin" "$CFG/noctalia/palettes/NuclearRed.json"
+  rm -f "$HOME/.local/bin/furry-rice-skin" "$CFG/noctalia/palettes/NuclearRed.json"
   # v2.7: Hub, Wi-Fi and the weather city moved from Python (GTK) into the QML shell
-  pkill -f "bin/furry-niri-h[u]b" >/dev/null 2>&1 || true
-  rm -f "$HOME/.local/bin/furry-niri-hub" "$HOME/.local/bin/furry-niri-wifi" "$HOME/.local/bin/furry-niri-weather"
+  pkill -f "bin/furry-rice-h[u]b" >/dev/null 2>&1 || true
+  rm -f "$HOME/.local/bin/furry-rice-hub" "$HOME/.local/bin/furry-rice-wifi" "$HOME/.local/bin/furry-rice-weather"
   # v2.8: the dictation bubble moved into the QML shell too
-  rm -f "$HOME/.local/bin/furry-niri-voice-ui"
+  rm -f "$HOME/.local/bin/furry-rice-voice-ui"
   if ((UPDATE)) && [[ -s "$STATE_DIR/style" ]]; then
-    "$BIN/furry-niri-color" apply >/dev/null 2>&1 || true
+    "$BIN/furry-rice-color" apply >/dev/null 2>&1 || true
   elif [[ -n "$OWNER_STYLE" ]]; then
     echo "$OWNER_STYLE" > "$STATE_DIR/style"
-    "$BIN/furry-niri-color" apply >/dev/null 2>&1 || true
-  else "$BIN/furry-niri-color" wallpaper >/dev/null 2>&1 || true; fi
+    "$BIN/furry-rice-color" apply >/dev/null 2>&1 || true
+  else "$BIN/furry-rice-color" wallpaper >/dev/null 2>&1 || true; fi
 fi
 
 # ── fastfetch picture right away (otherwise fastfetch shows the plain distro logo) ──
@@ -626,28 +659,28 @@ fi
 REAL_HOME="$(getent passwd "$(id -un)" | cut -d: -f6)"
 if ((AUTOUPDATE)) && ((!DRY)) && [[ "$HOME" == "$REAL_HOME" ]] && command -v systemctl >/dev/null; then
   UNIT_DIR="$CFG/systemd/user"; mkdir -p "$UNIT_DIR"
-  cp "$SRC"/systemd/furry-niri-update.{service,timer} "$UNIT_DIR/"
+  cp "$SRC"/systemd/furry-rice-update.{service,timer} "$UNIT_DIR/"
   # keep a git copy of the rice for updates
-  DATA="${XDG_DATA_HOME:-$HOME/.local/share}/furry-niri-rice"
+  DATA="${XDG_DATA_HOME:-$HOME/.local/share}/furry-rice"
   if [[ "$SRC" != "$DATA" && ! -d "$DATA/.git" ]]; then
     # installed from `git clone … && ./install.sh`: reuse that clone (no second download), point it at GitHub
     if [[ -d "$SRC/.git" ]] && git clone -q "$SRC" "$DATA" 2>/dev/null; then
-      git -C "$DATA" remote set-url origin https://github.com/Hwe123/furry-niri-rice.git
+      git -C "$DATA" remote set-url origin https://github.com/Hwe123/furry-rice.git
     else
-      git clone -q --depth 1 https://github.com/Hwe123/furry-niri-rice.git "$DATA" 2>/dev/null || true
+      git clone -q --depth 1 https://github.com/Hwe123/furry-rice.git "$DATA" 2>/dev/null || true
     fi
   fi
   systemctl --user daemon-reload 2>/dev/null || true
-  if systemctl --user enable --now furry-niri-update.timer >/dev/null 2>&1; then
-    ok "Обновления: лёгкая проверка раз в час + при входе (канал: $("$BIN/furry-niri-update" --version 2>/dev/null | sed 's/.*· //'))"
+  if systemctl --user enable --now furry-rice-update.timer >/dev/null 2>&1; then
+    ok "Обновления: лёгкая проверка раз в час + при входе (канал: $("$BIN/furry-rice-update" --version 2>/dev/null | sed 's/.*· //'))"
   fi
   # first install: remember what is installed now as a release (rollback base); updates do this themselves
-  if ((!UPDATE)) && [[ -d "$DATA/.git" ]]; then "$BIN/furry-niri-update" --status >/dev/null 2>&1 || true; fi
+  if ((!UPDATE)) && [[ -d "$DATA/.git" ]]; then "$BIN/furry-rice-update" --status >/dev/null 2>&1 || true; fi
 fi
 
 # ── 🐾 QML shell (Quickshell) ───────────────────────────────
 if ((QML)) && ((!DRY)) && command -v qs >/dev/null; then
-  mkdir -p "${XDG_CACHE_HOME:-$HOME/.cache}/furry-niri"
+  mkdir -p "${XDG_CACHE_HOME:-$HOME/.cache}/furry-rice"
   printf '// 🐾 written by install.sh (--no-qml removes it): the QML shell, ~/.config/quickshell/furry\nspawn-at-startup "qs" "-c" "furry"\n' \
     > "$CFG/niri/cfg/shell.kdl"
   # Noctalia keeps the wallpaper, colors and lock screen for now; the rest is drawn by the QML shell
@@ -655,7 +688,7 @@ if ((QML)) && ((!DRY)) && command -v qs >/dev/null; then
   if [[ -n "${NIRI_SOCKET:-}" ]] && ! pgrep -f 'qs -c furry' >/dev/null; then (setsid qs -c furry >/dev/null 2>&1 &); fi
   ok "Панель на QML (Quickshell)"
 elif ((!DRY)); then
-  ((QML)) && warn "Quickshell не установлен — остаётся панель Noctalia (sudo pacman -S quickshell, потом furry-niri-update --force)"
+  ((QML)) && warn "Quickshell не установлен — остаётся панель Noctalia (sudo pacman -S quickshell, потом furry-rice-update --force)"
   rm -f "$CFG/niri/cfg/shell.kdl" "$CFG/noctalia/zz-qml-shell.toml"
   pkill -f 'qs -c furry' 2>/dev/null || true
 fi
@@ -668,7 +701,7 @@ LAPTOP_TOML="$CFG/noctalia/laptop.toml"
 if ((LAPTOP)) && ((!DRY)); then
   # extra Noctalia settings in their own file (Noctalia reads every *.toml in its folder): your config stays as is
   cat > "$LAPTOP_TOML" <<'TOML'
-# 🐾 Furry Niri Rice — laptop mode (install.sh --no-laptop removes this file)
+# 🐾 Furry Rice — laptop mode (install.sh --no-laptop removes this file)
 [battery]
 warning_threshold = 15
 
@@ -707,18 +740,18 @@ if ((!DRY)) && command -v niri >/dev/null; then
     noctalia msg config-reload >/dev/null 2>&1 || true
     sleep 1
     noctalia msg wallpaper-set "$DEFAULT_WALL" >/dev/null 2>&1 || true
-    [[ -f "$STATE_DIR/style" ]] && "$BIN/furry-niri-color" apply >/dev/null 2>&1 || true
+    [[ -f "$STATE_DIR/style" ]] && "$BIN/furry-rice-color" apply >/dev/null 2>&1 || true
     noctalia msg templates-apply >/dev/null 2>&1 || true
     pkill -USR1 -x kitty 2>/dev/null || true
     # same live wallpaper as the owner (or none)
     LIVE="$HOME/Pictures/Wallpapers/Live"
     if [[ "${OWNER_LIVE_FILE:-}" == anim/* && ! -f "$LIVE/$OWNER_LIVE_FILE" ]]; then  # make the owner's one first (~3 s)
-      "$BIN/furry-niri-animate" --quiet --only "$(basename "$OWNER_LIVE_FILE" .mp4)" >/dev/null 2>&1 || true
+      "$BIN/furry-rice-animate" --quiet --only "$(basename "$OWNER_LIVE_FILE" .mp4)" >/dev/null 2>&1 || true
     fi
     if [[ "${OWNER_LIVE_FILE:-}" == shuffle ]]; then
-      "$BIN/furry-niri-live" shuffle >/dev/null 2>&1 || true
+      "$BIN/furry-rice-live" shuffle >/dev/null 2>&1 || true
     elif [[ -n "${OWNER_LIVE_FILE:-}" && -f "$LIVE/$OWNER_LIVE_FILE" ]]; then
-      "$BIN/furry-niri-live" "$LIVE/$OWNER_LIVE_FILE" >/dev/null 2>&1 || true
+      "$BIN/furry-rice-live" "$LIVE/$OWNER_LIVE_FILE" >/dev/null 2>&1 || true
     fi
     ok "Изменения применены сразу — перезаходить не нужно"
   fi
@@ -731,13 +764,13 @@ if ((!DRY)) && [[ -n "${OWNER_LIVE_FILE:-}" && ! -f "$STATE_DIR/live" ]]; then
 fi
 
 # every wallpaper -> live version, in the background at low priority (≈2 min, only once)
-if ((!DRY)) && ((LIVE)); then setsid -f "$BIN/furry-niri-animate" >/dev/null 2>&1 < /dev/null || true; fi
+if ((!DRY)) && ((LIVE)); then setsid -f "$BIN/furry-rice-animate" >/dev/null 2>&1 < /dev/null || true; fi
 # 🐾 updating inside a running session: the shell reloads, but the login intro must not play now
-((DRY)) || { [[ -S "${NIRI_SOCKET:-}" ]] && : > "${XDG_RUNTIME_DIR:-/tmp}/furry-niri-intro.shown"; } || true
+((DRY)) || { [[ -S "${NIRI_SOCKET:-}" ]] && : > "${XDG_RUNTIME_DIR:-/tmp}/furry-rice-intro.shown"; } || true
 # 🎮 v2.8: the QML shell watches for games itself; stop the old Python watcher
-((DRY)) || pkill -f "furry-niri-game [w]atch" >/dev/null 2>&1 || true
+((DRY)) || pkill -f "furry-rice-game [w]atch" >/dev/null 2>&1 || true
 # 🎞 v2.9: the QML shell guards the live wallpaper itself; stop the old Python guard and shuffle loop
-((DRY)) || pkill -f "furry-niri-live (guard|shuffle-loop)" >/dev/null 2>&1 || true
+((DRY)) || pkill -f "furry-rice-live (guard|shuffle-loop)" >/dev/null 2>&1 || true
 
 # ── login into niri when there is no login screen (installed from a TTY / minimal CachyOS) ──
 DM_ON=0
@@ -746,23 +779,23 @@ AUTOLOGIN_SET=0
 if ((!DRY)) && ((!UPDATE)) && ((!DM_ON)); then
   if [[ "$AUTOLOGIN" != 0 ]]; then
     mkdir -p "$CFG/fish/conf.d"
-    cat > "$CFG/fish/conf.d/furry-niri-autostart.fish" <<'FISH'
-# Furry Niri: login on tty1 starts niri (delete this file to turn it off)
+    cat > "$CFG/fish/conf.d/furry-rice-autostart.fish" <<'FISH'
+# Furry Rice: login on tty1 starts niri (delete this file to turn it off)
 if status is-login; and test (tty) = /dev/tty1; and not set -q WAYLAND_DISPLAY; and not set -q DISPLAY
     exec niri-session
 end
 FISH
-    SNIP='# furry-niri-autostart: login on tty1 starts niri
+    SNIP='# furry-rice-autostart: login on tty1 starts niri
 if [ "$(tty)" = /dev/tty1 ] && [ -z "${WAYLAND_DISPLAY:-}" ] && [ -z "${DISPLAY:-}" ]; then exec niri-session; fi'
     for prof in "$HOME/.bash_profile" "$HOME/.zprofile"; do
       case "$prof" in
         *bash_profile) [[ -f "$prof" || "$(getent passwd "$(id -un)" | cut -d: -f7)" == */bash ]] || continue ;;
         *zprofile) [[ -f "$prof" || "$(getent passwd "$(id -un)" | cut -d: -f7)" == */zsh ]] || continue ;;
       esac
-      grep -q furry-niri-autostart "$prof" 2>/dev/null || printf '\n%s\n' "$SNIP" >> "$prof"
+      grep -q furry-rice-autostart "$prof" 2>/dev/null || printf '\n%s\n' "$SNIP" >> "$prof"
     done
     AUTOLOGIN_SET=1
-    ok "Вход на tty1 сразу запускает niri (выключить: удали ~/.config/fish/conf.d/furry-niri-autostart.fish)"
+    ok "Вход на tty1 сразу запускает niri (выключить: удали ~/.config/fish/conf.d/furry-rice-autostart.fish)"
   fi
 fi
 # Russian letters in every TTY from now on (the default console font has no Cyrillic)
@@ -802,7 +835,7 @@ ${W}Главные клавиши${N} (Mod = Win):
   Картинки: ПКМ по файлу в Nautilus → Сценарии → «Скопировать изображение», ${G}Mod+V${N} — история (и картинки)
   ${G}Mod+Ctrl+P${N} / кнопка 🎨 на панели — цвет системы (любой, пипетка с обоев)
   ${G}🌐 на панели${N} — языки: переключить, добавить любой, убрать (Alt+Shift — переключение)
-  Обновления: ${G}⬆ на панели${N} / Hub → «Обновления», «Обновить всё», «Откатить»; в терминале ${G}furry-niri-update --help${N}
+  Обновления: ${G}⬆ на панели${N} / Hub → «Обновления», «Обновить всё», «Откатить»; в терминале ${G}furry-rice-update --help${N}
   Загрузчик видео: в лаунчере ищи «${G}FFmpeg Загрузчик${N}»
 EOF
 

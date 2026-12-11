@@ -29,7 +29,7 @@ Popup {
         const other = s.channel === "stable" ? "dev" : "stable"
         const t = [
             ["🖼", "Обои", s.wallName, "walls"],
-            ["✨", "Студия обоев", "любые обои + эффекты, фильтры, анимация", [b("furry-niri-wallfx")]],
+            ["✨", "Студия обоев", "любые обои + эффекты, фильтры, анимация", [b("furry-rice-wallfx")]],
             ["🎞", "Живые обои", Live.on ? "включены — нажми, чтобы выключить" : "выключены — нажми, чтобы включить", () => Live.toggle()],
             ["📼", "Выбрать видео", "все живые обои с картинками / вперемешку", "live"],
             ["➕", "Свои обои", "видео или картинка с компьютера", () => { Ui.close(); Live.add("") }],
@@ -43,16 +43,16 @@ Popup {
             ["📶", "Wi-Fi", "выбор сети, пароль, сигнал", "wifi"],
             ["🌐", "Языки", Keyboard.layouts.map(c => c.split(":")[0].toUpperCase()).join(" · ") + " · " + Keyboard.switchLabel, "lang"],
             ["⌨", "Клавиши", "шпаргалка всех горячих клавиш", ["niri", "msg", "action", "show-hotkey-overlay"]],
-            ["🪟", "Окна", s.solid ? "обычные — нажми для стекла" : "стеклянные — нажми для обычных", [b("furry-niri-glass"), "toggle"]],
+            ["🪟", "Окна", s.solid ? "обычные — нажми для стекла" : "стеклянные — нажми для обычных", [b("furry-rice-glass"), "toggle"]],
             ["📅", "Обои дня", Daily.on ? "вкл — каждый день новые" : "выкл — нажми, чтобы включить", () => Daily.setOn(!Daily.on)],
-            ["🐾", "Интро", s.intro ? "заставка-лапка при входе: вкл" : "заставка-лапка при входе: выкл", [b("furry-niri-intro"), s.intro ? "off" : "on"]],
+            ["🐾", "Интро", s.intro ? "заставка-лапка при входе: вкл" : "заставка-лапка при входе: выкл", [b("furry-rice-intro"), s.intro ? "off" : "on"]],
             ["🩺", "Проверка системы", "службы, диск, клавиши, ядро, батарея", ["kitty", "--hold", "--title", "Проверка системы", b("system-check")]],
             ["⬆", "Обновления", s.version + " · канал " + s.channel, "update"],
             ["🚀", "Обновить всё", "райс + pacman + AUR + flatpak, со снапшотом", () => { Ui.show("update"); Updates.all() }],
-            ["🔀", "Канал: " + s.channel, "нажми — " + other + (other === "stable" ? " (только релизы)" : " (каждый коммит)"), [b("furry-niri-update"), "--channel", other]],
+            ["🔀", "Канал: " + s.channel, "нажми — " + other + (other === "stable" ? " (только релизы)" : " (каждый коммит)"), [b("furry-rice-update"), "--channel", other]],
             ["↶", "Откатить", "вернуть прошлую версию райса", "update"],
         ]
-        if (s.owner) t.push(["📤", "Опубликовать", "отправить мои изменения на GitHub", [b("furry-niri-publish"), "--auto"]])
+        if (s.owner) t.push(["📤", "Опубликовать", "отправить мои изменения на GitHub", [b("furry-rice-publish"), "--auto"]])
         return t
     }
 
@@ -66,7 +66,7 @@ Popup {
             spacing: 2
             Text {
                 Layout.alignment: Qt.AlignHCenter
-                text: "🐾  F U R R Y   N I R I  🐾"
+                text: "🐾  F U R R Y   R I C E  🐾"
                 color: Theme.primary
                 font { family: Theme.font; pixelSize: 26; weight: Font.Black; letterSpacing: 2 }
             }
@@ -234,7 +234,7 @@ Popup {
 
         Text {
             Layout.alignment: Qt.AlignHCenter
-            text: "Furry Niri Rice " + RiceState.version + " · канал " + RiceState.channel + "   ·   Esc — закрыть"
+            text: "Furry Rice " + RiceState.version + " · канал " + RiceState.channel + "   ·   Esc — закрыть"
             color: Theme.alpha(Theme.textDim, 0.8)
             font { family: Theme.font; pixelSize: 11 }
         }

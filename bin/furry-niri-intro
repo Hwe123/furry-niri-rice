@@ -1,9 +1,0 @@
-#!/bin/sh
-# 🐾 Furry Niri — the paw intro at login (lives in the QML shell, lock/Intro.qml).
-#   furry-niri-intro          play it now
-#   furry-niri-intro on|off   at login: on / off (also in 🐾 Hub)
-case "$1" in
-  login) exit 0 ;;   # the shell plays it at login itself
-  on|off) a=$1 ;; *) a=play ;;
-esac
-exec qs -c furry ipc call furry intro "$a"

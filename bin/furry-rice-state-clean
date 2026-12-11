@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""🐾 Furry Niri Rice — drop Noctalia GUI overrides that hide the rice config.
+"""🐾 Furry Rice — drop Noctalia GUI overrides that hide the rice config.
 
 Noctalia saves changes made in its Settings window to ~/.local/state/noctalia/settings.toml,
 and that file wins over ~/.config/noctalia/config.toml. Old bar/widget/theme overrides there
 make the bar look different from the rice and make 🧩 toggles do nothing.
 
-  furry-niri-state-clean                 remove [bar…] [widget…] [theme…] overrides
-  furry-niri-state-clean desktop_widgets  drop your own desktop-widget layout (the rice one shows)
-  furry-niri-state-clean bar widget      remove only these tables
-  furry-niri-state-clean --all           remove ALL overrides (the rice + owner settings show exactly), keeping only
+  furry-rice-state-clean                 remove [bar…] [widget…] [theme…] overrides
+  furry-rice-state-clean desktop_widgets  drop your own desktop-widget layout (the rice one shows)
+  furry-rice-state-clean bar widget      remove only these tables
+  furry-rice-state-clean --all           remove ALL overrides (the rice + owner settings show exactly), keeping only
                                          this computer's wallpaper per monitor, city and weather units
   --keep-theme / --keep-widgets           retain local theme / desktop widget settings with --all
 Everything else (lock screen, wallpapers per monitor, city…) is kept. A backup is written next to it.

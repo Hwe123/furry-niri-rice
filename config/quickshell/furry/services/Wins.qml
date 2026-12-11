@@ -65,7 +65,7 @@ Singleton {
     }
     function menu() {
         if (minimized.length) Ui.show("min")
-        else Quickshell.execDetached(["notify-send", "-a", "Furry Niri", "-i", Ui.icon, "Свёрнутых окон нет", "Свернуть окно: Mod+Z"])
+        else Quickshell.execDetached(["notify-send", "-a", "Furry Rice", "-i", Ui.icon, "Свёрнутых окон нет", "Свернуть окно: Mod+Z"])
     }
 
     // Mod+D: an empty desktop on this monitor, again = back where you were

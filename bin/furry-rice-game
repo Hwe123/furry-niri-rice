@@ -1,0 +1,10 @@
+#!/bin/sh
+# 🐾 Furry Rice — 🎮 game mode (lives in the QML shell, services/Game.qml).
+#   furry-rice-game                 toggle (Mod+G)
+#   furry-rice-game on|off|status
+#   furry-rice-game auto [on|off]   switch on by itself when a game starts (default: on)
+case "${1:-toggle}" in
+  auto) set -- "auto${2:+-$2}" ;;
+  watch) exit 0 ;;   # the shell watches the windows itself now
+esac
+exec qs -c furry ipc call furry game "${1:-toggle}"

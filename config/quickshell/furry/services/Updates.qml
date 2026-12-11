@@ -4,16 +4,16 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// 🐾 ⬆ Update Center data: the engine is still furry-niri-update (git, snapshots, pacman/AUR);
+// 🐾 ⬆ Update Center data: the engine is still furry-rice-update (git, snapshots, pacman/AUR);
 // this runs it with live progress, reads its status, history, log and GitHub release notes.
 Singleton {
     id: root
 
     readonly property string home: Quickshell.env("HOME")
-    readonly property string upd: home + "/.local/bin/furry-niri-update"
-    readonly property string stateDir: (Quickshell.env("XDG_STATE_HOME") || (home + "/.local/state")) + "/furry-niri"
-    readonly property string cacheDir: (Quickshell.env("XDG_CACHE_HOME") || (home + "/.cache")) + "/furry-niri/releases"
-    readonly property string progressFile: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/furry-niri-update.progress"
+    readonly property string upd: home + "/.local/bin/furry-rice-update"
+    readonly property string stateDir: (Quickshell.env("XDG_STATE_HOME") || (home + "/.local/state")) + "/furry-rice"
+    readonly property string cacheDir: (Quickshell.env("XDG_CACHE_HOME") || (home + "/.cache")) + "/furry-rice/releases"
+    readonly property string progressFile: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/furry-rice-update.progress"
 
     property var st: ({ version: "…", channel: "stable", auto_apply: "yes", kept: [], conflicts: [] })
     property var history: []
@@ -111,12 +111,12 @@ Singleton {
         stdout: StdioCollector { onStreamFinished: root.log = text || "Лог пуст" }
     }
 
-    // GitHub release notes, cached in ~/.cache/furry-niri/releases/<version>.json (only for real releases)
+    // GitHub release notes, cached in ~/.cache/furry-rice/releases/<version>.json (only for real releases)
     function fetchNotes(v) {
         if (!/^v\d+\.\d+\.\d+$/.test(v || "") || notes[v]) return
         const p = Qt.createQmlObject('import Quickshell.Io; Process { stdout: StdioCollector {} }', root)
         p.command = ["sh", "-c", `mkdir -p "$0"; f="$0/$1.json"
-            [ -s "$f" ] || curl -fsSL -m 10 -H "User-Agent: furry-niri-update" "https://api.github.com/repos/Hwe123/furry-niri-rice/releases/tags/$1" -o "$f" 2>/dev/null || rm -f "$f"
+            [ -s "$f" ] || curl -fsSL -m 10 -H "User-Agent: furry-rice-update" "https://api.github.com/repos/Hwe123/furry-rice/releases/tags/$1" -o "$f" 2>/dev/null || rm -f "$f"
             cat "$f" 2>/dev/null`, cacheDir, v]
         p.stdout.streamFinished.connect(() => {
             try {

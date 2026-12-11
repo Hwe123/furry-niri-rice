@@ -1,0 +1,15 @@
+#!/bin/sh
+# 🐾 Furry Rice — ▦ desktop widgets (live in the QML shell: services/DeskLayouts.qml, popups/WidgetPicker.qml).
+#   furry-rice-widgets                 the window: a picture of every layout, widgets one by one (Mod+Ctrl+D)
+#   furry-rice-widgets preset 11       a layout directly (0, 2, 4, 5, 6, 8, 10, 11)
+#   furry-rice-widgets toggle          take every widget away / bring the last set back
+#   furry-rice-widgets edit            move / resize them (Mod+Ctrl+E)
+# Stored in ~/.config/noctalia/desktop-widgets.toml.
+q() { exec qs -c furry ipc call furry widgets "$*"; }
+case "$1" in
+  ""|pick|desktop|desk|preset) [ -n "$2" ] && q layout "$2"; q pick ;;
+  toggle) q swap ;;
+  edit) q edit ;;
+  on|off|fit|list) exit 0 ;;   # the Noctalia bar widgets: the QML bar has its own
+  *) sed -n '2,7p' "$0"; exit 1 ;;
+esac

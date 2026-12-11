@@ -32,20 +32,20 @@ Singleton {
     Process {
         id: reader
         command: ["sh", "-c", `
-            C="\${XDG_CONFIG_HOME:-$HOME/.config}"; S="$C/furry-niri"; R="\${XDG_RUNTIME_DIR:-/tmp}"
-            T="\${XDG_STATE_HOME:-$HOME/.local/state}/furry-niri"
+            C="\${XDG_CONFIG_HOME:-$HOME/.config}"; S="$C/furry-rice"; R="\${XDG_RUNTIME_DIR:-/tmp}"
+            T="\${XDG_STATE_HOME:-$HOME/.local/state}/furry-rice"
             b() { [ -e "$1" ] && echo 1 || echo 0; }
             echo "live=$(b "$S/live")"
-            echo "game=$(b "$R/furry-niri-gamemode")"
+            echo "game=$(b "$R/furry-rice-gamemode")"
             echo "gameoff=$(b "$S/game-auto-off")"
             echo "daily=$(b "$S/daily-on")"
             echo "introoff=$(b "$S/intro-off")"
-            echo "owner=$(b "$C/systemd/user/furry-niri-autopublish.timer")"
+            echo "owner=$(b "$C/systemd/user/furry-rice-autopublish.timer")"
             grep -q opacity "$C/niri/cfg/solid.kdl" 2>/dev/null && echo solid=1 || echo solid=0
             echo "wall=$(cat "$S/last-wallpaper" 2>/dev/null)"
             echo "version=$(cat "$T/version" 2>/dev/null)"
             echo "channel=$(sed -n 's/^channel *= *//p' "$S/update.conf" 2>/dev/null)"
-            echo "mode=$(cat "$R/furry-niri-mode" 2>/dev/null)"
+            echo "mode=$(cat "$R/furry-rice-mode" 2>/dev/null)"
             echo "widgets=$(grep -o '"widgets": *\\[[^]]*\\]' "$S/desktop-widgets.json" 2>/dev/null | grep -o '"[a-z_]*"' | tail -n +2 | wc -l)"
         `]
         stdout: SplitParser {

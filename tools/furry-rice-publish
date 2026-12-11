@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
-# 🐾 Furry Niri Rice — publish YOUR current setup to GitHub (owner only).
-#   furry-niri-publish ["что изменил"]
-#   furry-niri-publish --auto      run by a timer every 15 min on the owner's PC: publishes only when you really
+# 🐾 Furry Rice — publish YOUR current setup to GitHub (owner only).
+#   furry-rice-publish ["что изменил"]
+#   furry-rice-publish --auto      run by a timer every 15 min on the owner's PC: publishes only when you really
 #                                  changed something (and if GitHub is ahead, pulls & applies GitHub first!)
-#   furry-niri-publish --commit-only   used by furry-niri-update on the owner's PC: copy + commit locally, no push
+#   furry-rice-publish --commit-only   used by furry-rice-update on the owner's PC: copy + commit locally, no push
 #                                  (so an update never overwrites your fresh, unpublished changes)
-#   furry-niri-publish --tag v2.1.0 ["заметки"] [--release]
+#   furry-rice-publish --tag v2.1.0 ["заметки"] [--release]
 #                                  publish, then tag a release (stable channel gets it); --release also creates
 #                                  the GitHub Release with the notes (+ CHANGELOG.md section) through gh
 # Copies your live configs into the repo, strips personal paths, commits, pull --rebase, pushes.
 set -euo pipefail
-REPO="${XDG_DATA_HOME:-$HOME/.local/share}/furry-niri-rice"
+REPO="${XDG_DATA_HOME:-$HOME/.local/share}/furry-rice"
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 RT="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
-LOCK="$RT/furry-niri-sync.lock"
+LOCK="$RT/furry-rice-sync.lock"
 AUTO=0 COMMIT_ONLY=0 TAG="" RELEASE=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -29,7 +29,7 @@ MSG="${1:-Обновление $(date '+%Y-%m-%d %H:%M')}"
 ((AUTO || COMMIT_ONLY)) && MSG="Авто-обновление $(date '+%Y-%m-%d %H:%M')"
 [[ -d "$REPO/.git" ]] || { echo "Нет репозитория в $REPO"; exit 1; }
 
-# furry-niri-update already holds the lock while it calls --commit-only
+# furry-rice-update already holds the lock while it calls --commit-only
 if ((!COMMIT_ONLY)); then
   exec 9>"$LOCK"
   if ((AUTO)); then
@@ -48,7 +48,7 @@ if ((AUTO)); then
   if [[ "$(git rev-list --count HEAD..origin/main 2>/dev/null || echo 0)" -gt 0 ]]; then
     # GitHub is ahead: the updater first saves YOUR live changes (--commit-only), then pull --rebase, then applies
     exec 9>&-
-    exec "$HOME/.local/bin/furry-niri-update" --apply
+    exec "$HOME/.local/bin/furry-rice-update" --apply
   fi
 fi
 
@@ -111,7 +111,7 @@ try:
 except OSError:
     sys.exit(0)
 SKIP = ("wallpaper.default", "wallpaper.last", "wallpaper.monitors", "location", "weather", "theme", "desktop_widgets",
-        "widget.update")  # ⬆ progress label is written by furry-niri-update
+        "widget.update")  # ⬆ progress label is written by furry-rice-update
 hdr = re.compile(r"^\s*\[\[?\s*([^\]]+?)\s*\]\]?\s*(#.*)?$")
 out, keep = [], False
 for line in lines:
@@ -145,7 +145,7 @@ done
 
 # scripts that live in the repo, updated from ~/.local/bin
 for f in bin/*; do
-  n="$(basename "$f")"; [[ "$n" == furry-niri-update || "$n" == furry-niri-update-center ]] && continue
+  n="$(basename "$f")"; [[ "$n" == furry-rice-update || "$n" == furry-rice-update-center ]] && continue
   [[ -f "$HOME/.local/bin/$n" ]] && cp "$HOME/.local/bin/$n" "bin/$n"
 done
 for f in applications/*.desktop; do
@@ -174,7 +174,7 @@ done
 # your current look: friends get the same wallpaper + color style on update
 mkdir -p state
 cur="$(noctalia msg wallpaper-get 2>/dev/null || true)"
-live="$(cat "$CFG/furry-niri/live" 2>/dev/null || true)"
+live="$(cat "$CFG/furry-rice/live" 2>/dev/null || true)"
 live_dir="$HOME/Pictures/Wallpapers/Live"
 wall_dir="$HOME/Pictures/Wallpapers/Furry"
 case "$cur" in "$live_dir"/custom/*|"$live_dir"/my-*|"$wall_dir"/my-*) cur="";; esac
@@ -182,7 +182,7 @@ case "$live" in "$live_dir"/custom/*|"$live_dir"/my-*) live="";; esac
 {
   echo "OWNER_WALLPAPER=\"$(basename "${cur:-}")\""
   echo "OWNER_LIVE=\"${live#"$live_dir"/}\""
-  echo "OWNER_STYLE_VALUE=\"$(cat "$CFG/furry-niri/style" 2>/dev/null || echo wallpaper)\""
+  echo "OWNER_STYLE_VALUE=\"$(cat "$CFG/furry-rice/style" 2>/dev/null || echo wallpaper)\""
   echo "OWNER_NIRI=\"$(pacman -Q niri 2>/dev/null | awk '{print $2}')\""
   echo "OWNER_NOCTALIA=\"$(pacman -Q noctalia 2>/dev/null | awk '{print $2}')\""
 } > state/current.env
@@ -196,7 +196,7 @@ fi
 publish_tag() {
   [[ -n "$TAG" ]] || return 0
   if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then echo "Тег $TAG уже есть"; exit 1; fi
-  git tag -a "$TAG" -m "Furry Niri Rice $TAG"$'\n\n'"$MSG"
+  git tag -a "$TAG" -m "Furry Rice $TAG"$'\n\n'"$MSG"
   git push -q origin "$TAG"
   echo "🐾 Тег $TAG опубликован — канал stable получит эту версию"
   if ((RELEASE)); then
@@ -205,7 +205,7 @@ publish_tag() {
     # the CHANGELOG.md section of this version, else the message
     awk -v t="## $TAG" 'index($0,t)==1{p=1;next} /^## v/{if(p)exit} p' CHANGELOG.md 2>/dev/null > "$notes" || true
     [[ -s "$notes" ]] || printf '%s\n' "$MSG" > "$notes"
-    gh release create "$TAG" --title "🐾 Furry Niri Rice $TAG" --notes-file "$notes"
+    gh release create "$TAG" --title "🐾 Furry Rice $TAG" --notes-file "$notes"
     rm -f "$notes"
   fi
 }
@@ -236,10 +236,10 @@ if ((COMMIT_ONLY)); then echo "🐾 Твои правки сохранены к�
 if ! git pull -q --rebase origin main; then
   git rebase --abort 2>/dev/null || true
   echo "✗ git pull --rebase: конфликт с GitHub. Коммит сохранён локально, реши конфликт в $REPO"
-  notify-send -a "Furry Niri" -u critical "🐾 Публикация не прошла" "Конфликт с GitHub — коммит сохранён локально" 2>/dev/null || true
+  notify-send -a "Furry Rice" -u critical "🐾 Публикация не прошла" "Конфликт с GitHub — коммит сохранён локально" 2>/dev/null || true
   exit 1
 fi
 git push -q origin HEAD:main
 echo "🐾 Опубликовано: $MSG"
 publish_tag
-notify-send -a "Furry Niri" "🐾 Рис опубликован" "$MSG${TAG:+ · $TAG}" 2>/dev/null || true
+notify-send -a "Furry Rice" "🐾 Рис опубликован" "$MSG${TAG:+ · $TAG}" 2>/dev/null || true

@@ -4,7 +4,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import qs.services
 
-// 🐾 🎙 the voice input bubble (furry-niri-voice starts it through `qs ipc call furry voice <wav> <state>`).
+// 🐾 🎙 the voice input bubble (furry-rice-voice starts it through `qs ipc call furry voice <wav> <state>`).
 // A pill slides up at the bottom while you dictate:
 //   rec    a pulsing dot, a live equalizer that follows your voice, a timer
 //   busy   a sweeping wave + «Распознаю…»
@@ -35,7 +35,7 @@ Scope {
     Timer { interval: 150000; running: vb.active; onTriggered: vb.active = false }    // safety net (recording stops at 2 min)
     Timer { id: hold; onTriggered: vb.leave() }
 
-    // the state written by furry-niri-voice
+    // the state written by furry-rice-voice
     Timer {
         interval: 45; repeat: true; running: vb.active && !vb.leaving
         onTriggered: stateReader.running = true
@@ -70,7 +70,7 @@ Scope {
         }
     }
 
-    function stop() { if (mode === "rec") Quickshell.execDetached([Ui.bin + "furry-niri-voice"]) }   // the same as the second Mod+Ctrl+M
+    function stop() { if (mode === "rec") Quickshell.execDetached([Ui.bin + "furry-rice-voice"]) }   // the same as the second Mod+Ctrl+M
 
     LazyLoader {
         active: vb.active

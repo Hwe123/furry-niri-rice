@@ -8,13 +8,13 @@ import Quickshell.Io
 // Builds a full Noctalia palette (dark + light + terminal) from one color, saves it as
 // ~/.config/noctalia/palettes/Custom.json and applies it live: bar, panels, Alt+Tab glow, window borders,
 // terminals, GTK/Qt. "wallpaper" = colors follow the wallpaper again.
-// The choice is kept in ~/.config/furry-niri/style ("custom #rrggbb" | "wallpaper").
+// The choice is kept in ~/.config/furry-rice/style ("custom #rrggbb" | "wallpaper").
 Singleton {
     id: root
 
     readonly property string cfg: Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")
-    readonly property string styleFile: cfg + "/furry-niri/style"
-    readonly property string pendingFile: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/furry-niri-color.pending"
+    readonly property string styleFile: cfg + "/furry-rice/style"
+    readonly property string pendingFile: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/furry-rice-color.pending"
 
     readonly property var presets: [
         ["🩸", "Blood Red", "#c8102e"], ["🌸", "Sakura Pink", "#ff7eb6"], ["💜", "Neon Purple", "#b44bff"],
@@ -130,7 +130,7 @@ Singleton {
             if pgrep -x noctalia >/dev/null; then
                 noctalia msg color-scheme-set "$SRC" "\${PAL:-vibrant}"; sleep 1; noctalia msg templates-apply
             fi
-            [ -n "$TITLE" ] && notify-send -a "Furry Niri" -i "$HOME/.local/share/icons/hicolor/256x256/apps/furry-niri.png" "$TITLE" "$BODY"
+            [ -n "$TITLE" ] && notify-send -a "Furry Rice" -i "$HOME/.local/share/icons/hicolor/256x256/apps/furry-rice.png" "$TITLE" "$BODY"
             true`]
     }
     FileView { id: paletteOut; path: root.cfg + "/noctalia/palettes/Custom.json"; printErrors: false }
@@ -167,7 +167,7 @@ Singleton {
     }
     Process {
         id: follower
-        command: ["sh", "-c", `S="\${XDG_CONFIG_HOME:-$HOME/.config}/furry-niri"
+        command: ["sh", "-c", `S="\${XDG_CONFIG_HOME:-$HOME/.config}/furry-rice"
             [ "$(cat "$S/last-wallpaper" 2>/dev/null)" = "$WALL" ] && exit 0     # Noctalia start / reload: same wallpaper
             mkdir -p "$S"; printf '%s\\n' "$WALL" > "$S/last-wallpaper"
             echo CHANGED`]

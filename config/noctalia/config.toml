@@ -66,7 +66,7 @@ output_path = "$XDG_CONFIG_HOME/niri/cfg/switcher-glow.kdl"
 # 🐾 colors for the QML shell (Quickshell, ~/.config/quickshell/furry)
 [theme.templates.user.furry_qml_colors]
 input_path  = "$XDG_CONFIG_HOME/noctalia/templates/qml-colors.json"
-output_path = "$XDG_CACHE_HOME/furry-niri/qml-colors.json"
+output_path = "$XDG_CACHE_HOME/furry-rice/qml-colors.json"
 
 [theme.templates.user.fastfetch_card]
 input_path  = "$XDG_CONFIG_HOME/noctalia/templates/fastfetch-meta.env"
@@ -141,7 +141,7 @@ icon_color  = "primary"
 
     [widget.hub.actions]
     left  = "exec qs -c furry ipc call furry toggle hub"
-    right = "exec @HOME@/.local/bin/furry-niri-game"
+    right = "exec @HOME@/.local/bin/furry-rice-game"
 
 # ⬆ updates: the label shows progress while updating ("42%"), "↑" when a new version waits, "✗" after an error
 #   left = Update Center, right = check now
@@ -231,7 +231,7 @@ path = "@HOME@/Pictures/Wallpapers/Furry/01-twilight-furry-street.png"
 
 # 🐾 new wallpaper -> colors of the whole rice follow it
 [hooks]
-wallpaper_changed = "@HOME@/.local/bin/furry-niri-color follow"
+wallpaper_changed = "@HOME@/.local/bin/furry-rice-color follow"
 
 [widget.active_window]
 max_length = 260.0

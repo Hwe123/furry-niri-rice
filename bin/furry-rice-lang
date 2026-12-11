@@ -1,0 +1,10 @@
+#!/bin/sh
+# 🐾 Furry Rice — 🌐 keyboard languages (lives in the QML shell: services/Keyboard.qml, popups/LangPanel.qml).
+#   furry-rice-lang            the window: switch / add any language / remove, switching keys, key repeat
+#   furry-rice-lang next       the next language
+#   furry-rice-lang add de | remove de
+#   furry-rice-lang key alt-shift|ctrl-shift|caps
+#   furry-rice-lang repeat fast|normal|slow
+# Languages live in ~/.config/niri/cfg/keyboard.kdl.
+if [ "$1" = next ]; then niri msg action switch-layout next; exit; fi
+exec qs -c furry ipc call furry lang "${*:-menu}"

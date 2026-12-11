@@ -8,13 +8,13 @@
 - **stable** (по умолчанию) — только релизы: git-теги `v2.0.0`, `v2.1.0`…
 - **dev** — каждый коммит в `main` (так работает ПК автора).
 
-Переключить: Hub → 🔀 «Канал», переключатель в Update Center или `furry-niri-update --channel dev`.
+Переключить: Hub → 🔀 «Канал», переключатель в Update Center или `furry-rice-update --channel dev`.
 
 ## Как ставится обновление — безопасно
 
 1. Лёгкая проверка (`git ls-remote`, без скачивания) **раз в час, при входе и по кнопке**.
    Не проверяет на батарее и в лимитной сети, не применяет в игре и при полноэкранном окне — подождёт.
-2. Новая версия распаковывается в **staging** (`~/.local/share/furry-niri/releases/`).
+2. Новая версия распаковывается в **staging** (`~/.local/share/furry-rice-updates/releases/`).
 3. До применения: `niri validate` (вместе с ТВОИМИ display.kdl / user.kdl / keyboard.kdl), `bash -n` и `shellcheck`
    для всех bash-скриптов, компиляция всех Python-скриптов. Любая ошибка — остаётся старая версия, приходит уведомление с ошибкой.
 4. Применение: снимок текущих конфигов → установка → ещё раз `niri validate` → переключение `current` одним действием.
@@ -28,8 +28,8 @@
 Хранятся **3 последние версии**. Hub → ↶ «Откатить», Update Center → «Откатить на…» или:
 
 ```bash
-furry-niri-update --rollback          # на прошлую версию
-furry-niri-update --rollback v2.0.0   # на конкретную
+furry-rice-update --rollback          # на прошлую версию
+furry-rice-update --rollback v2.0.0   # на конкретную
 ```
 
 ## 🚀 «Обновить всё» — вся система одной кнопкой
@@ -48,27 +48,27 @@ furry-niri-update --rollback v2.0.0   # на конкретную
 
 ## Лог
 
-`~/.local/state/furry-niri/update.log` (ротация: 3 файла по 1 МБ), Hub → 📜 «Показать лог», `furry-niri-update --log`.
+`~/.local/state/furry-rice/update.log` (ротация: 3 файла по 1 МБ), Hub → 📜 «Показать лог», `furry-rice-update --log`.
 
 ## Команды
 
 ```bash
-furry-niri-update            # обновить райс сейчас
-furry-niri-update --all      # обновить всё (райс + система)
-furry-niri-update --check    # проверить
-furry-niri-update --status   # версия, канал, сохранённые версии, конфликты
-furry-niri-update --help
+furry-rice-update            # обновить райс сейчас
+furry-rice-update --all      # обновить всё (райс + система)
+furry-rice-update --check    # проверить
+furry-rice-update --status   # версия, канал, сохранённые версии, конфликты
+furry-rice-update --help
 ```
 
-Выключить автопроверку: `systemctl --user disable --now furry-niri-update.timer`.
+Выключить автопроверку: `systemctl --user disable --now furry-rice-update.timer`.
 Автоматически ставить только по кнопке: Update Center → «Обновлять райс само» выкл.
 
 ## Для автора: публикация
 
-`furry-niri-publish` (и таймер автопубликации) перед пушем делает `git pull --rebase`, поэтому коммиты с разных ПК и
+`furry-rice-publish` (и таймер автопубликации) перед пушем делает `git pull --rebase`, поэтому коммиты с разных ПК и
 теги не теряются. На ПК автора обновление **сначала сохраняет твои свежие правки** коммитом (`--commit-only`),
 и только потом подтягивает GitHub — автообновление их не затирает. Выпустить релиз для канала stable:
 
 ```bash
-furry-niri-publish --tag v2.1.0 "что нового" --release   # тег + GitHub Release (текст из CHANGELOG.md)
+furry-rice-publish --tag v2.1.0 "что нового" --release   # тег + GitHub Release (текст из CHANGELOG.md)
 ```

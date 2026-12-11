@@ -177,14 +177,14 @@ layer-rule {
 
 // 🐾 paw intro at login: solid, fullscreen
 window-rule {
-    match app-id=r#"^io\.furryniri\.Intro$"#
+    match app-id=r#"^io\.furryrice\.Intro$"#
     open-fullscreen true
     opacity 1.0
 }
 
 // 🐾 Furry Hub (Mod+X)
 window-rule {
-    match app-id=r#"^io\.furryniri\.Hub$"#
+    match app-id=r#"^io\.furryrice\.Hub$"#
     open-floating true
     opacity 0.97
     // size: the Hub picks it itself (1320×820, smaller on small screens)
@@ -192,28 +192,28 @@ window-rule {
 
 // ✨ Wallpaper & Effects Studio (🐾 Hub → ✨ Студия обоев, Mod+Ctrl+A)
 window-rule {
-    match app-id=r#"^io\.furryniri\.WallFX$"#
+    match app-id=r#"^io\.furryrice\.WallFX$"#
     open-floating true
     opacity 0.97
 }
 
 // 📶 Wi-Fi Manager (top bar network icon, 🐾 Hub → 📶 Wi-Fi, Mod+Alt+I)
 window-rule {
-    match app-id=r#"^io\.furryniri\.WiFi$"#
+    match app-id=r#"^io\.furryrice\.WiFi$"#
     open-floating true
     opacity 0.94
 }
 
 // Desktop widget layout picker (▦ on the bar, right click)
 window-rule {
-    match app-id=r#"^io\.furryniri\.Widgets$"#
+    match app-id=r#"^io\.furryrice\.Widgets$"#
     open-floating true
     // size: the picker fits itself to the screen (up to ~1588×736, smaller on small screens)
 }
 
 // Floating FFmpeg & Stream Downloader GUI
 window-rule {
-    match app-id=r#"^io\.furryniri\.FFmpegDownloader$"#
+    match app-id=r#"^io\.furryrice\.FFmpegDownloader$"#
     open-floating true
     default-column-width { fixed 660; }
     default-window-height { fixed 500; }

@@ -545,7 +545,7 @@ def check_laptop():
         warn(s, "power-profiles-daemon выключен: sudo systemctl enable --now power-profiles-daemon")
     cfg = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
     if not os.path.isfile(os.path.join(cfg, "noctalia", "laptop.toml")):
-        warn(s, "режим ноутбука райса выключен (нет сна по таймеру): furry-niri-update --force или ./install.sh --laptop")
+        warn(s, "режим ноутбука райса выключен (нет сна по таймеру): furry-rice-update --force или ./install.sh --laptop")
     if not glob.glob("/sys/class/backlight/*"):
         warn(s, "нет подсветки экрана в /sys/class/backlight — клавиши яркости не будут работать")
 

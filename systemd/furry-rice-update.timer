@@ -1,5 +1,5 @@
 [Unit]
-Description=Furry Niri Rice — check for updates once an hour (+ at login, + the button in Hub)
+Description=Furry Rice — check for updates once an hour (+ at login, + the button in Hub)
 
 [Timer]
 OnBootSec=5min

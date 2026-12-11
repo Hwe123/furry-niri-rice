@@ -54,7 +54,7 @@ Singleton {
     }
 
     // ── changing the city / units: edits [location] / [weather] of config.toml (Noctalia reads it too) ──
-    readonly property string recentFile: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/furry-niri/cities"
+    readonly property string recentFile: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/furry-rice/cities"
     property var recent: []
     FileView {
         id: recentView
@@ -96,7 +96,7 @@ Singleton {
     }
     FileView {
         id: placeView
-        path: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/furry-niri/weather-place"
+        path: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/furry-rice/weather-place"
         printErrors: false
         blockLoading: true
         onLoaded: root.placeText = text()

@@ -5,11 +5,11 @@ import Quickshell
 import Quickshell.Io
 
 // 🐾 Colors of the whole shell. Noctalia writes them from the wallpaper (template "furry_qml_colors")
-// into ~/.cache/furry-niri/qml-colors.json; this file follows every change live.
+// into ~/.cache/furry-rice/qml-colors.json; this file follows every change live.
 Singleton {
     id: root
 
-    readonly property string cacheDir: (Quickshell.env("XDG_CACHE_HOME") || (Quickshell.env("HOME") + "/.cache")) + "/furry-niri"
+    readonly property string cacheDir: (Quickshell.env("XDG_CACHE_HOME") || (Quickshell.env("HOME") + "/.cache")) + "/furry-rice"
 
     readonly property color primary: c.primary
     readonly property color textOnPrimary: c.text_on_primary

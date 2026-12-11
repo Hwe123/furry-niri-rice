@@ -55,7 +55,7 @@ Popup {
                     font { family: Theme.font; pixelSize: 16; weight: Font.Bold }
                 }
                 Text {
-                    text: "Furry Niri " + RiceState.version
+                    text: "Furry Rice " + RiceState.version
                     color: Theme.textDim
                     font { family: Theme.font; pixelSize: 11 }
                 }

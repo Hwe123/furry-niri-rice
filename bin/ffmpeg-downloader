@@ -25,7 +25,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gio, GLib, Gdk, Gtk  # noqa: E402
 
 
-APP_ID = "io.furryniri.FFmpegDownloader"
+APP_ID = "io.furryrice.FFmpegDownloader"
 
 DURATION_RE = re.compile(r"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)")
 TIME_RE = re.compile(r"time=\s*(\d+):(\d+):(\d+(?:\.\d+)?)")

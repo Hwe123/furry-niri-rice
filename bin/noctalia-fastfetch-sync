@@ -13,7 +13,7 @@ set -euo pipefail
 
 # Serialize concurrent Noctalia hooks so rapid wallpaper changes never race
 RT="${XDG_RUNTIME_DIR:-/tmp}"
-exec 8>"$RT/furry-niri-theme-sync.lock"
+exec 8>"$RT/furry-rice-theme-sync.lock"
 flock 8
 
 META_FILE="${XDG_CACHE_HOME:-$HOME/.cache}/noctalia-fastfetch-meta.env"
@@ -194,7 +194,7 @@ if os.path.isfile(fuzzel_ini):
 # 4. paw emblem & notification icon (recolored cleanly from SVG template)
 crest_svg = os.path.join(cfg, "noctalia", "stickers", "furry-paw.svg")
 crest_png = os.path.join(cfg, "noctalia", "stickers", "furry-paw.png")
-app_icon = os.path.join(icons_dir, "hicolor", "256x256", "apps", "furry-niri.png")
+app_icon = os.path.join(icons_dir, "hicolor", "256x256", "apps", "furry-rice.png")
 if os.path.isfile(crest_svg):
     svg = open(crest_svg, encoding="utf-8").read()
     for old_c, new_c in (
@@ -249,7 +249,7 @@ if base:
         idx_lines = [
             "[Icon Theme]",
             "Name=Furry-Dynamic",
-            "Comment=Dynamic wallpaper-colored icons for Furry Niri",
+            "Comment=Dynamic wallpaper-colored icons for Furry Rice",
             f"Inherits={base_name},Adwaita,hicolor",
             "Directories=" + ",".join(f"places/{s}" for s in sizes),
             "",

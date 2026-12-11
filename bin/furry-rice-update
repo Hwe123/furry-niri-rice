@@ -1,23 +1,23 @@
 #!/usr/bin/env python3
-"""🐾 Furry Niri Rice — updater v2 (furry-niri-updater-v2) (releases, channels, staging, rollback, whole-system update).
+"""🐾 Furry Rice — updater v2 (furry-rice-updater-v2) (releases, channels, staging, rollback, whole-system update).
 
-  furry-niri-update                 update the rice now (from a terminal; same as --apply)
-  furry-niri-update --check         light check (git ls-remote); auto-applies when allowed, else notifies
-  furry-niri-update --login         at login: health of the last update + a check
-  furry-niri-update --apply [REF]   stage → validate → switch to the newest version of the channel (or REF)
-  furry-niri-update --all           🐾 «Обновить всё»: rice + Arch news + snapshot + pacman + AUR + flatpak + firmware
-  furry-niri-update --rollback [V]  back to the previous kept version (or version V)
-  furry-niri-update --channel stable|dev   choose the channel (stable = only git tags vX.Y.Z, dev = main)
-  furry-niri-update --version       one line for fastfetch / Hub: "v2.0.0 · stable"
-  furry-niri-update --status        version, channel, kept versions, pending conflicts (--json for the GUI)
-  furry-niri-update --log           show the update log
-  furry-niri-update --gui           open the Update Center window (furry-niri-update-center)
-  furry-niri-update --force         with --apply/--check: ignore battery / metered / game checks, re-apply same version
-  furry-niri-update --auto          old name of --check (systemd units of older versions call it)
+  furry-rice-update                 update the rice now (from a terminal; same as --apply)
+  furry-rice-update --check         light check (git ls-remote); auto-applies when allowed, else notifies
+  furry-rice-update --login         at login: health of the last update + a check
+  furry-rice-update --apply [REF]   stage → validate → switch to the newest version of the channel (or REF)
+  furry-rice-update --all           🐾 «Обновить всё»: rice + Arch news + snapshot + pacman + AUR + flatpak + firmware
+  furry-rice-update --rollback [V]  back to the previous kept version (or version V)
+  furry-rice-update --channel stable|dev   choose the channel (stable = only git tags vX.Y.Z, dev = main)
+  furry-rice-update --version       one line for fastfetch / Hub: "v2.0.0 · stable"
+  furry-rice-update --status        version, channel, kept versions, pending conflicts (--json for the GUI)
+  furry-rice-update --log           show the update log
+  furry-rice-update --gui           open the Update Center window (furry-rice-update-center)
+  furry-rice-update --force         with --apply/--check: ignore battery / metered / game checks, re-apply same version
+  furry-rice-update --auto          old name of --check (systemd units of older versions call it)
 
-Files: ~/.local/share/furry-niri/releases/<version>  (last 3 kept, `current` -> active one)
-       ~/.local/state/furry-niri/update.log          (rotated, 3 × 1 MiB)
-       ~/.config/furry-niri/update.conf             (channel, auto_apply)
+Files: ~/.local/share/furry-rice-updates/releases/<version>  (last 3 kept, `current` -> active one)
+       ~/.local/state/furry-rice/update.log          (rotated, 3 × 1 MiB)
+       ~/.config/furry-rice/update.conf             (channel, auto_apply)
 Your own edits in the rice's configs survive: every update is a 3-way merge
 (last shipped file ↔ your file ↔ new file); a real conflict keeps YOUR file and asks you (Update Center → Конфликты).
 """
@@ -25,6 +25,7 @@ import datetime
 import fcntl
 import filecmp
 import hashlib
+import glob
 import json
 import os
 import re
@@ -37,8 +38,8 @@ import time
 import urllib.request
 import xml.etree.ElementTree as ET
 
-REPO_URL = os.environ.get("FURRY_NIRI_REPO", "https://github.com/Hwe123/furry-niri-rice.git")
-GH_API = "https://api.github.com/repos/Hwe123/furry-niri-rice"
+REPO_URL = os.environ.get("FURRY_RICE_REPO", "https://github.com/Hwe123/furry-rice.git")
+GH_API = "https://api.github.com/repos/Hwe123/furry-rice"
 HOME = os.path.expanduser("~")
 CFG = os.environ.get("XDG_CONFIG_HOME") or os.path.join(HOME, ".config")
 DATA = os.environ.get("XDG_DATA_HOME") or os.path.join(HOME, ".local", "share")
@@ -46,23 +47,23 @@ STATE_HOME = os.environ.get("XDG_STATE_HOME") or os.path.join(HOME, ".local", "s
 CACHE = os.environ.get("XDG_CACHE_HOME") or os.path.join(HOME, ".cache")
 RT = os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
 BIN = os.path.join(HOME, ".local", "bin")
-GIT_DIR = os.path.join(DATA, "furry-niri-rice")          # git clone (on the owner's PC: the working copy)
-ROOT = os.path.join(DATA, "furry-niri")
+GIT_DIR = os.path.join(DATA, "furry-rice")          # git clone (on the owner's PC: the working copy)
+ROOT = os.path.join(DATA, "furry-rice-updates")
 RELEASES = os.path.join(ROOT, "releases")
 CURRENT = os.path.join(RELEASES, "current")
-STATE = os.path.join(STATE_HOME, "furry-niri")
+STATE = os.path.join(STATE_HOME, "furry-rice")
 LOG = os.path.join(STATE, "update.log")
 HISTORY = os.path.join(STATE, "history.json")
 CONFLICTS = os.path.join(STATE, "conflicts.json")
 VERSION_FILE = os.path.join(STATE, "version")
 HEALTH = os.path.join(STATE, "health-pending.json")
-RICE_ST = os.path.join(CFG, "furry-niri")
+RICE_ST = os.path.join(CFG, "furry-rice")
 CONF = os.path.join(RICE_ST, "update.conf")
-PROGRESS = os.path.join(RT, "furry-niri-update.progress")
-LOCK = os.path.join(RT, "furry-niri-sync.lock")
-ICON = os.path.join(DATA, "icons", "hicolor", "256x256", "apps", "furry-niri.png")
+PROGRESS = os.path.join(RT, "furry-rice-update.progress")
+LOCK = os.path.join(RT, "furry-rice-sync.lock")
+ICON = os.path.join(DATA, "icons", "hicolor", "256x256", "apps", "furry-rice.png")
 KEEP = 3
-OWNER_TIMER = os.path.join(CFG, "systemd", "user", "furry-niri-autopublish.timer")
+OWNER_TIMER = os.path.join(CFG, "systemd", "user", "furry-rice-autopublish.timer")
 
 # configs the rice ships into ~/.config (install.sh copies these whole folders)
 MANAGED_DIRS = ["niri", "noctalia", "kitty", "alacritty", "fastfetch", "fuzzel"]
@@ -131,7 +132,7 @@ def bar_label(text, force=False):
 
 
 def progress(percent, stage, text=""):
-    """Progress for the bar widget / Update Center: $XDG_RUNTIME_DIR/furry-niri-update.progress (JSON)."""
+    """Progress for the bar widget / Update Center: $XDG_RUNTIME_DIR/furry-rice-update.progress (JSON)."""
     if not PROGRESS_ON:
         return
     percent = SCALE[0] + SCALE[1] * percent / 100
@@ -164,7 +165,7 @@ def git(*args, check=True, cwd=GIT_DIR):
 
 
 def notify(title, body="", urgency="normal", actions=None, wait=False):
-    cmd = ["notify-send", "-a", "Furry Niri", "-i", ICON, "-u", urgency]
+    cmd = ["notify-send", "-a", "Furry Rice", "-i", ICON, "-u", urgency]
     for key, label in (actions or []):
         cmd.append(f"--action={key}={label}")
     if wait:
@@ -217,7 +218,7 @@ def read_conf():
 def write_conf(conf):
     os.makedirs(RICE_ST, exist_ok=True)
     with open(CONF, "w", encoding="utf-8") as f:
-        f.write("# 🐾 furry-niri-update settings (Update Center changes them too)\n")
+        f.write("# 🐾 furry-rice-update settings (Update Center changes them too)\n")
         f.write("# channel: stable = only releases (git tags vX.Y.Z), dev = every commit on main\n")
         for k in ("channel", "auto_apply"):
             f.write(f"{k} = {conf[k]}\n")
@@ -300,7 +301,7 @@ def metered():
 
 
 def in_game():
-    return os.path.exists(os.path.join(RT, "furry-niri-gamemode"))
+    return os.path.exists(os.path.join(RT, "furry-rice-gamemode"))
 
 
 def fullscreen():
@@ -436,7 +437,7 @@ def validate(tree, quiet_ok=False):
     # 1. niri config exactly as it will be used on this PC
     niri_bin = shutil.which("niri")
     if niri_bin and os.path.isdir(os.path.join(tree, "config", "niri")):
-        tmp = tempfile.mkdtemp(prefix="furry-niri-validate-")
+        tmp = tempfile.mkdtemp(prefix="furry-rice-validate-")
         try:
             shutil.copytree(os.path.join(tree, "config", "niri"), os.path.join(tmp, "niri"))
             for rel in NIRI_LOCAL:
@@ -460,7 +461,7 @@ def validate(tree, quiet_ok=False):
         log("niri не установлен — проверку niri validate пропускаю", "WARN")
     # 2. every script of the release
     sc = shutil.which("shellcheck")
-    pyc = tempfile.mkdtemp(prefix="furry-niri-pyc-")
+    pyc = tempfile.mkdtemp(prefix="furry-rice-pyc-")
     try:
         cand = [os.path.join(tree, f) for f in ("install.sh", "bootstrap.sh")]
         for d in ("bin", "tools"):
@@ -642,7 +643,7 @@ def resolve_conflict(rel, choice):
 def deploy(release_dir):
     """Run the release's own installer in update mode. Its output goes to the log, its exit code counts."""
     log(f"→ install.sh --update из {os.path.basename(release_dir)}", echo=False)
-    env = {**os.environ, "FURRY_NIRI_UPDATER": "2"}
+    env = {**os.environ, "FURRY_RICE_UPDATER": "2"}
     p = subprocess.Popen([os.path.join(release_dir, "install.sh"), "--update", "--auto"], cwd=release_dir, env=env,
                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, text=True,
                          pass_fds=())
@@ -657,25 +658,25 @@ def deploy(release_dir):
         raise UpdateError(f"install.sh --update завершился с кодом {rc}:\n" + "\n".join(tail))
 
 
-UPDATER_MARK = b"furry-niri-updater-v2"
+UPDATER_MARK = b"furry-rice-updater-v2"
 
 
 def keep_updater(old_release, snap):
     """Rolling back to a version made before v2 must not bring the old updater back (no rollback / channels there):
     the updater, its window and its systemd units stay at the newest one."""
     try:
-        if UPDATER_MARK in open(os.path.join(BIN, "furry-niri-update"), "rb").read():
+        if UPDATER_MARK in open(os.path.join(BIN, "furry-rice-update"), "rb").read():
             return
     except OSError:
         pass
-    for n in ("furry-niri-update", "furry-niri-update-center"):
+    for n in ("furry-rice-update", "furry-rice-update-center"):
         src = os.path.join(snap, "bin", n)
         if os.path.isfile(src):
             shutil.copy2(src, os.path.join(BIN, n))
     units = os.path.join(old_release or "", "systemd")
     dst = os.path.join(CFG, "systemd", "user")
     if old_release and os.path.isdir(units) and os.path.isdir(dst):
-        for n in ("furry-niri-update.service", "furry-niri-update.timer"):
+        for n in ("furry-rice-update.service", "furry-rice-update.timer"):
             if os.path.isfile(os.path.join(units, n)):
                 shutil.copy2(os.path.join(units, n), os.path.join(dst, n))
         subprocess.run(["systemctl", "--user", "daemon-reload"], capture_output=True)
@@ -731,7 +732,7 @@ def start_health_watch(version, prev_dir):
     save_json(HEALTH, {"version": version, "prev": prev_dir, "time": time.time(), "noctalia": noct,
                        "niri_socket": niri if niri and os.path.exists(niri) else ""})
     me = os.path.realpath(__file__)
-    cmd = ["systemd-run", "--user", "--collect", "--quiet", f"--unit=furry-niri-health-{int(time.time())}",
+    cmd = ["systemd-run", "--user", "--collect", "--quiet", f"--unit=furry-rice-health-{int(time.time())}",
            "--setenv=XDG_RUNTIME_DIR=" + RT, me, "--health-watch"]
     if subprocess.run(cmd, capture_output=True).returncode != 0:
         subprocess.Popen([me, "--health-watch"], start_new_session=True, stdout=subprocess.DEVNULL,
@@ -860,19 +861,19 @@ def apply_release_dir(release_dir, reason_label="обновление", new_info
 
 # ───────────────────────── commands ─────────────────────────
 def owner_sync():
-    """On the owner's PC: commit fresh local edits first (furry-niri-publish), never pull over them."""
-    pub = shutil.which("furry-niri-publish") or os.path.join(BIN, "furry-niri-publish")
+    """On the owner's PC: commit fresh local edits first (furry-rice-publish), never pull over them."""
+    pub = shutil.which("furry-rice-publish") or os.path.join(BIN, "furry-rice-publish")
     if os.path.exists(pub):
-        log("ПК автора: сначала сохраняю твои свежие изменения (furry-niri-publish --commit-only)")
+        log("ПК автора: сначала сохраняю твои свежие изменения (furry-rice-publish --commit-only)")
         r = run([pub, "--commit-only"], check=False)
         log(r.stdout.strip(), echo=False)
         if r.returncode != 0:
-            raise UpdateError("furry-niri-publish --commit-only не прошёл — обновление отложено, твои файлы не тронуты:\n"
+            raise UpdateError("furry-rice-publish --commit-only не прошёл — обновление отложено, твои файлы не тронуты:\n"
                               + r.stdout[-1500:])
     dirty = git("status", "--porcelain", check=False).stdout.strip()
     if dirty:
         raise UpdateError("В рабочей копии райса есть незакоммиченные изменения — автообновление их не тронет.\n"
-                          "Опубликуй (furry-niri-publish) или закоммить их, потом обнови.\n" + dirty[:800])
+                          "Опубликуй (furry-rice-publish) или закоммить их, потом обнови.\n" + dirty[:800])
     r = git("pull", "--rebase", "-q", "origin", "main", check=False)
     if r.returncode != 0:
         git("rebase", "--abort", check=False)
@@ -1046,7 +1047,7 @@ def arch_news_since():
     except OSError:
         pass
     since = datetime.datetime.fromisoformat(last) if last else datetime.datetime.now() - datetime.timedelta(days=30)
-    req = urllib.request.Request("https://archlinux.org/feeds/news/", headers={"User-Agent": "furry-niri-update"})
+    req = urllib.request.Request("https://archlinux.org/feeds/news/", headers={"User-Agent": "furry-rice-update"})
     with urllib.request.urlopen(req, timeout=20) as r:
         root = ET.fromstring(r.read())
     out = []
@@ -1063,9 +1064,9 @@ def arch_news_since():
 
 def root_helper_script():
     return r"""#!/bin/bash
-# furry-niri-update: root part of «Обновить всё» (started once through pkexec)
+# furry-rice-update: root part of «Обновить всё» (started once through pkexec)
 set -uo pipefail
-SNAP_DESC="furry-niri-update: before system upgrade"
+SNAP_DESC="furry-rice-update: before system upgrade"
 if command -v snapper >/dev/null && snapper list-configs 2>/dev/null | grep -q '^root'; then
   echo "@@STAGE snapshot"
   snapper -c root create -t single -c number -d "$SNAP_DESC" --print-number || { echo "@@FAIL snapshot"; exit 20; }
@@ -1139,7 +1140,7 @@ def cmd_all(yes=False):
             return 1
     # root part: snapshot + pacman -Syu
     progress(20, "snapshot", "Снапшот и pacman (окно пароля polkit)")
-    helper = os.path.join(RT, "furry-niri-root-update.sh")
+    helper = os.path.join(RT, "furry-rice-root-update.sh")
     with open(helper, "w") as f:
         f.write(root_helper_script())
     os.chmod(helper, 0o700)
@@ -1217,7 +1218,7 @@ def cmd_status(as_json):
     if as_json:
         print(json.dumps(data, ensure_ascii=False))
     else:
-        print(f"🐾 Furry Niri Rice {ver}  ·  канал {conf['channel']}  ·  автоприменение {conf['auto_apply']}"
+        print(f"🐾 Furry Rice {ver}  ·  канал {conf['channel']}  ·  автоприменение {conf['auto_apply']}"
               + ("  ·  ПК автора" if data["owner"] else ""))
         lc = data["last_check"]
         if lc:
@@ -1229,7 +1230,7 @@ def cmd_status(as_json):
 
 
 def gui(*args):
-    exe = shutil.which("furry-niri-update-center") or os.path.join(BIN, "furry-niri-update-center")
+    exe = shutil.which("furry-rice-update-center") or os.path.join(BIN, "furry-rice-update-center")
     if os.path.exists(exe) and os.environ.get("WAYLAND_DISPLAY"):
         subprocess.Popen([exe, *args], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                          stdin=subprocess.DEVNULL)
@@ -1258,9 +1259,22 @@ def adopt_legacy():
     log(f"Текущая установка зарегистрирована как версия {info['version']}", echo=False)
 
 
+def drop_old_links():
+    """v3.0 renamed the rice: install.sh left links at the old names for the old updater; they go now."""
+    old = "furry-" + "niri"
+    for p in [os.path.join(CFG, old), os.path.join(STATE_HOME, old), os.path.join(CACHE, old),
+              os.path.join(DATA, old), os.path.join(DATA, old + "-rice")] + glob.glob(os.path.join(BIN, old + "-*")):
+        if os.path.islink(p):
+            try:
+                os.remove(p)
+            except OSError:
+                pass
+
+
 def main(argv):
     global QUIET, PROGRESS_ON
     args = list(argv)
+    drop_old_links()
     force = "--force" in args
     yes = "--yes" in args
     args = [a for a in args if a not in ("--force", "--yes")]
@@ -1290,7 +1304,7 @@ def main(argv):
         return 0
     if cmd == "--channel":
         if len(args) < 2 or args[1] not in ("stable", "dev"):
-            print("furry-niri-update --channel stable|dev")
+            print("furry-rice-update --channel stable|dev")
             return 2
         conf = read_conf()
         conf["channel"] = args[1]

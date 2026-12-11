@@ -2,7 +2,7 @@
 Type=Application
 Name=Цвет системы
 Comment=Перекрасить всю систему в любой цвет: пресеты, пипетка с обоев
-Exec=@HOME@/.local/bin/furry-niri-color
+Exec=@HOME@/.local/bin/furry-rice-color
 Icon=preferences-desktop-color
 Terminal=false
 Categories=Settings;DesktopSettings;

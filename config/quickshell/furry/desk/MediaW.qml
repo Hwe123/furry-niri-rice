@@ -20,7 +20,8 @@ Item {
         id: bg
         visible: false
         anchors.fill: parent
-        anchors.margins: -(root.s.background_padding ?? 16)
+        // past the card on every side: the blur fades out at the edges, the card cuts it to its round corners
+        anchors.margins: -(root.s.background_padding ?? 16) - 48
         source: root.s.album_art_background !== false ? root.art : ""
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
@@ -29,6 +30,7 @@ Item {
         anchors.fill: bg
         source: bg
         visible: bg.status === Image.Ready
+        autoPaddingEnabled: false
         blurEnabled: true
         blurMax: 64
         blur: Math.min(1, (root.s.album_art_blur ?? 24) / 32)

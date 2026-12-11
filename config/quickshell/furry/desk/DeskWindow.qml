@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Services.Mpris
+import Quickshell.Widgets
 import qs.services
 
 // 🐾 one desktop widget = one small layer window under the windows (layer Bottom).
@@ -33,13 +34,14 @@ PanelWindow {
     WlrLayershell.namespace: glass ? "furry-desk-card" : "furry-desk-bare"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
-    Rectangle {
+    // ClippingRectangle: the content (the player's blurred cover) is cut to the rounded corners too
+    ClippingRectangle {
         anchors.fill: parent
+        contentUnderBorder: true
         radius: win.s.background_radius ?? 22
         color: Theme.alpha(Theme.surface, win.s.background_opacity ?? 0.5)
         border.width: win.glass ? 1 : 0
         border.color: Theme.alpha(Theme.primary, 0.35)
-        clip: true
 
         Loader {
             anchors.fill: parent

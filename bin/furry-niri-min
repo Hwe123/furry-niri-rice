@@ -1,7 +1,0 @@
-#!/bin/sh
-# 🐾 Furry Niri — 🗕 minimize windows (lives in the QML shell, services/Wins.qml).
-#   furry-niri-min          minimize the focused window (Mod+Z)
-#   furry-niri-min menu     minimized windows (Mod+Shift+N)
-#   furry-niri-min last     bring back the last one (Mod+Alt+W)
-#   furry-niri-min all      bring back everything
-exec qs -c furry ipc call furry win "${1:-min}"

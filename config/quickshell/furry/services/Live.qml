@@ -5,20 +5,20 @@ import Quickshell
 import Quickshell.Io
 
 // 🐾 🎞 live (video) wallpapers through mpvpaper: hardware decoding, no sound, 30 fps.
-// Every normal wallpaper has a live version too (furry-niri-animate makes them in Live/anim).
+// Every normal wallpaper has a live version too (furry-rice-animate makes them in Live/anim).
 // The matching still becomes the "real" wallpaper, so the system colours fit the video.
 // While a game, game mode or any fullscreen window is on a visible workspace, the player is stopped
 // completely (0 CPU/GPU, VRAM freed) and the still picture stays; it comes back afterwards.
-// The choice is kept in ~/.config/furry-niri/live: a video path or "shuffle" (a new one every 10 minutes).
+// The choice is kept in ~/.config/furry-rice/live: a video path or "shuffle" (a new one every 10 minutes).
 Singleton {
     id: root
 
     readonly property string home: Quickshell.env("HOME")
-    readonly property string st: (Quickshell.env("XDG_CONFIG_HOME") || (home + "/.config")) + "/furry-niri"
+    readonly property string st: (Quickshell.env("XDG_CONFIG_HOME") || (home + "/.config")) + "/furry-rice"
     readonly property string rt: Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"
     readonly property string liveDir: home + "/Pictures/Wallpapers/Live"
     readonly property string walls: home + "/Pictures/Wallpapers/Furry"
-    readonly property string animate: home + "/.local/bin/furry-niri-animate"
+    readonly property string animate: home + "/.local/bin/furry-rice-animate"
     readonly property string mpvOpts: "no-audio loop-file=inf hwdec=auto-safe panscan=1.0 vf=fps=30 profile=fast"
     readonly property var videoExt: [".mp4", ".webm", ".mkv", ".mov", ".avi", ".m4v", ".gif"]
     readonly property var imageExt: [".png", ".jpg", ".jpeg", ".webp", ".bmp"]
@@ -35,7 +35,7 @@ Singleton {
     function stem(p) { return String(p).split("/").pop().replace(/\.[^.]+$/, "") }
     function pretty(p) { return stem(p).replace(/^(live|my)-/, "").replace(/-/g, " ").replace(/^[0-9 ]+/, "") }
     function q(s) { return "'" + String(s).replace(/'/g, "'\\''") + "'" }
-    function notify(t, b) { Quickshell.execDetached(["notify-send", "-a", "Furry Niri", "-i", Ui.icon, t, b || ""]) }
+    function notify(t, b) { Quickshell.execDetached(["notify-send", "-a", "Furry Rice", "-i", Ui.icon, t, b || ""]) }
 
     // ── what is there ──
     function refresh() { lister.running = true }
@@ -52,8 +52,8 @@ Singleton {
                 done
             done
             printf '%s\\t%s\\n' S "$(ls "$W" 2>/dev/null | grep -ciE '\\.(png|jpe?g|webp)$')"
-            printf '%s\\t%s\\n' T "$(cat "$HOME/.config/furry-niri/live" 2>/dev/null)"
-            printf '%s\\t%s\\n' C "$(cat "\${XDG_RUNTIME_DIR:-/tmp}/furry-niri-live.playing" 2>/dev/null)"`]
+            printf '%s\\t%s\\n' T "$(cat "$HOME/.config/furry-rice/live" 2>/dev/null)"
+            printf '%s\\t%s\\n' C "$(cat "\${XDG_RUNTIME_DIR:-/tmp}/furry-rice-live.playing" 2>/dev/null)"`]
         stdout: StdioCollector {
             onStreamFinished: {
                 const v = []
@@ -95,8 +95,8 @@ Singleton {
         const v = videos.find(x => x.path === video)
         const poster = v ? v.poster : ""
         // CUR before wallpaper-set: the colour hook must know this change is ours
-        Quickshell.execDetached(["sh", "-c", `command -v mpvpaper >/dev/null || { notify-send -a "Furry Niri" "Нужен mpvpaper" "Установи: sudo pacman -S --needed mpvpaper"; exit 1; }
-            S="$0"; printf '%s\\n' "$1" > "\${XDG_RUNTIME_DIR:-/tmp}/furry-niri-live.playing"
+        Quickshell.execDetached(["sh", "-c", `command -v mpvpaper >/dev/null || { notify-send -a "Furry Rice" "Нужен mpvpaper" "Установи: sudo pacman -S --needed mpvpaper"; exit 1; }
+            S="$0"; printf '%s\\n' "$1" > "\${XDG_RUNTIME_DIR:-/tmp}/furry-rice-live.playing"
             if [ -n "$2" ] && pgrep -x noctalia >/dev/null; then
                 w=$(noctalia msg wallpaper-get)
                 [ -e "$S/live" ] || { [ -n "$w" ] && printf '%s\\n' "$w" > "$S/live-prev-wallpaper"; }
@@ -113,7 +113,7 @@ Singleton {
         state = ""; cur = ""
         Quickshell.execDetached(["sh", "-c", `S="$0"; rm -f "$S/live"; ${stopScript()}
             ${automation(true)}
-            prev=$(cat "$S/live-prev-wallpaper" 2>/dev/null); rm -f "$S/live-prev-wallpaper" "\${XDG_RUNTIME_DIR:-/tmp}/furry-niri-live.game"
+            prev=$(cat "$S/live-prev-wallpaper" 2>/dev/null); rm -f "$S/live-prev-wallpaper" "\${XDG_RUNTIME_DIR:-/tmp}/furry-rice-live.game"
             if [ -n "$prev" ] && [ -e "$prev" ] && pgrep -x noctalia >/dev/null; then
                 w=$(noctalia msg wallpaper-get); [ -n "$w" ] && [ "$(dirname "$w")" != "$1" ] && noctalia msg wallpaper-set "$prev"
             fi; true`, st, walls])
@@ -315,7 +315,7 @@ Singleton {
     onBlockedChanged: guardNow()
     function guardNow() {
         if (!ready || !on) return
-        const flag = rt + "/furry-niri-live.game"
+        const flag = rt + "/furry-rice-live.game"
         if (blocked) { stopPlayer(); Quickshell.execDetached(["sh", "-c", `echo 1 > "$0"`, flag]) }
         else { Quickshell.execDetached(["rm", "-f", flag]); if (cur) launch(cur) }
     }
@@ -341,6 +341,6 @@ Singleton {
         }
     }
 
-    // the playing file was remade (furry-niri-animate): show the new version
+    // the playing file was remade (furry-rice-animate): show the new version
     function reload() { if (on && cur && !blocked) launch(cur) }
 }

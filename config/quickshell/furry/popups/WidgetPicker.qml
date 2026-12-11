@@ -5,7 +5,7 @@ import qs.ui
 
 // 🐾 ▦ desktop widgets: a little picture of every layout drawn over your wallpaper — click one to apply it;
 // below, every widget on / off one by one; move and resize them (🖐) or hide them for now (👁).
-// Open: Mod+Ctrl+D, 🐾 Hub → Виджеты, `furry-niri-widgets pick`.
+// Open: Mod+Ctrl+D, 🐾 Hub → Виджеты, `furry-rice-widgets pick`.
 Popup {
     id: wp
     name: "widgets"

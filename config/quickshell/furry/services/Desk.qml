@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// 🐾 desktop widgets: reads ~/.config/noctalia/desktop-widgets.toml (written by furry-niri-widgets),
+// 🐾 desktop widgets: reads ~/.config/noctalia/desktop-widgets.toml (written by furry-rice-widgets),
 // keeps them shown / hidden, and in edit mode writes the new place and size back to the same file.
 Singleton {
     id: root
@@ -40,7 +40,7 @@ Singleton {
     // after a restart of the shell: stay hidden while game mode or the film / focus mode is on
     Process {
         running: true
-        command: ["sh", "-c", 'R="${XDG_RUNTIME_DIR:-/tmp}"; [ -e "$R/furry-niri-gamemode" ] && echo hide; grep -qxE "film|focus" "$R/furry-niri-mode" 2>/dev/null && echo hide; true']
+        command: ["sh", "-c", 'R="${XDG_RUNTIME_DIR:-/tmp}"; [ -e "$R/furry-rice-gamemode" ] && echo hide; grep -qxE "film|focus" "$R/furry-rice-mode" 2>/dev/null && echo hide; true']
         stdout: SplitParser { onRead: l => { if (l.trim() === "hide") root.hidden = true } }
     }
 

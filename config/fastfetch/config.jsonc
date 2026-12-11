@@ -63,7 +63,7 @@
     {
       "type": "command",
       "key": "{#38;2;112;176;230}│ {#38;2;121;125;221}󰚰 {#38;2;229;241;250}rice   ",
-      "text": "~/.local/bin/furry-niri-update --version 2>/dev/null || echo legacy"
+      "text": "~/.local/bin/furry-rice-update --version 2>/dev/null || echo legacy"
     },
     {
       "type": "terminal",

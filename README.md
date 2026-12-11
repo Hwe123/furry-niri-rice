@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="docs/img/banner.svg" alt="Furry Niri Rice" width="100%">
+<img src="docs/img/banner.svg" alt="Furry Rice" width="100%">
 
 **Русский** · [English](README.en.md)
 
-<a href="https://github.com/Hwe123/furry-niri-rice/releases"><img alt="release" src="https://img.shields.io/github/v/release/Hwe123/furry-niri-rice?style=flat-square&labelColor=1a0f1f&color=ff3d7f"></a>
+<a href="https://github.com/Hwe123/furry-rice/releases"><img alt="release" src="https://img.shields.io/github/v/release/Hwe123/furry-rice?style=flat-square&labelColor=1a0f1f&color=ff3d7f"></a>
 <img alt="niri 26.04" src="https://img.shields.io/badge/niri-26.04-b46bff?style=flat-square&labelColor=1a0f1f">
 <img alt="Quickshell" src="https://img.shields.io/badge/оболочка-QML%20·%20Quickshell-7ad7ff?style=flat-square&labelColor=1a0f1f">
 <img alt="CachyOS / Arch" src="https://img.shields.io/badge/CachyOS%20%2F%20Arch-3dffb0?style=flat-square&labelColor=1a0f1f">
@@ -25,14 +25,14 @@
 ## ⚡ Установка
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Hwe123/furry-niri-rice/main/bootstrap.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Hwe123/furry-rice/main/bootstrap.sh | bash
 ```
 
 <details><summary>Или через git, и все флаги</summary>
 
 ```bash
-git clone https://github.com/Hwe123/furry-niri-rice.git
-cd furry-niri-rice
+git clone https://github.com/Hwe123/furry-rice.git
+cd furry-rice
 ./install.sh
 ```
 
@@ -113,13 +113,13 @@ cd furry-niri-rice
 Пока `Mod+Alt+L` блокирует экраном Noctalia. Попробуй новый, разблокируешь своим паролем:
 
 ```bash
-furry-niri-lock test
+furry-rice-lock test
 ```
 
 Понравился — поставь его на `Mod+Alt+L` и в меню питания:
 
 ```bash
-furry-niri-lock qml on
+furry-rice-lock qml on
 ```
 
 Неверный пароль никогда не запирает учётную запись. Если оболочка вдруг упадёт на заблокированном экране: `Ctrl+Alt+F3`, войди, выполни `noctalia msg session lock`, вернись и разблокируй.

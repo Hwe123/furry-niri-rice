@@ -1,5 +1,5 @@
 //@ pragma UseQApplication
-// 🐾 Furry Niri Rice — own shell on Quickshell (QML).
+// 🐾 Furry Rice — own shell on Quickshell (QML).
 // Bar, Hub, launcher, power menu, control center, Wi-Fi, clipboard, wallpaper picker, notifications, OSD.
 // Desktop widgets and the lock screen too. Noctalia still draws the wallpaper and makes the colors.
 // Keys and scripts talk to it with:  qs -c furry ipc call furry <function> [arg]
@@ -86,7 +86,7 @@ ShellRoot {
             else if (cmd === "follow") Live.follow(arg)
             else if (how.startsWith("/")) Live.open(how)   // a video plays, a picture becomes the wallpaper
         }
-        // 🎙 the dictation bubble (called by furry-niri-voice)
+        // 🎙 the dictation bubble (called by furry-rice-voice)
         function voice(wav: string, state: string): void { voiceBubble.start(wav, state) }
         // 🐾 the paw intro: play | on | off   (on/off = at login)
         function intro(how: string): void {

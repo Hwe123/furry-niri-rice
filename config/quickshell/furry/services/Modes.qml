@@ -10,7 +10,7 @@ import Quickshell.Io
 //   night   warm night light, no notifications
 //   focus   no notifications, desktop widgets hidden, the screen never sleeps
 // Every mode is undone exactly when you switch to another one. Not kept over a reboot.
-// The current one is also in $XDG_RUNTIME_DIR/furry-niri-mode for the scripts.
+// The current one is also in $XDG_RUNTIME_DIR/furry-rice-mode for the scripts.
 Singleton {
     id: root
 
@@ -23,7 +23,7 @@ Singleton {
         focus: "Уведомления молчат, виджеты спрятаны, экран не гаснет"
     })
     readonly property var parts: ({ normal: [], film: ["dnd", "widgets"], night: ["night", "dnd"], focus: ["dnd", "widgets", "caffeine"] })
-    readonly property string file: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/furry-niri-mode"
+    readonly property string file: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/furry-rice-mode"
 
     property string mode: "normal"
 
@@ -52,7 +52,7 @@ Singleton {
         if (m === "normal") Quickshell.execDetached(["rm", "-f", file])
         else state.setText(m + "\n")
         // critical, so it shows even with "do not disturb" on
-        Quickshell.execDetached(["notify-send", "-a", "Furry Niri", "-i", Ui.icon, "-u", now.includes("dnd") ? "critical" : "normal",
+        Quickshell.execDetached(["notify-send", "-a", "Furry Rice", "-i", Ui.icon, "-u", now.includes("dnd") ? "critical" : "normal",
                                  "-t", "3000", "Режим: " + names[m], about[m]])
     }
     function next() { set(order[(order.indexOf(mode) + 1) % order.length]) }
