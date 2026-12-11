@@ -11,7 +11,7 @@ Popup {
     cardWidth: 980
     cardHeight: 760
 
-    onOpened: { RiceState.refresh(); grid.forceActiveFocus() }
+    onOpened: { RiceState.refresh(); if (!DefaultApps.loaded) DefaultApps.refresh(); grid.forceActiveFocus() }
     onShownChanged: RiceState.watching = shown
 
     function b(n) { return Ui.bin + n }
@@ -42,6 +42,7 @@ Popup {
             ["󰖐", "Погода", "свой город, °C / °F, прогноз", "weather"],
             ["󰖩", "Wi-Fi", "выбор сети, пароль, сигнал", "wifi"],
             ["󰖟", "Языки", Keyboard.layouts.map(c => c.split(":")[0].toUpperCase()).join(" · ") + " · " + Keyboard.switchLabel, "lang"],
+            ["󰀻", "По умолчанию", DefaultApps.summary, "defaults"],
             ["󰌌", "Клавиши", "шпаргалка всех горячих клавиш", ["niri", "msg", "action", "show-hotkey-overlay"]],
             ["󰖲", "Окна", s.solid ? "обычные — нажми для стекла" : "стеклянные — нажми для обычных", [b("furry-rice-glass"), "toggle"]],
             ["󰃶", "Обои дня", Daily.on ? "вкл — каждый день новые" : "выкл — нажми, чтобы включить", () => Daily.setOn(!Daily.on)],

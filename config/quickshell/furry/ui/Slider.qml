@@ -6,6 +6,7 @@ Item {
     id: s
     property real value: 0
     property string icon: ""
+    property string valueText: ""
     signal moved(real v)
     signal iconClicked()
     implicitHeight: 40
@@ -22,9 +23,9 @@ Item {
     Text {
         id: pct
         anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-        width: 46
+        width: 52
         horizontalAlignment: Text.AlignRight
-        text: Math.round(s.value * 100) + "%"
+        text: s.valueText !== "" ? s.valueText : (Math.round(s.value * 100) + "%")
         color: Theme.textDim
         font { family: Theme.font; pixelSize: 13 }
     }

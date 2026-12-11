@@ -4,16 +4,24 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// 🐾 live numbers for the desktop graphs: CPU, its temperature, RAM, network, and the NVIDIA GPU.
-// Reads only while a graph widget is on screen.
+// 🐾 live numbers for the bar pill, popup panel and desktop graphs: CPU, temperature, RAM, network, NVIDIA GPU.
 Singleton {
     id: root
 
     readonly property int points: 60
+    property bool barActive: true
+    readonly property bool wantSys: Desk.wantSys || barActive || Ui.open === "sysmon"
+    readonly property bool wantGpu: Desk.wantGpu || barActive || Ui.open === "sysmon"
+    readonly property bool fastPoll: Desk.wantSys || Ui.open === "sysmon"
+
     property var hist: ({ cpu_usage: [], cpu_temp: [], ram_pct: [], net_rx: [], net_tx: [], gpu_usage: [], gpu_temp: [], gpu_vram: [] })
     property var now: ({ cpu_usage: 0, cpu_temp: 0, ram_pct: 0, net_rx: 0, net_tx: 0, gpu_usage: 0, gpu_temp: 0, gpu_vram: 0 })
     property real ramUsedGb: 0
+    property real ramTotalGb: 0
     property real vramUsedGb: 0
+    property real vramTotalGb: 0
+    property string gpuName: "GPU"
+    property bool gpuReady: false
 
     property var _cpu: [0, 0]
     property var _net: [0, 0, 0]
@@ -35,14 +43,14 @@ Singleton {
 
     // the CPU sensor: k10temp (AMD) or coretemp (Intel)
     Process {
-        running: Desk.wantSys && root.tempPath === ""
+        running: root.wantSys && root.tempPath === ""
         command: ["sh", "-c", "for h in /sys/class/hwmon/hwmon*; do n=$(cat $h/name); case $n in k10temp|coretemp|zenpower) echo $h/temp1_input; exit;; esac; done"]
         stdout: SplitParser { onRead: l => root.tempPath = l.trim() }
     }
 
     Timer {
-        interval: 1000; repeat: true; triggeredOnStart: true
-        running: Desk.wantSys
+        interval: root.fastPoll ? 1000 : 2000; repeat: true; triggeredOnStart: true
+        running: root.wantSys
         onTriggered: {
             stat.reload(); mem.reload(); net.reload(); if (root.tempPath) temp.reload()
             const v = {}
@@ -55,7 +63,11 @@ Singleton {
             }
             const mt = mem.text(), g = k => Number((mt.match(new RegExp("^" + k + ":\\s+(\\d+)", "m")) || [0, 0])[1])
             const tot = g("MemTotal"), av = g("MemAvailable")
-            if (tot) { v.ram_pct = Math.round(100 * (1 - av / tot)); root.ramUsedGb = (tot - av) / 1048576 }
+            if (tot) {
+                v.ram_pct = Math.round(100 * (1 - av / tot))
+                root.ramUsedGb = (tot - av) / 1048576
+                root.ramTotalGb = tot / 1048576
+            }
             let rx = 0, tx = 0
             for (const l of net.text().split("\n").slice(2)) {
                 const p = l.trim().split(/[:\s]+/)
@@ -72,14 +84,22 @@ Singleton {
 
     // nvidia-smi keeps running and prints one line every 2 s
     Process {
-        running: Desk.wantGpu
-        command: ["nvidia-smi", "--query-gpu=utilization.gpu,temperature.gpu,memory.used,memory.total", "--format=csv,noheader,nounits", "-l", "2"]
+        running: root.wantGpu
+        command: ["nvidia-smi", "--query-gpu=utilization.gpu,temperature.gpu,memory.used,memory.total,name", "--format=csv,noheader,nounits", "-l", "2"]
         stdout: SplitParser {
             onRead: l => {
-                const p = l.split(",").map(x => Number(x.trim()))
-                if (p.length < 4 || isNaN(p[0])) return
+                const parts = l.split(",")
+                if (parts.length < 4) return
+                const p = parts.slice(0, 4).map(x => Number(x.trim()))
+                if (isNaN(p[0]) || isNaN(p[1])) return
+                if (parts.length >= 5) {
+                    const nm = parts.slice(4).join(",").trim().replace(/^NVIDIA\s+GeForce\s+/i, "")
+                    if (nm) root.gpuName = nm
+                }
                 root.vramUsedGb = p[2] / 1024
-                root.push({ gpu_usage: p[0], gpu_temp: p[1], gpu_vram: p[3] ? Math.round(100 * p[2] / p[3]) : 0 })
+                root.vramTotalGb = p[3] / 1024
+                root.gpuReady = true
+                root.push({ gpu_usage: Math.round(p[0]), gpu_temp: Math.round(p[1]), gpu_vram: p[3] ? Math.round(100 * p[2] / p[3]) : 0 })
             }
         }
     }

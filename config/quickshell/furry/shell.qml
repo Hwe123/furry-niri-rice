@@ -13,8 +13,8 @@ import qs.popups
 import qs.services
 
 ShellRoot {
-    // services that must run from the start: game auto-detection, wallpaper of the day, mode, live wallpaper, colour
-    Component.onCompleted: { Game.ready; Daily.on; Modes.mode; Live.ready; Colors.style }
+    // services that must run from the start: game auto-detection, wallpaper of the day, mode, live wallpaper, colour, night light
+    Component.onCompleted: { Game.ready; Daily.on; Modes.mode; Live.ready; Colors.style; NightLight.active }
     Variants {
         model: Quickshell.screens
         delegate: Bar {}
@@ -41,6 +41,8 @@ ShellRoot {
     Launcher {}
     Power {}
     Control {}
+    SysmonPanel {}
+    DefaultAppsPanel {}
     CalendarPanel {}
     Walls {}
     WifiPanel {}
@@ -60,7 +62,7 @@ ShellRoot {
 
     IpcHandler {
         target: "furry"
-        // hub | launcher | power | control | walls | wifi | weather | clip | min | color | update | lang | widgets | live | calendar
+        // hub | launcher | power | control | sysmon | defaults | walls | wifi | weather | clip | min | color | update | lang | widgets | live | calendar
         function toggle(name: string): void { Ui.toggle(name) }
         function close(): void { Ui.close() }
         // 🎨 system colour: menu | "#rrggbb" | pick | wallpaper | apply | "follow <wallpaper path>"
@@ -111,6 +113,14 @@ ShellRoot {
         function brightness(how: string): void { Brightness.step(how === "down" ? -0.05 : 0.05) }
         // on | off | toggle
         function dnd(how: string): void { Notifs.setDnd(how === "toggle" ? !Notifs.dnd : how === "on") }
+        // 🌙 night light: toggle | on | off | status | <kelvin>
+        function nightlight(how: string): string {
+            if (how === "toggle") NightLight.toggle()
+            else if (how === "on") NightLight.set(true)
+            else if (how === "off") NightLight.set(false)
+            else if (/^\d+$/.test(how)) NightLight.setTemp(parseInt(how, 10))
+            return NightLight.active ? ("on " + NightLight.temp + "K") : "off"
+        }
         function clearNotifications(): void { Notifs.clearAll() }
         // 🎮 game mode: toggle | on | off | status | auto | auto-on | auto-off   (status prints on / off)
         function game(how: string): string {

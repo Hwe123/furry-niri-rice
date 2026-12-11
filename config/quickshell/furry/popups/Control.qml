@@ -15,8 +15,7 @@ Popup {
     cardHeight: 820
 
     property bool bt: false
-    property bool night: false
-    onOpened: { stateProc.running = true; Wifi.refresh(false); RiceState.refresh(); Brightness.refresh(); body.forceActiveFocus() }
+    onOpened: { stateProc.running = true; Wifi.refresh(false); RiceState.refresh(); Brightness.refresh(); NightLight.refresh(); body.forceActiveFocus() }
 
     Process {
         id: stateProc
@@ -88,6 +87,15 @@ Popup {
                     value: Brightness.value
                     onMoved: v => Brightness.set(v)
                 }
+                Slider {
+                    Layout.fillWidth: true
+                    visible: NightLight.active
+                    icon: "󰖔"
+                    value: (NightLight.temp - NightLight.minTemp) / (NightLight.maxTemp - NightLight.minTemp)
+                    valueText: NightLight.temp + "K"
+                    onMoved: v => NightLight.setTemp(NightLight.minTemp + v * (NightLight.maxTemp - NightLight.minTemp))
+                    onIconClicked: NightLight.resetTemp()
+                }
             }
         }
 
@@ -106,8 +114,8 @@ Popup {
                   onClicked: Audio.toggleMic() }
             Btn { Layout.alignment: Qt.AlignHCenter; icon: Notifs.dnd ? "󰂛" : "󰂚"; label: "Тишина"; on: Notifs.dnd
                   onClicked: Notifs.setDnd(!Notifs.dnd) }
-            Btn { Layout.alignment: Qt.AlignHCenter; icon: "󰖔"; label: "Ночной свет"; on: cc.night
-                  onClicked: { cc.night = !cc.night; Ui.run(["noctalia", "msg", "nightlight-force-toggle"]) } }
+            Btn { Layout.alignment: Qt.AlignHCenter; icon: "󰖔"; label: "Ночной свет"; on: NightLight.active
+                  onClicked: NightLight.toggle() }
             Btn { Layout.alignment: Qt.AlignHCenter; icon: "󰊴"; label: "Игры"; on: Game.active
                   onClicked: Game.toggle() }
             Btn { Layout.alignment: Qt.AlignHCenter; icon: "󰹑"; label: "Скриншот"
@@ -151,11 +159,29 @@ Popup {
         // ── notifications ──
         RowLayout {
             Layout.fillWidth: true
+            spacing: 8
             Text {
                 Layout.fillWidth: true
                 text: "Уведомления" + (Notifs.history.length ? "  ·  " + Notifs.history.length : "")
                 color: Theme.text
                 font { family: Theme.font; pixelSize: 14; weight: Font.Bold }
+            }
+            Rectangle {
+                visible: Notifs.dnd
+                implicitWidth: dndLbl.implicitWidth + 14
+                implicitHeight: 22
+                radius: 11
+                color: Theme.alpha(Theme.primary, 0.22)
+                border.width: 1
+                border.color: Theme.primary
+                Text {
+                    id: dndLbl
+                    anchors.centerIn: parent
+                    text: "󰂛 Тишина"
+                    color: Theme.primary
+                    font { family: Theme.font; pixelSize: 11; weight: Font.DemiBold }
+                }
+                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Notifs.setDnd(false) }
             }
             Text {
                 visible: Notifs.history.length > 0

@@ -38,7 +38,7 @@ Singleton {
         switch (part) {
         case "dnd": Notifs.setDnd(on); break
         case "widgets": if (on || !Game.active) Desk.setHidden(on ? "hide" : "on"); break
-        case "night": Quickshell.execDetached(["noctalia", "msg", "nightlight-force-toggle"]); break
+        case "night": NightLight.set(on); break
         case "caffeine": Quickshell.execDetached(["noctalia", "msg", on ? "caffeine-enable" : "caffeine-disable"]); break
         }
     }

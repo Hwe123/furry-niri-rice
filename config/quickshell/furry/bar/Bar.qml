@@ -70,11 +70,32 @@ PanelWindow {
         // ── center: clock ──
         Clock { anchors.centerIn: parent }
 
-        // ── right: tray, update, battery, sound, control center, power ──
+        // ── right: game mode, night/dnd status, sysmon, tray, update, battery, sound, control center, power ──
         RowLayout {
             anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
             spacing: 6
 
+            Pill {
+                visible: Game.active
+                active: true
+                onClicked: Game.toggle()
+                onRightClicked: Ui.toggle("hub")
+                BarText { text: "󰊴"; color: Theme.textOnPrimary; font.pixelSize: Theme.fontSize + 2 }
+                BarText { text: "Игры"; color: Theme.textOnPrimary; font.weight: Font.Bold }
+            }
+            Pill {
+                visible: NightLight.active
+                onClicked: NightLight.toggle()
+                onRightClicked: Ui.toggle("control")
+                BarText { text: "󰖔"; accent: true; font.pixelSize: Theme.fontSize + 2 }
+            }
+            Pill {
+                visible: Notifs.dnd
+                onClicked: Notifs.setDnd(false)
+                onRightClicked: Ui.toggle("control")
+                BarText { text: "󰂛"; accent: true; font.pixelSize: Theme.fontSize + 2 }
+            }
+            SysmonPill {}
             Tray { barWindow: bar }
             Pill {
                 onClicked: Ui.toggle("update")
