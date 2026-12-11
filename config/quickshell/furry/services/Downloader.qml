@@ -217,7 +217,7 @@ Singleton {
                     const entry = { name: name, path: out, time: Qt.formatDateTime(new Date(), "HH:mm") }
                     root.history = [entry].concat(root.history.filter(x => x.path !== out)).slice(0, 12)
                 }
-                Quickshell.execDetached(["notify-send", "-a", "Furry Rice", "-i", Ui.icon, "󰇚 Загрузка завершена", name])
+                Quickshell.execDetached(["notify-send", "-a", "Furry Rice", "-i", Ui.icon, "Загрузка завершена", name])
             } else if (root.status !== "Загрузка отменена") {
                 root.status = "Ошибка загрузки (код " + code + ")"
             }

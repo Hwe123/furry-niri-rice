@@ -14,7 +14,7 @@ Scope {
 
     property bool playing: false
     readonly property real total: 4.2
-    readonly property string title: "♥ FURRY RICE ♥"
+    readonly property string title: "FURRY RICE"
     readonly property string slogan: {
         const d = new Date()
         return (d.getMonth() === 11 && d.getDate() === 31) || (d.getMonth() === 0 && d.getDate() === 1)

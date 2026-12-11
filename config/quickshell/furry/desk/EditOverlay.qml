@@ -61,11 +61,12 @@ PanelWindow {
                 anchors { top: parent.top; left: parent.left; margins: 8 }
                 width: tag.implicitWidth + 16; height: 24; radius: 12
                 color: Theme.primary
-                Text {
+                IconText {
                     id: tag
                     anchors.centerIn: parent
-                    text: ({ clock: "󰥔 часы", weather: "󰖐 погода", media_player: "󰝚 плеер", audio_visualizer: "󰎈 эквалайзер",
-                             label: "󰗴 надпись", sticker: "󰏩 лапка", sysmon: "󰍛 график", calendar: "󰃭 календарь", volume: "󰕾 звук" })[box.modelData.type] || box.modelData.type
+                    icon: DeskLayouts.typeIcon[box.modelData.type] || ""
+                    text: ({ clock: "часы", weather: "погода", media_player: "плеер", audio_visualizer: "эквалайзер",
+                             label: "надпись", sticker: "лапка", sysmon: "график", calendar: "календарь", volume: "звук" })[box.modelData.type] || box.modelData.type
                     color: Theme.textOnPrimary
                     font { family: Theme.font; pixelSize: Theme.px(12); weight: Font.Bold }
                 }
@@ -123,13 +124,13 @@ PanelWindow {
             id: hint
             anchors.centerIn: parent
             spacing: 14
-            Text {
+            IconText {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "🖐  Тащи виджеты, угол меняет размер  ·  Enter готово, Esc отмена"
+                icon: "move"; text: "Тащи виджеты, угол меняет размер  ·  Enter готово, Esc отмена"
                 color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(14); weight: Font.Bold }
             }
-            Btn { anchors.verticalCenter: parent.verticalCenter; size: 38; icon: "󰜺"; onClicked: Desk.finishEdit(false) }
-            Btn { anchors.verticalCenter: parent.verticalCenter; size: 38; icon: "󰄬"; on: true; onClicked: Desk.finishEdit(true) }
+            Btn { anchors.verticalCenter: parent.verticalCenter; size: 38; icon: "cross"; onClicked: Desk.finishEdit(false) }
+            Btn { anchors.verticalCenter: parent.verticalCenter; size: 38; icon: "check"; on: true; onClicked: Desk.finishEdit(true) }
         }
     }
 }

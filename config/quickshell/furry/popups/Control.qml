@@ -37,14 +37,14 @@ Popup {
 
     readonly property var player: Mpris.players.values.find(p => p.isPlaying) || Mpris.players.values[0] || null
     readonly property var quickItems: [
-        { icon: Wifi.enabled ? "󰖩" : "󰖪", label: Wifi.active ? (Wifi.active.ssid.length > 8 ? Wifi.active.ssid.slice(0, 7) + "…" : Wifi.active.ssid) : "Wi-Fi", on: Wifi.enabled, act: "wifi" },
-        { icon: cc.bt ? "󰂯" : "󰂲", label: "Bluetooth", on: cc.bt, act: "bt" },
-        { icon: Audio.micMuted ? "󰍭" : "󰍬", label: "Микрофон", on: !Audio.micMuted, act: "mic" },
-        { icon: Notifs.dnd ? "󰂛" : "󰂚", label: "Тишина", on: Notifs.dnd, act: "dnd" },
-        { icon: "󰖔", label: "Ночь", on: NightLight.active, act: "night" },
-        { icon: "󰊴", label: "Игры", on: Game.active, act: "game" },
-        { icon: "󰹑", label: "Скрин", on: false, act: "shot" },
-        { icon: "󰸉", label: "Обои", on: false, act: "walls" }
+        { icon: Wifi.enabled ? "wifi" : "wifi_off", label: Wifi.active ? (Wifi.active.ssid.length > 8 ? Wifi.active.ssid.slice(0, 7) + "…" : Wifi.active.ssid) : "Wi-Fi", on: Wifi.enabled, act: "wifi" },
+        { icon: cc.bt ? "bt" : "bt_off", label: "Bluetooth", on: cc.bt, act: "bt" },
+        { icon: Audio.micMuted ? "mic_off" : "mic", label: "Микрофон", on: !Audio.micMuted, act: "mic" },
+        { icon: Notifs.dnd ? "bell_off" : "bell", label: "Тишина", on: Notifs.dnd, act: "dnd" },
+        { icon: "moon", label: "Ночь", on: NightLight.active, act: "night" },
+        { icon: "gamepad", label: "Игры", on: Game.active, act: "game" },
+        { icon: "camera", label: "Скрин", on: false, act: "shot" },
+        { icon: "picture", label: "Обои", on: false, act: "walls" }
     ]
 
     function triggerQuick(act) {
@@ -122,19 +122,20 @@ Popup {
                             }
                         }
                     }
-                    Text {
-                        text: Game.active ? "⚔ Игровой режим"
-                              : NightLight.active ? ("🔥 Ночной свет · " + NightLight.temp + "K")
-                              : Notifs.dnd ? "🕯 Тихий режим"
-                              : ("⚔ " + Terraria.boss.name)
+                    IconText {
+                        icon: Game.active ? "gamepad" : NightLight.active ? "flame" : Notifs.dnd ? "peace_candle" : Terraria.boss.head
+                        text: Game.active ? "Игровой режим"
+                              : NightLight.active ? ("Ночной свет · " + NightLight.temp + "K")
+                              : Notifs.dnd ? "Тихий режим"
+                              : Terraria.boss.name
                         color: Theme.textDim
                         font { family: Theme.font; pixelSize: Theme.px(11) }
                     }
                 }
 
-                Btn { size: 32; icon: "󰏩"; onClicked: Ui.show("hub") }
-                Btn { size: 32; icon: "󰒓"; onClicked: Ui.launch(["noctalia", "msg", "settings-toggle"]) }
-                Btn { size: 32; icon: "⏻"; danger: true; onClicked: Ui.show("power") }
+                Btn { size: 32; icon: "paw"; onClicked: Ui.show("hub") }
+                Btn { size: 32; icon: "wrench"; onClicked: Ui.launch(["noctalia", "msg", "settings-toggle"]) }
+                Btn { size: 32; icon: "power"; danger: true; onClicked: Ui.show("power") }
             }
         }
 
@@ -162,7 +163,7 @@ Popup {
                     Layout.fillWidth: true
                     implicitHeight: 34
                     visible: Brightness.available
-                    icon: "󰃠"
+                    icon: "sun"
                     value: Brightness.value
                     onMoved: v => Brightness.set(v)
                 }
@@ -170,7 +171,7 @@ Popup {
                     Layout.fillWidth: true
                     implicitHeight: 34
                     visible: NightLight.active
-                    icon: "󰖔"
+                    icon: "moon"
                     value: (NightLight.temp - NightLight.minTemp) / (NightLight.maxTemp - NightLight.minTemp)
                     valueText: NightLight.temp + "K"
                     onMoved: v => NightLight.setTemp(NightLight.minTemp + v * (NightLight.maxTemp - NightLight.minTemp))
@@ -205,12 +206,11 @@ Popup {
                     Column {
                         anchors.centerIn: parent
                         spacing: 2
-                        Text {
+                        PixelIcon {
+                            size: 16
                             anchors.horizontalCenter: parent.horizontalCenter
-                            text: tile.modelData.icon
-                            color: tile.isOn ? Theme.textOnPrimary : Theme.primary
-                            font { family: Theme.font; pixelSize: Theme.px(18) }
-                        }
+                            name: tile.modelData.icon
+                         }
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: tile.modelData.label
@@ -250,7 +250,7 @@ Popup {
                     radius: 12; clip: true; color: Theme.surface
                     border.width: 1; border.color: Theme.alpha(Theme.primary, 0.45)
                     Image { anchors.fill: parent; source: cc.player ? cc.player.trackArtUrl : ""; fillMode: Image.PreserveAspectCrop; asynchronous: true }
-                    Text { anchors.centerIn: parent; visible: !cc.player || !cc.player.trackArtUrl; text: "󰝚"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(24) } }
+                    PixelIcon { anchors.centerIn: parent; visible: !cc.player || !cc.player.trackArtUrl; name: "music"; size: 16 }
                 }
                 ColumnLayout {
                     Layout.fillWidth: true
@@ -259,9 +259,9 @@ Popup {
                     Text { Layout.fillWidth: true; text: cc.player ? (cc.player.trackArtist || "") : ""; color: Theme.textDim; elide: Text.ElideRight; font { family: Theme.font; pixelSize: Theme.px(10) } }
                     Row {
                         spacing: 6
-                        Btn { size: 26; icon: "󰒮"; onClicked: if (cc.player) cc.player.previous() }
-                        Btn { size: 26; icon: cc.player && cc.player.isPlaying ? "󰏤" : "󰐊"; on: true; onClicked: if (cc.player) cc.player.togglePlaying() }
-                        Btn { size: 26; icon: "󰒭"; onClicked: if (cc.player) cc.player.next() }
+                        Btn { size: 26; icon: "prev"; onClicked: if (cc.player) cc.player.previous() }
+                        Btn { size: 26; icon: cc.player && cc.player.isPlaying ? "pause" : "play"; on: true; onClicked: if (cc.player) cc.player.togglePlaying() }
+                        Btn { size: 26; icon: "next"; onClicked: if (cc.player) cc.player.next() }
                     }
                 }
             }
@@ -279,8 +279,8 @@ Popup {
             RowLayout {
                 anchors.fill: parent
                 anchors.leftMargin: 12; anchors.rightMargin: 10
-                Text {
-                    text: "󰏩  Тихо и уютно — уведомлений нет"
+                IconText {
+                    icon: "paw"; text: "Тихо и уютно — уведомлений нет"
                     color: Theme.textDim
                     Layout.fillWidth: true
                     font { family: Theme.font; pixelSize: Theme.px(11) }
@@ -289,7 +289,7 @@ Popup {
                     visible: Notifs.dnd
                     implicitWidth: dndMini.implicitWidth + 12; implicitHeight: 20; radius: 10
                     color: Theme.alpha(Theme.primary, 0.22); border.width: 1; border.color: Theme.primary
-                    Text { id: dndMini; anchors.centerIn: parent; text: "󰂛 Тишина"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(10); weight: Font.Bold } }
+                    IconText { id: dndMini; anchors.centerIn: parent; icon: "bell_off"; text: "Тишина"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(10); weight: Font.Bold } }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Notifs.setDnd(false) }
                 }
             }
@@ -303,9 +303,9 @@ Popup {
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 8
-                Text {
+                IconText {
                     Layout.fillWidth: true
-                    text: "󰏩  Уведомления  ·  " + Notifs.history.length
+                    icon: "paw"; text: "Уведомления  ·  " + Notifs.history.length
                     color: Theme.text
                     font { family: Theme.font; pixelSize: Theme.px(12); weight: Font.Bold }
                 }
@@ -313,7 +313,7 @@ Popup {
                     visible: Notifs.dnd
                     implicitWidth: dndLbl.implicitWidth + 12; implicitHeight: 20; radius: 10
                     color: Theme.alpha(Theme.primary, 0.22); border.width: 1; border.color: Theme.primary
-                    Text { id: dndLbl; anchors.centerIn: parent; text: "󰂛 Тишина"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(10); weight: Font.Bold } }
+                    IconText { id: dndLbl; anchors.centerIn: parent; icon: "bell_off"; text: "Тишина"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(10); weight: Font.Bold } }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Notifs.setDnd(false) }
                 }
                 Text {

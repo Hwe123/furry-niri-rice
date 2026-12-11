@@ -16,10 +16,10 @@ Singleton {
     readonly property string styleFile: cfg + "/furry-rice/style"
     readonly property string pendingFile: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/furry-rice-color.pending"
 
-    readonly property var presets: [
-        ["🩸", "Blood Red", "#c8102e"], ["🌸", "Sakura Pink", "#ff7eb6"], ["💜", "Neon Purple", "#b44bff"],
-        ["🧊", "Cyber Blue", "#2f9bff"], ["🌊", "Ice Cyan", "#3ee8ff"], ["🟢", "Matrix Green", "#22ff66"],
-        ["☣", "Toxic Lime", "#b6ff3b"], ["🔥", "Amber", "#ffb000"], ["🦊", "Fox Orange", "#ff7a1a"], ["🤍", "Ghost White", "#e8e8f0"]
+    readonly property var presets: [     // [pixel sprite, name, colour]
+        ["gem_ruby", "Blood Red", "#c8102e"], ["blossom", "Sakura Pink", "#ff7eb6"], ["gem_amethyst", "Neon Purple", "#b44bff"],
+        ["gem_sapphire", "Cyber Blue", "#2f9bff"], ["drop", "Ice Cyan", "#3ee8ff"], ["gem_emerald", "Matrix Green", "#22ff66"],
+        ["flame_potion", "Toxic Lime", "#b6ff3b"], ["gem_amber", "Amber", "#ffb000"], ["flame", "Fox Orange", "#ff7a1a"], ["fallen_star", "Ghost White", "#e8e8f0"]
     ]
 
     property string style: "wallpaper"            // "wallpaper" | "custom #rrggbb"

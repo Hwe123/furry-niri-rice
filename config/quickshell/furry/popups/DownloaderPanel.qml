@@ -39,12 +39,12 @@ Popup {
         RowLayout {
             Layout.fillWidth: true
             spacing: 10
-            Btn { size: 36; icon: "󰁍"; onClicked: Ui.show("hub") }
+            Btn { size: 36; icon: "arrow_left"; onClicked: Ui.show("hub") }
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 0
-                Text {
-                    text: "󰇚  Загрузчик видео и потоков"
+                IconText {
+                    icon: "download"; text: "Загрузчик видео и потоков"
                     color: Theme.text
                     font { family: Theme.font; pixelSize: Theme.px(19); weight: Font.Bold }
                 }
@@ -54,7 +54,7 @@ Popup {
                     font { family: Theme.font; pixelSize: Theme.px(11) }
                 }
             }
-            Btn { size: 36; icon: "󰉋"; onClicked: Downloader.openFolder() }
+            Btn { size: 36; icon: "chest"; onClicked: Downloader.openFolder() }
         }
 
         // ── URL / command input card ──
@@ -101,8 +101,8 @@ Popup {
                             }
                         }
                     }
-                    Btn { size: 38; icon: "󰅌"; onClicked: if (!pasteProc.running) pasteProc.running = true }
-                    Btn { size: 38; icon: "󰅖"; onClicked: { urlInput.text = ""; nameInput.text = ""; Downloader.filename = "" } }
+                    Btn { size: 38; icon: "clipboard"; onClicked: if (!pasteProc.running) pasteProc.running = true }
+                    Btn { size: 38; icon: "cross"; onClicked: { urlInput.text = ""; nameInput.text = ""; Downloader.filename = "" } }
                 }
 
                 // filename + save directory
@@ -143,7 +143,7 @@ Popup {
                             id: dirRow
                             anchors.centerIn: parent
                             spacing: 6
-                            Text { text: "󰉋"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(13) } }
+                            PixelIcon { name: "chest"; size: 16 }
                             Text {
                                 text: Downloader.saveDir.replace(Downloader.home, "~")
                                 color: Theme.text
@@ -184,9 +184,10 @@ Popup {
                     Rectangle {
                         implicitWidth: 136; height: 36; radius: 18
                         color: Downloader.running ? Theme.danger : Theme.primary
-                        Text {
+                        IconText {
                             anchors.centerIn: parent
-                            text: Downloader.running ? "󰓛  Стоп" : "󰇚  Скачать"
+                            icon: Downloader.running ? "stop" : "download"
+                            text: Downloader.running ? "Стоп" : "Скачать"
                             color: Theme.textOnPrimary
                             font { family: Theme.font; pixelSize: Theme.px(13); weight: Font.Bold }
                         }
@@ -297,7 +298,7 @@ Popup {
                     anchors.fill: parent
                     anchors.leftMargin: 12; anchors.rightMargin: 8
                     spacing: 8
-                    Text { text: "󰕧"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(16) } }
+                    PixelIcon { name: "film"; size: 16 }
                     Text {
                         Layout.fillWidth: true
                         text: parent.parent.modelData.name
@@ -310,14 +311,14 @@ Popup {
                         color: Theme.textDim
                         font { family: Theme.font; pixelSize: Theme.px(11) }
                     }
-                    Btn { size: 30; icon: "󰐊"; onClicked: Downloader.playFile(parent.parent.modelData.path) }
-                    Btn { size: 30; icon: "󰉋"; onClicked: Downloader.openFolder() }
+                    Btn { size: 30; icon: "play"; onClicked: Downloader.playFile(parent.parent.modelData.path) }
+                    Btn { size: 30; icon: "chest"; onClicked: Downloader.openFolder() }
                 }
             }
-            Text {
+            IconText {
                 anchors.centerIn: parent
                 visible: Downloader.history.length === 0
-                text: "󰇚  Здесь появятся скачанные видео и аудио"
+                icon: "download"; text: "Здесь появятся скачанные видео и аудио"
                 color: Theme.textDim
                 font { family: Theme.font; pixelSize: Theme.px(12) }
             }

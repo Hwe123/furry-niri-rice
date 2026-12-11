@@ -56,7 +56,7 @@ Popup {
 
         RowLayout {
             Layout.fillWidth: true
-            Text { text: "󰗊  Языки"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(22); weight: Font.Bold } }
+            IconText { icon: "globe"; text: "Языки"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(22); weight: Font.Bold } }
             Item { Layout.fillWidth: true }
             Text { text: "переключение: " + Keyboard.switchLabel; color: Theme.textDim; font { family: Theme.font; pixelSize: Theme.px(12) } }
         }
@@ -81,7 +81,11 @@ Popup {
                         id: row
                         anchors.fill: parent; anchors.leftMargin: 14; anchors.rightMargin: 10
                         spacing: 8
-                        Text { text: Keyboard.flag(chip.modelData); font.pixelSize: Theme.px(22) }
+                        Rectangle {
+                            implicitWidth: Math.max(38, flagA.implicitWidth + 12); implicitHeight: 24; radius: 0
+                            color: Theme.alpha(Theme.slotBlue, 0.95); border.width: 2; border.color: Theme.gold
+                            Text { id: flagA; anchors.centerIn: parent; text: Keyboard.flag(chip.modelData); color: Theme.goldBright; font { family: Theme.font; pixelSize: Theme.px(12); weight: Font.Bold } }
+                        }
                         Text {
                             Layout.fillWidth: true
                             text: Keyboard.nameOf(chip.modelData)
@@ -89,13 +93,12 @@ Popup {
                             color: chip.cur ? Theme.textOnPrimary : Theme.text
                             font { family: Theme.font; pixelSize: Theme.px(13); weight: Font.DemiBold }
                         }
-                        Text {
+                        PixelIcon {
+                            size: 16
                             visible: Keyboard.layouts.length > 1
-                            text: "✕"
-                            color: chip.cur ? Theme.textOnPrimary : Theme.textDim
-                            font { family: Theme.font; pixelSize: Theme.px(14) }
+                            name: "cross"
                             MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: Keyboard.remove(chip.modelData) }
-                        }
+                         }
                     }
                 }
             }
@@ -108,10 +111,11 @@ Popup {
             color: Theme.alpha(Theme.surfaceHigh, 0.85)
             border.width: 1; border.color: search.activeFocus ? Theme.primary : Theme.outline
             opacity: Keyboard.layouts.length >= 4 ? 0.5 : 1
-            Text {
+            PixelIcon {
+                size: 16
                 anchors { left: parent.left; leftMargin: 16; verticalCenter: parent.verticalCenter }
-                text: "󰐕"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(18) }
-            }
+                name: "plus"
+             }
             TextInput {
                 id: search
                 anchors.fill: parent; anchors.leftMargin: 44; anchors.rightMargin: 16
@@ -146,7 +150,11 @@ Popup {
                 RowLayout {
                     anchors.fill: parent; anchors.leftMargin: 12; anchors.rightMargin: 12
                     spacing: 10
-                    Text { text: Keyboard.flag(item.modelData.code); font.pixelSize: Theme.px(18) }
+                    Rectangle {
+                            implicitWidth: Math.max(38, flagB.implicitWidth + 12); implicitHeight: 24; radius: 0
+                            color: Theme.alpha(Theme.slotBlue, 0.95); border.width: 2; border.color: Theme.gold
+                            Text { id: flagB; anchors.centerIn: parent; text: Keyboard.flag(item.modelData.code); color: Theme.goldBright; font { family: Theme.font; pixelSize: Theme.px(12); weight: Font.Bold } }
+                        }
                     Text { Layout.fillWidth: true; text: item.modelData.name; elide: Text.ElideRight; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(13) } }
                     Text { text: item.modelData.code; color: Theme.textDim; font { family: Theme.font; pixelSize: Theme.px(11) } }
                 }
@@ -155,13 +163,13 @@ Popup {
         }
         Item { visible: !list.visible; Layout.fillHeight: true }
 
-        Text { text: "⌨  Клавиши переключения языка"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(13); weight: Font.DemiBold } }
+        IconText { icon: "keyboard"; text: "Клавиши переключения языка"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(13); weight: Font.DemiBold } }
         Segment {
             items: Keyboard.switchKeys.map(k => [k[0], k[2]])
             current: Keyboard.switchKey
             onChose: k => Keyboard.setSwitchKey(k)
         }
-        Text { text: "🐢  Повтор клавиш при удержании"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(13); weight: Font.DemiBold } }
+        IconText { icon: "clock"; text: "Повтор клавиш при удержании"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(13); weight: Font.DemiBold } }
         Segment {
             items: Keyboard.repeats.map(r => [r[0], r[3]])
             current: Keyboard.repeat

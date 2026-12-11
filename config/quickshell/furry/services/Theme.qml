@@ -59,15 +59,32 @@ Singleton {
     function sprite(name) { return spriteDir + name + ".png" }
     // ⚔ a pixel icon for a program (window title, tray): "" when there is none of ours
     readonly property var appSprites: [
-        [/claude/i, "app_claude"], [/firefox|librewolf|zen/i, "app_firefox"], [/discord|vesktop|webcord/i, "app_discord"],
-        [/steam/i, "app_steam"], [/telegram/i, "app_telegram"], [/kitty|alacritty|foot|terminal|konsole/i, "app_terminal"],
-        [/nautilus|thunar|dolphin|nemo|files/i, "app_files"], [/code|codium|zed|sublime/i, "app_code"]
+        [/claude/i, "app_claude"], [/firefox|librewolf|zen-browser/i, "app_firefox"], [/brave/i, "app_brave"],
+        [/discord|vesktop|webcord/i, "app_discord"], [/steam/i, "app_steam"], [/telegram/i, "app_telegram"],
+        [/epic/i, "app_epic"], [/heroic/i, "app_heroic"], [/lutris/i, "app_lutris"], [/faugus/i, "app_faugus"],
+        [/fortnite/i, "app_fortnite"], [/sober|roblox/i, "app_roblox"], [/wine|protontricks/i, "app_wine"],
+        [/goverlay|mangohud/i, "app_goverlay"], [/btop|htop|system-check|utilities-system-monitor/i, "app_btop"],
+        [/btrfs|gparted|gnome-disks/i, "app_disk"], [/cachyos/i, "app_cachyos"], [/octopi|pamac/i, "app_octopi"],
+        [/shelly/i, "app_shelly"], [/noctalia/i, "app_noctalia"], [/nvidia/i, "app_nvidia"],
+        [/fileroller|file-roller|engrampa|xarchiver/i, "app_archive"], [/meld/i, "app_meld"],
+        [/mpv|vlc|celluloid|haruna/i, "app_mpv"], [/g?vim\b|neovim|nvim/i, "app_vim"], [/\bmicro\b/i, "app_micro"],
+        [/antigravity/i, "rocket"], [/macro/i, "app_macro"], [/pavucontrol|pwvucontrol|volume control/i, "harp"],
+        [/kitty|alacritty|foot|terminal|konsole|wezterm|ghostty/i, "app_terminal"],
+        [/nautilus|thunar|dolphin|nemo|files/i, "app_files"], [/vscode|codium|\bcode\b|zed|sublime/i, "app_code"],
+        [/furryrice\.color|qt[56]ct|desktop-theme|desktop-color/i, "palette"], [/downloader|folder-download/i, "download"],
+        [/furryrice\.wifi|network-wireless/i, "wifi"], [/display/i, "monitor"], [/v4l2|vidcap|cheese|camera/i, "camera"],
+        [/lstopo|hwloc/i, "cpu"], [/xgps|gpsd/i, "pin"]
     ]
     function appSprite(id) {
         for (const [re, name] of appSprites) if (re.test(id || "")) return name
         return ""
     }
-    function paw(s) { return s ? String(s).replace(/🐾/g, "⚔") : s }
+    // ⚔ text without emoji / Nerd Font glyphs (those are pixel sprites now): for notifications and user labels
+    function plain(s) {
+        return s ? String(s).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{E000}-\u{F8FF}\u{F0000}-\u{10FFFF}\u{FE0F}]/gu, "")
+                            .replace(/\s{2,}/g, " ").trim() : s
+    }
+    function paw(s) { return plain(s) }
     function alpha(col, a) { return Qt.rgba(col.r, col.g, col.b, a) }
     function mix(a, b, k) { return Qt.rgba(a.r + (b.r - a.r) * k, a.g + (b.g - a.g) * k, a.b + (b.b - a.b) * k, 1) }
 

@@ -126,7 +126,7 @@ Item {
         Text {
             id: nameRow
             anchors.centerIn: parent
-            text: root.bossObj.name + (ma.containsMouse ? " · ⚔" : "")
+            text: root.bossObj.name
             color: Theme.goldBright
             font { family: Theme.font; pixelSize: Theme.px(12); weight: Font.Bold }
             style: Text.Outline

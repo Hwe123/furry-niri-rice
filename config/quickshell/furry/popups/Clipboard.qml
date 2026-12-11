@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.services
+import qs.ui
 
 // 🐾 clipboard history (Mod+V): type to search, Enter pastes, Shift+Enter only copies, Delete removes
 Popup {
@@ -32,8 +33,9 @@ Popup {
                 color: Theme.alpha(Theme.surfaceHigh, 0.85)
                 border.width: 1
                 border.color: input.activeFocus ? Theme.primary : Theme.outline
-                Text { id: ic; anchors { left: parent.left; leftMargin: 16; verticalCenter: parent.verticalCenter }
-                       text: "󰅌"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(18) } }
+                PixelIcon { id: ic; anchors { left: parent.left; leftMargin: 16; verticalCenter: parent.verticalCenter }
+                       size: 16
+                       name: "clipboard" }
                 TextInput {
                     id: input
                     anchors { left: ic.right; right: parent.right; leftMargin: 12; rightMargin: 16; verticalCenter: parent.verticalCenter }
@@ -54,7 +56,7 @@ Popup {
             Rectangle {
                 Layout.preferredWidth: 110; Layout.preferredHeight: 44; radius: 22
                 color: wm.containsMouse ? Theme.danger : Theme.alpha(Theme.surfaceHigh, 0.85)
-                Text { anchors.centerIn: parent; text: "󰆴 Очистить"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(12) } }
+                IconText { anchors.centerIn: parent; icon: "trash"; text: "Очистить"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(12) } }
                 MouseArea { id: wm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Clip.wipe() }
             }
         }
@@ -91,21 +93,21 @@ Popup {
                 Text {
                     id: txt
                     anchors { left: parent.left; right: del.left; verticalCenter: parent.verticalCenter; leftMargin: modelData.image ? 190 : 14; rightMargin: 8 }
-                    text: modelData.image ? "🖼 картинка" : modelData.text
+                    text: modelData.image ? "[картинка]" : modelData.text
                     color: Theme.text
                     wrapMode: Text.WrapAnywhere
                     maximumLineCount: 3
                     elide: Text.ElideRight
                     font { family: Theme.font; pixelSize: Theme.px(13) }
                 }
-                Text {
+                PixelIcon {
+                    size: 16
                     id: del
                     anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
-                    text: "✕"; color: Theme.textDim
-                    font { family: Theme.font; pixelSize: Theme.px(13) }
+                    name: "cross"
                     z: 2
                     MouseArea { anchors.fill: parent; anchors.margins: -8; cursorShape: Qt.PointingHandCursor; onClicked: Clip.remove(modelData) }
-                }
+                 }
                 MouseArea {
                     anchors { fill: parent; rightMargin: 40 }
                     hoverEnabled: true
@@ -114,10 +116,10 @@ Popup {
                     onClicked: cb.pick(index, true)
                 }
             }
-            Text {
+            IconText {
                 anchors.centerIn: parent
                 visible: cb.items.length === 0
-                text: "󰏩  Пусто — скопируй что-нибудь"
+                icon: "paw"; text: "Пусто — скопируй что-нибудь"
                 color: Theme.textDim
                 font { family: Theme.font; pixelSize: Theme.px(13) }
             }

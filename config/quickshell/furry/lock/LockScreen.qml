@@ -70,9 +70,9 @@ Item {
             font { family: Theme.font; pixelSize: Theme.px(22) }
             style: Text.Outline; styleColor: Theme.pixelDark
         }
-        Text {
+        IconText {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: "⚔ " + Terraria.boss.quote
+            icon: "swords"; text: Terraria.boss.quote
             color: Terraria.boss.accent
             font { family: Theme.font; pixelSize: Theme.px(15); weight: Font.Bold }
             style: Text.Outline; styleColor: Theme.pixelDark
@@ -142,13 +142,12 @@ Item {
                 border.width: 2
                 border.color: LockState.error ? Theme.hpRed : (field.activeFocus ? Theme.gold : Theme.pixelDark)
 
-                Text {
+                PixelIcon {
+                    size: 16
                     id: lockIcon
                     anchors { left: parent.left; leftMargin: 18; verticalCenter: parent.verticalCenter }
-                    text: LockState.busy ? "󰔟" : "󰌾"
-                    color: Theme.primary
-                    font { family: Theme.font; pixelSize: Theme.px(18) }
-                }
+                    name: LockState.busy ? "hourglass" : "lock"
+                 }
                 TextInput {
                     id: field
                     anchors { left: lockIcon.right; right: eye.left; leftMargin: 12; rightMargin: 8; verticalCenter: parent.verticalCenter }
@@ -171,15 +170,14 @@ Item {
                         font: field.font
                     }
                 }
-                Text {
+                PixelIcon {
+                    size: 16
                     id: eye
                     anchors { right: parent.right; rightMargin: 18; verticalCenter: parent.verticalCenter }
-                    text: showPass.checked ? "󰈈" : "󰈉"
-                    color: Theme.textDim
-                    font { family: Theme.font; pixelSize: Theme.px(18) }
+                    name: showPass.checked ? "eye" : "eye_off"
                     QtObject { id: showPass; property bool checked: false }
                     MouseArea { anchors.fill: parent; anchors.margins: -8; cursorShape: Qt.PointingHandCursor; onClicked: { showPass.checked = !showPass.checked; field.forceActiveFocus() } }
-                }
+                 }
             }
 
             // status line + keyboard layout
@@ -196,7 +194,7 @@ Item {
                     width: lay.implicitWidth + 18; height: 22; radius: 11
                     color: Theme.alpha(Theme.primary, 0.2)
                     border.width: 1; border.color: Theme.alpha(Theme.primary, 0.5)
-                    Text { id: lay; anchors.centerIn: parent; text: "󰌌 " + (Niri.layoutShort || "—"); color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(12); weight: Font.Bold } }
+                    IconText { id: lay; anchors.centerIn: parent; icon: "keyboard"; text: (Niri.layoutShort || "—"); color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(12); weight: Font.Bold } }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { Niri.nextLayout(); field.forceActiveFocus() } }
                 }
             }
@@ -207,8 +205,8 @@ Item {
     Row {
         anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 48 }
         spacing: 18
-        Btn { size: 48; icon: "󰤄"; label: "Сон"; onClicked: Ui.run(["systemctl", "suspend"]) }
-        Btn { size: 48; icon: "󰜉"; label: "Перезагрузка"; onClicked: Ui.run(["systemctl", "reboot"]) }
-        Btn { size: 48; icon: "󰐥"; label: "Выключить"; danger: true; onClicked: Ui.run(["systemctl", "poweroff"]) }
+        Btn { size: 48; icon: "moon"; label: "Сон"; onClicked: Ui.run(["systemctl", "suspend"]) }
+        Btn { size: 48; icon: "refresh"; label: "Перезагрузка"; onClicked: Ui.run(["systemctl", "reboot"]) }
+        Btn { size: 48; icon: "power"; label: "Выключить"; danger: true; onClicked: Ui.run(["systemctl", "poweroff"]) }
     }
 }

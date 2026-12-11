@@ -37,10 +37,10 @@ Item {
         opacity: 0.35
     }
 
-    Text {
+    IconText {
         anchors.centerIn: parent
         visible: !root.player
-        text: "󰝚  Сейчас ничего не играет"
+        icon: "music"; text: "Сейчас ничего не играет"
         color: Theme.textDim
         font { family: Theme.font; pixelSize: Theme.px(14) }
     }
@@ -55,7 +55,7 @@ Item {
             radius: 16
             color: Theme.alpha(Theme.surfaceHigh, 0.8)
             Image { id: cover; anchors.fill: parent; source: root.art; fillMode: Image.PreserveAspectCrop; asynchronous: true }
-            Text { anchors.centerIn: parent; visible: cover.status !== Image.Ready; text: "󰝚"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(36) } }
+            PixelIcon { anchors.centerIn: parent; visible: cover.status !== Image.Ready; name: "music"; size: 32 }
         }
 
         ColumnLayout {
@@ -88,9 +88,9 @@ Item {
 
             RowLayout {
                 spacing: 6
-                Btn { size: 30; icon: "󰒮"; onClicked: if (root.player) root.player.previous() }
-                Btn { size: 34; icon: root.player && root.player.isPlaying ? "󰏤" : "󰐊"; on: true; onClicked: if (root.player) root.player.togglePlaying() }
-                Btn { size: 30; icon: "󰒭"; onClicked: if (root.player) root.player.next() }
+                Btn { size: 30; icon: "prev"; onClicked: if (root.player) root.player.previous() }
+                Btn { size: 34; icon: root.player && root.player.isPlaying ? "pause" : "play"; on: true; onClicked: if (root.player) root.player.togglePlaying() }
+                Btn { size: 30; icon: "next"; onClicked: if (root.player) root.player.next() }
                 Item { Layout.fillWidth: true }
                 // small bars
                 Row {

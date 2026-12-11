@@ -20,5 +20,5 @@ Singleton {
     function step(d) { setVolume(Math.round((volume + d) * 100) / 100) }
     function toggleMute() { if (ready) sink.audio.muted = !sink.audio.muted }
     function toggleMic() { if (source && source.audio) source.audio.muted = !source.audio.muted }
-    readonly property string icon: muted || volume <= 0 ? "󰝟" : volume < 0.34 ? "󰕿" : volume < 0.67 ? "󰖀" : "󰕾"
+    readonly property string icon: muted || volume <= 0 ? "harp_muted" : volume < 0.34 ? "harp" : volume < 0.67 ? "harp" : "harp"
 }

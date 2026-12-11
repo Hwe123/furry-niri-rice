@@ -26,9 +26,9 @@ Popup {
         spacing: 12
         RowLayout {
             Layout.fillWidth: true
-            Text { text: "🗕  Свёрнутые окна"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(20); weight: Font.Bold } }
+            IconText { icon: "window"; text: "Свёрнутые окна"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(20); weight: Font.Bold } }
             Item { Layout.fillWidth: true }
-            Btn { size: 36; icon: "󰁝"; onClicked: { Ui.close(); Wins.restoreAll() } }
+            Btn { size: 36; icon: "arrow_up"; onClicked: { Ui.close(); Wins.restoreAll() } }
         }
         ListView {
             id: list
@@ -62,6 +62,6 @@ Popup {
                 MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: mm.pick(row.index) }
             }
         }
-        Text { Layout.alignment: Qt.AlignHCenter; text: "Enter — вернуть · 󰁝 — вернуть все · Esc — закрыть"; color: Theme.textDim; font { family: Theme.font; pixelSize: Theme.px(11) } }
+        Text { Layout.alignment: Qt.AlignHCenter; text: "Enter — вернуть · стрелка вверх — вернуть все · Esc — закрыть"; color: Theme.textDim; font { family: Theme.font; pixelSize: Theme.px(11) } }
     }
 }

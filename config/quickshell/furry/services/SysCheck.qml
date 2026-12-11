@@ -35,7 +35,7 @@ Singleton {
             return tag + " " + x.section + ": " + x.message
         })
         Quickshell.execDetached(["sh", "-c", "printf '%s\\n' \"$1\" | wl-copy", "sh", lines.join("\n")])
-        Quickshell.execDetached(["notify-send", "-a", "Furry Rice", "-i", Ui.icon, "-t", "2000", "󰗶 Отчёт скопирован", "В буфере обмена"])
+        Quickshell.execDetached(["notify-send", "-a", "Furry Rice", "-i", Ui.icon, "-t", "2000", "Отчёт скопирован", "В буфере обмена"])
     }
 
     Process {

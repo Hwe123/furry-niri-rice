@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.services
+import qs.ui
 
 // 🐾 live graph of one or two numbers (CPU + temperature, GPU, RAM + VRAM, network ↓ ↑)
 Item {
@@ -11,8 +12,8 @@ Item {
     readonly property bool isNet: a.startsWith("net")
 
     readonly property var names: ({
-        cpu_usage: "󰻠 CPU", cpu_temp: "󰔏", ram_pct: "󰍛 RAM", gpu_usage: "󰢮 GPU", gpu_temp: "󰔏",
-        gpu_vram: "VRAM", net_rx: "󰇚", net_tx: "󰕒"
+        cpu_usage: "CPU", cpu_temp: "t°", ram_pct: "RAM", gpu_usage: "GPU", gpu_temp: "t°",
+        gpu_vram: "VRAM", net_rx: "RX", net_tx: "TX"
     })
     function show(k) {
         const v = Sysmon.now[k] || 0
@@ -20,14 +21,15 @@ Item {
         if (k.endsWith("temp")) return Math.round(v) + "°C"
         return Math.round(v) + "%"
     }
-    readonly property string title: isNet ? "󰛳 Сеть" : names[a]
+    readonly property string title: isNet ? "Сеть" : names[a]
+    readonly property string titleIcon: isNet ? "network" : ({ cpu_usage: "cpu", ram_pct: "ram", gpu_usage: "gpu", gpu_vram: "gpu", cpu_temp: "thermometer", gpu_temp: "thermometer" })[a] || ""
 
     ColumnLayout {
         anchors.fill: parent
         spacing: 6
         RowLayout {
             Layout.fillWidth: true
-            Text { text: root.title; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(14); weight: Font.Bold } }
+            IconText { icon: root.titleIcon; text: root.title; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(14); weight: Font.Bold } }
             Item { Layout.fillWidth: true }
             Text { text: (root.isNet ? root.names[root.a] + " " : "") + root.show(root.a); color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(14); weight: Font.Bold } }
             Text {

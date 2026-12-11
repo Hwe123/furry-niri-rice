@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import qs.services
+import qs.ui
 
 // 🐾 🎙 the voice input bubble (furry-rice-voice starts it through `qs ipc call furry voice <wav> <state>`).
 // A pill slides up at the bottom while you dictate:
@@ -147,7 +148,7 @@ Scope {
                         anchors.centerIn: parent
                         width: 26; height: 26; radius: 13
                         color: win.accent
-                        Text { anchors.centerIn: parent; text: vb.mode === "done" ? "✓" : "!"; color: "#14060c"; font { family: Theme.font; pixelSize: Theme.px(16); weight: Font.Black } }
+                        PixelIcon { anchors.centerIn: parent; name: vb.mode === "done" ? "check" : "warning"; size: 16 }
                     }
                 }
 

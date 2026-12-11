@@ -28,8 +28,8 @@ Singleton {
     function isGame(w) { return appRe.test(w.app_id || "") || titleRe.test(w.title || "") }
     readonly property bool gameOpen: Object.values(Niri.windows).some(w => isGame(w))
 
-    readonly property string idleRules: "// 🎮 Furry Rice game mode is off (Mod+G writes its rules here)\n"
-    readonly property string gameRules: `// 🎮 Furry Rice game mode — removed again when game mode is turned off.
+    readonly property string idleRules: "// Furry Rice game mode is off (Mod+G writes its rules here)\n"
+    readonly property string gameRules: `// Furry Rice game mode — removed again when game mode is turned off.
 animations {
     off
 }
@@ -87,7 +87,7 @@ layer-rule {
             for p in $(pgrep -f furry-rice-animate); do pkill -STOP -P "$p"; kill -STOP "$p"; done; true`, "sh", mode])
         rules.setText(gameRules)          // niri reloads its config by itself
         Desk.setHidden("hide")
-        if (!quiet) notify("🎮 Игровой режим включён", "Анимации, размытие, виджеты, видео-обои и фоновый рендер выключены. Выключить: Mod+G")
+        if (!quiet) notify("Игровой режим включён", "Анимации, размытие, виджеты, видео-обои и фоновый рендер выключены. Выключить: Mod+G")
     }
 
     function disable(quiet) {
@@ -97,7 +97,7 @@ layer-rule {
         Quickshell.execDetached(["sh", "-c", `rm -f "${root.flag}" "${root.rt}/furry-rice-live.game"
             for p in $(pgrep -f furry-rice-animate); do pkill -CONT -P "$p"; kill -CONT "$p"; done; true`])   // Live brings the video back itself
         if (Modes.mode !== "film" && Modes.mode !== "focus") Desk.setHidden("on")   // those modes keep widgets hidden
-        if (!quiet) notify("󰏩 Игровой режим выключен", "Всё вернулось как было")
+        if (!quiet) notify("Игровой режим выключен", "Всё вернулось как было")
     }
 
     function toggle() { active ? disable(false) : enable("manual", false) }
@@ -105,7 +105,7 @@ layer-rule {
     function setAuto(want) {
         auto = want
         Quickshell.execDetached(["sh", "-c", want ? `rm -f "${root.autoOffFile}"` : `mkdir -p "$(dirname "${root.autoOffFile}")"; : > "${root.autoOffFile}"`])
-        notify("🎮 Авто-игровой режим: " + (want ? "вкл" : "выкл"), want ? "Сам включается при запуске игры" : "Только вручную: Mod+G")
+        notify("Авто-игровой режим: " + (want ? "вкл" : "выкл"), want ? "Сам включается при запуске игры" : "Только вручную: Mod+G")
     }
 
     // ── auto mode ──
@@ -114,7 +114,7 @@ layer-rule {
         if (!ready || !auto) return
         if (gameOpen) {
             offLater.stop()
-            if (!active) { enable("auto", true); notify("🎮 Игра запущена — игровой режим", "Всё лишнее выключено, вернётся после игры") }
+            if (!active) { enable("auto", true); notify("Игра запущена — игровой режим", "Всё лишнее выключено, вернётся после игры") }
         } else if (active && how === "auto") offLater.restart()
     }
     // a launcher often closes right before the game opens: wait 3 s before switching off

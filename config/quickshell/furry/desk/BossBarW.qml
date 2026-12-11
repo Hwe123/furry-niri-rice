@@ -22,8 +22,8 @@ Item {
         RowLayout {
             Layout.fillWidth: true
             spacing: 8
-            Text {
-                text: "⚔ " + root.boss.name
+            IconText {
+                icon: root.boss.head; text: root.boss.name
                 color: Theme.goldBright
                 font { family: Theme.font; pixelSize: Theme.px(15); weight: Font.Bold }
                 style: Text.Outline

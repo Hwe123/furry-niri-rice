@@ -15,7 +15,7 @@ Singleton {
     id: root
 
     readonly property var order: ["normal", "film", "night", "focus"]
-    readonly property var names: ({ normal: "󰏩 Обычный", film: "🎬 Кино", night: "🌙 Ночь", focus: "🧘 Фокус" })
+    readonly property var names: ({ normal: "Обычный", film: "Кино", night: "Ночь", focus: "Фокус" })
     readonly property var about: ({
         normal: "Всё как обычно",
         film: "Уведомления молчат, виджеты спрятаны — только картинка",

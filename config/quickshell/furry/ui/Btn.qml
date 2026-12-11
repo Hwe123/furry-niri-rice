@@ -29,13 +29,10 @@ Rectangle {
         Rectangle { anchors { top: parent.top; left: parent.left; right: parent.right; margins: 2 } height: 2; color: btn.on ? Theme.goldBright : Theme.bevelLight }
         Rectangle { anchors { bottom: parent.bottom; left: parent.left; right: parent.right; margins: 2 } height: 2; color: btn.on ? Theme.goldDark : Theme.bevelShadow }
 
-        Text {
+        PixelIcon {
             anchors.centerIn: parent
-            text: btn.icon
-            color: btn.on ? "#1a1004" : Theme.text
-            font { family: Theme.font; pixelSize: Math.round(btn.size * 0.42) }
-            style: btn.on ? Text.Normal : Text.Outline
-            styleColor: Theme.pixelDark
+            name: btn.icon
+            size: btn.size >= 44 ? 32 : 16      // 16 px art stays crisp only at 16 / 32
         }
     }
     Text {

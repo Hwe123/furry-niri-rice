@@ -25,12 +25,12 @@ Singleton {
         {"id": "boss", "label": "Босс Terraria (анимированный, клик = удар, колесо = смена)", "type": "boss", "box": [1260.0, 290.0, 210.0, 224.0], "settings": {"show_name": false, "background_opacity": 0.0, "background_padding": 0.0}},
         {"id": "boss_slime", "label": "Король Слизней (второй босс на столе)", "type": "boss", "box": [660.0, 840.0, 188.0, 198.0], "settings": {"boss_id": "slime", "show_name": false, "background_opacity": 0.0, "background_padding": 0.0}},
         {"id": "boss_bar", "label": "Полоса HP Босса Terraria (живая нагрузка + смена босса)", "type": "boss_bar", "box": [960.0, 1020.0, 620.0, 66.0], "settings": {"background_color": "#1c2448", "background_opacity": 0.84, "background_radius": 0.0, "background_padding": 10.0}},
-        {"id": "banner", "label": "Баннер TERRARIA v4.0", "type": "label", "box": [960.0, 1030.0, 420.0, 44.0], "settings": {"title": "⚔  T E R R A R I A · v 4 . 0  ⚔", "color": "#f5c842", "shadow": true, "background_color": "#1c2448", "background_opacity": 0.76, "background_radius": 0.0, "background_padding": 10.0}},
+        {"id": "banner", "label": "Баннер TERRARIA v4.0", "type": "label", "box": [960.0, 1030.0, 420.0, 44.0], "settings": {"title": "T E R R A R I A · v 4 . 0  ", "color": "#f5c842", "shadow": true, "background_color": "#1c2448", "background_opacity": 0.76, "background_radius": 0.0, "background_padding": 10.0}},
         {"id": "crest", "label": "Эмблема Terraria (остров)", "type": "sticker", "box": [960.0, 768.0, 148.0, 148.0], "settings": {"image_path": "@CFG@/quickshell/furry/assets/terraria/terraria-fastfetch-logo.png", "opacity": 0.96, "background_opacity": 0.0, "background_padding": 0.0}},
         {"id": "visualizer", "label": "Пиксельный эквалайзер над полосой босса", "type": "audio_visualizer", "box": [960.0, 948.0, 560.0, 56.0], "settings": {"mirrored": true, "show_wave": false, "show_when_idle": false, "background_opacity": 0.0, "background_padding": 0.0}},
-        {"id": "cpu", "label": "CPU график + температура (❤)", "type": "sysmon", "box": [1732.0, 166.0, 328.0, 190.0], "settings": {"display": "graph", "stat": "cpu_usage", "stat2": "cpu_temp", "highlight_color": "#ef233c", "background_color": "#1c2448", "background_opacity": 0.78, "background_radius": 0.0, "background_padding": 16.0}},
-        {"id": "gpu", "label": "GPU график + температура (🔥)", "type": "sysmon", "box": [1732.0, 376.0, 328.0, 190.0], "settings": {"display": "graph", "stat": "gpu_usage", "stat2": "gpu_temp", "highlight_color": "#ff7043", "background_color": "#1c2448", "background_opacity": 0.78, "background_radius": 0.0, "background_padding": 16.0}},
-        {"id": "mem", "label": "RAM + VRAM график (★)", "type": "sysmon", "box": [1732.0, 586.0, 328.0, 190.0], "settings": {"display": "graph", "stat": "ram_pct", "stat2": "gpu_vram", "highlight_color": "#29b6f6", "background_color": "#1c2448", "background_opacity": 0.78, "background_radius": 0.0, "background_padding": 16.0}},
+        {"id": "cpu", "label": "CPU график + температура (HP)", "type": "sysmon", "box": [1732.0, 166.0, 328.0, 190.0], "settings": {"display": "graph", "stat": "cpu_usage", "stat2": "cpu_temp", "highlight_color": "#ef233c", "background_color": "#1c2448", "background_opacity": 0.78, "background_radius": 0.0, "background_padding": 16.0}},
+        {"id": "gpu", "label": "GPU график + температура (огонь)", "type": "sysmon", "box": [1732.0, 376.0, 328.0, 190.0], "settings": {"display": "graph", "stat": "gpu_usage", "stat2": "gpu_temp", "highlight_color": "#ff7043", "background_color": "#1c2448", "background_opacity": 0.78, "background_radius": 0.0, "background_padding": 16.0}},
+        {"id": "mem", "label": "RAM + VRAM график (мана)", "type": "sysmon", "box": [1732.0, 586.0, 328.0, 190.0], "settings": {"display": "graph", "stat": "ram_pct", "stat2": "gpu_vram", "highlight_color": "#29b6f6", "background_color": "#1c2448", "background_opacity": 0.78, "background_radius": 0.0, "background_padding": 16.0}},
         {"id": "net", "label": "Сеть ↓/↑ живой график", "type": "sysmon", "box": [1732.0, 796.0, 328.0, 190.0], "settings": {"display": "graph", "stat": "net_rx", "stat2": "net_tx", "network_speed_unit": "auto", "network_speed_compact": true, "highlight_color": "#4caf50", "background_color": "#1c2448", "background_opacity": 0.78, "background_radius": 0.0, "background_padding": 16.0}}
     ]
     readonly property var variants: [
@@ -43,6 +43,8 @@ Singleton {
         {"key": "10", "label": "10 виджетов — Terraria Баланс (часы, погода, плеер, звук, босс, полоса HP, CPU/GPU/RAM/Сеть)", "ids": ["clock", "weather", "media", "volume", "boss", "boss_bar", "cpu", "gpu", "mem", "net"], "over": {}},
         {"key": "11", "label": "11 виджетов — Terraria Максимум (всё + Босс + Король Слизней + полоса HP)", "ids": ["clock", "weather", "calendar", "media", "volume", "boss", "boss_slime", "boss_bar", "visualizer", "cpu", "gpu", "mem", "net"], "over": {}}
     ]
+    // ⚔ pixel sprite per widget type (menus, edit mode)
+    readonly property var typeIcon: ({ clock: "clock", weather: "cloud", media_player: "music", audio_visualizer: "harp", label: "doc", sticker: "paw", sysmon: "cpu", calendar: "calendar", volume: "harp", boss: "swords", boss_bar: "heart" })
     readonly property var short: {"clock": "часы", "clock_analog": "часы", "weather": "погода", "calendar": "календарь", "media": "плеер", "volume": "звук", "boss": "босс", "boss_slime": "слизень", "boss_bar": "HP босса", "banner": "TERRARIA", "crest": "остров", "visualizer": "▮▯▮", "cpu": "CPU", "gpu": "GPU", "mem": "RAM", "net": "сеть"}
     readonly property var byId: { const m = {}; for (const c of catalog) m[c.id] = c; return m }
     readonly property var aliases: ({ none: "0", off: "0", shadow: "2", ultra: "2", minimal: "4", "minimal-neon": "4", analog: "5", "analog-lounge": "5",
@@ -89,7 +91,7 @@ Singleton {
             order.splice(order.indexOf("boss_bar"), 0, "visualizer")
         }
         const names = order.map((w, i) => "furry-" + w + "-" + i + "@" + out)
-        const L = ["# ⚔ Terraria Pixel v4.0 — desktop widgets & bosses", "# Сменить раскладку: ПКМ по столу или Mod+Ctrl+D", "# Передвинуть вручную: Mod+Ctrl+E", "",
+        const L = ["# Terraria Pixel v4.0 — desktop widgets & bosses", "# Сменить раскладку: ПКМ по столу или Mod+Ctrl+D", "# Передвинуть вручную: Mod+Ctrl+E", "",
                    "[desktop_widgets]", "enabled = false",
                    "shell_enabled = " + (order.length ? "true" : "false"), "schema_version = 2"]
         if (names.length) { L.push("widget_order = ["); for (const n of names) L.push('    "' + n + '",'); L.push("]") }
@@ -112,7 +114,7 @@ Singleton {
         tomlOut.setText(text)
         Desk.parse(text)
         stateOut.setText(JSON.stringify({ preset: presetName || "custom", widgets: order }, null, 2) + "\n")
-        if (!quiet) Quickshell.execDetached(["notify-send", "-a", "Terraria Rice v4.0", "-i", Ui.icon, "⚔ Виджеты рабочего стола обновлены",
+        if (!quiet) Quickshell.execDetached(["notify-send", "-a", "Terraria Rice v4.0", "-i", Ui.icon, "Виджеты рабочего стола обновлены",
                                              "Активно виджетов: " + order.length + (presetName ? " (" + presetName + ")" : "")])
     }
 
@@ -169,7 +171,7 @@ Singleton {
         if (active.length) {
             lastView.setText(JSON.stringify({ widgets: active }))
             write([], {}, "0 шт.", true)
-            Quickshell.execDetached(["notify-send", "-a", "Terraria Rice v4.0", "-i", Ui.icon, "⚔ Виджеты убраны", "Вернуть — Mod+Ctrl+D или ПКМ по столу"])
+            Quickshell.execDetached(["notify-send", "-a", "Terraria Rice v4.0", "-i", Ui.icon, "Виджеты убраны", "Вернуть — Mod+Ctrl+D или ПКМ по столу"])
             return
         }
         let last = []

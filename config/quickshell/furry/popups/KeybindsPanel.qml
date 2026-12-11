@@ -49,12 +49,12 @@ Popup {
         RowLayout {
             Layout.fillWidth: true
             spacing: 10
-            Btn { size: 36; icon: "󰁍"; onClicked: Ui.show("hub") }
+            Btn { size: 36; icon: "arrow_left"; onClicked: Ui.show("hub") }
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 0
-                Text {
-                    text: "󰌌  Бинды и горячие клавиши"
+                IconText {
+                    icon: "keyboard"; text: "Бинды и горячие клавиши"
                     color: Theme.text
                     font { family: Theme.font; pixelSize: Theme.px(19); weight: Font.Bold }
                 }
@@ -64,7 +64,7 @@ Popup {
                     font { family: Theme.font; pixelSize: Theme.px(11) }
                 }
             }
-            Btn { size: 36; icon: "󰑐"; onClicked: Keybinds.refresh() }
+            Btn { size: 36; icon: "refresh"; onClicked: Keybinds.refresh() }
         }
 
         // ── instant search bar ──
@@ -79,7 +79,7 @@ Popup {
             RowLayout {
                 anchors { fill: parent; leftMargin: 16; rightMargin: 12 }
                 spacing: 10
-                Text { text: "󰍉"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(17) } }
+                PixelIcon { name: "magnifier"; size: 16 }
                 TextInput {
                     id: searchInput
                     Layout.fillWidth: true
@@ -101,13 +101,12 @@ Popup {
                         font { family: Theme.font; pixelSize: Theme.px(12) }
                     }
                 }
-                Text {
+                PixelIcon {
+                    size: 16
                     visible: searchInput.text !== ""
-                    text: "󰅖"
-                    color: Theme.textDim
-                    font { family: Theme.font; pixelSize: Theme.px(15) }
+                    name: "cross"
                     MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: { searchInput.text = ""; kbWin.query = "" } }
-                }
+                 }
             }
         }
 
@@ -137,7 +136,7 @@ Popup {
                     id: cRow
                     anchors.centerIn: parent
                     spacing: 5
-                    Text { text: cPill.modelData.icon; color: cPill.on ? Theme.textOnPrimary : Theme.primary; font { family: Theme.font; pixelSize: Theme.px(13) } }
+                    PixelIcon { name: cPill.modelData.icon; size: 16 }
                     Text { text: cPill.modelData.label; color: cPill.on ? Theme.textOnPrimary : Theme.text; font { family: Theme.font; pixelSize: Theme.px(12); weight: cPill.on ? Font.Bold : Font.Medium } }
                     Text { text: String(cPill.cnt); color: cPill.on ? Theme.alpha(Theme.textOnPrimary, 0.8) : Theme.textDim; font { family: Theme.font; pixelSize: Theme.px(10) } }
                 }
@@ -231,10 +230,11 @@ Popup {
                         color: kRow.modelData.custom ? Theme.alpha(Theme.secondary, 0.2) : Theme.alpha(Theme.surface, 0.6)
                         border.width: 1
                         border.color: kRow.modelData.custom ? Theme.secondary : Theme.alpha(Theme.outline, 0.7)
-                        Text {
+                        IconText {
                             id: badgeTxt
                             anchors.centerIn: parent
-                            text: (kRow.modelData.custom ? "󰓎 " : "") + kRow.modelData.catLabel
+                            icon: kRow.modelData.custom ? "fallen_star" : ""
+                            text: kRow.modelData.catLabel
                             color: kRow.modelData.custom ? Theme.secondary : Theme.textDim
                             font { family: Theme.font; pixelSize: Theme.px(10); weight: Font.DemiBold }
                         }
@@ -242,10 +242,10 @@ Popup {
                 }
             }
 
-            Text {
+            IconText {
                 anchors.centerIn: parent
                 visible: kbWin.filtered.length === 0
-                text: "󰍉  Ничего не найдено по запросу «" + kbWin.query + "»"
+                icon: "magnifier"; text: "Ничего не найдено по запросу «" + kbWin.query + "»"
                 color: Theme.textDim
                 font { family: Theme.font; pixelSize: Theme.px(13) }
             }

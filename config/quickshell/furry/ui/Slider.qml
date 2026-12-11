@@ -11,14 +11,11 @@ Item {
     signal iconClicked()
     implicitHeight: 38
 
-    Text {
+    Item {
         id: ic
         anchors { left: parent.left; verticalCenter: parent.verticalCenter }
-        width: 28
-        text: s.icon
-        color: Theme.gold
-        font { family: Theme.font; pixelSize: Theme.px(19) }
-        style: Text.Outline; styleColor: Theme.pixelDark
+        width: 28; height: 28
+        PixelIcon { anchors.centerIn: parent; name: s.icon; size: 16 }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: s.iconClicked() }
     }
     Text {

@@ -94,10 +94,20 @@ Popup {
                     anchors.leftMargin: 12
                     anchors.rightMargin: 12
                     spacing: 12
-                    IconImage {
+                    // ⚔ our pixel icon for a known program, its own icon otherwise
+                    readonly property string pixel: Theme.appSprite([modelData.id, modelData.name, modelData.icon].join(" "))
+                    PixelIcon {
+                        visible: parent.pixel !== ""
                         Layout.preferredWidth: 34
                         Layout.preferredHeight: 34
-                        source: Quickshell.iconPath(modelData.icon, "application-x-executable")
+                        name: parent.pixel
+                        size: 32
+                    }
+                    IconImage {
+                        visible: parent.pixel === ""
+                        Layout.preferredWidth: 34
+                        Layout.preferredHeight: 34
+                        source: parent.pixel === "" ? Quickshell.iconPath(modelData.icon, "application-x-executable") : ""
                         asynchronous: true
                     }
                     ColumnLayout {

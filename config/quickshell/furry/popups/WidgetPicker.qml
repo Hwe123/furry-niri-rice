@@ -21,7 +21,7 @@ Popup {
 
         RowLayout {
             Layout.fillWidth: true
-            Text { text: "󰕰  Виджеты рабочего стола"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(22); weight: Font.Bold } }
+            IconText { icon: "grid"; text: "Виджеты рабочего стола"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(22); weight: Font.Bold } }
             Item { Layout.fillWidth: true }
             Text { text: "сейчас: " + DeskLayouts.active.length; color: Theme.textDim; font { family: Theme.font; pixelSize: Theme.px(13) } }
         }
@@ -112,10 +112,11 @@ Popup {
                     width: t.implicitWidth + 28; height: 34; radius: 17
                     color: on ? Theme.primary : Theme.alpha(Theme.surfaceHigh, cm.containsMouse ? 1 : 0.75)
                     border.width: 1; border.color: on ? Theme.primary : Theme.outline
-                    Text {
+                    IconText {
                         id: t
                         anchors.centerIn: parent
-                        text: (chip.on ? "✓ " : "") + chip.modelData.label.replace(/\s*\(.*\)$/, "")
+                        icon: chip.on ? "check" : (DeskLayouts.typeIcon[chip.modelData.type] || "")
+                        text: chip.modelData.label.replace(/\s*\(.*\)$/, "")
                         color: chip.on ? Theme.textOnPrimary : Theme.text
                         font { family: Theme.font; pixelSize: Theme.px(12); weight: Font.DemiBold }
                     }
@@ -128,8 +129,8 @@ Popup {
         RowLayout {
             Layout.fillWidth: true
             spacing: 10
-            Pill { text: "🖐 Положение и размер"; onClicked: { Ui.close(); Desk.setEditing(true) } }
-            Pill { text: Desk.hidden ? "👁 Показать" : "👁 Спрятать на время"; onClicked: Desk.setHidden("toggle") }
+            Pill { icon: "move"; text: "Положение и размер"; onClicked: { Ui.close(); Desk.setEditing(true) } }
+            Pill { icon: Desk.hidden ? "eye" : "eye_off"; text: Desk.hidden ? "Показать" : "Спрятать на время"; onClicked: Desk.setHidden("toggle") }
             Item { Layout.fillWidth: true }
             Text { text: "Mod+Ctrl+E — двигать · Mod+Ctrl+D — это окно"; color: Theme.textDim; font { family: Theme.font; pixelSize: Theme.px(11) } }
         }

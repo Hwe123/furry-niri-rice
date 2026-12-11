@@ -34,7 +34,7 @@ Singleton {
     function setOn(want) {
         on = want
         Quickshell.execDetached(["sh", "-c", want ? `mkdir -p "${root.st}"; : > "${root.st}/daily-on"` : `rm -f "${root.st}/daily-on"`])
-        Quickshell.execDetached(["notify-send", "-a", "Furry Rice", "-i", Ui.icon, "📅 Обои дня: " + (want ? "вкл" : "выкл"),
+        Quickshell.execDetached(["notify-send", "-a", "Furry Rice", "-i", Ui.icon, "Обои дня: " + (want ? "вкл" : "выкл"),
                                  want ? "Каждый новый день — новые обои при входе" : "Обои меняешь только ты"])
     }
 
@@ -54,7 +54,7 @@ Singleton {
             else noctalia msg wallpaper-set "$W/$f"; fi
             echo "$TODAY" > "$ST/daily-day"
             name=$(printf %s "$stem" | sed 's/^[0-9-]*//; s/-/ /g')
-            notify-send -a "Furry Rice" -i "$HOME/.local/share/icons/hicolor/256x256/apps/furry-rice.png" "📅 Обои дня" "$name"
+            notify-send -a "Furry Rice" -i "$HOME/.local/share/icons/hicolor/256x256/apps/furry-rice.png" "Обои дня" "$name"
         `]
     }
 }

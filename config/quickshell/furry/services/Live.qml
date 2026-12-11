@@ -105,7 +105,7 @@ Singleton {
             ${automation(false)}
             mkdir -p "$S"; printf '%s\\n' "$3" > "$S/live"`, st, video, poster, state])
         if (!blocked) launch(video)
-        if (!quiet) notify("🎞 Живые обои: " + pretty(video), "Останавливаются, пока открыта игра или окно на весь экран")
+        if (!quiet) notify("Живые обои: " + pretty(video), "Останавливаются, пока открыта игра или окно на весь экран")
     }
 
     function off(quiet) {
@@ -117,7 +117,7 @@ Singleton {
             if [ -n "$prev" ] && [ -e "$prev" ] && pgrep -x noctalia >/dev/null; then
                 w=$(noctalia msg wallpaper-get); [ -n "$w" ] && [ "$(dirname "$w")" != "$1" ] && noctalia msg wallpaper-set "$prev"
             fi; true`, st, walls])
-        if (!quiet) notify("🖼 Анимация обоев выключена", "Включить снова: 🎞 в 󰏩 Hub или Mod+Ctrl+V")
+        if (!quiet) notify("Анимация обоев выключена", "Включить снова: в Hub или Mod+Ctrl+V")
     }
 
     // ── 🎞 on / off for the wallpaper you have now ──
@@ -145,7 +145,7 @@ Singleton {
         const want = videos.find(v => wall && stem(v.path) === stem(wall))
         if (want) return play(want.path, quiet)
         if (wall && wall.startsWith(walls + "/")) {
-            notify("⏳ Делаю живую версию", pretty(wall))
+            notify("Делаю живую версию", pretty(wall))
             maker.wall = wall; maker.quiet = quiet
             maker.command = [animate, "--quiet", "--only", stem(wall)]
             maker.running = true
@@ -175,11 +175,11 @@ Singleton {
 
     // ── 🔀 a new one every 10 minutes ──
     function shuffle(quiet) {
-        if (!videos.length) return notify("Нет живых обоев", "Сначала: ⏳ Анимировать все обои")
+        if (!videos.length) return notify("Нет живых обоев", "Сначала: Анимировать все обои")
         state = "shuffle"
         nextShuffle()
         shuffleTimer.restart()
-        if (!quiet) notify("🔀 Живые обои вперемешку", "Новые каждые 10 минут")
+        if (!quiet) notify("Живые обои вперемешку", "Новые каждые 10 минут")
     }
     function nextShuffle() {
         const pool = videos.filter(v => v.path !== cur)
@@ -190,7 +190,7 @@ Singleton {
 
     function animateAll() {
         Quickshell.execDetached(["setsid", "-f", animate])
-        notify("⏳ Анимирую обои", "Пара минут в фоне, потом они появятся в 📼 Живых обоях")
+        notify("Анимирую обои", "Пара минут в фоне, потом они появятся в Живых обоях")
     }
 
     // a path from a script: a video already in Live plays as it is, anything else is added first
@@ -210,7 +210,7 @@ Singleton {
         command: ["sh", "-c", `
             L="$HOME/Pictures/Wallpapers/Live/custom"; W="$HOME/Pictures/Wallpapers/Furry"
             src="$SRC"
-            [ -n "$src" ] || src=$(zenity --file-selection --title="➕ Своё видео или картинка на обои" \\
+            [ -n "$src" ] || src=$(zenity --file-selection --title="Своё видео или картинка на обои" \\
                 --file-filter="Видео и картинки | *.mp4 *.webm *.mkv *.mov *.avi *.m4v *.gif *.png *.jpg *.jpeg *.webp *.bmp *.MP4 *.PNG *.JPG" 2>/dev/null) || exit 0
             [ -f "$src" ] || exit 0
             name=$(basename "$src"); ext=$(printf %s "\${name##*.}" | tr A-Z a-z)
@@ -239,7 +239,7 @@ Singleton {
         stdout: StdioCollector {
             onStreamFinished: {
                 const [kind, path] = text.trim().split("\t")
-                if (kind === "ERR") root.notify("➕ " + path, "Подойдут видео (mp4, webm, mkv…) и картинки (png, jpg, webp)")
+                if (kind === "ERR") root.notify(path, "Подойдут видео (mp4, webm, mkv…) и картинки (png, jpg, webp)")
                 else if (kind === "IMAGE") root.showImage(path)
                 else if (kind === "VIDEO") { root.addedVideo = path; root.refresh() }
             }
@@ -253,7 +253,7 @@ Singleton {
             const p = root.addedVideo; root.addedVideo = ""
             shuffleTimer.stop(); root.state = p
             root.play(p, true)
-            root.notify("🎞 Твоё видео на обоях: " + root.pretty(p), "Оно теперь всегда в 📼 Живых обоях (󰏩 Hub)")
+            root.notify("Твоё видео на обоях: " + root.pretty(p), "Оно теперь всегда в Живых обоях (Hub)")
         }
     }
     // a picture as the wallpaper: it stays in 🖼 Обои and the slideshow; a playing video stops
@@ -261,7 +261,7 @@ Singleton {
         if (on) { shuffleTimer.stop(); state = ""; cur = "" }
         Quickshell.execDetached(["sh", "-c", `rm -f "$0/live" "$0/live-prev-wallpaper"; ${stopScript()}; ${automation(true)}
             noctalia msg wallpaper-set "$1"`, st, path])
-        notify("🖼 Твоя картинка на обоях: " + pretty(path), "Она теперь всегда в 🖼 Обои (󰏩 Hub) и в автосмене обоев")
+        notify("Твоя картинка на обоях: " + pretty(path), "Она теперь всегда в Обои (Hub) и в автосмене обоев")
     }
 
     // ── at login (and after a reload of the shell): bring the last choice back ──

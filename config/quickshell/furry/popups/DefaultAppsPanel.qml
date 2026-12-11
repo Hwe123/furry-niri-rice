@@ -24,14 +24,14 @@ Popup {
         RowLayout {
             Layout.fillWidth: true
             spacing: 10
-            Btn { size: 36; icon: "󰁍"; onClicked: Ui.show("hub") }
-            Text {
+            Btn { size: 36; icon: "arrow_left"; onClicked: Ui.show("hub") }
+            IconText {
                 Layout.fillWidth: true
-                text: "󰀻  Приложения по умолчанию"
+                icon: "grid"; text: "Приложения по умолчанию"
                 color: Theme.text
                 font { family: Theme.font; pixelSize: Theme.px(20); weight: Font.Bold }
             }
-            Btn { size: 36; icon: "󰑐"; onClicked: DefaultApps.refresh() }
+            Btn { size: 36; icon: "refresh"; onClicked: DefaultApps.refresh() }
         }
 
         // ── categories list ──
@@ -72,11 +72,10 @@ Popup {
                             RowLayout {
                                 Layout.fillWidth: true
                                 spacing: 8
-                                Text {
-                                    text: catCard.modelData.icon
-                                    color: Theme.primary
-                                    font { family: Theme.font; pixelSize: Theme.px(18) }
-                                }
+                                PixelIcon {
+                                    size: 16
+                                    name: catCard.modelData.icon
+                                 }
                                 Text {
                                     text: catCard.modelData.title
                                     color: Theme.text
@@ -107,10 +106,11 @@ Popup {
                                         border.color: on ? Theme.primary : (chipMa.containsMouse ? Theme.primary : Theme.outline)
                                         Behavior on color { ColorAnimation { duration: 120 } }
 
-                                        Text {
+                                        IconText {
                                             id: chipTxt
                                             anchors.centerIn: parent
-                                            text: (chip.on ? "󰄬  " : "") + chip.modelData.name
+                                            icon: chip.on ? "check" : ""
+                                            text: chip.modelData.name
                                             color: chip.on ? Theme.textOnPrimary : Theme.text
                                             font { family: Theme.font; pixelSize: Theme.px(12); weight: chip.on ? Font.Bold : Font.Medium }
                                         }

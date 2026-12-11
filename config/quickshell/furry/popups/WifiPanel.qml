@@ -15,7 +15,7 @@ Popup {
     property string asking: ""      // ssid waiting for a password
     onOpened: { asking = ""; Wifi.error = ""; Wifi.refresh(true); body.forceActiveFocus() }
 
-    function icon(s) { return s >= 75 ? "󰤨" : s >= 50 ? "󰤥" : s >= 25 ? "󰤢" : "󰤟" }
+    function icon(s) { return s >= 75 ? "wifi" : s >= 50 ? "wifi_3" : s >= 25 ? "wifi_2" : "wifi_1" }
     function tap(n) {
         if (n.active) return
         if (!n.saved && n.secure) { asking = n.ssid; return }   // the password row of that network opens and takes the cursor
@@ -32,14 +32,14 @@ Popup {
         RowLayout {
             Layout.fillWidth: true
             spacing: 10
-            Btn { size: 34; icon: "󰁍"; onClicked: Ui.show("control") }
+            Btn { size: 34; icon: "arrow_left"; onClicked: Ui.show("control") }
             Text {
                 Layout.fillWidth: true
                 text: "Wi-Fi"
                 color: Theme.text
                 font { family: Theme.font; pixelSize: Theme.px(18); weight: Font.Bold }
             }
-            Btn { size: 34; icon: Wifi.scanning ? "󰑓" : "󰑐"; onClicked: Wifi.refresh(true)
+            Btn { size: 34; icon: Wifi.scanning ? "hourglass" : "refresh"; onClicked: Wifi.refresh(true)
                   RotationAnimation on rotation { running: Wifi.scanning; loops: Animation.Infinite; from: 0; to: 360; duration: 900 } }
             // on / off switch
             Rectangle {
@@ -56,10 +56,10 @@ Popup {
             }
         }
 
-        Text {
+        IconText {
             Layout.fillWidth: true
             visible: Wifi.error !== ""
-            text: "⚠ " + Wifi.error
+            icon: "warning"; text: Wifi.error
             color: Theme.danger
             wrapMode: Text.Wrap
             font { family: Theme.font; pixelSize: Theme.px(12) }
@@ -77,7 +77,7 @@ Popup {
                 anchors.fill: parent
                 anchors.leftMargin: 12; anchors.rightMargin: 12
                 spacing: 10
-                Text { text: "󰖪"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(20) } }
+                PixelIcon { name: "wifi_off"; size: 16 }
                 Text {
                     Layout.fillWidth: true
                     text: "Wi-Fi выключен — включи переключателем сверху"
@@ -136,8 +136,9 @@ Popup {
                         RowLayout {
                             x: 12; y: 0; width: parent.width - 24; height: 54
                             spacing: 10
-                            Text { text: wf.icon(row.modelData.signal); color: row.modelData.active ? Theme.primary : Theme.text
-                                   font { family: Theme.font; pixelSize: Theme.px(20) } }
+                            PixelIcon { name: wf.icon(row.modelData.signal)
+                                   size: 16
+                                    }
                             ColumnLayout {
                                 Layout.fillWidth: true
                                 spacing: 0
@@ -153,7 +154,7 @@ Popup {
                                     font { family: Theme.font; pixelSize: Theme.px(11) }
                                 }
                             }
-                            Text { visible: row.modelData.secure; text: "󰌾"; color: Theme.textDim; font { family: Theme.font; pixelSize: Theme.px(13) } }
+                            PixelIcon { visible: row.modelData.secure; name: "lock"; size: 16 }
                             Text {
                                 visible: row.modelData.active || row.modelData.saved
                                 text: row.modelData.active ? "Отключить" : "Забыть"
@@ -186,8 +187,8 @@ Popup {
                                     Text { visible: !pass.text; anchors.verticalCenter: parent.verticalCenter; text: "пароль"; color: Theme.textDim; font: pass.font }
                                 }
                             }
-                            Btn { id: show; size: 34; icon: on ? "󰈈" : "󰈉"; onClicked: on = !on }
-                            Btn { size: 34; icon: "󰄬"; on: true; onClicked: { Wifi.connect(row.modelData, pass.text); wf.asking = "" } }
+                            Btn { id: show; size: 34; icon: on ? "eye" : "eye_off"; onClicked: on = !on }
+                            Btn { size: 34; icon: "check"; on: true; onClicked: { Wifi.connect(row.modelData, pass.text); wf.asking = "" } }
                         }
                     }
                 }
@@ -211,7 +212,7 @@ Popup {
                         RowLayout {
                             anchors { fill: parent; leftMargin: 12; rightMargin: 12 }
                             spacing: 10
-                            Text { text: "󰤭"; color: Theme.textDim; font { family: Theme.font; pixelSize: Theme.px(18) } }
+                            PixelIcon { name: "wifi_off"; size: 16 }
                             Text { Layout.fillWidth: true; text: modelData; color: Theme.text; elide: Text.ElideRight; font { family: Theme.font; pixelSize: Theme.px(13) } }
                             Text { text: "Забыть"; color: Theme.danger; font { family: Theme.font; pixelSize: Theme.px(11) }
                                    MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: Wifi.forget(modelData) } }

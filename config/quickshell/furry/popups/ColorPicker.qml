@@ -73,7 +73,7 @@ Popup {
 
         RowLayout {
             Layout.fillWidth: true
-            Text { text: "󰏘  Цвет системы"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(22); weight: Font.Bold } }
+            IconText { icon: "palette"; text: "Цвет системы"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(22); weight: Font.Bold } }
             Item { Layout.fillWidth: true }
             Text {
                 text: Colors.custom ? "сейчас: " + Colors.custom : "сейчас: из обоев"
@@ -95,9 +95,11 @@ Popup {
                 }
             }
         }
-        Text {
+        IconText {
             Layout.fillWidth: true
-            text: { const p = Colors.presets.find(x => x[2] === cp.chosen); return p ? p[0] + "  " + p[1] : "свой цвет" }
+            readonly property var preset: Colors.presets.find(x => x[2] === cp.chosen) || null
+            icon: preset ? preset[0] : "palette"
+            text: preset ? preset[1] : "свой цвет"
             color: Theme.textDim; font { family: Theme.font; pixelSize: Theme.px(12) }
         }
 
@@ -167,8 +169,8 @@ Popup {
         RowLayout {
             Layout.fillWidth: true
             spacing: 10
-            Pill { text: "💧 Пипетка"; onClicked: Colors.pick() }
-            Pill { text: "🖼 Из обоев"; onClicked: { Colors.wallpaperMode(false); Ui.close() } }
+            Pill { icon: "eyedropper"; text: "Пипетка"; onClicked: Colors.pick() }
+            Pill { icon: "picture"; text: "Из обоев"; onClicked: { Colors.wallpaperMode(false); Ui.close() } }
             Item { Layout.fillWidth: true }
             Pill { text: "Применить " + cp.chosen; accent: true; onClicked: { Colors.applyColor(cp.chosen, false); Ui.close() } }
         }

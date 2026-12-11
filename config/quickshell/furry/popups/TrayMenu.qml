@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
 import qs.services
+import qs.ui
 
 // 🐾 menu of a tray icon (right click): the program's own items — open, settings, quit… —
 // with check marks and submenus, in the shell's glass. Esc or a click outside closes it.
@@ -34,13 +35,12 @@ Popup {
             Layout.fillWidth: true
             Layout.bottomMargin: 6
             spacing: 10
-            Text {
+            PixelIcon {
+                size: 16
                 visible: tm.stack.length > 1
-                text: "󰁍"
-                color: Theme.primary
-                font { family: Theme.font; pixelSize: Theme.px(18) }
+                name: "arrow_left"
                 MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: tm.stack = tm.stack.slice(0, -1) }
-            }
+             }
             IconImage { implicitSize: 22; source: tm.item ? tm.item.icon : "" }
             Text {
                 Layout.fillWidth: true
@@ -83,7 +83,7 @@ Popup {
                                 radius: entry.modelData.buttonType === QsMenuButtonType.RadioButton ? 9 : 5
                                 color: entry.modelData.checkState === Qt.Checked ? Theme.primary : "transparent"
                                 border.width: 2; border.color: Theme.primary
-                                Text { anchors.centerIn: parent; visible: entry.modelData.checkState === Qt.Checked; text: "󰄬"; color: Theme.textOnPrimary; font { family: Theme.font; pixelSize: Theme.px(12) } }
+                                PixelIcon { anchors.centerIn: parent; visible: entry.modelData.checkState === Qt.Checked; name: "check"; size: 16 }
                             }
                             IconImage {
                                 visible: !parent.checkable && entry.modelData.icon !== ""
@@ -98,7 +98,7 @@ Popup {
                             elide: Text.ElideRight
                             font { family: Theme.font; pixelSize: Theme.px(13) }
                         }
-                        Text { visible: entry.modelData.hasChildren; text: "󰅂"; color: Theme.textDim; font { family: Theme.font; pixelSize: Theme.px(14) } }
+                        PixelIcon { visible: entry.modelData.hasChildren; name: "chevron"; size: 16 }
                     }
                     MouseArea {
                         id: em

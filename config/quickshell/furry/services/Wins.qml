@@ -4,13 +4,13 @@ import QtQuick
 import Quickshell
 
 // 🐾 minimize windows (niri has none of its own) and "show the desktop".
-//   Mod+Z / Mod+W   minimize the focused window: it waits on a hidden workspace named "🗕"
+//   Mod+Z / Mod+W   minimize the focused window: it waits on a hidden workspace named "window"
 //   Mod+Shift+N     list of minimized windows (MinMenu), Mod+Alt+W brings back the last one
 //   Mod+D           show an empty desktop on this monitor, press again to go back
 Singleton {
     id: root
 
-    readonly property string minName: "🗕"
+    readonly property string minName: "window"
     property var stack: []        // window ids, last minimized at the end
     property var desktopBack: null
 

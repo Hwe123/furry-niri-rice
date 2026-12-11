@@ -108,9 +108,9 @@ Singleton {
             for (const l of procMem.text().split("\n")) { const p = l.split(/:\s+/); if (p.length > 1) m[p[0]] = parseInt(p[1]) }
             if (m.MemTotal) out.push("RAM " + ((m.MemTotal - m.MemAvailable) / 1048576).toFixed(1) + " / " + Math.round(m.MemTotal / 1048576) + " GiB")
             const t = parseInt(temp.text())
-            if (root.tempPath && t > 0) out.push("🌡 " + Math.round(t / 1000) + "°C")
+            if (root.tempPath && t > 0) out.push(Math.round(t / 1000) + "°C")
             const up = Math.floor(parseFloat(procUp.text()))
-            if (up > 0) out.push("⏱ " + Math.floor(up / 3600) + " ч " + Math.floor(up % 3600 / 60) + " мин")
+            if (up > 0) out.push("up " + Math.floor(up / 3600) + " ч " + Math.floor(up % 3600 / 60) + " мин")
             root.stats = out.join("   ·   ")
         }
     }

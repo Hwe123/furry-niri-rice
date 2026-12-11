@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.services
+import qs.ui
 
 // 🐾 weather now + a few days ahead (Open-Meteo). Click = choose the city.
 Item {
@@ -23,10 +24,11 @@ Item {
         anchors.centerIn: parent
         visible: !Weather.hasPlace || (!Weather.ok && Weather.error !== "")
         spacing: 6
-        Text { anchors.horizontalCenter: parent.horizontalCenter; text: "󰖐"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(36) } }
-        Text {
+        PixelIcon { anchors.horizontalCenter: parent.horizontalCenter; name: "cloud"; size: 32 }
+        IconText {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: Weather.hasPlace ? Weather.error : "📍 Нажми, чтобы выбрать город"
+            icon: Weather.hasPlace ? "warning" : "pin"
+            text: Weather.hasPlace ? Weather.error : "Нажми, чтобы выбрать город"
             color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(14) }
         }
     }
@@ -39,7 +41,7 @@ Item {
         RowLayout {
             Layout.fillWidth: true
             spacing: 14
-            Text { text: Weather.icon(Weather.code, Weather.day); color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(54) } }
+            PixelIcon { name: Weather.icon(Weather.code, Weather.day); size: 32 }
             ColumnLayout {
                 spacing: 0
                 Text { text: root.deg(Weather.temp); color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(34); weight: Font.Bold } }
@@ -48,9 +50,9 @@ Item {
             Item { Layout.fillWidth: true }
             ColumnLayout {
                 spacing: 2
-                Text { Layout.alignment: Qt.AlignRight; text: "󰍎 " + (Weather.place || Weather.city); color: Theme.text; elide: Text.ElideRight; Layout.maximumWidth: 140; font { family: Theme.font; pixelSize: Theme.px(13); weight: Font.Bold } }
-                Text { Layout.alignment: Qt.AlignRight; text: "󰖝 " + Math.round(Weather.wind) + " км/ч"; color: Theme.textDim; font { family: Theme.font; pixelSize: Theme.px(11) } }
-                Text { Layout.alignment: Qt.AlignRight; text: "󰖎 " + Weather.humidity + "%"; color: Theme.textDim; font { family: Theme.font; pixelSize: Theme.px(11) } }
+                IconText { Layout.alignment: Qt.AlignRight; icon: "pin"; text: (Weather.place || Weather.city); color: Theme.text; elide: Text.ElideRight; Layout.maximumWidth: 140; font { family: Theme.font; pixelSize: Theme.px(13); weight: Font.Bold } }
+                IconText { Layout.alignment: Qt.AlignRight; icon: "wind"; text: Math.round(Weather.wind) + " км/ч"; color: Theme.textDim; font { family: Theme.font; pixelSize: Theme.px(11) } }
+                IconText { Layout.alignment: Qt.AlignRight; icon: "drop"; text: Weather.humidity + "%"; color: Theme.textDim; font { family: Theme.font; pixelSize: Theme.px(11) } }
             }
         }
 
@@ -71,7 +73,7 @@ Item {
                         anchors.centerIn: parent
                         spacing: 1
                         Text { anchors.horizontalCenter: parent.horizontalCenter; text: root.ru.dayName(new Date(modelData.date + "T12:00").getDay(), Locale.ShortFormat); color: Theme.textDim; font { family: Theme.font; pixelSize: Theme.px(11) } }
-                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: Weather.icon(modelData.code, true); color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(20) } }
+                        PixelIcon { anchors.horizontalCenter: parent.horizontalCenter; name: Weather.icon(modelData.code, true); size: 16 }
                         Text { anchors.horizontalCenter: parent.horizontalCenter; text: root.deg(modelData.max) + " " + root.deg(modelData.min); color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(11) } }
                     }
                 }

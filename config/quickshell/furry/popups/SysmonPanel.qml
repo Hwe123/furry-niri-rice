@@ -40,11 +40,10 @@ Popup {
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 6
-                Text {
-                    text: cardItem.icon
-                    color: Theme.primary
-                    font { family: Theme.font; pixelSize: Theme.px(16) }
-                }
+                PixelIcon {
+                    size: 16
+                    name: cardItem.icon
+                 }
                 Text {
                     text: cardItem.title
                     color: Theme.text
@@ -153,7 +152,7 @@ Popup {
             Rectangle {
                 width: 44; height: 44; radius: 22
                 color: Theme.alpha(Theme.primary, 0.25); border.width: 1; border.color: Theme.primary
-                Text { anchors.centerIn: parent; text: "󰍛"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(22) } }
+                PixelIcon { anchors.centerIn: parent; name: "ram"; size: 16 }
             }
             ColumnLayout {
                 spacing: 1
@@ -163,37 +162,38 @@ Popup {
                     color: Theme.text
                     font { family: Theme.font; pixelSize: Theme.px(16); weight: Font.Bold }
                 }
-                Text {
-                    text: (Sysmon.gpuReady ? Sysmon.gpuName + "  ·  " : "") + (Game.active ? "🎮 Игровой режим" : "Живые графики")
+                IconText {
+                    icon: Game.active ? "gamepad" : ""
+                    text: (Sysmon.gpuReady ? Sysmon.gpuName + "  ·  " : "") + (Game.active ? "Игровой режим" : "Живые графики")
                     color: Game.active ? Theme.primary : Theme.textDim
                     font { family: Theme.font; pixelSize: Theme.px(11) }
                 }
             }
             Btn {
-                size: 38; icon: "󰊴"; on: Game.active
+                size: 38; icon: "gamepad"; on: Game.active
                 onClicked: Game.toggle()
             }
             Btn {
-                size: 38; icon: "󰆍"
+                size: 38; icon: "app_terminal"
                 onClicked: Ui.launch(["kitty", "-e", "btop"])
             }
         }
 
         GraphCard {
-            icon: "󰻠"
+            icon: "cpu"
             title: "Процессор"
             mainVal: Math.round(Sysmon.now.cpu_usage || 0) + "%"
-            subVal: (Sysmon.now.cpu_temp || 0) > 0 ? ("·  󰔏 " + Math.round(Sysmon.now.cpu_temp) + "°C") : ""
+            subVal: (Sysmon.now.cpu_temp || 0) > 0 ? ("·  " + Math.round(Sysmon.now.cpu_temp) + "°C") : ""
             statA: "cpu_usage"
             statB: "cpu_temp"
         }
 
         GraphCard {
             visible: Sysmon.gpuReady
-            icon: "󰢮"
+            icon: "gpu"
             title: Sysmon.gpuName
             mainVal: Math.round(Sysmon.now.gpu_usage || 0) + "%"
-            subVal: "·  󰔏 " + Math.round(Sysmon.now.gpu_temp || 0) + "°C"
+            subVal: "·  " + Math.round(Sysmon.now.gpu_temp || 0) + "°C"
             subDetail: "VRAM: " + Sysmon.vramUsedGb.toFixed(1) + " / " + Sysmon.vramTotalGb.toFixed(1) + " ГБ (" + Math.round(Sysmon.now.gpu_vram || 0) + "%)"
             statA: "gpu_usage"
             statB: "gpu_temp"
@@ -201,7 +201,7 @@ Popup {
         }
 
         GraphCard {
-            icon: "󰍛"
+            icon: "ram"
             title: "Оперативная память"
             mainVal: Math.round(Sysmon.now.ram_pct || 0) + "%"
             subVal: Sysmon.ramTotalGb > 0 ? ("·  " + Sysmon.ramUsedGb.toFixed(1) + " / " + Sysmon.ramTotalGb.toFixed(1) + " ГБ") : ""
@@ -210,10 +210,10 @@ Popup {
         }
 
         GraphCard {
-            icon: "󰛳"
+            icon: "network"
             title: "Сеть"
-            mainVal: "󰇚 " + Sysmon.speed(Sysmon.now.net_rx || 0) + "/с"
-            subVal: "󰕒 " + Sysmon.speed(Sysmon.now.net_tx || 0) + "/с"
+            mainVal: "RX " + Sysmon.speed(Sysmon.now.net_rx || 0) + "/с"
+            subVal: "TX " + Sysmon.speed(Sysmon.now.net_tx || 0) + "/с"
             statA: "net_rx"
             statB: "net_tx"
             isNet: true

@@ -10,17 +10,6 @@ Singleton {
     id: root
 
     readonly property string kbFile: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/niri/cfg/keyboard.kdl"
-    readonly property var flags: ({
-        "us": "🇺🇸", "gb": "🇬🇧", "ru": "🇷🇺", "ua": "🇺🇦", "by": "🇧🇾", "kz": "🇰🇿", "de": "🇩🇪", "fr": "🇫🇷",
-        "es": "🇪🇸", "it": "🇮🇹", "pt": "🇵🇹", "br": "🇧🇷", "pl": "🇵🇱", "cz": "🇨🇿", "sk": "🇸🇰", "tr": "🇹🇷",
-        "jp": "🇯🇵", "kr": "🇰🇷", "cn": "🇨🇳", "tw": "🇹🇼", "ara": "🇸🇦", "il": "🇮🇱", "gr": "🇬🇷", "se": "🇸🇪",
-        "no": "🇳🇴", "fi": "🇫🇮", "dk": "🇩🇰", "nl": "🇳🇱", "be": "🇧🇪", "ch": "🇨🇭", "at": "🇦🇹", "hu": "🇭🇺",
-        "ro": "🇷🇴", "bg": "🇧🇬", "rs": "🇷🇸", "hr": "🇭🇷", "si": "🇸🇮", "lt": "🇱🇹", "lv": "🇱🇻", "ee": "🇪🇪",
-        "ge": "🇬🇪", "am": "🇦🇲", "az": "🇦🇿", "uz": "🇺🇿", "kg": "🇰🇬", "tj": "🇹🇯", "tm": "🇹🇲", "mn": "🇲🇳",
-        "ir": "🇮🇷", "in": "🇮🇳", "pk": "🇵🇰", "th": "🇹🇭", "vn": "🇻🇳", "id": "🇮🇩", "ca": "🇨🇦", "latam": "🌎",
-        "ie": "🇮🇪", "is": "🇮🇸", "md": "🇲🇩", "mk": "🇲🇰", "al": "🇦🇱", "ba": "🇧🇦", "me": "🇲🇪", "af": "🇦🇫",
-        "eg": "🇪🇬", "ma": "🇲🇦", "dz": "🇩🇿", "et": "🇪🇹", "ke": "🇰🇪", "ng": "🇳🇬", "za": "🇿🇦", "au": "🇦🇺",
-    })
     readonly property var switchKeys: [["alt-shift", "grp:alt_shift_toggle", "Alt+Shift"], ["ctrl-shift", "grp:ctrl_shift_toggle", "Ctrl+Shift"], ["caps", "grp:caps_toggle", "Caps Lock"]]
     readonly property var repeats: [["fast", 250, 45, "Быстрый", "250 мс · 45/с"], ["normal", 300, 30, "Обычный", "300 мс · 30/с"], ["slow", 500, 25, "Спокойный", "500 мс · 25/с, как в Windows"]]
 
@@ -43,7 +32,8 @@ Singleton {
         return k ? k[0] : ""
     }
 
-    function flag(code) { return flags[code.split(":")[0]] || "🌐" }
+    // ⚔ a short pixel badge instead of an emoji flag: "us:intl" -> "US"
+    function flag(code) { return (code.split(":")[0] || "?").slice(0, 3).toUpperCase() }
     function nameOf(code) { return names[code] || code }
 
     FileView {
@@ -106,7 +96,7 @@ Singleton {
         if (cur.includes(code)) return switchTo(cur.indexOf(code))
         if (cur.length >= 4) return notify("Максимум 4 языка одновременно", "Сначала убери один")
         const now = writeLayouts(cur.concat([code]))
-        notify("Язык добавлен: " + nameOf(code), "Переключение: " + switchLabel + " или 🌐")
+        notify("Язык добавлен: " + nameOf(code), "Переключение: " + switchLabel)
         switchLater.idx = now.indexOf(code); switchLater.restart()
     }
     Timer { id: switchLater; property int idx: 0; interval: 600; onTriggered: root.switchTo(idx) }
@@ -128,7 +118,7 @@ Singleton {
             s = s.replace(/options\s+"([^"]*)"/, (m, o) => 'options "' + o.split(",").filter(x => x && !x.startsWith("grp:") && !x.startsWith("grp_led:")).concat([k[1]]).join(",") + '"')
         else s = s.replace(/(\n([ \t]*)layout\s+"[^"]*")/, (m, a, ind) => a + "\n" + ind + 'options "' + k[1] + '"')
         save(s)
-        notify("⌨ Язык переключается: " + k[2], name === "caps" ? "Caps Lock больше не пишет ЗАГЛАВНЫМИ (Shift+Caps — да)" : "")
+        notify("Язык переключается: " + k[2], name === "caps" ? "Caps Lock больше не пишет ЗАГЛАВНЫМИ (Shift+Caps — да)" : "")
     }
 
     function setRepeat(name) {
@@ -141,6 +131,6 @@ Singleton {
             else s = s.replace(/(\n([ \t]*)keyboard\s*\{)/, (m, a, ind) => a + "\n" + ind + "    " + key + " " + val)
         }
         save(s)
-        notify("⌨ Повтор клавиш: " + r[3] + " — " + r[4])
+        notify("Повтор клавиш: " + r[3] + " — " + r[4])
     }
 }

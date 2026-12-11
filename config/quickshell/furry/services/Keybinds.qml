@@ -14,14 +14,14 @@ Singleton {
     readonly property int count: items.length
 
     readonly property var categories: [
-        { id: "all",        icon: "󰌌", label: "Все" },
-        { id: "rice",       icon: "󰏩", label: "Райс" },
-        { id: "apps",       icon: "󰀻", label: "Приложения" },
-        { id: "shots",      icon: "󰹑", label: "Скриншоты" },
-        { id: "windows",    icon: "󰖲", label: "Окна" },
-        { id: "workspaces", icon: "󰍹", label: "Столы" },
-        { id: "media",      icon: "󰕾", label: "Медиа" },
-        { id: "custom",     icon: "󰓎", label: "Мои" }
+        { id: "all",        icon: "keyboard", label: "Все" },
+        { id: "rice",       icon: "paw", label: "Райс" },
+        { id: "apps",       icon: "grid", label: "Приложения" },
+        { id: "shots",      icon: "camera", label: "Скриншоты" },
+        { id: "windows",    icon: "window", label: "Окна" },
+        { id: "workspaces", icon: "monitor", label: "Столы" },
+        { id: "media",      icon: "harp", label: "Медиа" },
+        { id: "custom",     icon: "fallen_star", label: "Мои" }
     ]
 
     readonly property var catLabels: ({

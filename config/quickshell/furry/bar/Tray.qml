@@ -16,7 +16,7 @@ Pill {
             id: icon
             required property var modelData
             anchors.verticalCenter: parent.verticalCenter
-            implicitSize: 18
+            implicitSize: pixel ? 16 : 18
             // our pixel icon for a known program, its own icon otherwise
             readonly property string pixel: Theme.appSprite(modelData.id + " " + modelData.title)
             source: pixel ? Theme.sprite(pixel) : modelData.icon

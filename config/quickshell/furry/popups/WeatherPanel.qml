@@ -25,7 +25,7 @@ Popup {
 
         RowLayout {
             Layout.fillWidth: true
-            Text { text: "󰖐  Погода"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(22); weight: Font.Bold } }
+            IconText { icon: "cloud"; text: "Погода"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(22); weight: Font.Bold } }
             Item { Layout.fillWidth: true }
             // °C / °F
             Rectangle {
@@ -58,20 +58,21 @@ Popup {
             RowLayout {
                 anchors.fill: parent; anchors.margins: 16
                 spacing: 14
-                Text { text: Weather.ok ? Weather.icon(Weather.code, Weather.day) : "󰖐"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(48) } }
+                PixelIcon { name: Weather.ok ? Weather.icon(Weather.code, Weather.day) : "cloud"; size: 32 }
                 ColumnLayout {
                     spacing: 2
                     Text {
                         text: !Weather.hasPlace ? "Город не выбран" : Weather.busy && !Weather.ok ? "Загружаю…" : Weather.ok ? Math.round(Weather.temp) + "° · " + Weather.describe(Weather.code) : (Weather.error || "—")
                         color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(20); weight: Font.Bold }
                     }
-                    Text {
-                        text: Weather.autoLocate ? "󰍎 по IP: " + (Weather.place || "…") : Weather.city ? "󰍎 " + (Weather.place || Weather.city) : "Найди свой город ниже"
+                    IconText {
+                        icon: Weather.autoLocate || Weather.city ? "pin" : ""
+                        text: Weather.autoLocate ? "по IP: " + (Weather.place || "…") : Weather.city ? (Weather.place || Weather.city) : "Найди свой город ниже"
                         color: Theme.textDim; font { family: Theme.font; pixelSize: Theme.px(13) }
                     }
                 }
                 Item { Layout.fillWidth: true }
-                Btn { size: 36; icon: "󰑐"; onClicked: Weather.refresh() }
+                Btn { size: 36; icon: "refresh"; onClicked: Weather.refresh() }
             }
         }
 
@@ -83,8 +84,9 @@ Popup {
             color: Theme.alpha(Theme.surfaceHigh, 0.9)
             border.width: input.activeFocus ? 2 : 1
             border.color: input.activeFocus ? Theme.primary : Theme.outline
-            Text { id: glass; anchors { left: parent.left; leftMargin: 16; verticalCenter: parent.verticalCenter }
-                text: Weather.searching ? "󰔟" : "󰍉"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(17) } }
+            PixelIcon { id: glass; anchors { left: parent.left; leftMargin: 16; verticalCenter: parent.verticalCenter }
+                size: 16
+                name: Weather.searching ? "hourglass" : "magnifier" }
             TextInput {
                 id: input
                 anchors { left: glass.right; right: parent.right; leftMargin: 10; rightMargin: 16; verticalCenter: parent.verticalCenter }
@@ -119,7 +121,7 @@ Popup {
                 RowLayout {
                     anchors.fill: parent; anchors.leftMargin: 14; anchors.rightMargin: 14
                     spacing: 10
-                    Text { text: row.modelData.auto ? "󰆤" : row.modelData.recent ? "󰋚" : "󰍎"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(17) } }
+                    PixelIcon { name: row.modelData.auto ? "crosshair" : row.modelData.recent ? "clock" : "pin"; size: 16 }
                     Text {
                         Layout.fillWidth: true
                         elide: Text.ElideRight
@@ -132,7 +134,7 @@ Popup {
                         color: Theme.textDim; elide: Text.ElideRight; Layout.maximumWidth: 220
                         font { family: Theme.font; pixelSize: Theme.px(12) }
                     }
-                    Text { visible: row.current; text: "󰄬"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(16) } }
+                    PixelIcon { visible: row.current; name: "check"; size: 16 }
                 }
                 MouseArea {
                     id: rm

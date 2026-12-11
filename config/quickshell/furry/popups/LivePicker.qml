@@ -19,10 +19,11 @@ Popup {
         RowLayout {
             Layout.fillWidth: true
             spacing: 10
-            Text { text: "󰕧  Живые обои"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(22); weight: Font.Bold } }
+            IconText { icon: "film"; text: "Живые обои"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(22); weight: Font.Bold } }
             Item { Layout.fillWidth: true }
-            Text {
-                text: Live.blocked && Live.on ? "⏸ на паузе: игра или окно на весь экран" : Live.shuffling ? "🔀 вперемешку" : Live.on ? "▶ " + Live.pretty(Live.cur) : "выключены"
+            IconText {
+                icon: Live.blocked && Live.on ? "pause" : Live.shuffling ? "dice" : Live.on ? "play" : ""
+                text: Live.blocked && Live.on ? "на паузе: игра или окно на весь экран" : Live.shuffling ? "вперемешку" : Live.on ? Live.pretty(Live.cur) : "выключены"
                 color: Theme.textDim; font { family: Theme.font; pixelSize: Theme.px(12) }
             }
             Toggle { on: Live.on; onToggled: Live.toggle() }
@@ -31,9 +32,9 @@ Popup {
         RowLayout {
             Layout.fillWidth: true
             spacing: 10
-            Pill { text: Live.shuffling ? "✓ Вперемешку" : "🔀 Вперемешку (каждые 10 мин)"; accent: Live.shuffling; onClicked: Live.shuffle(false) }
-            Pill { text: "➕ Своё видео или картинка"; onClicked: { Ui.close(); Live.add("") } }
-            Pill { visible: Live.animMissing; text: "⏳ Анимировать все обои"; onClicked: Live.animateAll() }
+            Pill { icon: Live.shuffling ? "check" : "dice"; text: Live.shuffling ? "Вперемешку" : "Вперемешку (каждые 10 мин)"; accent: Live.shuffling; onClicked: Live.shuffle(false) }
+            Pill { icon: "plus"; text: "Своё видео или картинка"; onClicked: { Ui.close(); Live.add("") } }
+            Pill { visible: Live.animMissing; icon: "hourglass"; text: "Анимировать все обои"; onClicked: Live.animateAll() }
             Item { Layout.fillWidth: true }
         }
 
@@ -69,7 +70,7 @@ Popup {
                             fillMode: Image.PreserveAspectCrop
                             sourceSize.width: 360; asynchronous: true
                         }
-                        Text { visible: !cell.modelData.poster; anchors.centerIn: parent; text: "󰕧"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(32) } }
+                        PixelIcon { visible: !cell.modelData.poster; anchors.centerIn: parent; name: "film"; size: 32 }
                         Rectangle {
                             anchors { right: parent.right; top: parent.top; margins: 6 }
                             width: badge.implicitWidth + 12; height: 20; radius: 10
@@ -81,7 +82,7 @@ Popup {
                                 color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(10) }
                             }
                         }
-                        Text { visible: cell.cur; anchors.centerIn: parent; text: "▶"; color: "white"; style: Text.Outline; styleColor: "#000"; font.pixelSize: Theme.px(30) }
+                        PixelIcon { visible: cell.cur; anchors.centerIn: parent; name: "play"; size: 32 }
                     }
                     Text {
                         anchors { left: parent.left; right: parent.right; top: pic.bottom; margins: 10; topMargin: 6 }
@@ -100,7 +101,7 @@ Popup {
             Text {
                 anchors.centerIn: parent
                 visible: !Live.videos.length
-                text: "Живых обоев пока нет — нажми ⏳ «Анимировать все обои» или ➕"
+                text: "Живых обоев пока нет — нажми «Анимировать все обои» или «Своё видео»"
                 color: Theme.textDim; font { family: Theme.font; pixelSize: Theme.px(13) }
             }
         }

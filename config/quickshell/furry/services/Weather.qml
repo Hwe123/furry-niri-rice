@@ -214,14 +214,14 @@ Singleton {
 
     // WMO weather codes -> Nerd Font icon and Russian text
     function icon(c, isDay) {
-        if (c === 0) return isDay ? "󰖙" : "󰖔"
-        if (c <= 2) return isDay ? "󰖕" : "󰼱"
-        if (c === 3) return "󰖐"
-        if (c <= 48) return "󰖑"
-        if (c <= 57) return "󰖗"
-        if (c <= 67 || (c >= 80 && c <= 82)) return "󰖖"
-        if (c <= 77 || c === 85 || c === 86) return "󰖘"
-        return "󰖓"
+        if (c === 0) return isDay ? "sun" : "moon"
+        if (c <= 2) return isDay ? "partly_cloudy" : "partly_night"
+        if (c === 3) return "cloud"
+        if (c <= 48) return "fog"
+        if (c <= 57) return "rain"
+        if (c <= 67 || (c >= 80 && c <= 82)) return "pour"
+        if (c <= 77 || c === 85 || c === 86) return "snow"
+        return "storm"
     }
     function describe(c) {
         if (c === 0) return "Ясно"

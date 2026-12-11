@@ -33,7 +33,7 @@ Popup {
         RowLayout {
             Layout.fillWidth: true
             spacing: 12
-            Text { text: "󰚰"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(30) } }
+            PixelIcon { name: "arrow_up"; size: 32 }
             ColumnLayout {
                 spacing: 0
                 Text { text: "Furry Rice " + (Updates.st.version || "?"); color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(20); weight: Font.Bold } }
@@ -69,11 +69,12 @@ Popup {
                 spacing: 8
                 RowLayout {
                     Layout.fillWidth: true
-                    Text {
+                    IconText {
                         Layout.fillWidth: true
                         elide: Text.ElideRight
+                        icon: Updates.busy ? "hourglass" : Updates.result === 0 ? "check" : "cross"
                         text: Updates.busy ? Updates.title + "  " + Math.round(Updates.percent) + "%" + (Updates.stage ? " · " + Updates.stage : "")
-                                           : Updates.result === 0 ? "✓ Готово" : "✗ Ошибка — подробности ниже и в логе"
+                                           : Updates.result === 0 ? "Готово" : "Ошибка — подробности ниже и в логе"
                         color: !Updates.busy && Updates.result > 0 ? Theme.danger : Theme.text
                         font { family: Theme.font; pixelSize: Theme.px(13); weight: Font.DemiBold }
                     }
@@ -116,9 +117,9 @@ Popup {
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 10
-                Pill { text: "🔍 Проверить"; enabled: !Updates.busy; onClicked: Updates.check() }
-                Pill { text: "󰏩 Обновить райс"; accent: true; enabled: !Updates.busy; onClicked: Updates.applyRice() }
-                Pill { text: "⬆ Обновить всё"; enabled: !Updates.busy; onClicked: Updates.all() }
+                Pill { icon: "magnifier"; text: "Проверить"; enabled: !Updates.busy; onClicked: Updates.check() }
+                Pill { icon: "paw"; text: "Обновить райс"; accent: true; enabled: !Updates.busy; onClicked: Updates.applyRice() }
+                Pill { icon: "arrow_up"; text: "Обновить всё"; enabled: !Updates.busy; onClicked: Updates.all() }
                 Item { Layout.fillWidth: true }
             }
 
@@ -140,7 +141,7 @@ Popup {
                 RowLayout {
                     anchors.fill: parent; anchors.margins: 12
                     spacing: 8
-                    Text { text: "↶ Откатить на:"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(13); weight: Font.DemiBold } }
+                    IconText { icon: "undo"; text: "Откатить на:"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(13); weight: Font.DemiBold } }
                     Caption { visible: !Updates.rollbackTargets.length; text: "нет сохранённых версий" }
                     Repeater {
                         model: Updates.rollbackTargets.slice(0, 4)
@@ -164,7 +165,7 @@ Popup {
                 ColumnLayout {
                     anchors.fill: parent; anchors.margins: 14
                     spacing: 6
-                    Text { Layout.fillWidth: true; wrapMode: Text.Wrap; text: "⚠ Конфликты: ты и новая версия поменяли один файл. Сейчас работает ТВОЙ файл — выбери:"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(12); weight: Font.DemiBold } }
+                    IconText { Layout.fillWidth: true; wrapMode: Text.Wrap; icon: "warning"; text: "Конфликты: ты и новая версия поменяли один файл. Сейчас работает ТВОЙ файл — выбери:"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(12); weight: Font.DemiBold } }
                     Repeater {
                         model: Updates.st.conflicts || []
                         RowLayout {
@@ -226,8 +227,8 @@ Popup {
                     id: col
                     x: 16; y: 14; width: parent.width - 32
                     spacing: 6
-                    Text {
-                        text: "󰏩 " + card.modelData.version + "   ·   " + (card.modelData.date || "").slice(0, 16) + "   ·   " + (card.modelData.how || "")
+                    IconText {
+                        icon: "paw"; text: card.modelData.version + "   ·   " + (card.modelData.date || "").slice(0, 16) + "   ·   " + (card.modelData.how || "")
                         color: Theme.primary
                         font { family: Theme.font; pixelSize: Theme.px(14); weight: Font.Bold }
                     }

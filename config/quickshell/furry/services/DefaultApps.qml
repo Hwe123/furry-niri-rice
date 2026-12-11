@@ -13,12 +13,12 @@ Singleton {
     readonly property string termList: cfg + "/xdg-terminals.list"
 
     readonly property var categories: [
-        { id: "browser",  icon: "󰖟", title: "Браузер",     mimes: ["x-scheme-handler/http", "x-scheme-handler/https", "text/html", "application/xhtml+xml"] },
-        { id: "terminal", icon: "󰆍", title: "Терминал",    mimes: [] },
-        { id: "files",    icon: "󰉋", title: "Файлы",       mimes: ["inode/directory"] },
-        { id: "image",    icon: "󰋩", title: "Картинки",    mimes: ["image/png", "image/jpeg", "image/webp", "image/gif"] },
-        { id: "video",    icon: "󰕧", title: "Видео",       mimes: ["video/mp4", "video/x-matroska", "video/webm", "video/avi"] },
-        { id: "text",     icon: "󰈙", title: "Текст и код", mimes: ["text/plain", "application/json", "text/markdown"] }
+        { id: "browser",  icon: "globe", title: "Браузер",     mimes: ["x-scheme-handler/http", "x-scheme-handler/https", "text/html", "application/xhtml+xml"] },
+        { id: "terminal", icon: "app_terminal", title: "Терминал",    mimes: [] },
+        { id: "files",    icon: "chest", title: "Файлы",       mimes: ["inode/directory"] },
+        { id: "image",    icon: "picture", title: "Картинки",    mimes: ["image/png", "image/jpeg", "image/webp", "image/gif"] },
+        { id: "video",    icon: "film", title: "Видео",       mimes: ["video/mp4", "video/x-matroska", "video/webm", "video/avi"] },
+        { id: "text",     icon: "doc", title: "Текст и код", mimes: ["text/plain", "application/json", "text/markdown"] }
     ]
 
     // map: category id -> current .desktop id
@@ -75,7 +75,7 @@ Singleton {
 
         Quickshell.execDetached([
             "notify-send", "-a", "Furry Rice", "-i", Ui.icon, "-t", "2600",
-            "󰏩 По умолчанию: " + (cat ? cat.title : catId),
+            "По умолчанию: " + (cat ? cat.title : catId),
             appName
         ])
     }

@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.services
+import qs.ui
 
 // 🐾 Furry Hub (Mod+X, 🐾 on the bar): the whole rice in one window.
 // Tiles still start the rice's tools; one by one they move into this shell.
@@ -31,43 +32,43 @@ Popup {
         Ui.launch(cmd)
     }
 
-    readonly property var modes: [["normal", "󰏩  Обычный"], ["film", "󰎁  Кино"], ["night", "󰖔  Ночь"], ["focus", "󱅻  Фокус"]]
+    readonly property var modes: [["normal", "paw", "Обычный"], ["film", "film", "Кино"], ["night", "moon", "Ночь"], ["focus", "peace_candle", "Фокус"]]
 
     readonly property var tiles: {
         const s = RiceState
         const other = s.channel === "stable" ? "dev" : "stable"
         // [icon, title, subtitle, action, extra search keywords]
         const t = [
-            ["󰋩", "Обои", s.wallName, "walls", "обои картинка фон wallpaper background"],
-            ["󰙴", "Студия обоев", "любые обои + эффекты, фильтры, анимация", "wallfx", "студия эффекты фильтры анимация wallfx shader"],
-            ["󰇚", "Загрузчик видео", "YouTube, Twitch, HLS, команды ffmpeg", "downloader", "загрузчик скачать видео youtube twitch tiktok ffmpeg yt-dlp download"],
-            ["󰈰", "Живые обои", Live.on ? "включены — нажми, чтобы выключить" : "выключены — нажми, чтобы включить", () => Live.toggle(), "живые видео обои mpvpaper live"],
-            ["󰿎", "Выбрать видео", "все живые обои с картинками / вперемешку", "live", "видео живые обои коллекция live"],
-            ["󰐗", "Свои обои", "видео или картинка с компьютера", () => { Ui.close(); Live.add("") }, "добавить свои файл картинка"],
-            ["󰕮", "Виджеты", "на столе: " + DeskLayouts.active.length + " — выбрать раскладку", "widgets", "виджеты стол часы погода плеер widgets desktop"],
-            ["󰖴", "Босс: " + Terraria.boss.name, "нажми — сменить босса (7 боссов Terraria)", () => Terraria.nextBoss(), "босс террария глаз ктулху слизень скелетрон лунный лорд boss terraria"],
-            ["󰊗", "Игровой режим", Game.active ? "ВКЛ — всё лишнее выключено" : "выкл · Mod+G", () => Game.toggle(), "игры гейммод фпс game fps gamemode"],
-            ["󰚩", "Авто-игры", Game.auto ? "сам включается при запуске игры" : "только вручную", () => Game.setAuto(!Game.auto), "авто игры game auto"],
-            ["󰈈", "Убрать / вернуть", "все виджеты с рабочего стола", () => DeskLayouts.toggleAll(), "скрыть убрать вернуть виджеты"],
-            ["󰏘", "Цвет системы", Colors.custom ? "свой: " + Colors.custom : "из обоев · любой цвет, пипетка", "color", "цвет палитра тема акцент color theme palette"],
-            ["󰈊", "Пипетка", "взять цвет системы прямо с обоев", () => Colors.pick(), "пипетка цвет picker"],
-            ["󰌌", "Бинды и клавиши", Keybinds.count + " биндов по категориям + поиск", "keybinds", "бинды клавиши горячие шпаргалка хоткеи binds keybinds hotkeys shortcuts"],
-            ["󰀻", "По умолчанию", DefaultApps.summary, "defaults", "по умолчанию браузер терминал файлы видео default apps mime"],
-            ["󰍛", "Монитор системы", "живые графики CPU, GPU, RAM, сеть", "sysmon", "монитор процессор видеокарта температура память sysmon cpu gpu ram btop"],
-            ["󰍬", "Голосовой ввод", "офлайн диктовка · Mod+Ctrl+M", () => { Ui.close(); Ui.run([b("furry-rice-voice")]) }, "голос войс микрофон диктовка whisper voice"],
-            ["󰖐", "Погода", "свой город, °C / °F, прогноз", "weather", "погода город температура weather"],
-            ["󰖩", "Wi-Fi", "выбор сети, пароль, сигнал", "wifi", "вайфай сеть интернет wifi network"],
-            ["󰖟", "Языки", Keyboard.layouts.map(c => c.split(":")[0].toUpperCase()).join(" · ") + " · " + Keyboard.switchLabel, "lang", "языки раскладка клавиатура ru en lang keyboard"],
-            ["󰖲", "Окна", s.solid ? "обычные — нажми для стекла" : "стеклянные — нажми для обычных", [b("furry-rice-glass"), "toggle"], "окна стекло прозрачность блюр glass blur solid"],
-            ["󰃶", "Обои дня", Daily.on ? "вкл — каждый день новые" : "выкл — нажми, чтобы включить", () => Daily.setOn(!Daily.on), "обои дня daily"],
-            ["󰏩", "Интро", s.intro ? "заставка-лапка при входе: вкл" : "заставка-лапка при входе: выкл", [b("furry-rice-intro"), s.intro ? "off" : "on"], "интро заставка лапка intro"],
-            ["󰗶", "Проверка системы", "службы, диск, GPU, ядро, Niri (Rust)", "syscheck", "проверка диагностика ошибки система doctor syscheck"],
-            ["󰁟", "Обновления", s.version + " · канал " + s.channel, "update", "обновления апдейт версия update release"],
-            ["󱓞", "Обновить всё", "райс + pacman + AUR + flatpak, со снапшотом", () => { Ui.show("update"); Updates.all() }, "обновить всё pacman aur flatpak update all"],
-            ["󰘬", "Канал: " + s.channel, "нажми — " + other + (other === "stable" ? " (только релизы)" : " (каждый коммит)"), [b("furry-rice-update"), "--channel", other], "канал stable dev channel"],
-            ["󰕍", "Откатить", "вернуть прошлую версию райса", "update", "откат rollback вернуть версию"],
+            ["picture", "Обои", s.wallName, "walls", "обои картинка фон wallpaper background"],
+            ["sparkle", "Студия обоев", "любые обои + эффекты, фильтры, анимация", "wallfx", "студия эффекты фильтры анимация wallfx shader"],
+            ["download", "Загрузчик видео", "YouTube, Twitch, HLS, команды ffmpeg", "downloader", "загрузчик скачать видео youtube twitch tiktok ffmpeg yt-dlp download"],
+            ["film", "Живые обои", Live.on ? "включены — нажми, чтобы выключить" : "выключены — нажми, чтобы включить", () => Live.toggle(), "живые видео обои mpvpaper live"],
+            ["play", "Выбрать видео", "все живые обои с картинками / вперемешку", "live", "видео живые обои коллекция live"],
+            ["plus", "Свои обои", "видео или картинка с компьютера", () => { Ui.close(); Live.add("") }, "добавить свои файл картинка"],
+            ["grid", "Виджеты", "на столе: " + DeskLayouts.active.length + " — выбрать раскладку", "widgets", "виджеты стол часы погода плеер widgets desktop"],
+            [Terraria.boss.head, "Босс: " + Terraria.boss.name, "нажми — сменить босса (7 боссов Terraria)", () => Terraria.nextBoss(), "босс террария глаз ктулху слизень скелетрон лунный лорд boss terraria"],
+            ["gamepad", "Игровой режим", Game.active ? "ВКЛ — всё лишнее выключено" : "выкл · Mod+G", () => Game.toggle(), "игры гейммод фпс game fps gamemode"],
+            ["robot", "Авто-игры", Game.auto ? "сам включается при запуске игры" : "только вручную", () => Game.setAuto(!Game.auto), "авто игры game auto"],
+            ["eye", "Убрать / вернуть", "все виджеты с рабочего стола", () => DeskLayouts.toggleAll(), "скрыть убрать вернуть виджеты"],
+            ["palette", "Цвет системы", Colors.custom ? "свой: " + Colors.custom : "из обоев · любой цвет, пипетка", "color", "цвет палитра тема акцент color theme palette"],
+            ["eyedropper", "Пипетка", "взять цвет системы прямо с обоев", () => Colors.pick(), "пипетка цвет picker"],
+            ["keyboard", "Бинды и клавиши", Keybinds.count + " биндов по категориям + поиск", "keybinds", "бинды клавиши горячие шпаргалка хоткеи binds keybinds hotkeys shortcuts"],
+            ["wrench", "По умолчанию", DefaultApps.summary, "defaults", "по умолчанию браузер терминал файлы видео default apps mime"],
+            ["ram", "Монитор системы", "живые графики CPU, GPU, RAM, сеть", "sysmon", "монитор процессор видеокарта температура память sysmon cpu gpu ram btop"],
+            ["mic", "Голосовой ввод", "офлайн диктовка · Mod+Ctrl+M", () => { Ui.close(); Ui.run([b("furry-rice-voice")]) }, "голос войс микрофон диктовка whisper voice"],
+            ["cloud", "Погода", "свой город, °C / °F, прогноз", "weather", "погода город температура weather"],
+            ["wifi", "Wi-Fi", "выбор сети, пароль, сигнал", "wifi", "вайфай сеть интернет wifi network"],
+            ["globe", "Языки", Keyboard.layouts.map(c => c.split(":")[0].toUpperCase()).join(" · ") + " · " + Keyboard.switchLabel, "lang", "языки раскладка клавиатура ru en lang keyboard"],
+            ["window", "Окна", s.solid ? "обычные — нажми для стекла" : "стеклянные — нажми для обычных", [b("furry-rice-glass"), "toggle"], "окна стекло прозрачность блюр glass blur solid"],
+            ["calendar", "Обои дня", Daily.on ? "вкл — каждый день новые" : "выкл — нажми, чтобы включить", () => Daily.setOn(!Daily.on), "обои дня daily"],
+            ["paw", "Интро", s.intro ? "заставка-лапка при входе: вкл" : "заставка-лапка при входе: выкл", [b("furry-rice-intro"), s.intro ? "off" : "on"], "интро заставка лапка intro"],
+            ["heart", "Проверка системы", "службы, диск, GPU, ядро, Niri (Rust)", "syscheck", "проверка диагностика ошибки система doctor syscheck"],
+            ["arrow_up", "Обновления", s.version + " · канал " + s.channel, "update", "обновления апдейт версия update release"],
+            ["rocket", "Обновить всё", "райс + pacman + AUR + flatpak, со снапшотом", () => { Ui.show("update"); Updates.all() }, "обновить всё pacman aur flatpak update all"],
+            ["branch", "Канал: " + s.channel, "нажми — " + other + (other === "stable" ? " (только релизы)" : " (каждый коммит)"), [b("furry-rice-update"), "--channel", other], "канал stable dev channel"],
+            ["undo", "Откатить", "вернуть прошлую версию райса", "update", "откат rollback вернуть версию"],
         ]
-        if (s.owner) t.push(["󰅧", "Опубликовать", "отправить мои изменения на GitHub", [b("furry-rice-publish"), "--auto"], "опубликовать гитхаб github publish"])
+        if (s.owner) t.push(["upload", "Опубликовать", "отправить мои изменения на GitHub", [b("furry-rice-publish"), "--auto"], "опубликовать гитхаб github publish"])
         return t
     }
 
@@ -88,12 +89,18 @@ Popup {
         ColumnLayout {
             Layout.fillWidth: true
             spacing: 2
-            Text {
+            Row {
                 Layout.alignment: Qt.AlignHCenter
-                text: "⚔  T E R R A R I A   R I C E  ·  v 4 . 0  ⚔"
-                color: Theme.goldBright
-                font { family: Theme.font; pixelSize: Theme.px(26); weight: Font.Black; letterSpacing: 2 }
-                style: Text.Outline; styleColor: Theme.pixelDark
+                spacing: 14
+                PixelIcon { name: "swords"; size: 32; anchors.verticalCenter: parent.verticalCenter }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "T E R R A R I A   R I C E  ·  v 4 . 2"
+                    color: Theme.goldBright
+                    font { family: Theme.font; pixelSize: Theme.px(26); weight: Font.Black; letterSpacing: 2 }
+                    style: Text.Outline; styleColor: Theme.pixelDark
+                }
+                PixelIcon { name: "swords"; size: 32; anchors.verticalCenter: parent.verticalCenter }
             }
             Text {
                 Layout.alignment: Qt.AlignHCenter
@@ -140,9 +147,9 @@ Popup {
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 10
-                    Text {
-                        text: "<font color=\"" + Theme.primary + "\">󰋩</font>  " + RiceState.wallName
-                        textFormat: Text.StyledText
+                    IconText {
+                        icon: "picture"
+                        text: RiceState.wallName
                         color: Theme.text
                         font { family: Theme.font; pixelSize: Theme.px(16); weight: Font.Bold }
                         elide: Text.ElideRight
@@ -166,10 +173,11 @@ Popup {
                                 color: on ? Theme.primary : Theme.alpha(Theme.surface, modeMouse.containsMouse ? 0.9 : 0.6)
                                 border.width: 1
                                 border.color: on ? Theme.primary : Theme.outline
-                                Text {
+                                IconText {
                                     id: modeText
                                     anchors.centerIn: parent
-                                    text: parent.modelData[1]
+                                    icon: parent.modelData[1]
+                                    text: parent.modelData[2]
                                     color: parent.on ? Theme.textOnPrimary : Theme.text
                                     font { family: Theme.font; pixelSize: Theme.px(13); weight: Font.DemiBold }
                                 }
@@ -199,7 +207,7 @@ Popup {
             RowLayout {
                 anchors { fill: parent; leftMargin: 16; rightMargin: 12 }
                 spacing: 10
-                Text { text: "󰍉"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(16) } }
+                PixelIcon { name: "magnifier"; size: 16 }
                 TextInput {
                     id: hubSearch
                     Layout.fillWidth: true
@@ -225,13 +233,12 @@ Popup {
                         font { family: Theme.font; pixelSize: Theme.px(12) }
                     }
                 }
-                Text {
+                PixelIcon {
+                    size: 16
                     visible: hubSearch.text !== ""
-                    text: "󰅖"
-                    color: Theme.textDim
-                    font { family: Theme.font; pixelSize: Theme.px(14) }
+                    name: "cross"
                     MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: { hubSearch.text = ""; hub.query = "" } }
-                }
+                 }
             }
         }
 
@@ -270,12 +277,11 @@ Popup {
                         anchors.fill: parent
                         anchors.margins: 10
                         spacing: 10
-                        Text {
-                            text: modelData[0]
-                            color: Theme.primary          // Nerd Font glyphs, not emoji: they take the wallpaper colour
-                            font { family: Theme.font; pixelSize: Theme.px(26) }
+                        PixelIcon {
+                            name: modelData[0]          // ⚔ pixel sprite
+                            size: 32
                             Layout.preferredWidth: 32
-                            horizontalAlignment: Text.AlignHCenter
+                            Layout.preferredHeight: 32
                         }
                         ColumnLayout {
                             Layout.fillWidth: true
@@ -309,10 +315,10 @@ Popup {
             }
         }
 
-        Text {
+        IconText {
             visible: hub.filteredTiles.length === 0
             Layout.alignment: Qt.AlignHCenter
-            text: "󰍉  По запросу «" + hub.query + "» ничего не найдено"
+            icon: "magnifier"; text: "По запросу «" + hub.query + "» ничего не найдено"
             color: Theme.textDim
             font { family: Theme.font; pixelSize: Theme.px(13) }
         }

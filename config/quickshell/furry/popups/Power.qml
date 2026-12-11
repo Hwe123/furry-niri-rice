@@ -12,11 +12,11 @@ Popup {
     cardHeight: 250
 
     readonly property var items: [
-        ["󰌾", "Блокировка", [Ui.bin + "furry-rice-lock"], false],
-        ["󰤄", "Сон", ["systemctl", "suspend"], false],
-        ["󰍃", "Выйти", ["niri", "msg", "action", "quit", "--skip-confirmation"], false],
-        ["󰜉", "Перезагрузка", ["systemctl", "reboot"], true],
-        ["⏻", "Выключить", ["systemctl", "poweroff"], true],
+        ["lock", "Блокировка", [Ui.bin + "furry-rice-lock"], false],
+        ["moon", "Сон", ["systemctl", "suspend"], false],
+        ["door", "Выйти", ["niri", "msg", "action", "quit", "--skip-confirmation"], false],
+        ["refresh", "Перезагрузка", ["systemctl", "reboot"], true],
+        ["power", "Выключить", ["systemctl", "poweroff"], true],
     ]
     property int current: 0
     onOpened: { current = 0; row.forceActiveFocus() }
@@ -25,9 +25,9 @@ Popup {
     ColumnLayout {
         anchors.fill: parent
         spacing: 18
-        Text {
+        IconText {
             Layout.alignment: Qt.AlignHCenter
-            text: "󰏩  Пока-пока?"
+            icon: "paw"; text: "Пока-пока?"
             color: Theme.primary
             font { family: Theme.font; pixelSize: Theme.px(20); weight: Font.Bold }
         }

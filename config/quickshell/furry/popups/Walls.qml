@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import qs.services
+import qs.ui
 
 // 🐾 wallpaper picker (Mod+Shift+Return, Mod+Ctrl+W): every picture in ~/Pictures/Wallpapers.
 // Picking one sets it for all screens; the colors of the whole rice follow it.
@@ -39,8 +40,8 @@ Popup {
         spacing: 12
         RowLayout {
             Layout.fillWidth: true
-            Text {
-                text: "🖼  Обои"
+            IconText {
+                icon: "picture"; text: "Обои"
                 color: Theme.primary
                 font { family: Theme.font; pixelSize: Theme.px(20); weight: Font.Bold }
             }
@@ -64,7 +65,7 @@ Popup {
             Rectangle {
                 Layout.preferredWidth: 120; Layout.preferredHeight: 36; radius: 18
                 color: rm.containsMouse ? Theme.primary : Theme.alpha(Theme.surfaceHigh, 0.85)
-                Text { anchors.centerIn: parent; text: "🎲 Случайные"; color: rm.containsMouse ? Theme.textOnPrimary : Theme.text; font { family: Theme.font; pixelSize: Theme.px(12) } }
+                IconText { anchors.centerIn: parent; icon: "dice"; text: "Случайные"; color: rm.containsMouse ? Theme.textOnPrimary : Theme.text; font { family: Theme.font; pixelSize: Theme.px(12) } }
                 MouseArea { id: rm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                             onClicked: wp.pick(wp.found[Math.floor(Math.random() * wp.found.length)]) }
             }
@@ -110,12 +111,13 @@ Popup {
                         height: 26
                         color: Theme.alpha(Theme.surface, 0.7)
                         visible: frame.hot || frame.cur
-                        Text {
+                        IconText {
                             anchors.centerIn: parent
                             width: parent.width - 12
                             horizontalAlignment: Text.AlignHCenter
                             elide: Text.ElideRight
-                            text: (frame.cur ? "󰏩 " : "") + wp.pretty(modelData)
+                            icon: frame.cur ? "paw" : ""
+                            text: wp.pretty(modelData)
                             color: Theme.text
                             font { family: Theme.font; pixelSize: Theme.px(11) }
                         }

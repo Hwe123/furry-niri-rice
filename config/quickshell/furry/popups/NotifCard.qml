@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Widgets
 import Quickshell.Services.Notifications
 import qs.services
+import qs.ui
 
 // 🐾 one notification: icon / picture, app, title, text, buttons. Click = main action, ✕ = close.
 Rectangle {
@@ -79,8 +80,16 @@ Rectangle {
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
                     }
+                    PixelIcon {
+                        id: appPix
+                        visible: !pic.visible && name !== ""
+                        anchors.centerIn: parent
+                        size: 32
+                        name: nc.notif ? Theme.appSprite([nc.notif.appName, nc.notif.desktopEntry, nc.notif.appIcon].join(" "))
+                                         || (/furry|terraria/i.test(nc.notif.appName) ? "paw" : "") : ""
+                    }
                     IconImage {
-                        visible: !pic.visible
+                        visible: !pic.visible && !appPix.visible
                         anchors.centerIn: parent
                         implicitSize: 30
                         source: nc.notif && nc.notif.appIcon ? Quickshell.iconPath(nc.notif.appIcon, "dialog-information") : Quickshell.iconPath("dialog-information", true)
@@ -99,10 +108,9 @@ Rectangle {
                         elide: Text.ElideRight
                         font { family: Theme.font; pixelSize: Theme.px(11); weight: Font.Bold }
                     }
-                    Text {
-                        text: "✕"
-                        color: Theme.textDim
-                        font { family: Theme.font; pixelSize: Theme.px(13) }
+                    PixelIcon {
+                        size: 16
+                        name: "cross"
                         MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: nc.notif.dismiss() }
                     }
                 }
