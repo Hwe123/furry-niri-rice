@@ -36,7 +36,7 @@ PanelWindow {
 
             Pill {
                 onClicked: Ui.toggle("hub")
-                onRightClicked: bar.run(bar.bin + "furry-niri-game", "toggle")
+                onRightClicked: Game.toggle()
                 BarText { text: "🐾"; accent: true; font.pixelSize: Theme.fontSize + 4; font.weight: Font.Black }
             }
             Pill {
@@ -45,7 +45,7 @@ PanelWindow {
             }
             Pill {
                 visible: Niri.layouts.length > 1
-                onClicked: bar.run(bar.bin + "furry-niri-lang")
+                onClicked: Ui.toggle("lang")
                 onRightClicked: Niri.nextLayout()
                 onWheel: Niri.nextLayout()
                 BarText { text: "󰌌"; accent: true }
@@ -77,8 +77,8 @@ PanelWindow {
 
             Tray { barWindow: bar }
             Pill {
-                onClicked: bar.run(bar.bin + "furry-niri-update-center")
-                onRightClicked: bar.run(bar.bin + "furry-niri-update-center", "--check")
+                onClicked: Ui.toggle("update")
+                onRightClicked: { Ui.show("update"); Updates.check() }
                 BarText { text: "󰚰"; accent: true; font.pixelSize: Theme.fontSize + 3 }
             }
             Battery {}

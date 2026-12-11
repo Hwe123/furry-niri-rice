@@ -69,7 +69,7 @@ Bar, menus, windows and widgets are written from scratch in [Quickshell](https:/
 </tr>
 </table>
 
-Also QML: power menu, Wi-Fi with password, clipboard with images (`Mod+V`), notifications and volume / brightness / layout popups, tray icon menus (right click: open, quit…).
+Also QML: power menu, Wi-Fi with password, clipboard with images (`Mod+V`), notifications and volume / brightness / layout popups, tray icon menus (right click: open, quit…), the update center with progress and "What's new", system colour (any colour, eyedropper, `Mod+Ctrl+P`), languages (`Mod+Ctrl+I`), minimized windows (`Mod+Z`, `Mod+Shift+N`), modes and game mode, wallpaper of the day, the paw intro at login and the dictation bubble.
 
 ## 🧩 Desktop widgets
 
@@ -135,7 +135,7 @@ install.sh, bootstrap.sh     install
 config/quickshell/furry/     the QML shell: bar, windows, widgets, lock screen
 config/niri/                 niri: keys, window rules, glass
 config/                      noctalia (wallpaper and colours), kitty, fish, fastfetch and more
-bin/                         updates, live wallpapers, games, voice, system check
+bin/                         update engine, live wallpapers, speech recognition, system check
 wallpapers/                  4K wallpapers
 docs/                        keys, updates, pictures
 ```

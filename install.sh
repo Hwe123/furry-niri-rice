@@ -600,6 +600,8 @@ if ((!DRY)); then
   # v2.7: Hub, Wi-Fi and the weather city moved from Python (GTK) into the QML shell
   pkill -f "bin/furry-niri-h[u]b" >/dev/null 2>&1 || true
   rm -f "$HOME/.local/bin/furry-niri-hub" "$HOME/.local/bin/furry-niri-wifi" "$HOME/.local/bin/furry-niri-weather"
+  # v2.8: the dictation bubble moved into the QML shell too
+  rm -f "$HOME/.local/bin/furry-niri-voice-ui"
   if ((UPDATE)) && [[ -s "$STATE_DIR/style" ]]; then
     "$BIN/furry-niri-color" apply >/dev/null 2>&1 || true
   elif [[ -n "$OWNER_STYLE" ]]; then
@@ -677,7 +679,6 @@ timeout = 360.0
 enabled = true
 timeout = 900.0
 TOML
-  for w in battery power_profile brightness; do "$BIN/furry-niri-widgets" on "$w" >/dev/null 2>&1 || true; done
   if systemctl list-unit-files power-profiles-daemon.service >/dev/null 2>&1 \
      && ! systemctl is-enabled -q power-profiles-daemon.service 2>/dev/null; then
     sudo systemctl enable --now power-profiles-daemon.service >/dev/null 2>&1 \
@@ -697,7 +698,6 @@ if ((!DRY)) && command -v niri >/dev/null; then
   fi
   if [[ -n "${NIRI_SOCKET:-}" ]] && pgrep -x noctalia >/dev/null; then
     # the config folder was replaced, so make Noctalia re-read everything now
-    "$BIN/furry-niri-widgets" fit >/dev/null 2>&1 || true   # bar fits this screen, nothing under the clock
     noctalia msg config-reload >/dev/null 2>&1 || true
     sleep 1
     noctalia msg wallpaper-set "$DEFAULT_WALL" >/dev/null 2>&1 || true
@@ -726,11 +726,10 @@ fi
 
 # every wallpaper -> live version, in the background at low priority (≈2 min, only once)
 if ((!DRY)) && ((LIVE)); then setsid -f "$BIN/furry-niri-animate" >/dev/null 2>&1 < /dev/null || true; fi
-# 🎮 restart the game-mode watcher so the running one uses the new code (only inside a real niri session)
-if ((!DRY)) && [[ -S "${NIRI_SOCKET:-}" ]]; then
-  pkill -f "furry-niri-game watch" >/dev/null 2>&1 || true
-  setsid -f "$BIN/furry-niri-game" watch >/dev/null 2>&1 < /dev/null || true
-fi
+# 🐾 updating inside a running session: the shell reloads, but the login intro must not play now
+((DRY)) || { [[ -S "${NIRI_SOCKET:-}" ]] && : > "${XDG_RUNTIME_DIR:-/tmp}/furry-niri-intro.shown"; } || true
+# 🎮 v2.8: the QML shell watches for games itself; stop the old Python watcher
+((DRY)) || pkill -f "furry-niri-game [w]atch" >/dev/null 2>&1 || true
 # 🎞 clean up any stacked/zombie mpvpaper and restart live-wallpaper guard with the new code
 if ((!DRY)) && [[ -S "${NIRI_SOCKET:-}" ]] && [[ -f "$STATE_DIR/live" ]]; then
   pkill -f "furry-niri-live guard" >/dev/null 2>&1 || true

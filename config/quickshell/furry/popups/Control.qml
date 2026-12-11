@@ -108,8 +108,8 @@ Popup {
                   onClicked: Notifs.setDnd(!Notifs.dnd) }
             Btn { Layout.alignment: Qt.AlignHCenter; icon: "󰖔"; label: "Ночной свет"; on: cc.night
                   onClicked: { cc.night = !cc.night; Ui.run(["noctalia", "msg", "nightlight-force-toggle"]) } }
-            Btn { Layout.alignment: Qt.AlignHCenter; icon: "󰊴"; label: "Игры"; on: RiceState.game
-                  onClicked: { RiceState.game = !RiceState.game; Ui.run([Ui.bin + "furry-niri-game", "toggle"]) } }
+            Btn { Layout.alignment: Qt.AlignHCenter; icon: "󰊴"; label: "Игры"; on: Game.active
+                  onClicked: Game.toggle() }
             Btn { Layout.alignment: Qt.AlignHCenter; icon: "󰹑"; label: "Скриншот"
                   onClicked: { Ui.close(); Ui.run(["sh", "-c", "sleep 0.3; niri msg action screenshot"]) } }
             Btn { Layout.alignment: Qt.AlignHCenter; icon: "󰸉"; label: "Обои"

@@ -30,20 +30,20 @@ HALLUCINATIONS = ("продолжение следует", "субтитры", "
                   "подписывайтесь на канал", "ставьте лайк", "dimatorzok", "амара", "amara.org")
 PYTHON = DATA / "venv/bin/python"
 SCRIPT = Path(__file__).resolve()
-UI = SCRIPT.with_name("furry-niri-voice-ui")  # 🎙 the animated bubble on screen while you dictate
-LAYER_LIB = Path("/usr/lib/libgtk4-layer-shell.so")
 
 
 class Bubble:
-    """Shows the bubble (if it can: needs gtk4-layer-shell) and tells it what is happening via a small state file."""
+    """Shows the bubble of the QML shell (popups/VoiceBubble.qml) and tells it what is happening via a small state file."""
 
     def __init__(self, runtime, audio):
         self.state = Path(runtime) / "furry-niri-voice.ui"
-        self.on = UI.is_file() and LAYER_LIB.exists() and Path("/usr/bin/python3").exists()
-        if self.on:
-            self.set("rec")
-            subprocess.Popen(["/usr/bin/python3", str(UI), str(audio), str(self.state)],  # system python: has Gtk
-                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        self.on = True
+        self.set("rec")
+        try:
+            self.on = subprocess.run(["qs", "-c", "furry", "ipc", "call", "furry", "voice", str(audio), str(self.state)],
+                                     capture_output=True, timeout=5).returncode == 0
+        except (OSError, subprocess.TimeoutExpired):
+            self.on = False
 
     def set(self, value):
         if self.on:

@@ -116,8 +116,8 @@ tooltip     = "Цвет системы: пресеты, пипетка с обо
 icon_color  = "primary"
 
     [widget.colorpick.actions]
-    left  = "exec @HOME@/.local/bin/furry-niri-color"
-    right = "exec @HOME@/.local/bin/furry-niri-color pick"
+    left  = "exec qs -c furry ipc call furry toggle color"
+    right = "exec qs -c furry ipc call furry color pick"
 
 # 🌐 languages: left = menu (switch / add any language / remove), right = next language
 # 🧩 next to the languages: tick bar widgets on/off (CPU, RAM, temperature, network, weather…)
@@ -153,8 +153,8 @@ tooltip     = "Обновления райса и системы: ЛКМ — Upd
 icon_color  = "primary"
 
     [widget.update.actions]
-    left  = "exec @HOME@/.local/bin/furry-niri-update-center"
-    right = "exec @HOME@/.local/bin/furry-niri-update-center --check"
+    left  = "exec qs -c furry ipc call furry update on"
+    right = "exec qs -c furry ipc call furry update check"
 
 # ▦ desktop widgets: left = hide all / bring them back, right = pick a layout from pictures
 [widget.deskwidgets]
@@ -164,8 +164,8 @@ tooltip     = "Виджеты на рабочем столе: ЛКМ — убр�
 icon_color  = "primary"
 
     [widget.deskwidgets.actions]
-    left  = "exec @HOME@/.local/bin/furry-niri-widgets toggle"
-    right = "exec @HOME@/.local/bin/furry-niri-widgets pick"
+    left  = "exec qs -c furry ipc call furry widgets swap"
+    right = "exec qs -c furry ipc call furry widgets pick"
 
 [widget.widgets]
 type        = "custom_button"
@@ -174,8 +174,8 @@ tooltip     = "Виджеты: ЛКМ — панель, ПКМ — двигат�
 icon_color  = "primary"
 
     [widget.widgets.actions]
-    left  = "exec @HOME@/.local/bin/furry-niri-widgets"
-    right = "exec @HOME@/.local/bin/furry-niri-widgets edit"
+    left  = "exec qs -c furry ipc call furry widgets pick"
+    right = "exec qs -c furry ipc call furry widgets edit"
 
 # ☁ weather: left click = forecast, right click = choose your city / °C °F
 [widget.weather]
@@ -192,8 +192,8 @@ tooltip     = "Языки: переключить, добавить любой, 
 icon_color  = "primary"
 
     [widget.lang.actions]
-    left  = "exec @HOME@/.local/bin/furry-niri-lang"
-    right = "exec @HOME@/.local/bin/furry-niri-lang next"
+    left  = "exec qs -c furry ipc call furry lang menu"
+    right = "exec qs -c furry ipc call furry lang next"
 
 [widget.clock]
 capsule_fill = "primary_container"

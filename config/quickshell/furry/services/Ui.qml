@@ -26,6 +26,7 @@ Singleton {
 
     readonly property string home: Quickshell.env("HOME")
     readonly property string bin: home + "/.local/bin/"
+    readonly property string icon: home + "/.local/share/icons/hicolor/256x256/apps/furry-niri.png"
     function run(cmd) { Quickshell.execDetached(cmd) }
     // start a program and close the popup a moment later, when its window is already there
     // (closing first shows the bare desktop until the program draws itself)

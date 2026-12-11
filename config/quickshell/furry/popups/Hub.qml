@@ -18,6 +18,7 @@ Popup {
     // a name = another window of this shell: switch straight to it (no close + reopen, so the desktop never flashes)
     function go(cmd) {
         if (typeof cmd === "string") { Ui.show(cmd); return }
+        if (typeof cmd === "function") { cmd(); return }    // a switch of the shell itself: the Hub stays open
         Ui.launch(cmd)
     }
 
@@ -32,24 +33,24 @@ Popup {
             ["🎞", "Живые обои", s.live ? "включены — нажми, чтобы выключить" : "выключены — нажми, чтобы включить", [b("furry-niri-live"), "toggle"]],
             ["📼", "Выбрать видео", "конкретные живые обои / перемешать", [b("furry-niri-live")]],
             ["➕", "Свои обои", "видео или картинка с компьютера", [b("furry-niri-live"), "add"]],
-            ["▦", "Виджеты", s.widgets >= 0 ? "на столе: " + s.widgets + " — выбрать раскладку" : "выбрать раскладку", [b("furry-niri-widgets"), "pick"]],
-            ["🎮", "Игровой режим", s.game ? "ВКЛ — всё лишнее выключено" : "выкл · Mod+G", [b("furry-niri-game"), "toggle"]],
-            ["🤖", "Авто-игры", s.gameAuto ? "сам включается при запуске игры" : "только вручную", [b("furry-niri-game"), "auto", s.gameAuto ? "off" : "on"]],
-            ["👁", "Убрать / вернуть", "все виджеты с рабочего стола", [b("furry-niri-widgets"), "toggle"]],
-            ["🎨", "Цвет системы", "любой цвет / пипетка с обоев", [b("furry-niri-color")]],
-            ["💧", "Пипетка", "взять цвет системы прямо с обоев", [b("furry-niri-color"), "pick"]],
+            ["▦", "Виджеты", "на столе: " + DeskLayouts.active.length + " — выбрать раскладку", "widgets"],
+            ["🎮", "Игровой режим", Game.active ? "ВКЛ — всё лишнее выключено" : "выкл · Mod+G", () => Game.toggle()],
+            ["🤖", "Авто-игры", Game.auto ? "сам включается при запуске игры" : "только вручную", () => Game.setAuto(!Game.auto)],
+            ["👁", "Убрать / вернуть", "все виджеты с рабочего стола", () => DeskLayouts.toggleAll()],
+            ["🎨", "Цвет системы", Colors.custom ? "свой: " + Colors.custom : "из обоев · любой цвет, пипетка", "color"],
+            ["💧", "Пипетка", "взять цвет системы прямо с обоев", () => Colors.pick()],
             ["☁", "Погода", "свой город, °C / °F, прогноз", "weather"],
             ["📶", "Wi-Fi", "выбор сети, пароль, сигнал", "wifi"],
-            ["🌐", "Языки", "раскладки клавиатуры", [b("furry-niri-lang")]],
+            ["🌐", "Языки", Keyboard.layouts.map(c => c.split(":")[0].toUpperCase()).join(" · ") + " · " + Keyboard.switchLabel, "lang"],
             ["⌨", "Клавиши", "шпаргалка всех горячих клавиш", ["niri", "msg", "action", "show-hotkey-overlay"]],
             ["🪟", "Окна", s.solid ? "обычные — нажми для стекла" : "стеклянные — нажми для обычных", [b("furry-niri-glass"), "toggle"]],
-            ["📅", "Обои дня", s.daily ? "вкл — каждый день новые" : "выкл — нажми, чтобы включить", [b("furry-niri-daily"), s.daily ? "off" : "on"]],
+            ["📅", "Обои дня", Daily.on ? "вкл — каждый день новые" : "выкл — нажми, чтобы включить", () => Daily.setOn(!Daily.on)],
             ["🐾", "Интро", s.intro ? "заставка-лапка при входе: вкл" : "заставка-лапка при входе: выкл", [b("furry-niri-intro"), s.intro ? "off" : "on"]],
             ["🩺", "Проверка системы", "службы, диск, клавиши, ядро, батарея", ["kitty", "--hold", "--title", "Проверка системы", b("system-check")]],
-            ["⬆", "Обновления", s.version + " · канал " + s.channel, [b("furry-niri-update-center")]],
-            ["🚀", "Обновить всё", "райс + pacman + AUR + flatpak, со снапшотом", [b("furry-niri-update-center"), "--all"]],
+            ["⬆", "Обновления", s.version + " · канал " + s.channel, "update"],
+            ["🚀", "Обновить всё", "райс + pacman + AUR + flatpak, со снапшотом", () => { Ui.show("update"); Updates.all() }],
             ["🔀", "Канал: " + s.channel, "нажми — " + other + (other === "stable" ? " (только релизы)" : " (каждый коммит)"), [b("furry-niri-update"), "--channel", other]],
-            ["↶", "Откатить", "вернуть прошлую версию райса", [b("furry-niri-update-center"), "--rollback"]],
+            ["↶", "Откатить", "вернуть прошлую версию райса", "update"],
         ]
         if (s.owner) t.push(["📤", "Опубликовать", "отправить мои изменения на GitHub", [b("furry-niri-publish"), "--auto"]])
         return t
@@ -130,7 +131,7 @@ Popup {
                             model: hub.modes
                             delegate: Rectangle {
                                 required property var modelData
-                                readonly property bool on: RiceState.mode === modelData[0]
+                                readonly property bool on: Modes.mode === modelData[0]
                                 width: modeText.implicitWidth + 24
                                 height: 32
                                 radius: 16
@@ -149,7 +150,7 @@ Popup {
                                     anchors.fill: parent
                                     hoverEnabled: true
                                     cursorShape: Qt.PointingHandCursor
-                                    onClicked: { RiceState.mode = parent.modelData[0]; Ui.run([hub.b("furry-niri-mode"), parent.modelData[0]]) }
+                                    onClicked: Modes.set(parent.modelData[0])
                                 }
                             }
                         }

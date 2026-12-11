@@ -1,7 +1,6 @@
 // ────────────── Startup Applications ──────────────
 
-// 🐾 paw intro first, before anything else draws (off: 🐾 Hub → 🐾 Интро)
-spawn-sh-at-startup "~/.local/bin/furry-niri-intro login"
+// 🐾 the paw intro is played by the QML shell at its first start in the session (off: 🐾 Hub → 🐾 Интро)
 
 // Noctalia (bar, wallpaper) waits until the intro covers the screen (max 3 s), so the desktop never flashes first
 spawn-sh-at-startup "[ -e ~/.config/furry-niri/intro-off ] || for i in $(seq 30); do niri msg layers | grep -q furry-intro && break; sleep 0.1; done; exec noctalia"
@@ -9,12 +8,8 @@ spawn-sh-at-startup "[ -e ~/.config/furry-niri/intro-off ] || for i in $(seq 30)
 // 🎞 live (video) wallpaper, if one was chosen
 spawn-sh-at-startup "~/.local/bin/furry-niri-live restore"
 
-// 🎮 game mode switches on by itself while a game is open
-spawn-sh-at-startup "~/.local/bin/furry-niri-game watch"
+// 🎮 game mode and the wallpaper of the day: the QML shell (qs -c furry) does them itself
 
-// 📅 wallpaper of the day (if switched on)
-spawn-sh-at-startup "~/.local/bin/furry-niri-daily login"
-// 🐾 Hub waits in the background, so 🐾 / Mod+X open it instantly
 
 // ⬆ updates: health of the last update (auto-rollback if the session crashed right after it) + a light check
 spawn-sh-at-startup "~/.local/bin/furry-niri-update --login"
