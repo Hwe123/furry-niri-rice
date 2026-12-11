@@ -66,6 +66,15 @@ def run(*cmd, timeout=30):
         return ""
 
 
+def qs_widgets(how):
+    """desktop widgets of the QML shell (qs -c furry); False when the shell is not running"""
+    try:
+        return subprocess.run(["qs", "-c", "furry", "ipc", "call", "furry", "widgets", how],
+                              capture_output=True, timeout=10).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
 def notify(t, b=""):
     run("notify-send", "-a", "Furry Niri", "-i", os.path.expanduser("~/.local/share/icons/hicolor/256x256/apps/furry-niri.png"), t, b, timeout=10)
 
@@ -118,7 +127,7 @@ def on(how="manual", quiet=False):
     os.makedirs(os.path.dirname(NIRI_FILE), exist_ok=True)
     open(NIRI_FILE, "w").write(NIRI_GAME)  # niri reloads its config by itself
     # hide desktop widgets for now only: nothing saved, so a publish during the game never ships an empty desktop
-    run("noctalia", "msg", "desktop-widgets-hide")
+    qs_widgets("hide") or run("noctalia", "msg", "desktop-widgets-hide")
     open(os.path.join(RT, "furry-niri-live.game"), "w").write("1")
     kill_mpvpaper()
     signal_animator("STOP")
@@ -148,7 +157,7 @@ def off(quiet=False):
     except OSError:
         mode = "normal"
     if mode not in ("film", "focus"):  # those modes keep the widgets hidden themselves
-        run("noctalia", "msg", "desktop-widgets-show")
+        qs_widgets("on") or run("noctalia", "msg", "desktop-widgets-show")
     try:
         os.remove(os.path.join(RT, "furry-niri-live.game"))
     except OSError:

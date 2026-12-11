@@ -133,6 +133,19 @@ layer-rule {
     }
 }
 
+// 🐾 desktop widgets of the QML shell: glass cards (radius = background_radius 22), bare equalizer / paw without a box
+layer-rule {
+    match namespace="^furry-desk-card$"
+    geometry-corner-radius 22
+}
+
+layer-rule {
+    match namespace="^furry-desk-(bare|edit)$"
+    background-effect {
+        blur false
+    }
+}
+
 // 🪟 Frosted-glass blur on desktop widget cards (cached xray blur = low GPU load, matches background_radius = 22.0)
 layer-rule {
     match namespace="^noctalia-desktop-widget-(clock|weather|calendar|media_player|sysmon|volume|button|label)-"

@@ -28,6 +28,7 @@ Popup {
         return all.map(e => [score(e), e]).filter(x => x[0] < 9)
                   .sort((a, b) => a[0] - b[0] || a[1].name.localeCompare(b[1].name)).map(x => x[1])
     }
+    focusItem: input
     onOpened: { query = ""; input.text = ""; list.currentIndex = 0; input.forceActiveFocus() }
     function launch(e) { if (!e) return; Ui.close(); e.execute() }
 

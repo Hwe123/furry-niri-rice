@@ -35,7 +35,7 @@ Flags: `--qml`/`--no-qml`, `--eac`/`--no-eac`, `--laptop`/`--no-laptop`, `--no-r
 
 ## Features
 
-- **Quickshell shell**: bar, Hub, launcher, power menu, control center, notifications, volume OSD.
+- **Quickshell shell**: bar, Hub, launcher, power menu, control center, Wi-Fi, clipboard, notifications, volume OSD, desktop widgets (move with Mod+Ctrl+E) and a lock screen (turn on: `furry-niri-lock qml on`).
 - **Live wallpapers**: animated effects over the image, paused when covered and unloaded in games.
 - **Wallpaper colours**: bar, window borders, terminal and Alt+Tab use the wallpaper palette.
 - **Gaming**: CachyOS EAC kernel with Secure Boot keys, automatic game mode, Roblox sandbox (Sober).

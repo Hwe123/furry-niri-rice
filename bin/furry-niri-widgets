@@ -290,6 +290,15 @@ def run(*cmd, inp=None):
         return ""
 
 
+def qs_widgets(how):
+    """desktop widgets of the QML shell (qs -c furry); False when the shell is not running"""
+    try:
+        return subprocess.run(["qs", "-c", "furry", "ipc", "call", "furry", "widgets", how],
+                              capture_output=True, timeout=10).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
 def read():
     s = open(TOML).read()
     m = re.search(r'(?m)^start\s*=\s*\[(.*?)\]', s)
@@ -397,6 +406,8 @@ def weather_cmd(*args):
 
 
 def desk_edit():
+    if qs_widgets("edit"):  # the QML shell shows its own hint on screen
+        return
     run("noctalia", "msg", "desktop-widgets-toggle-edit")
     notify("🖐 Режим редактирования виджетов",
            "Перетаскивай карточки, меняй размер за край, открой настройки карточки для стиля. Выйти: снова 🖐 / ПКМ по 🧩 / Mod+Ctrl+E")
@@ -623,7 +634,7 @@ def desktop_menu():
     if ch.startswith("🖐"):
         return desk_edit()
     if ch.startswith("👁"):
-        return run("noctalia", "msg", "desktop-widgets-toggle")
+        return qs_widgets("toggle") or run("noctalia", "msg", "desktop-widgets-toggle")
     for key, label, _, _ in DESK_VARIANTS:
         if ch == label:
             apply_preset(key)
@@ -864,7 +875,7 @@ def main_menu():
     if ch.startswith("🖐"):
         return desk_edit()
     if ch.startswith("👁"):
-        return run("noctalia", "msg", "desktop-widgets-toggle")
+        return qs_widgets("toggle") or run("noctalia", "msg", "desktop-widgets-toggle")
     if "🪟" in ch:
         return write(on, title=not title_on)
     if ch.startswith("⚡"):

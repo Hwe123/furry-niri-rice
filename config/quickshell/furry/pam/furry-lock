@@ -1,0 +1,2 @@
+# 🐾 lock screen password check: only the account password (no faillock: wrong tries never lock you out)
+auth required pam_unix.so

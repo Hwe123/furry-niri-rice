@@ -15,6 +15,7 @@ Popup {
     property var files: []
     property string filter: ""
     readonly property var shown: filter ? files.filter(f => f.toLowerCase().includes(filter.toLowerCase())) : files
+    focusItem: grid
     onOpened: { RiceState.refresh(); lister.running = true; search.text = ""; grid.forceActiveFocus() }
 
     Process {

@@ -12,7 +12,7 @@ Popup {
     cardHeight: 250
 
     readonly property var items: [
-        ["󰌾", "Блокировка", ["noctalia", "msg", "session", "lock"], false],
+        ["󰌾", "Блокировка", [Ui.bin + "furry-niri-lock"], false],
         ["󰤄", "Сон", ["systemctl", "suspend"], false],
         ["󰍃", "Выйти", ["niri", "msg", "action", "quit", "--skip-confirmation"], false],
         ["󰜉", "Перезагрузка", ["systemctl", "reboot"], true],

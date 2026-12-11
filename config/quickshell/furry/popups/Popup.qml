@@ -14,6 +14,8 @@ PanelWindow {
     property bool side: false       // true: card under the bar on the right (control center)
     default property alias content: inner.data
     signal opened()
+    // what gets the keyboard right after opening (the search field): set by the popup
+    property Item focusItem: null
 
     readonly property bool shown: Ui.open === name
     visible: shown
@@ -25,7 +27,19 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: shown ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
-    onShownChanged: if (shown) { fade.restart(); opened() }
+    onShownChanged: if (shown) { fade.restart(); opened(); grabFocus.n = 0; grabFocus.restart() }
+
+    // the keyboard reaches a layer window a moment after it is mapped, and the card takes focus on show:
+    // keep putting the cursor into focusItem for a short while, so typing works at once
+    Timer {
+        id: grabFocus
+        property int n: 0
+        interval: 30; repeat: true
+        onTriggered: {
+            if (popup.shown && popup.focusItem && !popup.focusItem.activeFocus) popup.focusItem.forceActiveFocus()
+            if (++n >= 10 || !popup.shown) stop()
+        }
+    }
 
     Rectangle {
         anchors.fill: parent

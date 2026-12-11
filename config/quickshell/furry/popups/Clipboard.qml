@@ -15,6 +15,7 @@ Popup {
         const q = query.toLowerCase()
         return q ? Clip.items.filter(i => !i.image && i.text.toLowerCase().includes(q)) : Clip.items
     }
+    focusItem: input
     onOpened: { Clip.refresh(); input.text = ""; list.currentIndex = 0; input.forceActiveFocus() }
     function pick(i, paste) { const it = shown[i]; if (!it) return; Ui.close(); Clip.use(it, paste) }
 

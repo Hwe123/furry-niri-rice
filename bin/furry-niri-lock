@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# 🐾 Furry Niri Rice — lock the screen.
+#   furry-niri-lock            lock: the QML lock screen if it is switched on, else the Noctalia one
+#   furry-niri-lock test       lock with the QML lock screen once (unlock with your password)
+#   furry-niri-lock qml on     use the QML lock screen for Mod+Alt+L and the power menu
+#   furry-niri-lock qml off    back to the Noctalia lock screen
+#   furry-niri-lock qml        show which one is used
+# If the QML shell ever crashes while locked, niri stays locked (that is on purpose):
+# Ctrl+Alt+F3, log in, run  noctalia msg session lock , go back with Ctrl+Alt+F2 (or F1) and unlock there.
+F="${XDG_CONFIG_HOME:-$HOME/.config}/furry-niri/qml-lock"
+
+case "${1:-}" in
+  qml)
+    case "${2:-}" in
+      on)  mkdir -p "${F%/*}" && touch "$F" && echo "🐾 Блокировка: экран на QML" ;;
+      off) rm -f "$F" && echo "🐾 Блокировка: экран Noctalia" ;;
+      *)   [[ -e "$F" ]] && echo "qml" || echo "noctalia" ;;
+    esac
+    exit 0 ;;
+  test)
+    exec qs -c furry ipc call furry lock ;;
+esac
+
+if [[ -e "$F" ]] && qs -c furry ipc call furry lock >/dev/null 2>&1; then
+  exit 0
+fi
+exec noctalia msg session lock

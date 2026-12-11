@@ -41,6 +41,8 @@ def msg(*a):
         subprocess.run(["noctalia", "msg", *a], capture_output=True, timeout=10)
         if a[0] == "notification-dnd-set":  # notifications of the QML shell (qs -c furry)
             subprocess.run(["qs", "-c", "furry", "ipc", "call", "furry", "dnd", a[1]], capture_output=True, timeout=10)
+        elif a[0].startswith("desktop-widgets-"):  # desktop widgets of the QML shell
+            subprocess.run(["qs", "-c", "furry", "ipc", "call", "furry", "widgets", {"hide": "off", "show": "on"}.get(a[0].split("-")[-1], "toggle")], capture_output=True, timeout=10)
     except (OSError, subprocess.TimeoutExpired):
         pass
 
