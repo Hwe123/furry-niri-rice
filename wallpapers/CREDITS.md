@@ -2,6 +2,8 @@
 
 Wallpapers 01–06 and 18–21 were generated from scratch for this rice.
 
+Wallpapers 60–69 (`*-pixel-*.png`) are original pixel art drawn by code for this rice: `tools/pixel-wallpapers.py` paints each biome at 480×270 and scales it ×8 (nearest neighbour) to 3840×2160. Nothing is taken from any game.
+
 Wallpapers 37–56 are enhanced 1920×1080 anime fan wallpapers sourced from Wallhaven (personal, non-commercial use):
 - **37-anime-jojo.jpg** — https://wallhaven.cc/w/od2qj5
 - **38-anime-naruto.jpg** — https://wallhaven.cc/w/m99dom
