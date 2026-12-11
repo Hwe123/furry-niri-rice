@@ -174,8 +174,9 @@ binds {
     Mod+Shift+W                         hotkey-overlay-title="Вкладки в колонке" { toggle-column-tabbed-display; }
 
     // ─── Screenshots, Recording & Color Picker (AngelOS binds) ───
-    Mod+Shift+S                         repeat=false allow-inhibiting=false hotkey-overlay-title="Скриншот области с редактором" { spawn-sh "noctalia msg screenshot-region --annotate"; }
-    Print                               repeat=false allow-inhibiting=false hotkey-overlay-title="Скриншот области с редактором" { spawn-sh "noctalia msg screenshot-region --annotate"; }
+    Mod+Shift+S                         repeat=false allow-inhibiting=false hotkey-overlay-title="Скриншот области (сразу в буфер)" { spawn-sh "noctalia msg screenshot-region --copy-to-clipboard --save-to-file --no-annotate"; }
+    Print                               repeat=false allow-inhibiting=false hotkey-overlay-title="Скриншот области (сразу в буфер)" { spawn-sh "noctalia msg screenshot-region --copy-to-clipboard --save-to-file --no-annotate"; }
+    Mod+Alt+S                           repeat=false allow-inhibiting=false hotkey-overlay-title="Скриншот области с редактором" { spawn-sh "noctalia msg screenshot-region --copy-to-clipboard --save-to-file --annotate"; }
     // Ctrl+Shift+2/3 отключены: мешали kitty (переход по окнам) и программам.
     // Скриншот экрана — Shift+Print, окна — Ctrl+Print (cfg/user.kdl).
     // Ctrl+Shift+2                        repeat=false hotkey-overlay-title="Скриншот экрана" { spawn-sh "noctalia msg screenshot-fullscreen"; }

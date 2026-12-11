@@ -1,6 +1,5 @@
-// ────────────── Твои бинды ──────────────
-// Райс при обновлении этот файл НЕ трогает: меняй и добавляй тут свои клавиши.
-// Бинды отсюда перекрывают cfg/keybinds.kdl.
+// ────────────── Мои бинды (перенесены из labwc) ──────────────
+// Райс при обновлении этот файл НЕ трогает.
 // Не перенесены (заняты райсом): Mod+R (bemenu → в райсе Mod+Space), Mod+Up/Down, Mod+H,
 // Mod+Equal/Minus (громкость → в райсе ширина колонки, громкость на XF86-клавишах), Mod+N (в niri нет «свернуть»).
 binds {
@@ -10,7 +9,7 @@ binds {
     // Скриншот всего экрана (Print в райсе — область с редактором)
     Shift+Print hotkey-overlay-title="Скриншот всего экрана" { screenshot-screen; }
     // Скриншот окна (вместо Ctrl+Shift+3, который мешал kitty)
-    Ctrl+Print repeat=false hotkey-overlay-title="Скриншот окна" { spawn-sh "noctalia msg screenshot-window"; }
+    Ctrl+Print repeat=false hotkey-overlay-title="Скриншот окна (сразу в буфер)" { spawn-sh "noctalia msg screenshot-window --copy-to-clipboard --save-to-file"; }
 
     // Рабочие столы, как в labwc: Mod+0 = 10-й, Mod+Shift+N — перенести окно на стол N
     Mod+0 { focus-workspace 10; }
@@ -37,7 +36,7 @@ binds {
     Ctrl+Shift+Escape repeat=false hotkey-overlay-title="Диспетчер задач (btop)" { spawn "kitty" "--class" "btop-float" "-e" "btop"; }
     Mod+S        repeat=false allow-inhibiting=false hotkey-overlay-title="Настройки (Noctalia)" { spawn-sh "noctalia msg settings-toggle"; }
     Mod+Shift+Comma repeat=false allow-inhibiting=false hotkey-overlay-title="Центр управления" { spawn-sh "qs -c furry ipc call furry toggle control 2>/dev/null || noctalia msg panel-toggle control-center"; }
-    Mod+D        repeat=false hotkey-overlay-title="Показать рабочий стол / вернуться" { spawn-sh "~/.local/bin/niri-show-desktop"; }
+    Mod+D        repeat=false hotkey-overlay-title="Показать рабочий стол / вернуться" { spawn "/home/sasha/.local/bin/niri-show-desktop"; }
     Mod+W        repeat=false hotkey-overlay-title="Все окна и столы (Mission Control)" { toggle-overview; }
     Mod+Z        repeat=false hotkey-overlay-title="🗕 Свернуть окно" { spawn-sh "~/.local/bin/furry-rice-min"; }
     Mod+Shift+V  repeat=false hotkey-overlay-title="🎙 Голосовой ввод вкл/выкл" { spawn-sh "~/.local/bin/furry-rice-voice"; }
@@ -53,12 +52,12 @@ binds {
     Mod+Alt+C    repeat=false hotkey-overlay-title="Скопировать последний скриншот картинкой — был Mod+Shift+V" { spawn-sh "~/.local/bin/copy-image"; }
 
     // 🩺 Проверка всей системы (службы, журнал, пакеты, niri, бинды, скрипты…)
-    Mod+Ctrl+Shift+D repeat=false hotkey-overlay-title="🩺 Проверка всей системы" { spawn-sh "~/.local/bin/system-check"; }
+    Mod+Ctrl+Shift+D repeat=false hotkey-overlay-title="🩺 Проверка всей системы" { spawn "/home/sasha/.local/bin/system-check"; }
 
     // 🎮 Roblox: песочница Sober + Revolution Macro
-    Mod+Ctrl+G repeat=false hotkey-overlay-title="🎮 Sober + Macro (песочница)" { spawn-sh "~/.config/labwc/scripts/sober-isolated.sh"; }
-    Mod+Alt+J  repeat=false hotkey-overlay-title="🎮 Зайти на Roblox-сервер из буфера" { spawn-sh "~/.config/labwc/scripts/sober-join-clipboard.sh"; }
-    Mod+Alt+M  repeat=false hotkey-overlay-title="🎮 Revolution Macro (в песочнице)" { spawn-sh "~/.config/labwc/sober-sandbox/launch-macro.sh"; }
+    Mod+Ctrl+G repeat=false hotkey-overlay-title="🎮 Sober + Macro (песочница)" { spawn "/home/sasha/.config/labwc/scripts/sober-isolated.sh"; }
+    Mod+Alt+J  repeat=false hotkey-overlay-title="🎮 Зайти на Roblox-сервер из буфера" { spawn "/home/sasha/.config/labwc/scripts/sober-join-clipboard.sh"; }
+    Mod+Alt+M  repeat=false hotkey-overlay-title="🎮 Revolution Macro (в песочнице)" { spawn "/home/sasha/.config/labwc/sober-sandbox/launch-macro.sh"; }
 }
 
 // ────────────── Roblox: песочница Sober + Revolution Macro (как в labwc) ──────────────
