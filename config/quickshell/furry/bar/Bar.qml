@@ -75,7 +75,7 @@ PanelWindow {
                 visible: Niri.focusedWindow !== null
                 implicitWidth: Math.min(title.implicitWidth + 24, room - 16) + 18
                 Layout.preferredWidth: implicitWidth
-                UiKit.PixelIcon { anchors.verticalCenter: parent.verticalCenter; name: "slime_mini"; size: 16 }
+                UiKit.PixelIcon { anchors.verticalCenter: parent.verticalCenter; name: (Niri.focusedWindow && Theme.appSprite(Niri.focusedWindow.app_id)) || "slime_mini"; size: 16 }
                 BarText {
                     id: title
                     anchors.verticalCenter: parent.verticalCenter

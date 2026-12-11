@@ -17,7 +17,10 @@ Pill {
             required property var modelData
             anchors.verticalCenter: parent.verticalCenter
             implicitSize: 18
-            source: modelData.icon
+            // our pixel icon for a known program, its own icon otherwise
+            readonly property string pixel: Theme.appSprite(modelData.id + " " + modelData.title)
+            source: pixel ? Theme.sprite(pixel) : modelData.icon
+            Binding { target: icon.backer; property: "smooth"; value: !icon.pixel }   // crisp pixels
 
             MouseArea {
                 anchors.fill: parent

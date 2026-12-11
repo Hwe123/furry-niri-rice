@@ -57,6 +57,16 @@ Singleton {
     readonly property int fontSize: 10
 
     function sprite(name) { return spriteDir + name + ".png" }
+    // ⚔ a pixel icon for a program (window title, tray): "" when there is none of ours
+    readonly property var appSprites: [
+        [/claude/i, "app_claude"], [/firefox|librewolf|zen/i, "app_firefox"], [/discord|vesktop|webcord/i, "app_discord"],
+        [/steam/i, "app_steam"], [/telegram/i, "app_telegram"], [/kitty|alacritty|foot|terminal|konsole/i, "app_terminal"],
+        [/nautilus|thunar|dolphin|nemo|files/i, "app_files"], [/code|codium|zed|sublime/i, "app_code"]
+    ]
+    function appSprite(id) {
+        for (const [re, name] of appSprites) if (re.test(id || "")) return name
+        return ""
+    }
     function paw(s) { return s ? String(s).replace(/🐾/g, "⚔") : s }
     function alpha(col, a) { return Qt.rgba(col.r, col.g, col.b, a) }
     function mix(a, b, k) { return Qt.rgba(a.r + (b.r - a.r) * k, a.g + (b.g - a.g) * k, a.b + (b.b - a.b) * k, 1) }
