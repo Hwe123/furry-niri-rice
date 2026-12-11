@@ -42,7 +42,7 @@ Item {
         visible: !root.player
         text: "󰝚  Сейчас ничего не играет"
         color: Theme.textDim
-        font { family: Theme.font; pixelSize: 14 }
+        font { family: Theme.font; pixelSize: Theme.px(14) }
     }
 
     RowLayout {
@@ -55,15 +55,15 @@ Item {
             radius: 16
             color: Theme.alpha(Theme.surfaceHigh, 0.8)
             Image { id: cover; anchors.fill: parent; source: root.art; fillMode: Image.PreserveAspectCrop; asynchronous: true }
-            Text { anchors.centerIn: parent; visible: cover.status !== Image.Ready; text: "󰝚"; color: Theme.primary; font { family: Theme.font; pixelSize: 36 } }
+            Text { anchors.centerIn: parent; visible: cover.status !== Image.Ready; text: "󰝚"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(36) } }
         }
 
         ColumnLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
             spacing: 2
-            Text { Layout.fillWidth: true; text: root.player ? (root.player.trackTitle || root.player.identity) : ""; color: Theme.text; elide: Text.ElideRight; font { family: Theme.font; pixelSize: 14; weight: Font.Bold } }
-            Text { Layout.fillWidth: true; text: root.player ? (root.player.trackArtist || root.player.identity) : ""; color: Theme.textDim; elide: Text.ElideRight; font { family: Theme.font; pixelSize: 12 } }
+            Text { Layout.fillWidth: true; text: root.player ? (root.player.trackTitle || root.player.identity) : ""; color: Theme.text; elide: Text.ElideRight; font { family: Theme.font; pixelSize: Theme.px(14); weight: Font.Bold } }
+            Text { Layout.fillWidth: true; text: root.player ? (root.player.trackArtist || root.player.identity) : ""; color: Theme.textDim; elide: Text.ElideRight; font { family: Theme.font; pixelSize: Theme.px(12) } }
 
             // progress
             Rectangle {

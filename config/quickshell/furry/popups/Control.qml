@@ -105,7 +105,7 @@ Popup {
                         Text {
                             text: Quickshell.env("USER")
                             color: Theme.goldBright
-                            font { family: Theme.font; pixelSize: 15; weight: Font.Bold }
+                            font { family: Theme.font; pixelSize: Theme.px(15); weight: Font.Bold }
                             style: Text.Outline; styleColor: Theme.pixelDark
                         }
                         Rectangle {
@@ -118,7 +118,7 @@ Popup {
                                 anchors.centerIn: parent
                                 text: RiceState.version || "v4.0.0"
                                 color: Theme.goldBright
-                                font { family: Theme.font; pixelSize: 10; weight: Font.Bold }
+                                font { family: Theme.font; pixelSize: Theme.px(10); weight: Font.Bold }
                             }
                         }
                     }
@@ -128,7 +128,7 @@ Popup {
                               : Notifs.dnd ? "🕯 Тихий режим"
                               : ("⚔ " + Terraria.boss.name)
                         color: Theme.textDim
-                        font { family: Theme.font; pixelSize: 11 }
+                        font { family: Theme.font; pixelSize: Theme.px(11) }
                     }
                 }
 
@@ -209,7 +209,7 @@ Popup {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: tile.modelData.icon
                             color: tile.isOn ? Theme.textOnPrimary : Theme.primary
-                            font { family: Theme.font; pixelSize: 18 }
+                            font { family: Theme.font; pixelSize: Theme.px(18) }
                         }
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
@@ -218,7 +218,7 @@ Popup {
                             elide: Text.ElideRight
                             width: Math.min(implicitWidth, tile.width - 10)
                             horizontalAlignment: Text.AlignHCenter
-                            font { family: Theme.font; pixelSize: 10; weight: tile.isOn ? Font.Bold : Font.Medium }
+                            font { family: Theme.font; pixelSize: Theme.px(10); weight: tile.isOn ? Font.Bold : Font.Medium }
                         }
                     }
                     MouseArea {
@@ -250,13 +250,13 @@ Popup {
                     radius: 12; clip: true; color: Theme.surface
                     border.width: 1; border.color: Theme.alpha(Theme.primary, 0.45)
                     Image { anchors.fill: parent; source: cc.player ? cc.player.trackArtUrl : ""; fillMode: Image.PreserveAspectCrop; asynchronous: true }
-                    Text { anchors.centerIn: parent; visible: !cc.player || !cc.player.trackArtUrl; text: "󰝚"; color: Theme.primary; font { family: Theme.font; pixelSize: 24 } }
+                    Text { anchors.centerIn: parent; visible: !cc.player || !cc.player.trackArtUrl; text: "󰝚"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(24) } }
                 }
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 2
-                    Text { Layout.fillWidth: true; text: cc.player ? (cc.player.trackTitle || cc.player.identity) : ""; color: Theme.text; elide: Text.ElideRight; font { family: Theme.font; pixelSize: 12; weight: Font.Bold } }
-                    Text { Layout.fillWidth: true; text: cc.player ? (cc.player.trackArtist || "") : ""; color: Theme.textDim; elide: Text.ElideRight; font { family: Theme.font; pixelSize: 10 } }
+                    Text { Layout.fillWidth: true; text: cc.player ? (cc.player.trackTitle || cc.player.identity) : ""; color: Theme.text; elide: Text.ElideRight; font { family: Theme.font; pixelSize: Theme.px(12); weight: Font.Bold } }
+                    Text { Layout.fillWidth: true; text: cc.player ? (cc.player.trackArtist || "") : ""; color: Theme.textDim; elide: Text.ElideRight; font { family: Theme.font; pixelSize: Theme.px(10) } }
                     Row {
                         spacing: 6
                         Btn { size: 26; icon: "󰒮"; onClicked: if (cc.player) cc.player.previous() }
@@ -283,13 +283,13 @@ Popup {
                     text: "󰏩  Тихо и уютно — уведомлений нет"
                     color: Theme.textDim
                     Layout.fillWidth: true
-                    font { family: Theme.font; pixelSize: 11 }
+                    font { family: Theme.font; pixelSize: Theme.px(11) }
                 }
                 Rectangle {
                     visible: Notifs.dnd
                     implicitWidth: dndMini.implicitWidth + 12; implicitHeight: 20; radius: 10
                     color: Theme.alpha(Theme.primary, 0.22); border.width: 1; border.color: Theme.primary
-                    Text { id: dndMini; anchors.centerIn: parent; text: "󰂛 Тишина"; color: Theme.primary; font { family: Theme.font; pixelSize: 10; weight: Font.Bold } }
+                    Text { id: dndMini; anchors.centerIn: parent; text: "󰂛 Тишина"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(10); weight: Font.Bold } }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Notifs.setDnd(false) }
                 }
             }
@@ -307,19 +307,19 @@ Popup {
                     Layout.fillWidth: true
                     text: "󰏩  Уведомления  ·  " + Notifs.history.length
                     color: Theme.text
-                    font { family: Theme.font; pixelSize: 12; weight: Font.Bold }
+                    font { family: Theme.font; pixelSize: Theme.px(12); weight: Font.Bold }
                 }
                 Rectangle {
                     visible: Notifs.dnd
                     implicitWidth: dndLbl.implicitWidth + 12; implicitHeight: 20; radius: 10
                     color: Theme.alpha(Theme.primary, 0.22); border.width: 1; border.color: Theme.primary
-                    Text { id: dndLbl; anchors.centerIn: parent; text: "󰂛 Тишина"; color: Theme.primary; font { family: Theme.font; pixelSize: 10; weight: Font.Bold } }
+                    Text { id: dndLbl; anchors.centerIn: parent; text: "󰂛 Тишина"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(10); weight: Font.Bold } }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Notifs.setDnd(false) }
                 }
                 Text {
                     text: "Очистить"
                     color: Theme.primary
-                    font { family: Theme.font; pixelSize: 11; weight: Font.DemiBold }
+                    font { family: Theme.font; pixelSize: Theme.px(11); weight: Font.DemiBold }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Notifs.clearAll() }
                 }
             }

@@ -24,7 +24,7 @@ Pill {
         text: Qt.formatDateTime(clock.date, "HH:mm")
         // Press Start 2P at a multiple of 8 px: crisp digits (bold Pixelify drew 2 like 8)
         font.family: Theme.fontPixel
-        font.pixelSize: 16
+        font.pixelSize: 16   // crisp: a multiple of 8
         font.weight: Font.Normal
         color: Theme.goldBright
     }

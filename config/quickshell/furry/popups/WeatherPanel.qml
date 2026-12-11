@@ -25,7 +25,7 @@ Popup {
 
         RowLayout {
             Layout.fillWidth: true
-            Text { text: "󰖐  Погода"; color: Theme.text; font { family: Theme.font; pixelSize: 22; weight: Font.Bold } }
+            Text { text: "󰖐  Погода"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(22); weight: Font.Bold } }
             Item { Layout.fillWidth: true }
             // °C / °F
             Rectangle {
@@ -40,7 +40,7 @@ Popup {
                             required property var modelData
                             width: 48; height: 28; radius: 14
                             color: Weather.imperial === modelData[1] ? Theme.primary : "transparent"
-                            Text { anchors.centerIn: parent; text: parent.modelData[0]; color: Weather.imperial === parent.modelData[1] ? Theme.textOnPrimary : Theme.text; font { family: Theme.font; pixelSize: 13; weight: Font.Bold } }
+                            Text { anchors.centerIn: parent; text: parent.modelData[0]; color: Weather.imperial === parent.modelData[1] ? Theme.textOnPrimary : Theme.text; font { family: Theme.font; pixelSize: Theme.px(13); weight: Font.Bold } }
                             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Weather.setImperial(parent.modelData[1]) }
                         }
                     }
@@ -58,16 +58,16 @@ Popup {
             RowLayout {
                 anchors.fill: parent; anchors.margins: 16
                 spacing: 14
-                Text { text: Weather.ok ? Weather.icon(Weather.code, Weather.day) : "󰖐"; color: Theme.primary; font { family: Theme.font; pixelSize: 48 } }
+                Text { text: Weather.ok ? Weather.icon(Weather.code, Weather.day) : "󰖐"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(48) } }
                 ColumnLayout {
                     spacing: 2
                     Text {
                         text: !Weather.hasPlace ? "Город не выбран" : Weather.busy && !Weather.ok ? "Загружаю…" : Weather.ok ? Math.round(Weather.temp) + "° · " + Weather.describe(Weather.code) : (Weather.error || "—")
-                        color: Theme.text; font { family: Theme.font; pixelSize: 20; weight: Font.Bold }
+                        color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(20); weight: Font.Bold }
                     }
                     Text {
                         text: Weather.autoLocate ? "󰍎 по IP: " + (Weather.place || "…") : Weather.city ? "󰍎 " + (Weather.place || Weather.city) : "Найди свой город ниже"
-                        color: Theme.textDim; font { family: Theme.font; pixelSize: 13 }
+                        color: Theme.textDim; font { family: Theme.font; pixelSize: Theme.px(13) }
                     }
                 }
                 Item { Layout.fillWidth: true }
@@ -84,12 +84,12 @@ Popup {
             border.width: input.activeFocus ? 2 : 1
             border.color: input.activeFocus ? Theme.primary : Theme.outline
             Text { id: glass; anchors { left: parent.left; leftMargin: 16; verticalCenter: parent.verticalCenter }
-                text: Weather.searching ? "󰔟" : "󰍉"; color: Theme.primary; font { family: Theme.font; pixelSize: 17 } }
+                text: Weather.searching ? "󰔟" : "󰍉"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(17) } }
             TextInput {
                 id: input
                 anchors { left: glass.right; right: parent.right; leftMargin: 10; rightMargin: 16; verticalCenter: parent.verticalCenter }
                 color: Theme.text
-                font { family: Theme.font; pixelSize: 15 }
+                font { family: Theme.font; pixelSize: Theme.px(15) }
                 clip: true
                 onTextChanged: Weather.search(text)
                 onAccepted: wp.pick(Weather.found.length ? Weather.found[0] : text)
@@ -119,20 +119,20 @@ Popup {
                 RowLayout {
                     anchors.fill: parent; anchors.leftMargin: 14; anchors.rightMargin: 14
                     spacing: 10
-                    Text { text: row.modelData.auto ? "󰆤" : row.modelData.recent ? "󰋚" : "󰍎"; color: Theme.primary; font { family: Theme.font; pixelSize: 17 } }
+                    Text { text: row.modelData.auto ? "󰆤" : row.modelData.recent ? "󰋚" : "󰍎"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(17) } }
                     Text {
                         Layout.fillWidth: true
                         elide: Text.ElideRight
                         text: row.modelData.auto ? "Определять город автоматически (по IP)" : row.modelData.name
-                        color: Theme.text; font { family: Theme.font; pixelSize: 14; weight: row.current ? Font.Bold : Font.Normal }
+                        color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(14); weight: row.current ? Font.Bold : Font.Normal }
                     }
                     Text {
                         visible: !!row.modelData.country
                         text: [row.modelData.admin, row.modelData.country].filter(x => x).join(", ")
                         color: Theme.textDim; elide: Text.ElideRight; Layout.maximumWidth: 220
-                        font { family: Theme.font; pixelSize: 12 }
+                        font { family: Theme.font; pixelSize: Theme.px(12) }
                     }
-                    Text { visible: row.current; text: "󰄬"; color: Theme.primary; font { family: Theme.font; pixelSize: 16 } }
+                    Text { visible: row.current; text: "󰄬"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(16) } }
                 }
                 MouseArea {
                     id: rm
@@ -144,7 +144,7 @@ Popup {
                 anchors.centerIn: parent
                 visible: list.searching && !Weather.searching && Weather.found.length === 0
                 text: "Не нашёл такой город. Попробуй по-английски."
-                color: Theme.textDim; font { family: Theme.font; pixelSize: 13 }
+                color: Theme.textDim; font { family: Theme.font; pixelSize: Theme.px(13) }
             }
         }
     }

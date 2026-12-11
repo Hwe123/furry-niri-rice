@@ -19,11 +19,11 @@ Popup {
         RowLayout {
             Layout.fillWidth: true
             spacing: 10
-            Text { text: "󰕧  Живые обои"; color: Theme.text; font { family: Theme.font; pixelSize: 22; weight: Font.Bold } }
+            Text { text: "󰕧  Живые обои"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(22); weight: Font.Bold } }
             Item { Layout.fillWidth: true }
             Text {
                 text: Live.blocked && Live.on ? "⏸ на паузе: игра или окно на весь экран" : Live.shuffling ? "🔀 вперемешку" : Live.on ? "▶ " + Live.pretty(Live.cur) : "выключены"
-                color: Theme.textDim; font { family: Theme.font; pixelSize: 12 }
+                color: Theme.textDim; font { family: Theme.font; pixelSize: Theme.px(12) }
             }
             Toggle { on: Live.on; onToggled: Live.toggle() }
         }
@@ -69,7 +69,7 @@ Popup {
                             fillMode: Image.PreserveAspectCrop
                             sourceSize.width: 360; asynchronous: true
                         }
-                        Text { visible: !cell.modelData.poster; anchors.centerIn: parent; text: "󰕧"; color: Theme.primary; font { family: Theme.font; pixelSize: 32 } }
+                        Text { visible: !cell.modelData.poster; anchors.centerIn: parent; text: "󰕧"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(32) } }
                         Rectangle {
                             anchors { right: parent.right; top: parent.top; margins: 6 }
                             width: badge.implicitWidth + 12; height: 20; radius: 10
@@ -78,17 +78,17 @@ Popup {
                                 id: badge
                                 anchors.centerIn: parent
                                 text: cell.modelData.kind === "custom" ? "своё" : cell.modelData.kind === "anim" ? "из обоев" : "видео"
-                                color: Theme.text; font { family: Theme.font; pixelSize: 10 }
+                                color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(10) }
                             }
                         }
-                        Text { visible: cell.cur; anchors.centerIn: parent; text: "▶"; color: "white"; style: Text.Outline; styleColor: "#000"; font.pixelSize: 30 }
+                        Text { visible: cell.cur; anchors.centerIn: parent; text: "▶"; color: "white"; style: Text.Outline; styleColor: "#000"; font.pixelSize: Theme.px(30) }
                     }
                     Text {
                         anchors { left: parent.left; right: parent.right; top: pic.bottom; margins: 10; topMargin: 6 }
                         text: cell.modelData.name || "видео"
                         elide: Text.ElideRight
                         color: cell.cur ? Theme.primary : Theme.text
-                        font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold }
+                        font { family: Theme.font; pixelSize: Theme.px(13); weight: Font.DemiBold }
                     }
                     MouseArea {
                         id: ma
@@ -101,13 +101,13 @@ Popup {
                 anchors.centerIn: parent
                 visible: !Live.videos.length
                 text: "Живых обоев пока нет — нажми ⏳ «Анимировать все обои» или ➕"
-                color: Theme.textDim; font { family: Theme.font; pixelSize: 13 }
+                color: Theme.textDim; font { family: Theme.font; pixelSize: Theme.px(13) }
             }
         }
         Text {
             Layout.fillWidth: true
             text: "Видео без звука, 30 кадров/с. Пока открыта игра или окно на весь экран, видео остановлено полностью — остаётся картинка."
-            color: Theme.textDim; wrapMode: Text.Wrap; font { family: Theme.font; pixelSize: 11 }
+            color: Theme.textDim; wrapMode: Text.Wrap; font { family: Theme.font; pixelSize: Theme.px(11) }
         }
     }
 }

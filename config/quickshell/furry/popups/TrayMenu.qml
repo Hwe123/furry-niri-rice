@@ -38,7 +38,7 @@ Popup {
                 visible: tm.stack.length > 1
                 text: "󰁍"
                 color: Theme.primary
-                font { family: Theme.font; pixelSize: 18 }
+                font { family: Theme.font; pixelSize: Theme.px(18) }
                 MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: tm.stack = tm.stack.slice(0, -1) }
             }
             IconImage { implicitSize: 22; source: tm.item ? tm.item.icon : "" }
@@ -47,7 +47,7 @@ Popup {
                 text: tm.item ? (tm.item.tooltipTitle || tm.item.title || tm.item.id) : ""
                 color: Theme.text
                 elide: Text.ElideRight
-                font { family: Theme.font; pixelSize: 14; weight: Font.Bold }
+                font { family: Theme.font; pixelSize: Theme.px(14); weight: Font.Bold }
             }
         }
 
@@ -83,7 +83,7 @@ Popup {
                                 radius: entry.modelData.buttonType === QsMenuButtonType.RadioButton ? 9 : 5
                                 color: entry.modelData.checkState === Qt.Checked ? Theme.primary : "transparent"
                                 border.width: 2; border.color: Theme.primary
-                                Text { anchors.centerIn: parent; visible: entry.modelData.checkState === Qt.Checked; text: "󰄬"; color: Theme.textOnPrimary; font { family: Theme.font; pixelSize: 12 } }
+                                Text { anchors.centerIn: parent; visible: entry.modelData.checkState === Qt.Checked; text: "󰄬"; color: Theme.textOnPrimary; font { family: Theme.font; pixelSize: Theme.px(12) } }
                             }
                             IconImage {
                                 visible: !parent.checkable && entry.modelData.icon !== ""
@@ -96,9 +96,9 @@ Popup {
                             text: (entry.modelData.text || "").replace(/_(?=[^_])/, "")    // drop the mnemonic underscore
                             color: entry.modelData.enabled ? Theme.text : Theme.alpha(Theme.textDim, 0.6)
                             elide: Text.ElideRight
-                            font { family: Theme.font; pixelSize: 13 }
+                            font { family: Theme.font; pixelSize: Theme.px(13) }
                         }
-                        Text { visible: entry.modelData.hasChildren; text: "󰅂"; color: Theme.textDim; font { family: Theme.font; pixelSize: 14 } }
+                        Text { visible: entry.modelData.hasChildren; text: "󰅂"; color: Theme.textDim; font { family: Theme.font; pixelSize: Theme.px(14) } }
                     }
                     MouseArea {
                         id: em
@@ -123,7 +123,7 @@ Popup {
             horizontalAlignment: Text.AlignHCenter
             text: "Меню пустое"
             color: Theme.textDim
-            font { family: Theme.font; pixelSize: 12 }
+            font { family: Theme.font; pixelSize: Theme.px(12) }
         }
     }
 }

@@ -21,11 +21,11 @@ history = 10000
 multiplier = 3
 
 [font]
-normal = { family = "Terminess Nerd Font", style = "Regular" }
-bold = { family = "Terminess Nerd Font", style = "Bold" }
-italic = { family = "Terminess Nerd Font", style = "Italic" }
-bold_italic = { family = "Terminess Nerd Font", style = "Bold Italic" }
-size = 13.0
+normal = { family = "Press Start 2P", style = "Regular" }
+bold = { family = "Press Start 2P", style = "Regular" }
+italic = { family = "Press Start 2P", style = "Regular" }
+bold_italic = { family = "Press Start 2P", style = "Regular" }
+size = 9.0
 
 [colors]
 draw_bold_text_with_bright_colors = false

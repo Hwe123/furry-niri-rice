@@ -37,7 +37,7 @@ Popup {
                 Layout.fillWidth: true
                 text: "Wi-Fi"
                 color: Theme.text
-                font { family: Theme.font; pixelSize: 18; weight: Font.Bold }
+                font { family: Theme.font; pixelSize: Theme.px(18); weight: Font.Bold }
             }
             Btn { size: 34; icon: Wifi.scanning ? "󰑓" : "󰑐"; onClicked: Wifi.refresh(true)
                   RotationAnimation on rotation { running: Wifi.scanning; loops: Animation.Infinite; from: 0; to: 360; duration: 900 } }
@@ -62,7 +62,7 @@ Popup {
             text: "⚠ " + Wifi.error
             color: Theme.danger
             wrapMode: Text.Wrap
-            font { family: Theme.font; pixelSize: 12 }
+            font { family: Theme.font; pixelSize: Theme.px(12) }
         }
 
         Rectangle {
@@ -77,13 +77,13 @@ Popup {
                 anchors.fill: parent
                 anchors.leftMargin: 12; anchors.rightMargin: 12
                 spacing: 10
-                Text { text: "󰖪"; color: Theme.primary; font { family: Theme.font; pixelSize: 20 } }
+                Text { text: "󰖪"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(20) } }
                 Text {
                     Layout.fillWidth: true
                     text: "Wi-Fi выключен — включи переключателем сверху"
                     color: Theme.textDim
                     wrapMode: Text.WordWrap
-                    font { family: Theme.font; pixelSize: 12 }
+                    font { family: Theme.font; pixelSize: Theme.px(12) }
                 }
             }
         }
@@ -109,13 +109,13 @@ Popup {
                 Text {
                     text: "Сети рядом" + (Wifi.networks.length ? "  ·  " + Wifi.networks.length : "")
                     color: Theme.textDim
-                    font { family: Theme.font; pixelSize: 12; weight: Font.Bold }
+                    font { family: Theme.font; pixelSize: Theme.px(12); weight: Font.Bold }
                 }
                 Text {
                     visible: Wifi.networks.length === 0
                     text: Wifi.scanning ? "Ищу сети…" : "Ничего не нашлось"
                     color: Theme.textDim
-                    font { family: Theme.font; pixelSize: 13 }
+                    font { family: Theme.font; pixelSize: Theme.px(13) }
                 }
 
                 Repeater {
@@ -137,12 +137,12 @@ Popup {
                             x: 12; y: 0; width: parent.width - 24; height: 54
                             spacing: 10
                             Text { text: wf.icon(row.modelData.signal); color: row.modelData.active ? Theme.primary : Theme.text
-                                   font { family: Theme.font; pixelSize: 20 } }
+                                   font { family: Theme.font; pixelSize: Theme.px(20) } }
                             ColumnLayout {
                                 Layout.fillWidth: true
                                 spacing: 0
                                 Text { Layout.fillWidth: true; text: row.modelData.ssid; color: Theme.text; elide: Text.ElideRight
-                                       font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold } }
+                                       font { family: Theme.font; pixelSize: Theme.px(14); weight: Font.DemiBold } }
                                 Text {
                                     Layout.fillWidth: true
                                     text: Wifi.busy === row.modelData.ssid ? "подключаюсь…"
@@ -150,15 +150,15 @@ Popup {
                                           : row.modelData.saved ? "сохранена · нажми, чтобы подключиться"
                                           : row.modelData.secure ? "с паролем" : "открытая"
                                     color: row.modelData.active ? Theme.primary : Theme.textDim
-                                    font { family: Theme.font; pixelSize: 11 }
+                                    font { family: Theme.font; pixelSize: Theme.px(11) }
                                 }
                             }
-                            Text { visible: row.modelData.secure; text: "󰌾"; color: Theme.textDim; font { family: Theme.font; pixelSize: 13 } }
+                            Text { visible: row.modelData.secure; text: "󰌾"; color: Theme.textDim; font { family: Theme.font; pixelSize: Theme.px(13) } }
                             Text {
                                 visible: row.modelData.active || row.modelData.saved
                                 text: row.modelData.active ? "Отключить" : "Забыть"
                                 color: row.modelData.active ? Theme.primary : Theme.danger
-                                font { family: Theme.font; pixelSize: 11 }
+                                font { family: Theme.font; pixelSize: Theme.px(11) }
                                 MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor
                                             onClicked: row.modelData.active ? Wifi.disconnect(row.modelData) : Wifi.forget(row.modelData.ssid) }
                             }
@@ -179,7 +179,7 @@ Popup {
                                     verticalAlignment: TextInput.AlignVCenter
                                     echoMode: show.on ? TextInput.Normal : TextInput.Password
                                     color: Theme.text
-                                    font { family: Theme.font; pixelSize: 13 }
+                                    font { family: Theme.font; pixelSize: Theme.px(13) }
                                     Keys.onReturnPressed: { Wifi.connect(row.modelData, text); wf.asking = "" }
                                     Keys.onEnterPressed: { Wifi.connect(row.modelData, text); wf.asking = "" }
                                     Keys.onEscapePressed: wf.asking = ""
@@ -197,7 +197,7 @@ Popup {
                     visible: Wifi.savedAway.length > 0
                     text: "Сохранённые (сейчас не рядом)  ·  " + Wifi.savedAway.length
                     color: Theme.textDim
-                    font { family: Theme.font; pixelSize: 12; weight: Font.Bold }
+                    font { family: Theme.font; pixelSize: Theme.px(12); weight: Font.Bold }
                 }
                 Repeater {
                     model: Wifi.savedAway
@@ -211,9 +211,9 @@ Popup {
                         RowLayout {
                             anchors { fill: parent; leftMargin: 12; rightMargin: 12 }
                             spacing: 10
-                            Text { text: "󰤭"; color: Theme.textDim; font { family: Theme.font; pixelSize: 18 } }
-                            Text { Layout.fillWidth: true; text: modelData; color: Theme.text; elide: Text.ElideRight; font { family: Theme.font; pixelSize: 13 } }
-                            Text { text: "Забыть"; color: Theme.danger; font { family: Theme.font; pixelSize: 11 }
+                            Text { text: "󰤭"; color: Theme.textDim; font { family: Theme.font; pixelSize: Theme.px(18) } }
+                            Text { Layout.fillWidth: true; text: modelData; color: Theme.text; elide: Text.ElideRight; font { family: Theme.font; pixelSize: Theme.px(13) } }
+                            Text { text: "Забыть"; color: Theme.danger; font { family: Theme.font; pixelSize: Theme.px(11) }
                                    MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: Wifi.forget(modelData) } }
                         }
                     }

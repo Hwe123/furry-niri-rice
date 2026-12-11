@@ -27,7 +27,7 @@ Item {
             Layout.alignment: Qt.AlignHCenter
             text: root.ru.standaloneMonthName(root.month.getMonth()) + " " + root.month.getFullYear()
             color: Theme.text
-            font { family: Theme.font; pixelSize: 15; weight: Font.Bold; capitalization: Font.Capitalize }
+            font { family: Theme.font; pixelSize: Theme.px(15); weight: Font.Bold; capitalization: Font.Capitalize }
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.shift = 0 }
         }
         GridLayout {
@@ -44,7 +44,7 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                     text: modelData
                     color: index >= 5 ? Theme.primary : Theme.textDim
-                    font { family: Theme.font; pixelSize: 11 }
+                    font { family: Theme.font; pixelSize: Theme.px(11) }
                 }
             }
             Repeater {
@@ -67,7 +67,7 @@ Item {
                         visible: parent.real
                         text: parent.day
                         color: parent.isToday ? Theme.textOnPrimary : (index % 7 >= 5 ? Theme.primary : Theme.text)
-                        font { family: Theme.font; pixelSize: 12; weight: parent.isToday ? Font.Bold : Font.Normal }
+                        font { family: Theme.font; pixelSize: Theme.px(12); weight: parent.isToday ? Font.Bold : Font.Normal }
                     }
                 }
             }

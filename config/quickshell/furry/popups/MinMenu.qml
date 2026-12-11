@@ -26,7 +26,7 @@ Popup {
         spacing: 12
         RowLayout {
             Layout.fillWidth: true
-            Text { text: "🗕  Свёрнутые окна"; color: Theme.text; font { family: Theme.font; pixelSize: 20; weight: Font.Bold } }
+            Text { text: "🗕  Свёрнутые окна"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(20); weight: Font.Bold } }
             Item { Layout.fillWidth: true }
             Btn { size: 36; icon: "󰁝"; onClicked: { Ui.close(); Wins.restoreAll() } }
         }
@@ -55,13 +55,13 @@ Popup {
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 0
-                        Text { Layout.fillWidth: true; text: row.modelData.title || "?"; color: Theme.text; elide: Text.ElideRight; font { family: Theme.font; pixelSize: 14 } }
-                        Text { Layout.fillWidth: true; text: row.modelData.app_id || ""; color: Theme.textDim; elide: Text.ElideRight; font { family: Theme.font; pixelSize: 11 } }
+                        Text { Layout.fillWidth: true; text: row.modelData.title || "?"; color: Theme.text; elide: Text.ElideRight; font { family: Theme.font; pixelSize: Theme.px(14) } }
+                        Text { Layout.fillWidth: true; text: row.modelData.app_id || ""; color: Theme.textDim; elide: Text.ElideRight; font { family: Theme.font; pixelSize: Theme.px(11) } }
                     }
                 }
                 MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: mm.pick(row.index) }
             }
         }
-        Text { Layout.alignment: Qt.AlignHCenter; text: "Enter — вернуть · 󰁝 — вернуть все · Esc — закрыть"; color: Theme.textDim; font { family: Theme.font; pixelSize: 11 } }
+        Text { Layout.alignment: Qt.AlignHCenter; text: "Enter — вернуть · 󰁝 — вернуть все · Esc — закрыть"; color: Theme.textDim; font { family: Theme.font; pixelSize: Theme.px(11) } }
     }
 }

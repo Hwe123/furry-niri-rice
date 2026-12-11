@@ -93,7 +93,7 @@ PanelWindow {
                 color: Theme.goldBright
                 elide: Text.ElideRight
                 horizontalAlignment: osd.value < 0 ? Text.AlignHCenter : Text.AlignRight
-                font { family: Theme.font; pixelSize: 15; weight: Font.Bold }
+                font { family: Theme.font; pixelSize: Theme.px(15); weight: Font.Bold }
                 style: Text.Outline; styleColor: Theme.pixelDark
             }
         }

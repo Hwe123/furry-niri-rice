@@ -39,14 +39,14 @@ Popup {
             Layout.alignment: Qt.AlignHCenter
             text: clock.date.toLocaleDateString(Qt.locale(), "dddd, d MMMM yyyy")
             color: Theme.textDim
-            font { family: Theme.font; pixelSize: 13 }
+            font { family: Theme.font; pixelSize: Theme.px(13) }
         }
 
         RowLayout {
             Layout.fillWidth: true
             Layout.topMargin: 6
             Text {
-                text: "‹"; color: Theme.primary; font { family: Theme.font; pixelSize: 22; weight: Font.Bold }
+                text: "‹"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(22); weight: Font.Bold }
                 MouseArea { anchors.fill: parent; anchors.margins: -8; cursorShape: Qt.PointingHandCursor; onClicked: cal.shift-- }
             }
             Text {
@@ -54,11 +54,11 @@ Popup {
                 horizontalAlignment: Text.AlignHCenter
                 text: Qt.locale().standaloneMonthName(cal.month.getMonth(), Locale.LongFormat) + " " + cal.month.getFullYear()
                 color: Theme.text
-                font { family: Theme.font; pixelSize: 15; weight: Font.DemiBold; capitalization: Font.Capitalize }
+                font { family: Theme.font; pixelSize: Theme.px(15); weight: Font.DemiBold; capitalization: Font.Capitalize }
                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: cal.shift = 0 }
             }
             Text {
-                text: "›"; color: Theme.primary; font { family: Theme.font; pixelSize: 22; weight: Font.Bold }
+                text: "›"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(22); weight: Font.Bold }
                 MouseArea { anchors.fill: parent; anchors.margins: -8; cursorShape: Qt.PointingHandCursor; onClicked: cal.shift++ }
             }
         }
@@ -77,7 +77,7 @@ Popup {
                     horizontalAlignment: Text.AlignHCenter
                     text: modelData
                     color: index >= 5 ? Theme.primary : Theme.textDim
-                    font { family: Theme.font; pixelSize: 11 }
+                    font { family: Theme.font; pixelSize: Theme.px(11) }
                 }
             }
             Repeater {
@@ -92,7 +92,7 @@ Popup {
                         anchors.centerIn: parent
                         text: parent.modelData.getDate()
                         color: parent.today ? Theme.textOnPrimary : parent.inMonth ? Theme.text : Theme.alpha(Theme.textDim, 0.4)
-                        font { family: Theme.font; pixelSize: 13; weight: parent.today ? Font.Bold : Font.Normal }
+                        font { family: Theme.font; pixelSize: Theme.px(13); weight: parent.today ? Font.Bold : Font.Normal }
                     }
                 }
             }

@@ -100,7 +100,7 @@ Item {
             anchors { horizontalCenter: parent.horizontalCenter; top: parent.verticalCenter; topMargin: parent.r * 0.34 }
             text: root.strftime("%a %d", root.now)
             color: Theme.textDim
-            font { family: Theme.font; pixelSize: 13 }
+            font { family: Theme.font; pixelSize: Theme.px(13) }
         }
         Hand { len: 0.5; width: 6; color: Theme.text; deg: (root.now.getHours() % 12) * 30 + root.now.getMinutes() / 2 }
         Hand { len: 0.72; width: 4; color: Theme.text; deg: root.now.getMinutes() * 6 + root.now.getSeconds() / 10 }

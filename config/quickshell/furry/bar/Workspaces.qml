@@ -67,7 +67,7 @@ Item {
                     anchors { top: parent.top; left: parent.left; topMargin: 2; leftMargin: 4 }
                     text: String(slot.index + 1)
                     color: slot.on ? "#1a1004" : (slot.busy ? Theme.gold : Theme.textDim)
-                    font { family: Theme.font; pixelSize: 10; weight: Font.Bold }
+                    font { family: Theme.font; pixelSize: Theme.px(10); weight: Font.Bold }
                     style: slot.on ? Text.Normal : Text.Outline
                     styleColor: Theme.pixelDark
                 }

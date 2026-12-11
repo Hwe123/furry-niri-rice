@@ -147,7 +147,7 @@ Scope {
                         anchors.centerIn: parent
                         width: 26; height: 26; radius: 13
                         color: win.accent
-                        Text { anchors.centerIn: parent; text: vb.mode === "done" ? "✓" : "!"; color: "#14060c"; font { family: Theme.font; pixelSize: 16; weight: Font.Black } }
+                        Text { anchors.centerIn: parent; text: vb.mode === "done" ? "✓" : "!"; color: "#14060c"; font { family: Theme.font; pixelSize: Theme.px(16); weight: Font.Black } }
                     }
                 }
 
@@ -181,13 +181,13 @@ Scope {
                         anchors { right: parent.right; verticalCenter: parent.verticalCenter; verticalCenterOffset: -4 }
                         text: vb.mode === "rec" ? Math.floor(vb.t / 60) + ":" + String(Math.floor(vb.t) % 60).padStart(2, "0") : "…"
                         color: Theme.text
-                        font { family: Theme.font; pixelSize: 15; weight: Font.Bold }
+                        font { family: Theme.font; pixelSize: Theme.px(15); weight: Font.Bold }
                     }
                     Text {
                         anchors { left: parent.left; bottom: parent.bottom; bottomMargin: 6 }
                         text: vb.mode === "rec" ? "ГОВОРИ · клик или Mod+Ctrl+M — стоп" : "РАСПОЗНАЮ…"
                         color: Theme.textDim
-                        font { family: Theme.font; pixelSize: 10 }
+                        font { family: Theme.font; pixelSize: Theme.px(10) }
                     }
                 }
 
@@ -199,7 +199,7 @@ Scope {
                     text: vb.text || (vb.mode === "done" ? "Готово" : "Ошибка")
                     elide: Text.ElideRight
                     color: Theme.text
-                    font { family: Theme.font; pixelSize: 15; weight: Font.Bold }
+                    font { family: Theme.font; pixelSize: Theme.px(15); weight: Font.Bold }
                 }
             }
         }

@@ -46,12 +46,12 @@ Popup {
                 Text {
                     text: "󰇚  Загрузчик видео и потоков"
                     color: Theme.text
-                    font { family: Theme.font; pixelSize: 19; weight: Font.Bold }
+                    font { family: Theme.font; pixelSize: Theme.px(19); weight: Font.Bold }
                 }
                 Text {
                     text: "YouTube · Twitch · VK · TikTok · HLS (.m3u8) · команды ffmpeg"
                     color: Theme.textDim
-                    font { family: Theme.font; pixelSize: 11 }
+                    font { family: Theme.font; pixelSize: Theme.px(11) }
                 }
             }
             Btn { size: 36; icon: "󰉋"; onClicked: Downloader.openFolder() }
@@ -88,7 +88,7 @@ Popup {
                             selectionColor: Theme.primary
                             selectedTextColor: Theme.textOnPrimary
                             clip: true
-                            font { family: Theme.font; pixelSize: 13 }
+                            font { family: Theme.font; pixelSize: Theme.px(13) }
                             Keys.onReturnPressed: if (!Downloader.running) Downloader.start(urlInput.text)
                             Keys.onEscapePressed: Ui.close()
                             Text {
@@ -97,7 +97,7 @@ Popup {
                                 visible: !urlInput.text
                                 text: "Вставь URL видео или команду ffmpeg -i …"
                                 color: Theme.alpha(Theme.textDim, 0.7)
-                                font { family: Theme.font; pixelSize: 12 }
+                                font { family: Theme.font; pixelSize: Theme.px(12) }
                             }
                         }
                     }
@@ -121,7 +121,7 @@ Popup {
                             verticalAlignment: Text.AlignVCenter
                             color: Theme.text
                             clip: true
-                            font { family: Theme.font; pixelSize: 12 }
+                            font { family: Theme.font; pixelSize: Theme.px(12) }
                             onTextChanged: Downloader.filename = text
                             Keys.onEscapePressed: Ui.close()
                             Text {
@@ -130,7 +130,7 @@ Popup {
                                 visible: !nameInput.text
                                 text: "Имя файла (необязательно)"
                                 color: Theme.alpha(Theme.textDim, 0.65)
-                                font { family: Theme.font; pixelSize: 11 }
+                                font { family: Theme.font; pixelSize: Theme.px(11) }
                             }
                         }
                     }
@@ -143,13 +143,13 @@ Popup {
                             id: dirRow
                             anchors.centerIn: parent
                             spacing: 6
-                            Text { text: "󰉋"; color: Theme.primary; font { family: Theme.font; pixelSize: 13 } }
+                            Text { text: "󰉋"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(13) } }
                             Text {
                                 text: Downloader.saveDir.replace(Downloader.home, "~")
                                 color: Theme.text
                                 elide: Text.ElideMiddle
                                 width: Math.min(implicitWidth, 190)
-                                font { family: Theme.font; pixelSize: 11 }
+                                font { family: Theme.font; pixelSize: Theme.px(11) }
                             }
                         }
                         MouseArea { id: dirMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Downloader.pickFolder() }
@@ -175,7 +175,7 @@ Popup {
                                 anchors.centerIn: parent
                                 text: qChip.modelData.label
                                 color: qChip.on ? Theme.textOnPrimary : Theme.text
-                                font { family: Theme.font; pixelSize: 11; weight: qChip.on ? Font.Bold : Font.Medium }
+                                font { family: Theme.font; pixelSize: Theme.px(11); weight: qChip.on ? Font.Bold : Font.Medium }
                             }
                             MouseArea { id: qMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Downloader.quality = qChip.modelData.id }
                         }
@@ -188,7 +188,7 @@ Popup {
                             anchors.centerIn: parent
                             text: Downloader.running ? "󰓛  Стоп" : "󰇚  Скачать"
                             color: Theme.textOnPrimary
-                            font { family: Theme.font; pixelSize: 13; weight: Font.Bold }
+                            font { family: Theme.font; pixelSize: Theme.px(13); weight: Font.Bold }
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -221,19 +221,19 @@ Popup {
                         text: Downloader.status
                         color: Downloader.running ? Theme.primary : Theme.text
                         elide: Text.ElideRight
-                        font { family: Theme.font; pixelSize: 12; weight: Font.Bold }
+                        font { family: Theme.font; pixelSize: Theme.px(12); weight: Font.Bold }
                     }
                     Text {
                         visible: Downloader.sizeText !== "" || Downloader.speed !== ""
                         text: [Downloader.sizeText, Downloader.speed, Downloader.eta ? ("ETA " + Downloader.eta) : ""].filter(Boolean).join("  ·  ")
                         color: Theme.textDim
-                        font { family: Theme.font; pixelSize: 11 }
+                        font { family: Theme.font; pixelSize: Theme.px(11) }
                     }
                     Text {
                         visible: Downloader.log !== ""
                         text: dlWin.showLog ? "Скрыть лог" : "Лог"
                         color: Theme.primary
-                        font { family: Theme.font; pixelSize: 11; weight: Font.DemiBold }
+                        font { family: Theme.font; pixelSize: Theme.px(11); weight: Font.DemiBold }
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: dlWin.showLog = !dlWin.showLog }
                     }
                 }
@@ -267,7 +267,7 @@ Popup {
                         text: Downloader.log
                         color: Theme.textDim
                         wrapMode: Text.WrapAnywhere
-                        font { family: Theme.font; pixelSize: 10 }
+                        font { family: Theme.font; pixelSize: Theme.px(10) }
                     }
                 }
             }
@@ -277,7 +277,7 @@ Popup {
         Text {
             text: "Недавние загрузки" + (Downloader.history.length ? "  ·  " + Downloader.history.length : "")
             color: Theme.text
-            font { family: Theme.font; pixelSize: 13; weight: Font.Bold }
+            font { family: Theme.font; pixelSize: Theme.px(13); weight: Font.Bold }
         }
 
         ListView {
@@ -297,18 +297,18 @@ Popup {
                     anchors.fill: parent
                     anchors.leftMargin: 12; anchors.rightMargin: 8
                     spacing: 8
-                    Text { text: "󰕧"; color: Theme.primary; font { family: Theme.font; pixelSize: 16 } }
+                    Text { text: "󰕧"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(16) } }
                     Text {
                         Layout.fillWidth: true
                         text: parent.parent.modelData.name
                         color: Theme.text
                         elide: Text.ElideRight
-                        font { family: Theme.font; pixelSize: 12; weight: Font.Medium }
+                        font { family: Theme.font; pixelSize: Theme.px(12); weight: Font.Medium }
                     }
                     Text {
                         text: parent.parent.modelData.time
                         color: Theme.textDim
-                        font { family: Theme.font; pixelSize: 11 }
+                        font { family: Theme.font; pixelSize: Theme.px(11) }
                     }
                     Btn { size: 30; icon: "󰐊"; onClicked: Downloader.playFile(parent.parent.modelData.path) }
                     Btn { size: 30; icon: "󰉋"; onClicked: Downloader.openFolder() }
@@ -319,7 +319,7 @@ Popup {
                 visible: Downloader.history.length === 0
                 text: "󰇚  Здесь появятся скачанные видео и аудио"
                 color: Theme.textDim
-                font { family: Theme.font; pixelSize: 12 }
+                font { family: Theme.font; pixelSize: Theme.px(12) }
             }
         }
     }

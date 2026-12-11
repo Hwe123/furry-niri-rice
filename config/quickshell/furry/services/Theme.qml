@@ -47,11 +47,14 @@ Singleton {
     readonly property real barOpacity: 0.84
     readonly property real pillOpacity: 0.88
 
-    // ⚔ Authentic pixel fonts with Cyrillic + Nerd Font fallback
-    readonly property string font: "Pixelify Sans"
+    // ⚔ one pixel font everywhere: Press Start 2P (Cyrillic included; Nerd Font icons fall back on their own).
+    // It is about twice as wide as an ordinary font, so every size goes through px(): the same layouts still fit.
+    readonly property string font: "Press Start 2P"
     readonly property string fontPixel: "Press Start 2P"
-    readonly property string fontMono: "Terminess Nerd Font"
-    readonly property int fontSize: 14
+    readonly property string fontMono: "Press Start 2P"
+    readonly property real fontScale: 0.7
+    function px(n) { return Math.max(7, Math.round(n * fontScale)) }
+    readonly property int fontSize: 10
 
     function sprite(name) { return spriteDir + name + ".png" }
     function paw(s) { return s ? String(s).replace(/🐾/g, "⚔") : s }

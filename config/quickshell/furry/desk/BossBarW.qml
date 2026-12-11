@@ -25,7 +25,7 @@ Item {
             Text {
                 text: "⚔ " + root.boss.name
                 color: Theme.goldBright
-                font { family: Theme.font; pixelSize: 15; weight: Font.Bold }
+                font { family: Theme.font; pixelSize: Theme.px(15); weight: Font.Bold }
                 style: Text.Outline
                 styleColor: Theme.pixelDark
                 renderType: Text.NativeRendering
@@ -36,7 +36,7 @@ Item {
                       ? root.boss.quote
                       : ("HP " + Terraria.hpCurrent + " / " + root.boss.hpMax + "  ·  CPU " + Math.round(Sysmon.now.cpu_usage || 0) + "%")
                 color: ma.containsMouse ? root.boss.accent : Theme.textDim
-                font { family: Theme.font; pixelSize: 12; weight: Font.Medium }
+                font { family: Theme.font; pixelSize: Theme.px(12); weight: Font.Medium }
                 style: Text.Outline
                 styleColor: Theme.pixelDark
                 elide: Text.ElideRight
@@ -135,7 +135,7 @@ Item {
                     anchors.centerIn: parent
                     text: Math.round(root.hp * 100) + "%"
                     color: "#ffffff"
-                    font { family: Theme.font; pixelSize: 12; weight: Font.Bold }
+                    font { family: Theme.font; pixelSize: Theme.px(12); weight: Font.Bold }
                     style: Text.Outline
                     styleColor: "#1a0408"
                     renderType: Text.NativeRendering

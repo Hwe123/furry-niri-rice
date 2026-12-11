@@ -43,25 +43,25 @@ Popup {
                 Text {
                     text: cardItem.icon
                     color: Theme.primary
-                    font { family: Theme.font; pixelSize: 16 }
+                    font { family: Theme.font; pixelSize: Theme.px(16) }
                 }
                 Text {
                     text: cardItem.title
                     color: Theme.text
                     elide: Text.ElideRight
                     Layout.fillWidth: true
-                    font { family: Theme.font; pixelSize: 13; weight: Font.Bold }
+                    font { family: Theme.font; pixelSize: Theme.px(13); weight: Font.Bold }
                 }
                 Text {
                     text: cardItem.mainVal
                     color: Theme.primary
-                    font { family: Theme.font; pixelSize: 13; weight: Font.Bold }
+                    font { family: Theme.font; pixelSize: Theme.px(13); weight: Font.Bold }
                 }
                 Text {
                     visible: cardItem.subVal !== ""
                     text: cardItem.subVal
                     color: Theme.secondary
-                    font { family: Theme.font; pixelSize: 12; weight: Font.DemiBold }
+                    font { family: Theme.font; pixelSize: Theme.px(12); weight: Font.DemiBold }
                 }
             }
 
@@ -69,7 +69,7 @@ Popup {
                 visible: cardItem.subDetail !== ""
                 text: cardItem.subDetail
                 color: Theme.textDim
-                font { family: Theme.font; pixelSize: 11 }
+                font { family: Theme.font; pixelSize: Theme.px(11) }
             }
 
             // optional progress bar (e.g. RAM / VRAM)
@@ -153,7 +153,7 @@ Popup {
             Rectangle {
                 width: 44; height: 44; radius: 22
                 color: Theme.alpha(Theme.primary, 0.25); border.width: 1; border.color: Theme.primary
-                Text { anchors.centerIn: parent; text: "󰍛"; color: Theme.primary; font { family: Theme.font; pixelSize: 22 } }
+                Text { anchors.centerIn: parent; text: "󰍛"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(22) } }
             }
             ColumnLayout {
                 spacing: 1
@@ -161,12 +161,12 @@ Popup {
                 Text {
                     text: "Монитор системы"
                     color: Theme.text
-                    font { family: Theme.font; pixelSize: 16; weight: Font.Bold }
+                    font { family: Theme.font; pixelSize: Theme.px(16); weight: Font.Bold }
                 }
                 Text {
                     text: (Sysmon.gpuReady ? Sysmon.gpuName + "  ·  " : "") + (Game.active ? "🎮 Игровой режим" : "Живые графики")
                     color: Game.active ? Theme.primary : Theme.textDim
-                    font { family: Theme.font; pixelSize: 11 }
+                    font { family: Theme.font; pixelSize: Theme.px(11) }
                 }
             }
             Btn {

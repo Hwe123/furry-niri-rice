@@ -23,7 +23,7 @@ Popup {
         color: Theme.alpha(Theme.surfaceHigh, 0.55)
         border.width: 1; border.color: Theme.alpha(Theme.outline, 0.8)
     }
-    component Caption: Text { color: Theme.textDim; font { family: Theme.font; pixelSize: 12 } }
+    component Caption: Text { color: Theme.textDim; font { family: Theme.font; pixelSize: Theme.px(12) } }
 
     ColumnLayout {
         anchors.fill: parent
@@ -33,10 +33,10 @@ Popup {
         RowLayout {
             Layout.fillWidth: true
             spacing: 12
-            Text { text: "󰚰"; color: Theme.primary; font { family: Theme.font; pixelSize: 30 } }
+            Text { text: "󰚰"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(30) } }
             ColumnLayout {
                 spacing: 0
-                Text { text: "Furry Rice " + (Updates.st.version || "?"); color: Theme.text; font { family: Theme.font; pixelSize: 20; weight: Font.Bold } }
+                Text { text: "Furry Rice " + (Updates.st.version || "?"); color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(20); weight: Font.Bold } }
                 Caption {
                     text: {
                         const s = Updates.st, lc = s.last_check || {}
@@ -75,7 +75,7 @@ Popup {
                         text: Updates.busy ? Updates.title + "  " + Math.round(Updates.percent) + "%" + (Updates.stage ? " · " + Updates.stage : "")
                                            : Updates.result === 0 ? "✓ Готово" : "✗ Ошибка — подробности ниже и в логе"
                         color: !Updates.busy && Updates.result > 0 ? Theme.danger : Theme.text
-                        font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold }
+                        font { family: Theme.font; pixelSize: Theme.px(13); weight: Font.DemiBold }
                     }
                 }
                 Rectangle {
@@ -101,7 +101,7 @@ Popup {
                         text: Updates.out
                         wrapMode: Text.WrapAnywhere
                         color: Theme.textDim
-                        font { family: Theme.font; pixelSize: 11 }
+                        font { family: Theme.font; pixelSize: Theme.px(11) }
                     }
                 }
             }
@@ -127,9 +127,9 @@ Popup {
                 GridLayout {
                     anchors.fill: parent; anchors.margins: 16
                     columns: 2; rowSpacing: 10; columnSpacing: 14
-                    Text { Layout.fillWidth: true; text: "Канал dev — каждый коммит (stable — только релизы)"; color: Theme.text; font { family: Theme.font; pixelSize: 13 } }
+                    Text { Layout.fillWidth: true; text: "Канал dev — каждый коммит (stable — только релизы)"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(13) } }
                     Toggle { on: Updates.st.channel === "dev"; onToggled: v => Updates.setChannel(v) }
-                    Text { Layout.fillWidth: true; text: "Обновлять райс само (не во время игры)"; color: Theme.text; font { family: Theme.font; pixelSize: 13 } }
+                    Text { Layout.fillWidth: true; text: "Обновлять райс само (не во время игры)"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(13) } }
                     Toggle { on: Updates.st.auto_apply === "yes"; onToggled: v => Updates.setAutoApply(v) }
                 }
             }
@@ -140,7 +140,7 @@ Popup {
                 RowLayout {
                     anchors.fill: parent; anchors.margins: 12
                     spacing: 8
-                    Text { text: "↶ Откатить на:"; color: Theme.text; font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold } }
+                    Text { text: "↶ Откатить на:"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(13); weight: Font.DemiBold } }
                     Caption { visible: !Updates.rollbackTargets.length; text: "нет сохранённых версий" }
                     Repeater {
                         model: Updates.rollbackTargets.slice(0, 4)
@@ -164,14 +164,14 @@ Popup {
                 ColumnLayout {
                     anchors.fill: parent; anchors.margins: 14
                     spacing: 6
-                    Text { Layout.fillWidth: true; wrapMode: Text.Wrap; text: "⚠ Конфликты: ты и новая версия поменяли один файл. Сейчас работает ТВОЙ файл — выбери:"; color: Theme.text; font { family: Theme.font; pixelSize: 12; weight: Font.DemiBold } }
+                    Text { Layout.fillWidth: true; wrapMode: Text.Wrap; text: "⚠ Конфликты: ты и новая версия поменяли один файл. Сейчас работает ТВОЙ файл — выбери:"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(12); weight: Font.DemiBold } }
                     Repeater {
                         model: Updates.st.conflicts || []
                         RowLayout {
                             required property string modelData
                             Layout.fillWidth: true
                             spacing: 6
-                            Text { Layout.fillWidth: true; text: "~/.config/" + modelData; elide: Text.ElideMiddle; color: Theme.text; font { family: Theme.font; pixelSize: 12 } }
+                            Text { Layout.fillWidth: true; text: "~/.config/" + modelData; elide: Text.ElideMiddle; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(12) } }
                             Pill { small: true; text: "Diff"; onClicked: { uc.diffOf = modelData; Updates.diff(modelData) } }
                             Pill { small: true; text: "Оставить моё"; onClicked: Updates.resolve(modelData, "mine") }
                             Pill { small: true; text: "Взять новое"; accent: true; onClicked: Updates.resolve(modelData, "new") }
@@ -189,7 +189,7 @@ Popup {
                             text: Updates.diffText
                             textFormat: Text.PlainText
                             color: Theme.textDim
-                            font { family: Theme.font; pixelSize: 11 }
+                            font { family: Theme.font; pixelSize: Theme.px(11) }
                         }
                     }
                 }
@@ -229,7 +229,7 @@ Popup {
                     Text {
                         text: "󰏩 " + card.modelData.version + "   ·   " + (card.modelData.date || "").slice(0, 16) + "   ·   " + (card.modelData.how || "")
                         color: Theme.primary
-                        font { family: Theme.font; pixelSize: 14; weight: Font.Bold }
+                        font { family: Theme.font; pixelSize: Theme.px(14); weight: Font.Bold }
                     }
                     Text {
                         Layout.fillWidth: true
@@ -238,7 +238,7 @@ Popup {
                         textFormat: Text.MarkdownText
                         wrapMode: Text.Wrap
                         color: Theme.text
-                        font { family: Theme.font; pixelSize: 12 }
+                        font { family: Theme.font; pixelSize: Theme.px(12) }
                         onLinkActivated: url => Qt.openUrlExternally(url)
                     }
                     Repeater {
@@ -249,7 +249,7 @@ Popup {
                             text: "• " + modelData
                             wrapMode: Text.Wrap
                             color: Theme.text
-                            font { family: Theme.font; pixelSize: 12 }
+                            font { family: Theme.font; pixelSize: Theme.px(12) }
                         }
                     }
                     Flow {
@@ -289,7 +289,7 @@ Popup {
                     textFormat: Text.PlainText
                     wrapMode: Text.WrapAnywhere
                     color: Theme.textDim
-                    font { family: Theme.font; pixelSize: 11 }
+                    font { family: Theme.font; pixelSize: Theme.px(11) }
                 }
             }
         }

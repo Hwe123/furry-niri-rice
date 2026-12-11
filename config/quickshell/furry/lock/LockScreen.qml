@@ -59,7 +59,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             text: Qt.formatTime(root.now, "HH:mm")
             color: Theme.goldBright
-            font { family: Theme.font; pixelSize: 120; weight: Font.Bold }
+            font { family: Theme.font; pixelSize: Theme.px(120); weight: Font.Bold }
             style: Text.Outline; styleColor: Theme.pixelDark
         }
         Text {
@@ -67,14 +67,14 @@ Item {
             readonly property string day: root.ru.dayName(root.now.getDay(), Locale.LongFormat)
             text: day.charAt(0).toUpperCase() + day.slice(1) + ", " + root.now.getDate() + " " + root.ru.monthName(root.now.getMonth(), Locale.LongFormat)
             color: Theme.textDim
-            font { family: Theme.font; pixelSize: 22 }
+            font { family: Theme.font; pixelSize: Theme.px(22) }
             style: Text.Outline; styleColor: Theme.pixelDark
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: "⚔ " + Terraria.boss.quote
             color: Terraria.boss.accent
-            font { family: Theme.font; pixelSize: 15; weight: Font.Bold }
+            font { family: Theme.font; pixelSize: Theme.px(15); weight: Font.Bold }
             style: Text.Outline; styleColor: Theme.pixelDark
         }
     }
@@ -131,7 +131,7 @@ Item {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: (Quickshell.env("USER") || "") + "  ·  " + Terraria.boss.name
                 color: Theme.goldBright
-                font { family: Theme.font; pixelSize: 18; weight: Font.Bold }
+                font { family: Theme.font; pixelSize: Theme.px(18); weight: Font.Bold }
                 style: Text.Outline; styleColor: Theme.pixelDark
             }
 
@@ -147,7 +147,7 @@ Item {
                     anchors { left: parent.left; leftMargin: 18; verticalCenter: parent.verticalCenter }
                     text: LockState.busy ? "󰔟" : "󰌾"
                     color: Theme.primary
-                    font { family: Theme.font; pixelSize: 18 }
+                    font { family: Theme.font; pixelSize: Theme.px(18) }
                 }
                 TextInput {
                     id: field
@@ -158,7 +158,7 @@ Item {
                     passwordCharacter: "●"
                     color: Theme.text
                     selectionColor: Theme.primary
-                    font { family: Theme.font; pixelSize: 16 }
+                    font { family: Theme.font; pixelSize: Theme.px(16) }
                     clip: true
                     Component.onCompleted: forceActiveFocus()
                     onAccepted: LockState.submit(text)
@@ -176,7 +176,7 @@ Item {
                     anchors { right: parent.right; rightMargin: 18; verticalCenter: parent.verticalCenter }
                     text: showPass.checked ? "󰈈" : "󰈉"
                     color: Theme.textDim
-                    font { family: Theme.font; pixelSize: 18 }
+                    font { family: Theme.font; pixelSize: Theme.px(18) }
                     QtObject { id: showPass; property bool checked: false }
                     MouseArea { anchors.fill: parent; anchors.margins: -8; cursorShape: Qt.PointingHandCursor; onClicked: { showPass.checked = !showPass.checked; field.forceActiveFocus() } }
                 }
@@ -189,14 +189,14 @@ Item {
                     anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
                     text: LockState.busy ? "Проверяю…" : (LockState.error || "Enter — разблокировать")
                     color: LockState.error ? Theme.danger : Theme.textDim
-                    font { family: Theme.font; pixelSize: 13 }
+                    font { family: Theme.font; pixelSize: Theme.px(13) }
                 }
                 Rectangle {
                     anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                     width: lay.implicitWidth + 18; height: 22; radius: 11
                     color: Theme.alpha(Theme.primary, 0.2)
                     border.width: 1; border.color: Theme.alpha(Theme.primary, 0.5)
-                    Text { id: lay; anchors.centerIn: parent; text: "󰌌 " + (Niri.layoutShort || "—"); color: Theme.text; font { family: Theme.font; pixelSize: 12; weight: Font.Bold } }
+                    Text { id: lay; anchors.centerIn: parent; text: "󰌌 " + (Niri.layoutShort || "—"); color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(12); weight: Font.Bold } }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { Niri.nextLayout(); field.forceActiveFocus() } }
                 }
             }

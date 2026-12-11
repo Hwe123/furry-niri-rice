@@ -21,9 +21,9 @@ Popup {
 
         RowLayout {
             Layout.fillWidth: true
-            Text { text: "󰕰  Виджеты рабочего стола"; color: Theme.text; font { family: Theme.font; pixelSize: 22; weight: Font.Bold } }
+            Text { text: "󰕰  Виджеты рабочего стола"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(22); weight: Font.Bold } }
             Item { Layout.fillWidth: true }
-            Text { text: "сейчас: " + DeskLayouts.active.length; color: Theme.textDim; font { family: Theme.font; pixelSize: 13 } }
+            Text { text: "сейчас: " + DeskLayouts.active.length; color: Theme.textDim; font { family: Theme.font; pixelSize: Theme.px(13) } }
         }
 
         // every layout, drawn to scale over the wallpaper
@@ -70,7 +70,7 @@ Popup {
                                     text: DeskLayouts.short[parent.modelData] || ""
                                     elide: Text.ElideRight
                                     color: Theme.text
-                                    font { family: Theme.font; pixelSize: 8; weight: Font.Bold }
+                                    font { family: Theme.font; pixelSize: Theme.px(8); weight: Font.Bold }
                                 }
                             }
                         }
@@ -83,14 +83,14 @@ Popup {
                             text: card.modelData.key + "  ·  " + DeskLayouts.variantName(card.modelData)
                             elide: Text.ElideRight
                             color: card.cur ? Theme.primary : Theme.text
-                            font { family: Theme.font; pixelSize: 14; weight: Font.Bold }
+                            font { family: Theme.font; pixelSize: Theme.px(14); weight: Font.Bold }
                         }
                         Text {
                             width: parent.width
                             text: DeskLayouts.variantAbout(card.modelData) || " "
                             elide: Text.ElideRight
                             color: Theme.textDim
-                            font { family: Theme.font; pixelSize: 10 }
+                            font { family: Theme.font; pixelSize: Theme.px(10) }
                         }
                     }
                     MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: DeskLayouts.applyPreset(card.modelData.key, false) }
@@ -99,7 +99,7 @@ Popup {
         }
 
         // one by one
-        Text { text: "Свой набор — включай и выключай по одному:"; color: Theme.text; font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold } }
+        Text { text: "Свой набор — включай и выключай по одному:"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(13); weight: Font.DemiBold } }
         Flow {
             Layout.fillWidth: true
             spacing: 8
@@ -117,7 +117,7 @@ Popup {
                         anchors.centerIn: parent
                         text: (chip.on ? "✓ " : "") + chip.modelData.label.replace(/\s*\(.*\)$/, "")
                         color: chip.on ? Theme.textOnPrimary : Theme.text
-                        font { family: Theme.font; pixelSize: 12; weight: Font.DemiBold }
+                        font { family: Theme.font; pixelSize: Theme.px(12); weight: Font.DemiBold }
                     }
                     MouseArea { id: cm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: DeskLayouts.toggleOne(chip.modelData.id) }
                 }
@@ -131,7 +131,7 @@ Popup {
             Pill { text: "🖐 Положение и размер"; onClicked: { Ui.close(); Desk.setEditing(true) } }
             Pill { text: Desk.hidden ? "👁 Показать" : "👁 Спрятать на время"; onClicked: Desk.setHidden("toggle") }
             Item { Layout.fillWidth: true }
-            Text { text: "Mod+Ctrl+E — двигать · Mod+Ctrl+D — это окно"; color: Theme.textDim; font { family: Theme.font; pixelSize: 11 } }
+            Text { text: "Mod+Ctrl+E — двигать · Mod+Ctrl+D — это окно"; color: Theme.textDim; font { family: Theme.font; pixelSize: Theme.px(11) } }
         }
     }
 }

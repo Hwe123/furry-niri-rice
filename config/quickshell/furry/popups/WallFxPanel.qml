@@ -40,7 +40,7 @@ Popup {
                 Text {
                     text: sec.title
                     color: Theme.textDim
-                    font { family: Theme.font; pixelSize: 11; weight: Font.Bold }
+                    font { family: Theme.font; pixelSize: Theme.px(11); weight: Font.Bold }
                 }
                 Item { Layout.fillWidth: true }
                 Text {
@@ -49,7 +49,7 @@ Popup {
                         return hit ? hit.label : sec.currentId
                     }
                     color: Theme.primary
-                    font { family: Theme.font; pixelSize: 11; weight: Font.DemiBold }
+                    font { family: Theme.font; pixelSize: Theme.px(11); weight: Font.DemiBold }
                 }
             }
 
@@ -86,7 +86,7 @@ Popup {
                         Text {
                             text: chip.modelData.label
                             color: chip.on ? Theme.textOnPrimary : Theme.text
-                            font { family: Theme.font; pixelSize: 11; weight: chip.on ? Font.Bold : Font.Medium }
+                            font { family: Theme.font; pixelSize: Theme.px(11); weight: chip.on ? Font.Bold : Font.Medium }
                         }
                     }
                     MouseArea {
@@ -119,12 +119,12 @@ Popup {
                 Text {
                     text: "󰙴  Студия обоев и эффектов"
                     color: Theme.text
-                    font { family: Theme.font; pixelSize: 19; weight: Font.Bold }
+                    font { family: Theme.font; pixelSize: Theme.px(19); weight: Font.Bold }
                 }
                 Text {
                     text: "39 живых эффектов · 30 фильтров · 9 камер · 8 светов · Rust + FFmpeg"
                     color: Theme.textDim
-                    font { family: Theme.font; pixelSize: 11 }
+                    font { family: Theme.font; pixelSize: Theme.px(11) }
                 }
             }
             Rectangle {
@@ -138,8 +138,8 @@ Popup {
                     id: syncRow
                     anchors.centerIn: parent
                     spacing: 6
-                    Text { text: "󰏘"; color: Theme.primary; font { family: Theme.font; pixelSize: 13 } }
-                    Text { text: WallFx.syncColors ? "Цвета: авто" : "Цвета: выкл"; color: Theme.text; font { family: Theme.font; pixelSize: 11; weight: Font.DemiBold } }
+                    Text { text: "󰏘"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(13) } }
+                    Text { text: WallFx.syncColors ? "Цвета: авто" : "Цвета: выкл"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(11); weight: Font.DemiBold } }
                 }
                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: WallFx.syncColors = !WallFx.syncColors }
             }
@@ -168,7 +168,7 @@ Popup {
                     anchors.centerIn: parent
                     text: pre.modelData.label
                     color: Theme.text
-                    font { family: Theme.font; pixelSize: 11; weight: Font.DemiBold }
+                    font { family: Theme.font; pixelSize: Theme.px(11); weight: Font.DemiBold }
                 }
                 MouseArea {
                     id: preMa
@@ -226,12 +226,12 @@ Popup {
                                 text: WallFx.pretty(WallFx.selected)
                                 color: Theme.text
                                 elide: Text.ElideRight
-                                font { family: Theme.font; pixelSize: 12; weight: Font.Bold }
+                                font { family: Theme.font; pixelSize: Theme.px(12); weight: Font.Bold }
                             }
                             Text {
                                 text: WallFx.flt !== "original" ? WallFx.flt : ""
                                 color: Theme.primary
-                                font { family: Theme.font; pixelSize: 11; weight: Font.DemiBold }
+                                font { family: Theme.font; pixelSize: Theme.px(11); weight: Font.DemiBold }
                             }
                         }
                     }
@@ -244,14 +244,14 @@ Popup {
                         Layout.fillWidth: true; height: 34; radius: 17
                         color: Theme.alpha(fileMa.containsMouse ? Theme.primary : Theme.surfaceHigh, fileMa.containsMouse ? 0.25 : 0.75)
                         border.width: 1; border.color: fileMa.containsMouse ? Theme.primary : Theme.outline
-                        Text { anchors.centerIn: parent; text: "󰐗  Свой файл…"; color: Theme.text; font { family: Theme.font; pixelSize: 12; weight: Font.DemiBold } }
+                        Text { anchors.centerIn: parent; text: "󰐗  Свой файл…"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(12); weight: Font.DemiBold } }
                         MouseArea { id: fileMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: WallFx.pickCustomFile() }
                     }
                     Rectangle {
                         Layout.fillWidth: true; height: 34; radius: 17
                         color: Theme.alpha(rndMa.containsMouse ? Theme.primary : Theme.surfaceHigh, rndMa.containsMouse ? 0.25 : 0.75)
                         border.width: 1; border.color: rndMa.containsMouse ? Theme.primary : Theme.outline
-                        Text { anchors.centerIn: parent; text: "󰒝  Случайные"; color: Theme.text; font { family: Theme.font; pixelSize: 12; weight: Font.DemiBold } }
+                        Text { anchors.centerIn: parent; text: "󰒝  Случайные"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(12); weight: Font.DemiBold } }
                         MouseArea { id: rndMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: WallFx.pickRandom() }
                     }
                 }
@@ -344,7 +344,7 @@ Popup {
                     text: WallFx.status
                     color: WallFx.busy ? Theme.primary : Theme.textDim
                     elide: Text.ElideRight
-                    font { family: Theme.font; pixelSize: 12; weight: Font.DemiBold }
+                    font { family: Theme.font; pixelSize: Theme.px(12); weight: Font.DemiBold }
                 }
 
                 // apply buttons
@@ -357,7 +357,7 @@ Popup {
                         opacity: WallFx.busy ? 0.5 : 1
                         color: Theme.alpha(stMa.containsMouse ? Theme.primary : Theme.surfaceHigh, stMa.containsMouse ? 0.25 : 0.85)
                         border.width: 1; border.color: Theme.primary
-                        Text { anchors.centerIn: parent; text: "󰋩  Поставить фото"; color: Theme.text; font { family: Theme.font; pixelSize: 13; weight: Font.Bold } }
+                        Text { anchors.centerIn: parent; text: "󰋩  Поставить фото"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(13); weight: Font.Bold } }
                         MouseArea { id: stMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; enabled: !WallFx.busy; onClicked: WallFx.applyStatic() }
                     }
 
@@ -365,7 +365,7 @@ Popup {
                         Layout.fillWidth: true; height: 42; radius: 21
                         opacity: WallFx.busy ? 0.5 : 1
                         color: Theme.primary
-                        Text { anchors.centerIn: parent; text: WallFx.busy ? "⏳  Рендер…" : "󰿎  Живые обои"; color: Theme.textOnPrimary; font { family: Theme.font; pixelSize: 13; weight: Font.Bold } }
+                        Text { anchors.centerIn: parent; text: WallFx.busy ? "⏳  Рендер…" : "󰿎  Живые обои"; color: Theme.textOnPrimary; font { family: Theme.font; pixelSize: Theme.px(13); weight: Font.Bold } }
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; enabled: !WallFx.busy; onClicked: WallFx.applyLive() }
                     }
                 }
@@ -379,7 +379,7 @@ Popup {
                         anchors.centerIn: parent
                         text: WallFx.animatingAll ? "⏳  Анимирую все обои в фоне…" : "󱓞  Анимировать всю коллекцию в фоне"
                         color: Theme.textDim
-                        font { family: Theme.font; pixelSize: 11; weight: Font.DemiBold }
+                        font { family: Theme.font; pixelSize: Theme.px(11); weight: Font.DemiBold }
                     }
                     MouseArea { id: anMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; enabled: !WallFx.animatingAll; onClicked: WallFx.animateAll(false) }
                 }

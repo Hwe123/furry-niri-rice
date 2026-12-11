@@ -17,7 +17,7 @@ Item {
         width: 28
         text: s.icon
         color: Theme.gold
-        font { family: Theme.font; pixelSize: 19 }
+        font { family: Theme.font; pixelSize: Theme.px(19) }
         style: Text.Outline; styleColor: Theme.pixelDark
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: s.iconClicked() }
     }
@@ -28,7 +28,7 @@ Item {
         horizontalAlignment: Text.AlignRight
         text: s.valueText !== "" ? s.valueText : (Math.round(s.value * 100) + "%")
         color: Theme.goldBright
-        font { family: Theme.font; pixelSize: 13; weight: Font.Bold }
+        font { family: Theme.font; pixelSize: Theme.px(13); weight: Font.Bold }
         style: Text.Outline; styleColor: Theme.pixelDark
     }
     Rectangle {

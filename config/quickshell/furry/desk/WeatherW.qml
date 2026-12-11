@@ -23,11 +23,11 @@ Item {
         anchors.centerIn: parent
         visible: !Weather.hasPlace || (!Weather.ok && Weather.error !== "")
         spacing: 6
-        Text { anchors.horizontalCenter: parent.horizontalCenter; text: "󰖐"; color: Theme.primary; font { family: Theme.font; pixelSize: 36 } }
+        Text { anchors.horizontalCenter: parent.horizontalCenter; text: "󰖐"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(36) } }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: Weather.hasPlace ? Weather.error : "📍 Нажми, чтобы выбрать город"
-            color: Theme.text; font { family: Theme.font; pixelSize: 14 }
+            color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(14) }
         }
     }
 
@@ -39,18 +39,18 @@ Item {
         RowLayout {
             Layout.fillWidth: true
             spacing: 14
-            Text { text: Weather.icon(Weather.code, Weather.day); color: Theme.primary; font { family: Theme.font; pixelSize: 54 } }
+            Text { text: Weather.icon(Weather.code, Weather.day); color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(54) } }
             ColumnLayout {
                 spacing: 0
-                Text { text: root.deg(Weather.temp); color: Theme.text; font { family: Theme.font; pixelSize: 34; weight: Font.Bold } }
-                Text { text: Weather.describe(Weather.code) + " · ощущается " + root.deg(Weather.feels); color: Theme.textDim; font { family: Theme.font; pixelSize: 12 } }
+                Text { text: root.deg(Weather.temp); color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(34); weight: Font.Bold } }
+                Text { text: Weather.describe(Weather.code) + " · ощущается " + root.deg(Weather.feels); color: Theme.textDim; font { family: Theme.font; pixelSize: Theme.px(12) } }
             }
             Item { Layout.fillWidth: true }
             ColumnLayout {
                 spacing: 2
-                Text { Layout.alignment: Qt.AlignRight; text: "󰍎 " + (Weather.place || Weather.city); color: Theme.text; elide: Text.ElideRight; Layout.maximumWidth: 140; font { family: Theme.font; pixelSize: 13; weight: Font.Bold } }
-                Text { Layout.alignment: Qt.AlignRight; text: "󰖝 " + Math.round(Weather.wind) + " км/ч"; color: Theme.textDim; font { family: Theme.font; pixelSize: 11 } }
-                Text { Layout.alignment: Qt.AlignRight; text: "󰖎 " + Weather.humidity + "%"; color: Theme.textDim; font { family: Theme.font; pixelSize: 11 } }
+                Text { Layout.alignment: Qt.AlignRight; text: "󰍎 " + (Weather.place || Weather.city); color: Theme.text; elide: Text.ElideRight; Layout.maximumWidth: 140; font { family: Theme.font; pixelSize: Theme.px(13); weight: Font.Bold } }
+                Text { Layout.alignment: Qt.AlignRight; text: "󰖝 " + Math.round(Weather.wind) + " км/ч"; color: Theme.textDim; font { family: Theme.font; pixelSize: Theme.px(11) } }
+                Text { Layout.alignment: Qt.AlignRight; text: "󰖎 " + Weather.humidity + "%"; color: Theme.textDim; font { family: Theme.font; pixelSize: Theme.px(11) } }
             }
         }
 
@@ -70,9 +70,9 @@ Item {
                     Column {
                         anchors.centerIn: parent
                         spacing: 1
-                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: root.ru.dayName(new Date(modelData.date + "T12:00").getDay(), Locale.ShortFormat); color: Theme.textDim; font { family: Theme.font; pixelSize: 11 } }
-                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: Weather.icon(modelData.code, true); color: Theme.primary; font { family: Theme.font; pixelSize: 20 } }
-                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: root.deg(modelData.max) + " " + root.deg(modelData.min); color: Theme.text; font { family: Theme.font; pixelSize: 11 } }
+                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: root.ru.dayName(new Date(modelData.date + "T12:00").getDay(), Locale.ShortFormat); color: Theme.textDim; font { family: Theme.font; pixelSize: Theme.px(11) } }
+                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: Weather.icon(modelData.code, true); color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(20) } }
+                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: root.deg(modelData.max) + " " + root.deg(modelData.min); color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(11) } }
                     }
                 }
             }

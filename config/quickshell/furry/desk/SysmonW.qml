@@ -27,13 +27,13 @@ Item {
         spacing: 6
         RowLayout {
             Layout.fillWidth: true
-            Text { text: root.title; color: Theme.text; font { family: Theme.font; pixelSize: 14; weight: Font.Bold } }
+            Text { text: root.title; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(14); weight: Font.Bold } }
             Item { Layout.fillWidth: true }
-            Text { text: (root.isNet ? root.names[root.a] + " " : "") + root.show(root.a); color: Theme.primary; font { family: Theme.font; pixelSize: 14; weight: Font.Bold } }
+            Text { text: (root.isNet ? root.names[root.a] + " " : "") + root.show(root.a); color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(14); weight: Font.Bold } }
             Text {
                 visible: root.b !== ""
                 text: "  " + root.names[root.b] + " " + root.show(root.b)
-                color: Theme.secondary; font { family: Theme.font; pixelSize: 13 }
+                color: Theme.secondary; font { family: Theme.font; pixelSize: Theme.px(13) }
             }
         }
         Canvas {

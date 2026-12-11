@@ -33,12 +33,12 @@ Popup {
                 border.width: 1
                 border.color: input.activeFocus ? Theme.primary : Theme.outline
                 Text { id: ic; anchors { left: parent.left; leftMargin: 16; verticalCenter: parent.verticalCenter }
-                       text: "󰅌"; color: Theme.primary; font { family: Theme.font; pixelSize: 18 } }
+                       text: "󰅌"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(18) } }
                 TextInput {
                     id: input
                     anchors { left: ic.right; right: parent.right; leftMargin: 12; rightMargin: 16; verticalCenter: parent.verticalCenter }
                     color: Theme.text
-                    font { family: Theme.font; pixelSize: 15 }
+                    font { family: Theme.font; pixelSize: Theme.px(15) }
                     clip: true
                     onTextChanged: { cb.query = text; list.currentIndex = 0 }
                     Keys.onDownPressed: list.incrementCurrentIndex()
@@ -54,7 +54,7 @@ Popup {
             Rectangle {
                 Layout.preferredWidth: 110; Layout.preferredHeight: 44; radius: 22
                 color: wm.containsMouse ? Theme.danger : Theme.alpha(Theme.surfaceHigh, 0.85)
-                Text { anchors.centerIn: parent; text: "󰆴 Очистить"; color: Theme.text; font { family: Theme.font; pixelSize: 12 } }
+                Text { anchors.centerIn: parent; text: "󰆴 Очистить"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(12) } }
                 MouseArea { id: wm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Clip.wipe() }
             }
         }
@@ -96,13 +96,13 @@ Popup {
                     wrapMode: Text.WrapAnywhere
                     maximumLineCount: 3
                     elide: Text.ElideRight
-                    font { family: Theme.font; pixelSize: 13 }
+                    font { family: Theme.font; pixelSize: Theme.px(13) }
                 }
                 Text {
                     id: del
                     anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
                     text: "✕"; color: Theme.textDim
-                    font { family: Theme.font; pixelSize: 13 }
+                    font { family: Theme.font; pixelSize: Theme.px(13) }
                     z: 2
                     MouseArea { anchors.fill: parent; anchors.margins: -8; cursorShape: Qt.PointingHandCursor; onClicked: Clip.remove(modelData) }
                 }
@@ -119,14 +119,14 @@ Popup {
                 visible: cb.items.length === 0
                 text: "󰏩  Пусто — скопируй что-нибудь"
                 color: Theme.textDim
-                font { family: Theme.font; pixelSize: 13 }
+                font { family: Theme.font; pixelSize: Theme.px(13) }
             }
         }
         Text {
             Layout.alignment: Qt.AlignHCenter
             text: "Enter — вставить   ·   Shift+Enter — только скопировать   ·   Delete — удалить   ·   Esc"
             color: Theme.alpha(Theme.textDim, 0.8)
-            font { family: Theme.font; pixelSize: 11 }
+            font { family: Theme.font; pixelSize: Theme.px(11) }
         }
     }
 }

@@ -42,7 +42,7 @@ Popup {
             Text {
                 text: "🖼  Обои"
                 color: Theme.primary
-                font { family: Theme.font; pixelSize: 20; weight: Font.Bold }
+                font { family: Theme.font; pixelSize: Theme.px(20); weight: Font.Bold }
             }
             Item { Layout.fillWidth: true }
             Rectangle {
@@ -54,7 +54,7 @@ Popup {
                     anchors { fill: parent; leftMargin: 16; rightMargin: 16 }
                     verticalAlignment: TextInput.AlignVCenter
                     color: Theme.text
-                    font { family: Theme.font; pixelSize: 13 }
+                    font { family: Theme.font; pixelSize: Theme.px(13) }
                     onTextChanged: wp.filter = text
                     Keys.onEscapePressed: Ui.close()
                     Keys.onDownPressed: grid.forceActiveFocus()
@@ -64,7 +64,7 @@ Popup {
             Rectangle {
                 Layout.preferredWidth: 120; Layout.preferredHeight: 36; radius: 18
                 color: rm.containsMouse ? Theme.primary : Theme.alpha(Theme.surfaceHigh, 0.85)
-                Text { anchors.centerIn: parent; text: "🎲 Случайные"; color: rm.containsMouse ? Theme.textOnPrimary : Theme.text; font { family: Theme.font; pixelSize: 12 } }
+                Text { anchors.centerIn: parent; text: "🎲 Случайные"; color: rm.containsMouse ? Theme.textOnPrimary : Theme.text; font { family: Theme.font; pixelSize: Theme.px(12) } }
                 MouseArea { id: rm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                             onClicked: wp.pick(wp.found[Math.floor(Math.random() * wp.found.length)]) }
             }
@@ -117,7 +117,7 @@ Popup {
                             elide: Text.ElideRight
                             text: (frame.cur ? "󰏩 " : "") + wp.pretty(modelData)
                             color: Theme.text
-                            font { family: Theme.font; pixelSize: 11 }
+                            font { family: Theme.font; pixelSize: Theme.px(11) }
                         }
                     }
                     MouseArea { id: tm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
@@ -129,7 +129,7 @@ Popup {
             Layout.alignment: Qt.AlignHCenter
             text: wp.found.length + " обоев   ·   стрелки + Enter   ·   живые обои и эффекты — в Hub"
             color: Theme.alpha(Theme.textDim, 0.8)
-            font { family: Theme.font; pixelSize: 11 }
+            font { family: Theme.font; pixelSize: Theme.px(11) }
         }
     }
 }

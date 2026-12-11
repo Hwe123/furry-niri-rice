@@ -44,7 +44,7 @@ Rectangle {
         anchors { top: disc.bottom; topMargin: 6; horizontalCenter: parent.horizontalCenter }
         text: btn.label
         color: Theme.textDim
-        font { family: Theme.font; pixelSize: 12 }
+        font { family: Theme.font; pixelSize: Theme.px(12) }
     }
     MouseArea { id: mouse; anchors.fill: disc; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: btn.clicked() }
 }

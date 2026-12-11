@@ -101,7 +101,7 @@ Item {
         y: Math.round(root.height * 0.18 + root.dmgY)
         text: "-" + root.localDmg + "!"
         color: "#ffca28"
-        font { family: Theme.fontPixel; pixelSize: 16; weight: Font.Bold }
+        font { family: Theme.fontPixel; pixelSize: Theme.px(16); weight: Font.Bold }
         style: Text.Outline
         styleColor: "#3a0707"
         renderType: Text.NativeRendering
@@ -128,7 +128,7 @@ Item {
             anchors.centerIn: parent
             text: root.bossObj.name + (ma.containsMouse ? " · ⚔" : "")
             color: Theme.goldBright
-            font { family: Theme.font; pixelSize: 12; weight: Font.Bold }
+            font { family: Theme.font; pixelSize: Theme.px(12); weight: Font.Bold }
             style: Text.Outline
             styleColor: Theme.pixelDark
             renderType: Text.NativeRendering

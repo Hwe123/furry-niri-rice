@@ -92,7 +92,7 @@ Popup {
                 Layout.alignment: Qt.AlignHCenter
                 text: "⚔  T E R R A R I A   R I C E  ·  v 4 . 0  ⚔"
                 color: Theme.goldBright
-                font { family: Theme.font; pixelSize: 26; weight: Font.Black; letterSpacing: 2 }
+                font { family: Theme.font; pixelSize: Theme.px(26); weight: Font.Black; letterSpacing: 2 }
                 style: Text.Outline; styleColor: Theme.pixelDark
             }
             Text {
@@ -101,7 +101,7 @@ Popup {
                 text: (d.getMonth() === 11 && d.getDate() === 31) || (d.getMonth() === 0 && d.getDate() === 1)
                       ? "С Новым годом, искатель приключений!" : "PIXEL WORLD · " + Terraria.boss.name.toUpperCase()
                 color: Theme.textDim
-                font { family: Theme.font; pixelSize: 13; letterSpacing: 3 }
+                font { family: Theme.font; pixelSize: Theme.px(13); letterSpacing: 3 }
             }
         }
 
@@ -144,14 +144,14 @@ Popup {
                         text: "<font color=\"" + Theme.primary + "\">󰋩</font>  " + RiceState.wallName
                         textFormat: Text.StyledText
                         color: Theme.text
-                        font { family: Theme.font; pixelSize: 16; weight: Font.Bold }
+                        font { family: Theme.font; pixelSize: Theme.px(16); weight: Font.Bold }
                         elide: Text.ElideRight
                         Layout.fillWidth: true
                     }
                     Text {
                         text: RiceState.stats || "…"
                         color: Theme.textDim
-                        font { family: Theme.font; pixelSize: 13 }
+                        font { family: Theme.font; pixelSize: Theme.px(13) }
                     }
                     Row {
                         spacing: 8
@@ -171,7 +171,7 @@ Popup {
                                     anchors.centerIn: parent
                                     text: parent.modelData[1]
                                     color: parent.on ? Theme.textOnPrimary : Theme.text
-                                    font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold }
+                                    font { family: Theme.font; pixelSize: Theme.px(13); weight: Font.DemiBold }
                                 }
                                 MouseArea {
                                     id: modeMouse
@@ -199,7 +199,7 @@ Popup {
             RowLayout {
                 anchors { fill: parent; leftMargin: 16; rightMargin: 12 }
                 spacing: 10
-                Text { text: "󰍉"; color: Theme.primary; font { family: Theme.font; pixelSize: 16 } }
+                Text { text: "󰍉"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(16) } }
                 TextInput {
                     id: hubSearch
                     Layout.fillWidth: true
@@ -207,7 +207,7 @@ Popup {
                     selectionColor: Theme.primary
                     selectedTextColor: Theme.textOnPrimary
                     clip: true
-                    font { family: Theme.font; pixelSize: 13 }
+                    font { family: Theme.font; pixelSize: Theme.px(13) }
                     onTextChanged: { hub.query = text; grid.currentIndex = 0 }
                     Keys.onReturnPressed: if (hub.filteredTiles.length > 0) hub.go(hub.filteredTiles[Math.max(0, grid.currentIndex)][3])
                     Keys.onEnterPressed: if (hub.filteredTiles.length > 0) hub.go(hub.filteredTiles[Math.max(0, grid.currentIndex)][3])
@@ -222,14 +222,14 @@ Popup {
                         visible: !hubSearch.text
                         text: "Найти функцию в Hub… (бинды, обои, игры, wifi, голос, видео…)"
                         color: Theme.alpha(Theme.textDim, 0.72)
-                        font { family: Theme.font; pixelSize: 12 }
+                        font { family: Theme.font; pixelSize: Theme.px(12) }
                     }
                 }
                 Text {
                     visible: hubSearch.text !== ""
                     text: "󰅖"
                     color: Theme.textDim
-                    font { family: Theme.font; pixelSize: 14 }
+                    font { family: Theme.font; pixelSize: Theme.px(14) }
                     MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: { hubSearch.text = ""; hub.query = "" } }
                 }
             }
@@ -273,7 +273,7 @@ Popup {
                         Text {
                             text: modelData[0]
                             color: Theme.primary          // Nerd Font glyphs, not emoji: they take the wallpaper colour
-                            font { family: Theme.font; pixelSize: 26 }
+                            font { family: Theme.font; pixelSize: Theme.px(26) }
                             Layout.preferredWidth: 32
                             horizontalAlignment: Text.AlignHCenter
                         }
@@ -283,14 +283,14 @@ Popup {
                             Text {
                                 text: modelData[1]
                                 color: Theme.text
-                                font { family: Theme.font; pixelSize: 14; weight: Font.Bold }
+                                font { family: Theme.font; pixelSize: Theme.px(14); weight: Font.Bold }
                                 elide: Text.ElideRight
                                 Layout.fillWidth: true
                             }
                             Text {
                                 text: modelData[2]
                                 color: Theme.textDim
-                                font { family: Theme.font; pixelSize: 11 }
+                                font { family: Theme.font; pixelSize: Theme.px(11) }
                                 wrapMode: Text.WordWrap
                                 maximumLineCount: 2
                                 elide: Text.ElideRight
@@ -314,14 +314,14 @@ Popup {
             Layout.alignment: Qt.AlignHCenter
             text: "󰍉  По запросу «" + hub.query + "» ничего не найдено"
             color: Theme.textDim
-            font { family: Theme.font; pixelSize: 13 }
+            font { family: Theme.font; pixelSize: Theme.px(13) }
         }
 
         Text {
             Layout.alignment: Qt.AlignHCenter
             text: "Furry Rice " + RiceState.version + " · канал " + RiceState.channel + "   ·   Enter — открыть   ·   Esc — закрыть"
             color: Theme.alpha(Theme.textDim, 0.8)
-            font { family: Theme.font; pixelSize: 11 }
+            font { family: Theme.font; pixelSize: Theme.px(11) }
         }
     }
 }

@@ -55,7 +55,7 @@ Popup {
                 anchors { left: lens.right; right: parent.right; leftMargin: 12; rightMargin: 18; verticalCenter: parent.verticalCenter }
                 color: Theme.text
                 selectionColor: Theme.primary
-                font { family: Theme.font; pixelSize: 16 }
+                font { family: Theme.font; pixelSize: Theme.px(16) }
                 clip: true
                 onTextChanged: { la.query = text; list.currentIndex = 0 }
                 Keys.onDownPressed: list.incrementCurrentIndex()
@@ -108,7 +108,7 @@ Popup {
                             text: modelData.name
                             color: Theme.text
                             elide: Text.ElideRight
-                            font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold }
+                            font { family: Theme.font; pixelSize: Theme.px(14); weight: Font.DemiBold }
                         }
                         Text {
                             Layout.fillWidth: true
@@ -116,7 +116,7 @@ Popup {
                             text: modelData.comment || modelData.genericName || ""
                             color: Theme.textDim
                             elide: Text.ElideRight
-                            font { family: Theme.font; pixelSize: 11 }
+                            font { family: Theme.font; pixelSize: Theme.px(11) }
                         }
                     }
                 }
@@ -133,7 +133,7 @@ Popup {
             Layout.alignment: Qt.AlignHCenter
             text: la.apps.length + " программ   ·   ↑↓ выбрать   ·   Enter запустить   ·   Esc закрыть"
             color: Theme.alpha(Theme.textDim, 0.8)
-            font { family: Theme.font; pixelSize: 11 }
+            font { family: Theme.font; pixelSize: Theme.px(11) }
         }
     }
 }

@@ -29,7 +29,7 @@ Popup {
                 Layout.fillWidth: true
                 text: "󰀻  Приложения по умолчанию"
                 color: Theme.text
-                font { family: Theme.font; pixelSize: 20; weight: Font.Bold }
+                font { family: Theme.font; pixelSize: Theme.px(20); weight: Font.Bold }
             }
             Btn { size: 36; icon: "󰑐"; onClicked: DefaultApps.refresh() }
         }
@@ -75,18 +75,18 @@ Popup {
                                 Text {
                                     text: catCard.modelData.icon
                                     color: Theme.primary
-                                    font { family: Theme.font; pixelSize: 18 }
+                                    font { family: Theme.font; pixelSize: Theme.px(18) }
                                 }
                                 Text {
                                     text: catCard.modelData.title
                                     color: Theme.text
-                                    font { family: Theme.font; pixelSize: 14; weight: Font.Bold }
+                                    font { family: Theme.font; pixelSize: Theme.px(14); weight: Font.Bold }
                                 }
                                 Item { Layout.fillWidth: true }
                                 Text {
                                     text: DefaultApps.prettyName(catCard.activeId)
                                     color: Theme.primary
-                                    font { family: Theme.font; pixelSize: 12; weight: Font.DemiBold }
+                                    font { family: Theme.font; pixelSize: Theme.px(12); weight: Font.DemiBold }
                                 }
                             }
 
@@ -112,7 +112,7 @@ Popup {
                                             anchors.centerIn: parent
                                             text: (chip.on ? "󰄬  " : "") + chip.modelData.name
                                             color: chip.on ? Theme.textOnPrimary : Theme.text
-                                            font { family: Theme.font; pixelSize: 12; weight: chip.on ? Font.Bold : Font.Medium }
+                                            font { family: Theme.font; pixelSize: Theme.px(12); weight: chip.on ? Font.Bold : Font.Medium }
                                         }
                                         MouseArea {
                                             id: chipMa
@@ -127,7 +127,7 @@ Popup {
                                     visible: catCard.list.length === 0
                                     text: DefaultApps.loading ? "Поиск приложений…" : "Подходящие приложения не найдены"
                                     color: Theme.textDim
-                                    font { family: Theme.font; pixelSize: 12 }
+                                    font { family: Theme.font; pixelSize: Theme.px(12) }
                                 }
                             }
                         }
@@ -140,7 +140,7 @@ Popup {
             Layout.alignment: Qt.AlignHCenter
             text: "xdg-mime · ~/.config/xdg-terminals.list   ·   Esc — закрыть"
             color: Theme.alpha(Theme.textDim, 0.8)
-            font { family: Theme.font; pixelSize: 11 }
+            font { family: Theme.font; pixelSize: Theme.px(11) }
         }
     }
 }

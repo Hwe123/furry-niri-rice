@@ -16,7 +16,7 @@ Item {
             text: Audio.ready ? (Audio.sink.description || Audio.sink.nickname || Audio.sink.name) : ""
             elide: Text.ElideRight
             color: Theme.textDim
-            font { family: Theme.font; pixelSize: 11 }
+            font { family: Theme.font; pixelSize: Theme.px(11) }
         }
         Slider {
             Layout.fillWidth: true

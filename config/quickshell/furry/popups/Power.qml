@@ -29,7 +29,7 @@ Popup {
             Layout.alignment: Qt.AlignHCenter
             text: "󰏩  Пока-пока?"
             color: Theme.primary
-            font { family: Theme.font; pixelSize: 20; weight: Font.Bold }
+            font { family: Theme.font; pixelSize: Theme.px(20); weight: Font.Bold }
         }
         Row {
             id: row

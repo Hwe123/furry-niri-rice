@@ -35,7 +35,7 @@ PanelWindow {
             text: (it.on ? "✓ " : "") + it.text
             elide: Text.ElideRight
             color: it.dim ? Theme.textDim : it.on ? Theme.goldBright : Theme.text
-            font { family: Theme.font; pixelSize: 13 }
+            font { family: Theme.font; pixelSize: Theme.px(13) }
         }
         MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: it.hit() }
     }
@@ -72,7 +72,7 @@ PanelWindow {
             Text {
                 Layout.leftMargin: 10; Layout.topMargin: 4
                 text: dm.here ? "Добавить рядом:" : "➕ Добавить сюда виджет:"
-                color: Theme.textDim; font { family: Theme.font; pixelSize: 11 }
+                color: Theme.textDim; font { family: Theme.font; pixelSize: Theme.px(11) }
             }
             Repeater {
                 model: DeskLayouts.catalog

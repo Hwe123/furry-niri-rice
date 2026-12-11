@@ -97,12 +97,12 @@ Rectangle {
                         text: nc.notif ? Theme.paw(nc.notif.appName || "Уведомление") : ""
                         color: nc.critical ? Theme.danger : Theme.primary
                         elide: Text.ElideRight
-                        font { family: Theme.font; pixelSize: 11; weight: Font.Bold }
+                        font { family: Theme.font; pixelSize: Theme.px(11); weight: Font.Bold }
                     }
                     Text {
                         text: "✕"
                         color: Theme.textDim
-                        font { family: Theme.font; pixelSize: 13 }
+                        font { family: Theme.font; pixelSize: Theme.px(13) }
                         MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: nc.notif.dismiss() }
                     }
                 }
@@ -113,7 +113,7 @@ Rectangle {
                     wrapMode: Text.Wrap
                     maximumLineCount: 2
                     elide: Text.ElideRight
-                    font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold }
+                    font { family: Theme.font; pixelSize: Theme.px(14); weight: Font.DemiBold }
                 }
                 Text {
                     Layout.fillWidth: true
@@ -126,7 +126,7 @@ Rectangle {
                     elide: Text.ElideRight
                     linkColor: Theme.primary
                     onLinkActivated: l => Qt.openUrlExternally(l)
-                    font { family: Theme.font; pixelSize: 12 }
+                    font { family: Theme.font; pixelSize: Theme.px(12) }
                 }
             }
         }
@@ -148,7 +148,7 @@ Rectangle {
                         anchors.centerIn: parent
                         text: parent.modelData.text
                         color: am.containsMouse ? Theme.textOnPrimary : Theme.text
-                        font { family: Theme.font; pixelSize: 12 }
+                        font { family: Theme.font; pixelSize: Theme.px(12) }
                     }
                     MouseArea { id: am; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { parent.modelData.invoke(); nc.done() } }
                 }

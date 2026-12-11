@@ -42,7 +42,7 @@ Popup {
                         anchors.centerIn: parent
                         text: parent.modelData[1]
                         color: seg.current === parent.modelData[0] ? Theme.textOnPrimary : Theme.text
-                        font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold }
+                        font { family: Theme.font; pixelSize: Theme.px(13); weight: Font.DemiBold }
                     }
                     MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: seg.chose(parent.modelData[0]) }
                 }
@@ -56,9 +56,9 @@ Popup {
 
         RowLayout {
             Layout.fillWidth: true
-            Text { text: "󰗊  Языки"; color: Theme.text; font { family: Theme.font; pixelSize: 22; weight: Font.Bold } }
+            Text { text: "󰗊  Языки"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(22); weight: Font.Bold } }
             Item { Layout.fillWidth: true }
-            Text { text: "переключение: " + Keyboard.switchLabel; color: Theme.textDim; font { family: Theme.font; pixelSize: 12 } }
+            Text { text: "переключение: " + Keyboard.switchLabel; color: Theme.textDim; font { family: Theme.font; pixelSize: Theme.px(12) } }
         }
 
         // the languages you have
@@ -81,19 +81,19 @@ Popup {
                         id: row
                         anchors.fill: parent; anchors.leftMargin: 14; anchors.rightMargin: 10
                         spacing: 8
-                        Text { text: Keyboard.flag(chip.modelData); font.pixelSize: 22 }
+                        Text { text: Keyboard.flag(chip.modelData); font.pixelSize: Theme.px(22) }
                         Text {
                             Layout.fillWidth: true
                             text: Keyboard.nameOf(chip.modelData)
                             elide: Text.ElideRight
                             color: chip.cur ? Theme.textOnPrimary : Theme.text
-                            font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold }
+                            font { family: Theme.font; pixelSize: Theme.px(13); weight: Font.DemiBold }
                         }
                         Text {
                             visible: Keyboard.layouts.length > 1
                             text: "✕"
                             color: chip.cur ? Theme.textOnPrimary : Theme.textDim
-                            font { family: Theme.font; pixelSize: 14 }
+                            font { family: Theme.font; pixelSize: Theme.px(14) }
                             MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: Keyboard.remove(chip.modelData) }
                         }
                     }
@@ -110,14 +110,14 @@ Popup {
             opacity: Keyboard.layouts.length >= 4 ? 0.5 : 1
             Text {
                 anchors { left: parent.left; leftMargin: 16; verticalCenter: parent.verticalCenter }
-                text: "󰐕"; color: Theme.primary; font { family: Theme.font; pixelSize: 18 }
+                text: "󰐕"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(18) }
             }
             TextInput {
                 id: search
                 anchors.fill: parent; anchors.leftMargin: 44; anchors.rightMargin: 16
                 verticalAlignment: TextInput.AlignVCenter
                 color: Theme.text; selectionColor: Theme.primary; selectedTextColor: Theme.textOnPrimary
-                font { family: Theme.font; pixelSize: 14 }
+                font { family: Theme.font; pixelSize: Theme.px(14) }
                 Keys.onReturnPressed: if (lp.found.length) { Keyboard.add(lp.found[list.currentIndex].code); text = "" }
                 Keys.onDownPressed: list.incrementCurrentIndex()
                 Keys.onUpPressed: list.decrementCurrentIndex()
@@ -146,22 +146,22 @@ Popup {
                 RowLayout {
                     anchors.fill: parent; anchors.leftMargin: 12; anchors.rightMargin: 12
                     spacing: 10
-                    Text { text: Keyboard.flag(item.modelData.code); font.pixelSize: 18 }
-                    Text { Layout.fillWidth: true; text: item.modelData.name; elide: Text.ElideRight; color: Theme.text; font { family: Theme.font; pixelSize: 13 } }
-                    Text { text: item.modelData.code; color: Theme.textDim; font { family: Theme.font; pixelSize: 11 } }
+                    Text { text: Keyboard.flag(item.modelData.code); font.pixelSize: Theme.px(18) }
+                    Text { Layout.fillWidth: true; text: item.modelData.name; elide: Text.ElideRight; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(13) } }
+                    Text { text: item.modelData.code; color: Theme.textDim; font { family: Theme.font; pixelSize: Theme.px(11) } }
                 }
                 MouseArea { id: im; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { Keyboard.add(item.modelData.code); search.text = "" } }
             }
         }
         Item { visible: !list.visible; Layout.fillHeight: true }
 
-        Text { text: "⌨  Клавиши переключения языка"; color: Theme.text; font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold } }
+        Text { text: "⌨  Клавиши переключения языка"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(13); weight: Font.DemiBold } }
         Segment {
             items: Keyboard.switchKeys.map(k => [k[0], k[2]])
             current: Keyboard.switchKey
             onChose: k => Keyboard.setSwitchKey(k)
         }
-        Text { text: "🐢  Повтор клавиш при удержании"; color: Theme.text; font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold } }
+        Text { text: "🐢  Повтор клавиш при удержании"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(13); weight: Font.DemiBold } }
         Segment {
             items: Keyboard.repeats.map(r => [r[0], r[3]])
             current: Keyboard.repeat
@@ -170,7 +170,7 @@ Popup {
         Text {
             Layout.fillWidth: true; wrapMode: Text.Wrap
             text: "Alt+Shift — ещё и сочетание в редакторах кода и Studio: там язык может переключиться сам. Ctrl+Shift или Caps Lock ни с чем не спорят."
-            color: Theme.textDim; font { family: Theme.font; pixelSize: 11 }
+            color: Theme.textDim; font { family: Theme.font; pixelSize: Theme.px(11) }
         }
     }
 }

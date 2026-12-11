@@ -67,7 +67,7 @@ PanelWindow {
                     text: ({ clock: "󰥔 часы", weather: "󰖐 погода", media_player: "󰝚 плеер", audio_visualizer: "󰎈 эквалайзер",
                              label: "󰗴 надпись", sticker: "󰏩 лапка", sysmon: "󰍛 график", calendar: "󰃭 календарь", volume: "󰕾 звук" })[box.modelData.type] || box.modelData.type
                     color: Theme.textOnPrimary
-                    font { family: Theme.font; pixelSize: 12; weight: Font.Bold }
+                    font { family: Theme.font; pixelSize: Theme.px(12); weight: Font.Bold }
                 }
             }
 
@@ -126,7 +126,7 @@ PanelWindow {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: "🖐  Тащи виджеты, угол меняет размер  ·  Enter готово, Esc отмена"
-                color: Theme.text; font { family: Theme.font; pixelSize: 14; weight: Font.Bold }
+                color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(14); weight: Font.Bold }
             }
             Btn { anchors.verticalCenter: parent.verticalCenter; size: 38; icon: "󰜺"; onClicked: Desk.finishEdit(false) }
             Btn { anchors.verticalCenter: parent.verticalCenter; size: 38; icon: "󰄬"; on: true; onClicked: Desk.finishEdit(true) }

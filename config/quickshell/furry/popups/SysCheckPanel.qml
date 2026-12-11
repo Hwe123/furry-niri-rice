@@ -41,13 +41,13 @@ Popup {
                 Text {
                     text: "󰗶  Проверка системы"
                     color: Theme.text
-                    font { family: Theme.font; pixelSize: 19; weight: Font.Bold }
+                    font { family: Theme.font; pixelSize: Theme.px(19); weight: Font.Bold }
                 }
                 Text {
                     text: SysCheck.running ? "Сканирование (Rust)…"
                           : (SysCheck.lastRun ? ("Обновлено в " + SysCheck.lastRun + "  ·  " + (SysCheck.quick ? "быстрая" : "полная")) : "Службы, журнал, диск, GPU, Niri, Noctalia, пакеты")
                     color: Theme.textDim
-                    font { family: Theme.font; pixelSize: 11 }
+                    font { family: Theme.font; pixelSize: Theme.px(11) }
                 }
             }
             Btn { size: 36; icon: "󰆏"; onClicked: SysCheck.copyReport() }
@@ -78,7 +78,7 @@ Popup {
                         anchors.centerIn: parent
                         text: fChip.modelData.label
                         color: fChip.on ? Theme.textOnPrimary : Theme.text
-                        font { family: Theme.font; pixelSize: 12; weight: fChip.on ? Font.Bold : Font.Medium }
+                        font { family: Theme.font; pixelSize: Theme.px(12); weight: fChip.on ? Font.Bold : Font.Medium }
                     }
                     MouseArea { id: fMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: scWin.filter = fChip.modelData.id }
                 }
@@ -96,7 +96,7 @@ Popup {
                     anchors.centerIn: parent
                     text: SysCheck.quick ? "󱓞  Полная проверка" : "󰅐  Быстрая проверка"
                     color: Theme.text
-                    font { family: Theme.font; pixelSize: 12; weight: Font.DemiBold }
+                    font { family: Theme.font; pixelSize: Theme.px(12); weight: Font.DemiBold }
                 }
                 MouseArea {
                     id: qMa
@@ -136,21 +136,21 @@ Popup {
                             : parent.parent.modelData.level === "warn" ? "󰀪" : "󰅙"
                         color: parent.parent.modelData.level === "ok" ? Theme.primary
                              : parent.parent.modelData.level === "warn" ? Theme.tertiary : Theme.danger
-                        font { family: Theme.font; pixelSize: 16; weight: Font.Bold }
+                        font { family: Theme.font; pixelSize: Theme.px(16); weight: Font.Bold }
                     }
                     Text {
                         Layout.preferredWidth: 132
                         text: parent.parent.modelData.section
                         color: Theme.textDim
                         elide: Text.ElideRight
-                        font { family: Theme.font; pixelSize: 12; weight: Font.Bold }
+                        font { family: Theme.font; pixelSize: Theme.px(12); weight: Font.Bold }
                     }
                     Text {
                         Layout.fillWidth: true
                         text: parent.parent.modelData.message
                         color: Theme.text
                         wrapMode: Text.WordWrap
-                        font { family: Theme.font; pixelSize: 12 }
+                        font { family: Theme.font; pixelSize: Theme.px(12) }
                     }
                 }
             }
@@ -161,7 +161,7 @@ Popup {
                 text: SysCheck.running ? "⏳  Запускаю нативную проверку на Rust…"
                       : (scWin.filter === "issues" ? "󰄬  Проблем и предупреждений нет!" : "Нет данных")
                 color: Theme.textDim
-                font { family: Theme.font; pixelSize: 13 }
+                font { family: Theme.font; pixelSize: Theme.px(13) }
             }
         }
 
@@ -169,7 +169,7 @@ Popup {
             Layout.alignment: Qt.AlignHCenter
             text: "furry-rice-rs (Rust)  ·  ✅ " + SysCheck.okCount + "  ⚠ " + SysCheck.warnCount + "  ❌ " + SysCheck.badCount + "   ·   Esc — закрыть"
             color: Theme.alpha(Theme.textDim, 0.85)
-            font { family: Theme.font; pixelSize: 11 }
+            font { family: Theme.font; pixelSize: Theme.px(11) }
         }
     }
 }

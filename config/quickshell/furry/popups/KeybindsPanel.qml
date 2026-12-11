@@ -56,12 +56,12 @@ Popup {
                 Text {
                     text: "󰌌  Бинды и горячие клавиши"
                     color: Theme.text
-                    font { family: Theme.font; pixelSize: 19; weight: Font.Bold }
+                    font { family: Theme.font; pixelSize: Theme.px(19); weight: Font.Bold }
                 }
                 Text {
                     text: "Читается вживую из keybinds.kdl + user.kdl  ·  всего: " + Keybinds.count
                     color: Theme.textDim
-                    font { family: Theme.font; pixelSize: 11 }
+                    font { family: Theme.font; pixelSize: Theme.px(11) }
                 }
             }
             Btn { size: 36; icon: "󰑐"; onClicked: Keybinds.refresh() }
@@ -79,7 +79,7 @@ Popup {
             RowLayout {
                 anchors { fill: parent; leftMargin: 16; rightMargin: 12 }
                 spacing: 10
-                Text { text: "󰍉"; color: Theme.primary; font { family: Theme.font; pixelSize: 17 } }
+                Text { text: "󰍉"; color: Theme.primary; font { family: Theme.font; pixelSize: Theme.px(17) } }
                 TextInput {
                     id: searchInput
                     Layout.fillWidth: true
@@ -87,7 +87,7 @@ Popup {
                     selectionColor: Theme.primary
                     selectedTextColor: Theme.textOnPrimary
                     clip: true
-                    font { family: Theme.font; pixelSize: 14 }
+                    font { family: Theme.font; pixelSize: Theme.px(14) }
                     onTextChanged: kbWin.query = text
                     Keys.onEscapePressed: {
                         if (searchInput.text) { searchInput.text = ""; kbWin.query = "" }
@@ -98,14 +98,14 @@ Popup {
                         visible: !searchInput.text
                         text: "Поиск по клавишам или действию (например: скрин, голос, Mod+G, стол…)"
                         color: Theme.alpha(Theme.textDim, 0.72)
-                        font { family: Theme.font; pixelSize: 12 }
+                        font { family: Theme.font; pixelSize: Theme.px(12) }
                     }
                 }
                 Text {
                     visible: searchInput.text !== ""
                     text: "󰅖"
                     color: Theme.textDim
-                    font { family: Theme.font; pixelSize: 15 }
+                    font { family: Theme.font; pixelSize: Theme.px(15) }
                     MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: { searchInput.text = ""; kbWin.query = "" } }
                 }
             }
@@ -137,9 +137,9 @@ Popup {
                     id: cRow
                     anchors.centerIn: parent
                     spacing: 5
-                    Text { text: cPill.modelData.icon; color: cPill.on ? Theme.textOnPrimary : Theme.primary; font { family: Theme.font; pixelSize: 13 } }
-                    Text { text: cPill.modelData.label; color: cPill.on ? Theme.textOnPrimary : Theme.text; font { family: Theme.font; pixelSize: 12; weight: cPill.on ? Font.Bold : Font.Medium } }
-                    Text { text: String(cPill.cnt); color: cPill.on ? Theme.alpha(Theme.textOnPrimary, 0.8) : Theme.textDim; font { family: Theme.font; pixelSize: 10 } }
+                    Text { text: cPill.modelData.icon; color: cPill.on ? Theme.textOnPrimary : Theme.primary; font { family: Theme.font; pixelSize: Theme.px(13) } }
+                    Text { text: cPill.modelData.label; color: cPill.on ? Theme.textOnPrimary : Theme.text; font { family: Theme.font; pixelSize: Theme.px(12); weight: cPill.on ? Font.Bold : Font.Medium } }
+                    Text { text: String(cPill.cnt); color: cPill.on ? Theme.alpha(Theme.textOnPrimary, 0.8) : Theme.textDim; font { family: Theme.font; pixelSize: Theme.px(10) } }
                 }
                 MouseArea {
                     id: cMa
@@ -192,7 +192,7 @@ Popup {
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: "+"
                                     color: Theme.textDim
-                                    font { family: Theme.font; pixelSize: 10 }
+                                    font { family: Theme.font; pixelSize: Theme.px(10) }
                                 }
                                 Rectangle {
                                     readonly property bool isMod: modelData === "Mod" || modelData === "Print"
@@ -207,7 +207,7 @@ Popup {
                                         anchors.centerIn: parent
                                         text: parent.parent.modelData
                                         color: parent.isMod ? Theme.primary : Theme.text
-                                        font { family: Theme.font; pixelSize: 11; weight: Font.Bold }
+                                        font { family: Theme.font; pixelSize: Theme.px(11); weight: Font.Bold }
                                     }
                                 }
                             }
@@ -220,7 +220,7 @@ Popup {
                         text: kRow.modelData.title
                         color: Theme.text
                         wrapMode: Text.WordWrap
-                        font { family: Theme.font; pixelSize: 13; weight: Font.Medium }
+                        font { family: Theme.font; pixelSize: Theme.px(13); weight: Font.Medium }
                     }
 
                     // category / custom badge
@@ -236,7 +236,7 @@ Popup {
                             anchors.centerIn: parent
                             text: (kRow.modelData.custom ? "󰓎 " : "") + kRow.modelData.catLabel
                             color: kRow.modelData.custom ? Theme.secondary : Theme.textDim
-                            font { family: Theme.font; pixelSize: 10; weight: Font.DemiBold }
+                            font { family: Theme.font; pixelSize: Theme.px(10); weight: Font.DemiBold }
                         }
                     }
                 }
@@ -247,7 +247,7 @@ Popup {
                 visible: kbWin.filtered.length === 0
                 text: "󰍉  Ничего не найдено по запросу «" + kbWin.query + "»"
                 color: Theme.textDim
-                font { family: Theme.font; pixelSize: 13 }
+                font { family: Theme.font; pixelSize: Theme.px(13) }
             }
         }
 
@@ -255,7 +255,7 @@ Popup {
             Layout.alignment: Qt.AlignHCenter
             text: "Показано: " + kbWin.filtered.length + " из " + Keybinds.count + "   ·   Mod = клавиша Super / Win   ·   Esc — закрыть"
             color: Theme.alpha(Theme.textDim, 0.8)
-            font { family: Theme.font; pixelSize: 11 }
+            font { family: Theme.font; pixelSize: Theme.px(11) }
         }
     }
 }

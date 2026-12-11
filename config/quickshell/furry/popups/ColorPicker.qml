@@ -73,11 +73,11 @@ Popup {
 
         RowLayout {
             Layout.fillWidth: true
-            Text { text: "󰏘  Цвет системы"; color: Theme.text; font { family: Theme.font; pixelSize: 22; weight: Font.Bold } }
+            Text { text: "󰏘  Цвет системы"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.px(22); weight: Font.Bold } }
             Item { Layout.fillWidth: true }
             Text {
                 text: Colors.custom ? "сейчас: " + Colors.custom : "сейчас: из обоев"
-                color: Theme.textDim; font { family: Theme.font; pixelSize: 12 }
+                color: Theme.textDim; font { family: Theme.font; pixelSize: Theme.px(12) }
             }
         }
 
@@ -98,7 +98,7 @@ Popup {
         Text {
             Layout.fillWidth: true
             text: { const p = Colors.presets.find(x => x[2] === cp.chosen); return p ? p[0] + "  " + p[1] : "свой цвет" }
-            color: Theme.textDim; font { family: Theme.font; pixelSize: 12 }
+            color: Theme.textDim; font { family: Theme.font; pixelSize: Theme.px(12) }
         }
 
         // any colour
@@ -154,7 +154,7 @@ Popup {
                     anchors.fill: parent; anchors.leftMargin: 18; anchors.rightMargin: 18
                     verticalAlignment: TextInput.AlignVCenter
                     color: Theme.text; selectionColor: Theme.primary; selectedTextColor: Theme.textOnPrimary
-                    font { family: Theme.font; pixelSize: 16; weight: Font.Bold }
+                    font { family: Theme.font; pixelSize: Theme.px(16); weight: Font.Bold }
                     maximumLength: 7
                     onTextEdited: { const c = Colors.parse(text); if (c) cp.load(c) }
                     Keys.onReturnPressed: { Colors.applyColor(cp.chosen, false); Ui.close() }
