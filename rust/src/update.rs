@@ -181,6 +181,19 @@ fn release_info(dir: Option<&Path>) -> Value {
 }
 
 fn current_version() -> (String, String) {
+    // Prefer live git tag in ~/.local/share/furry-rice so new tags show up immediately
+    if git_dir().join(".git").is_dir() {
+        if let Ok(tag) = git_run(&["describe", "--tags", "--abbrev=0"]) {
+            let ver = tag.trim().to_string();
+            if !ver.is_empty() {
+                let sha = git_run(&["rev-parse", "HEAD"])
+                    .unwrap_or_default()
+                    .trim()
+                    .to_string();
+                return (ver, sha);
+            }
+        }
+    }
     let cur = current_release();
     let info = release_info(cur.as_deref());
     if let Some(obj) = info.as_object() {

@@ -43,7 +43,9 @@ Singleton {
             echo "owner=$(b "$C/systemd/user/furry-rice-autopublish.timer")"
             grep -q opacity "$C/niri/cfg/solid.kdl" 2>/dev/null && echo solid=1 || echo solid=0
             echo "wall=$(cat "$S/last-wallpaper" 2>/dev/null)"
-            echo "version=$(cat "$T/version" 2>/dev/null)"
+            D="\${XDG_DATA_HOME:-$HOME/.local/share}/furry-rice"
+            VER="$(git -C "$D" describe --tags --abbrev=0 2>/dev/null || cat "$T/version" 2>/dev/null)"
+            echo "version=$VER"
             echo "channel=$(sed -n 's/^channel *= *//p' "$S/update.conf" 2>/dev/null)"
             echo "mode=$(cat "$R/furry-rice-mode" 2>/dev/null)"
             echo "widgets=$(grep -o '"widgets": *\\[[^]]*\\]' "$S/desktop-widgets.json" 2>/dev/null | grep -o '"[a-z_]*"' | tail -n +2 | wc -l)"
