@@ -1,6 +1,6 @@
 [package]
 name = "furry-rice-rs"
-version = "4.0.0"
+version = "4.1.0"
 edition = "2021"
 description = "Native Rust CLI backend for Terraria/Furry Rice v4.0 (Updater, Theme Sync, TOML Fixer, Terraria Doctor, Voice, Clip-Sync, WallFX, Animate, Fastfetch, State Clean, System Check)"
 
