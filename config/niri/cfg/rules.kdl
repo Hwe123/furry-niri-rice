@@ -141,6 +141,7 @@ layer-rule {
 
 layer-rule {
     match namespace="^furry-desk-(bare|edit)$"
+    match namespace="^furry-notifications$"   // the cards are solid; blur would fill the gaps between them
     background-effect {
         blur false
     }

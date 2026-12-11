@@ -14,15 +14,46 @@ Rectangle {
     implicitHeight: col.implicitHeight + 24
     radius: 18
     readonly property bool critical: notif && notif.urgency === NotificationUrgency.Critical
-    color: Theme.alpha(Theme.surface, popup ? 0.9 : 0.6)
-    border.width: 1
-    border.color: critical ? Theme.danger : (hover.hovered ? Theme.primary : Theme.alpha(Theme.outline, 0.9))
+    // the accent of the card: wallpaper color, red for critical ones
+    readonly property color accent: critical ? Theme.danger : Theme.primary
+    clip: true
+    gradient: Gradient {
+        orientation: Gradient.Horizontal
+        GradientStop { position: 0; color: Theme.alpha(Qt.tint(Theme.surface, Theme.alpha(nc.accent, 0.4)), nc.popup ? 0.95 : 0.7) }
+        GradientStop { position: 1; color: Theme.alpha(Qt.tint(Theme.surface, Theme.alpha(Theme.secondary, 0.22)), nc.popup ? 0.92 : 0.62) }
+    }
+    border.width: hover.hovered || critical ? 2 : 1
+    border.color: Theme.alpha(nc.accent, hover.hovered || critical ? 1 : 0.55)
     HoverHandler { id: hover }
 
+    // colored stripe on the left
+    Rectangle {
+        anchors { left: parent.left; top: parent.top; bottom: parent.bottom; margins: 1 }
+        width: 5
+        radius: 2.5
+        gradient: Gradient {
+            GradientStop { position: 0; color: nc.accent }
+            GradientStop { position: 1; color: nc.critical ? nc.accent : Theme.secondary }
+        }
+    }
+
+    readonly property int timeout: notif && notif.expireTimeout > 0 ? Math.max(3000, notif.expireTimeout) : 6000
     Timer {
         running: nc.popup && !nc.critical && !hover.hovered
-        interval: nc.notif && nc.notif.expireTimeout > 0 ? Math.max(3000, nc.notif.expireTimeout) : 6000
+        interval: nc.timeout
         onTriggered: nc.done()
+        onRunningChanged: if (running) { life.restart() } else life.stop()
+    }
+    // time left before it closes (pauses under the mouse)
+    Rectangle {
+        id: lifeBar
+        visible: nc.popup && !nc.critical
+        anchors { left: parent.left; bottom: parent.bottom; leftMargin: 6 }
+        height: 2
+        width: (parent.width - 12) * fill
+        property real fill: 1
+        color: Theme.alpha(nc.accent, 0.8)
+        NumberAnimation on fill { id: life; from: 1; to: 0; duration: nc.timeout; running: false }
     }
     MouseArea {
         anchors.fill: parent
@@ -36,7 +67,7 @@ Rectangle {
 
     ColumnLayout {
         id: col
-        anchors { left: parent.left; right: parent.right; top: parent.top; margins: 12 }
+        anchors { left: parent.left; right: parent.right; top: parent.top; margins: 12; leftMargin: 16 }
         spacing: 8
         RowLayout {
             Layout.fillWidth: true
@@ -45,7 +76,9 @@ Rectangle {
                 Layout.preferredWidth: 44; Layout.preferredHeight: 44
                 Layout.alignment: Qt.AlignTop
                 ClippingRectangle {
-                    anchors.fill: parent; radius: 12; color: Theme.alpha(Theme.surfaceHigh, 0.8)
+                    anchors.fill: parent; radius: 12
+                    color: Theme.alpha(nc.accent, 0.22)
+                    border.width: 1; border.color: Theme.alpha(nc.accent, 0.45)
                     Image {
                         id: pic
                         anchors.fill: parent
@@ -116,7 +149,8 @@ Rectangle {
                     required property var modelData
                     height: 28; radius: 14
                     width: at.implicitWidth + 22
-                    color: am.containsMouse ? Theme.primary : Theme.alpha(Theme.surfaceHigh, 0.9)
+                    color: am.containsMouse ? nc.accent : Theme.alpha(nc.accent, 0.2)
+                    border.width: 1; border.color: Theme.alpha(nc.accent, 0.6)
                     Text {
                         id: at
                         anchors.centerIn: parent
