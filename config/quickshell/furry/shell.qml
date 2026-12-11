@@ -43,6 +43,7 @@ ShellRoot {
     Control {}
     SysmonPanel {}
     DefaultAppsPanel {}
+    KeybindsPanel {}
     WallFxPanel {}
     DownloaderPanel {}
     SysCheckPanel {}
@@ -65,7 +66,7 @@ ShellRoot {
 
     IpcHandler {
         target: "furry"
-        // hub | launcher | power | control | sysmon | defaults | wallfx | downloader | syscheck | walls | wifi | weather | clip | min | color | update | lang | widgets | live | calendar
+        // hub | launcher | power | control | sysmon | defaults | keybinds | wallfx | downloader | syscheck | walls | wifi | weather | clip | min | color | update | lang | widgets | live | calendar
         function toggle(name: string): void { Ui.toggle(name) }
         function close(): void { Ui.close() }
         // ✨ wallfx studio: open (optionally with an image path)

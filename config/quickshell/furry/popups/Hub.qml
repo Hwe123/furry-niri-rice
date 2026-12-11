@@ -9,9 +9,18 @@ Popup {
     id: hub
     name: "hub"
     cardWidth: 980
-    cardHeight: 760
+    cardHeight: 770
+    focusItem: hubSearch
 
-    onOpened: { RiceState.refresh(); if (!DefaultApps.loaded) DefaultApps.refresh(); grid.forceActiveFocus() }
+    property string query: ""
+    onOpened: {
+        query = ""
+        hubSearch.text = ""
+        RiceState.refresh()
+        if (!DefaultApps.loaded) DefaultApps.refresh()
+        grid.currentIndex = 0
+        hubSearch.forceActiveFocus()
+    }
     onShownChanged: RiceState.watching = shown
 
     function b(n) { return Ui.bin + n }
@@ -27,35 +36,47 @@ Popup {
     readonly property var tiles: {
         const s = RiceState
         const other = s.channel === "stable" ? "dev" : "stable"
+        // [icon, title, subtitle, action, extra search keywords]
         const t = [
-            ["󰋩", "Обои", s.wallName, "walls"],
-            ["󰙴", "Студия обоев", "любые обои + эффекты, фильтры, анимация", "wallfx"],
-            ["󰇚", "Загрузчик видео", "YouTube, Twitch, HLS, команды ffmpeg", "downloader"],
-            ["󰈰", "Живые обои", Live.on ? "включены — нажми, чтобы выключить" : "выключены — нажми, чтобы включить", () => Live.toggle()],
-            ["󰿎", "Выбрать видео", "все живые обои с картинками / вперемешку", "live"],
-            ["󰐗", "Свои обои", "видео или картинка с компьютера", () => { Ui.close(); Live.add("") }],
-            ["󰕮", "Виджеты", "на столе: " + DeskLayouts.active.length + " — выбрать раскладку", "widgets"],
-            ["󰊗", "Игровой режим", Game.active ? "ВКЛ — всё лишнее выключено" : "выкл · Mod+G", () => Game.toggle()],
-            ["󰚩", "Авто-игры", Game.auto ? "сам включается при запуске игры" : "только вручную", () => Game.setAuto(!Game.auto)],
-            ["󰈈", "Убрать / вернуть", "все виджеты с рабочего стола", () => DeskLayouts.toggleAll()],
-            ["󰏘", "Цвет системы", Colors.custom ? "свой: " + Colors.custom : "из обоев · любой цвет, пипетка", "color"],
-            ["󰈊", "Пипетка", "взять цвет системы прямо с обоев", () => Colors.pick()],
-            ["󰖐", "Погода", "свой город, °C / °F, прогноз", "weather"],
-            ["󰖩", "Wi-Fi", "выбор сети, пароль, сигнал", "wifi"],
-            ["󰖟", "Языки", Keyboard.layouts.map(c => c.split(":")[0].toUpperCase()).join(" · ") + " · " + Keyboard.switchLabel, "lang"],
-            ["󰀻", "По умолчанию", DefaultApps.summary, "defaults"],
-            ["󰌌", "Клавиши", "шпаргалка всех горячих клавиш", ["niri", "msg", "action", "show-hotkey-overlay"]],
-            ["󰖲", "Окна", s.solid ? "обычные — нажми для стекла" : "стеклянные — нажми для обычных", [b("furry-rice-glass"), "toggle"]],
-            ["󰃶", "Обои дня", Daily.on ? "вкл — каждый день новые" : "выкл — нажми, чтобы включить", () => Daily.setOn(!Daily.on)],
-            ["󰏩", "Интро", s.intro ? "заставка-лапка при входе: вкл" : "заставка-лапка при входе: выкл", [b("furry-rice-intro"), s.intro ? "off" : "on"]],
-            ["󰗶", "Проверка системы", "службы, диск, GPU, ядро, Niri (Rust)", "syscheck"],
-            ["󰁟", "Обновления", s.version + " · канал " + s.channel, "update"],
-            ["󱓞", "Обновить всё", "райс + pacman + AUR + flatpak, со снапшотом", () => { Ui.show("update"); Updates.all() }],
-            ["󰘬", "Канал: " + s.channel, "нажми — " + other + (other === "stable" ? " (только релизы)" : " (каждый коммит)"), [b("furry-rice-update"), "--channel", other]],
-            ["󰕍", "Откатить", "вернуть прошлую версию райса", "update"],
+            ["󰋩", "Обои", s.wallName, "walls", "обои картинка фон wallpaper background"],
+            ["󰙴", "Студия обоев", "любые обои + эффекты, фильтры, анимация", "wallfx", "студия эффекты фильтры анимация wallfx shader"],
+            ["󰇚", "Загрузчик видео", "YouTube, Twitch, HLS, команды ffmpeg", "downloader", "загрузчик скачать видео youtube twitch tiktok ffmpeg yt-dlp download"],
+            ["󰈰", "Живые обои", Live.on ? "включены — нажми, чтобы выключить" : "выключены — нажми, чтобы включить", () => Live.toggle(), "живые видео обои mpvpaper live"],
+            ["󰿎", "Выбрать видео", "все живые обои с картинками / вперемешку", "live", "видео живые обои коллекция live"],
+            ["󰐗", "Свои обои", "видео или картинка с компьютера", () => { Ui.close(); Live.add("") }, "добавить свои файл картинка"],
+            ["󰕮", "Виджеты", "на столе: " + DeskLayouts.active.length + " — выбрать раскладку", "widgets", "виджеты стол часы погода плеер widgets desktop"],
+            ["󰊗", "Игровой режим", Game.active ? "ВКЛ — всё лишнее выключено" : "выкл · Mod+G", () => Game.toggle(), "игры гейммод фпс game fps gamemode"],
+            ["󰚩", "Авто-игры", Game.auto ? "сам включается при запуске игры" : "только вручную", () => Game.setAuto(!Game.auto), "авто игры game auto"],
+            ["󰈈", "Убрать / вернуть", "все виджеты с рабочего стола", () => DeskLayouts.toggleAll(), "скрыть убрать вернуть виджеты"],
+            ["󰏘", "Цвет системы", Colors.custom ? "свой: " + Colors.custom : "из обоев · любой цвет, пипетка", "color", "цвет палитра тема акцент color theme palette"],
+            ["󰈊", "Пипетка", "взять цвет системы прямо с обоев", () => Colors.pick(), "пипетка цвет picker"],
+            ["󰌌", "Бинды и клавиши", Keybinds.count + " биндов по категориям + поиск", "keybinds", "бинды клавиши горячие шпаргалка хоткеи binds keybinds hotkeys shortcuts"],
+            ["󰀻", "По умолчанию", DefaultApps.summary, "defaults", "по умолчанию браузер терминал файлы видео default apps mime"],
+            ["󰍛", "Монитор системы", "живые графики CPU, GPU, RAM, сеть", "sysmon", "монитор процессор видеокарта температура память sysmon cpu gpu ram btop"],
+            ["󰍬", "Голосовой ввод", "офлайн диктовка · Mod+Ctrl+M", () => { Ui.close(); Ui.run([b("furry-rice-voice")]) }, "голос войс микрофон диктовка whisper voice"],
+            ["󰖐", "Погода", "свой город, °C / °F, прогноз", "weather", "погода город температура weather"],
+            ["󰖩", "Wi-Fi", "выбор сети, пароль, сигнал", "wifi", "вайфай сеть интернет wifi network"],
+            ["󰖟", "Языки", Keyboard.layouts.map(c => c.split(":")[0].toUpperCase()).join(" · ") + " · " + Keyboard.switchLabel, "lang", "языки раскладка клавиатура ru en lang keyboard"],
+            ["󰖲", "Окна", s.solid ? "обычные — нажми для стекла" : "стеклянные — нажми для обычных", [b("furry-rice-glass"), "toggle"], "окна стекло прозрачность блюр glass blur solid"],
+            ["󰃶", "Обои дня", Daily.on ? "вкл — каждый день новые" : "выкл — нажми, чтобы включить", () => Daily.setOn(!Daily.on), "обои дня daily"],
+            ["󰏩", "Интро", s.intro ? "заставка-лапка при входе: вкл" : "заставка-лапка при входе: выкл", [b("furry-rice-intro"), s.intro ? "off" : "on"], "интро заставка лапка intro"],
+            ["󰗶", "Проверка системы", "службы, диск, GPU, ядро, Niri (Rust)", "syscheck", "проверка диагностика ошибки система doctor syscheck"],
+            ["󰁟", "Обновления", s.version + " · канал " + s.channel, "update", "обновления апдейт версия update release"],
+            ["󱓞", "Обновить всё", "райс + pacman + AUR + flatpak, со снапшотом", () => { Ui.show("update"); Updates.all() }, "обновить всё pacman aur flatpak update all"],
+            ["󰘬", "Канал: " + s.channel, "нажми — " + other + (other === "stable" ? " (только релизы)" : " (каждый коммит)"), [b("furry-rice-update"), "--channel", other], "канал stable dev channel"],
+            ["󰕍", "Откатить", "вернуть прошлую версию райса", "update", "откат rollback вернуть версию"],
         ]
-        if (s.owner) t.push(["󰅧", "Опубликовать", "отправить мои изменения на GitHub", [b("furry-rice-publish"), "--auto"]])
+        if (s.owner) t.push(["󰅧", "Опубликовать", "отправить мои изменения на GitHub", [b("furry-rice-publish"), "--auto"], "опубликовать гитхаб github publish"])
         return t
+    }
+
+    readonly property var filteredTiles: {
+        const q = query.trim().toLowerCase()
+        if (!q) return tiles
+        return tiles.filter(item => {
+            const hay = (item[1] + " " + item[2] + " " + (item[4] || "")).toLowerCase()
+            return q.split(/\s+/).every(word => hay.includes(word))
+        })
     }
 
     ColumnLayout {
@@ -162,6 +183,54 @@ Popup {
             }
         }
 
+        // ── live search bar ──
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: 40
+            radius: 20
+            color: Theme.alpha(Theme.surfaceHigh, 0.78)
+            border.width: 1
+            border.color: hubSearch.activeFocus ? Theme.primary : Theme.outline
+
+            RowLayout {
+                anchors { fill: parent; leftMargin: 16; rightMargin: 12 }
+                spacing: 10
+                Text { text: "󰍉"; color: Theme.primary; font { family: Theme.font; pixelSize: 16 } }
+                TextInput {
+                    id: hubSearch
+                    Layout.fillWidth: true
+                    color: Theme.text
+                    selectionColor: Theme.primary
+                    selectedTextColor: Theme.textOnPrimary
+                    clip: true
+                    font { family: Theme.font; pixelSize: 13 }
+                    onTextChanged: { hub.query = text; grid.currentIndex = 0 }
+                    Keys.onReturnPressed: if (hub.filteredTiles.length > 0) hub.go(hub.filteredTiles[Math.max(0, grid.currentIndex)][3])
+                    Keys.onEnterPressed: if (hub.filteredTiles.length > 0) hub.go(hub.filteredTiles[Math.max(0, grid.currentIndex)][3])
+                    Keys.onDownPressed: if (grid.count > 0) grid.currentIndex = Math.min(grid.count - 1, grid.currentIndex + 1)
+                    Keys.onUpPressed: if (grid.count > 0) grid.currentIndex = Math.max(0, grid.currentIndex - 1)
+                    Keys.onEscapePressed: {
+                        if (hubSearch.text) { hubSearch.text = ""; hub.query = "" }
+                        else Ui.close()
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: !hubSearch.text
+                        text: "Найти функцию в Hub… (бинды, обои, игры, wifi, голос, видео…)"
+                        color: Theme.alpha(Theme.textDim, 0.72)
+                        font { family: Theme.font; pixelSize: 12 }
+                    }
+                }
+                Text {
+                    visible: hubSearch.text !== ""
+                    text: "󰅖"
+                    color: Theme.textDim
+                    font { family: Theme.font; pixelSize: 14 }
+                    MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: { hubSearch.text = ""; hub.query = "" } }
+                }
+            }
+        }
+
         // ── tiles ──
         GridView {
             id: grid
@@ -169,11 +238,11 @@ Popup {
             Layout.fillHeight: true
             clip: true
             cellWidth: width / 4
-            cellHeight: 84
-            model: hub.tiles
+            cellHeight: 82
+            model: hub.filteredTiles
             keyNavigationEnabled: true
             boundsBehavior: Flickable.StopAtBounds
-            Keys.onReturnPressed: if (currentIndex >= 0) hub.go(hub.tiles[currentIndex][3])
+            Keys.onReturnPressed: if (currentIndex >= 0 && currentIndex < hub.filteredTiles.length) hub.go(hub.filteredTiles[currentIndex][3])
             Keys.onEscapePressed: Ui.close()
 
             delegate: Item {
@@ -237,8 +306,16 @@ Popup {
         }
 
         Text {
+            visible: hub.filteredTiles.length === 0
             Layout.alignment: Qt.AlignHCenter
-            text: "Furry Rice " + RiceState.version + " · канал " + RiceState.channel + "   ·   Esc — закрыть"
+            text: "󰍉  По запросу «" + hub.query + "» ничего не найдено"
+            color: Theme.textDim
+            font { family: Theme.font; pixelSize: 13 }
+        }
+
+        Text {
+            Layout.alignment: Qt.AlignHCenter
+            text: "Furry Rice " + RiceState.version + " · канал " + RiceState.channel + "   ·   Enter — открыть   ·   Esc — закрыть"
             color: Theme.alpha(Theme.textDim, 0.8)
             font { family: Theme.font; pixelSize: 11 }
         }
