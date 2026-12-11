@@ -3,8 +3,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs.services
 
-// 🐾 a full-screen dimmed layer with a glass card in the middle.
-// Esc or a click outside the card closes it. Keyboard goes to the card while it is open.
+// ⚔ Terraria Inventory Popup Frame: crisp pixel corners, beveled royal-indigo panel, golden corner rivets.
 PanelWindow {
     id: popup
     required property string name
@@ -12,33 +11,27 @@ PanelWindow {
     property int cardWidth: 720
     property int cardHeight: 520
     property bool side: false
-    property real cardX: -1         // >= 0: the card's left edge (tray menu under its icon)       // true: card under the bar on the right (control center)
+    property real cardX: -1
     default property alias content: inner.data
     signal opened()
-    // what gets the keyboard right after opening (the search field): set by the popup
     property Item focusItem: null
 
     readonly property bool shown: Ui.open === name
-    // switching to another popup: stay on screen a moment longer, until the next one is drawn,
-    // so the desktop never shows through for a frame
     property bool handingOver: false
     visible: shown || handingOver
-    Timer { id: handOver; interval: 180; onTriggered: popup.handingOver = false }
+    Timer { id: handOver; interval: 160; onTriggered: popup.handingOver = false }
     screen: Ui.focusedScreen
     anchors { top: true; bottom: true; left: true; right: true }
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     WlrLayershell.namespace: "furry-popup-" + name
-    // glass only under the card: the rest of the screen is dimmed, the windows stay visible
-    BackgroundEffect.blurRegion: Region { item: card; radius: card.radius }
+    BackgroundEffect.blurRegion: Region { item: card; radius: 0 }
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: shown ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     onShownChanged: if (!shown && Ui.open !== "") { card.opacity = 0; handingOver = true; handOver.restart() }
     else if (shown) { fade.restart(); opened(); grabFocus.n = 0; grabFocus.restart() }
 
-    // the keyboard reaches a layer window a moment after it is mapped, and the card takes focus on show:
-    // keep putting the cursor into focusItem for a short while, so typing works at once
     Timer {
         id: grabFocus
         property int n: 0
@@ -51,7 +44,7 @@ PanelWindow {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.alpha("#000000", popup.side ? 0.12 : 0.38)
+        color: Theme.alpha("#050814", popup.side ? 0.18 : 0.46)
         MouseArea { anchors.fill: parent; onClicked: Ui.close() }
     }
 
@@ -62,14 +55,27 @@ PanelWindow {
         x: popup.cardX >= 0 ? Math.max(Theme.barMargin * 2, Math.min(parent.width - width - Theme.barMargin * 2, popup.cardX))
            : popup.side ? parent.width - width - Theme.barMargin * 2 : (parent.width - width) / 2
         y: popup.side ? Theme.barHeight + Theme.barMargin * 3 : (parent.height - height) / 2
-        radius: 24
-        color: Theme.alpha(Theme.surface, 0.9)
-        border.width: 1
-        border.color: Theme.primary
+        radius: 0
+        color: Theme.alpha(Theme.panelBlue, 0.94)
+        border.width: 2
+        border.color: Theme.gold
         focus: popup.shown
         Keys.onEscapePressed: Ui.close()
 
-        // swallow clicks on the card itself
+        // Inner dark pixel line + top/left highlight bevel + corner gold rivets
+        Rectangle {
+            anchors { fill: parent; margins: 2 }
+            color: "transparent"
+            border.width: 2
+            border.color: Theme.pixelDark
+        }
+        Rectangle { anchors { top: parent.top; left: parent.left; right: parent.right; margins: 4 } height: 2; color: Theme.bevelLight }
+        Rectangle { anchors { bottom: parent.bottom; left: parent.left; right: parent.right; margins: 4 } height: 2; color: Theme.bevelShadow }
+        Rectangle { width: 6; height: 6; x: 2; y: 2; color: Theme.goldBright }
+        Rectangle { width: 6; height: 6; x: parent.width - 8; y: 2; color: Theme.goldBright }
+        Rectangle { width: 6; height: 6; x: 2; y: parent.height - 8; color: Theme.goldDark }
+        Rectangle { width: 6; height: 6; x: parent.width - 8; y: parent.height - 8; color: Theme.goldDark }
+
         MouseArea { anchors.fill: parent }
 
         Item {
@@ -78,15 +84,14 @@ PanelWindow {
             anchors.margins: 20
         }
 
-        scale: 0.96
+        scale: 0.97
         opacity: 0
         transform: Translate { id: slide }
         ParallelAnimation {
             id: fade
-            NumberAnimation { target: card; property: "opacity"; from: 0; to: 1; duration: 150 }
-            NumberAnimation { target: card; property: "scale"; from: 0.96; to: 1; duration: 220; easing.type: Easing.OutCubic }
-            // panels under the bar slide down a little, the others rise
-            NumberAnimation { target: slide; property: "y"; from: popup.side ? -14 : 10; to: 0; duration: 240; easing.type: Easing.OutCubic }
+            NumberAnimation { target: card; property: "opacity"; from: 0; to: 1; duration: 130 }
+            NumberAnimation { target: card; property: "scale"; from: 0.97; to: 1; duration: 180; easing.type: Easing.OutCubic }
+            NumberAnimation { target: slide; property: "y"; from: popup.side ? -10 : 8; to: 0; duration: 180; easing.type: Easing.OutCubic }
         }
     }
 }

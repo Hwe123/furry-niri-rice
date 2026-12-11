@@ -1,6 +1,6 @@
 import QtQuick
 
-// 🐾 a picture on the desktop (the paw crest)
+// ⚔ Crisp nearest-neighbor pixel-art sticker on the desktop
 Item {
     id: root
     property var s: ({})
@@ -10,7 +10,7 @@ Item {
         fillMode: Image.PreserveAspectFit
         opacity: root.s.opacity ?? 1
         asynchronous: true
-        smooth: true
-        mipmap: true
+        smooth: false
+        mipmap: false
     }
 }

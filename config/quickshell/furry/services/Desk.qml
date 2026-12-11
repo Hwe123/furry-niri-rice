@@ -23,8 +23,8 @@ Singleton {
         return widgets.filter(w => w.type === type && (!test || test(w.s))).length
     }
     readonly property bool wantVisualizer: shown && (count("audio_visualizer") > 0 || count("media_player", s => s.audio_visualizer) > 0)
-    readonly property bool wantGpu: shown && count("sysmon", s => String(s.stat).startsWith("gpu") || String(s.stat2).startsWith("gpu")) > 0
-    readonly property bool wantSys: shown && count("sysmon") > 0
+    readonly property bool wantGpu: shown && (count("boss") > 0 || count("boss_bar") > 0 || count("sysmon", s => String(s.stat).startsWith("gpu") || String(s.stat2).startsWith("gpu")) > 0)
+    readonly property bool wantSys: shown && (count("sysmon") > 0 || count("boss") > 0 || count("boss_bar") > 0)
     readonly property bool wantWeather: shown && count("weather") > 0
 
     function setHidden(how) {

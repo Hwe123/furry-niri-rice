@@ -1,8 +1,9 @@
 import QtQuick
 import qs.services
+import qs.ui as UiKit
 
-// 🐾 compact hardware pill on the bar: CPU temp, GPU temp, RAM %.
-// Click = live Sysmon popup with graphs; right click = btop in Kitty.
+// ⚔ Terraria Life Heart (CPU) · Fire Potion (GPU) · Mana Star (RAM) hardware HUD on the top bar!
+// Click = live Sysmon popup; right click = btop in Kitty.
 Pill {
     id: pill
     active: Ui.open === "sysmon"
@@ -15,36 +16,39 @@ Pill {
     readonly property int ramPct: Math.round(Sysmon.now.ram_pct || 0)
 
     function tempColor(t) {
-        if (pill.active) return Theme.textOnPrimary
-        if (t >= 84) return Theme.danger
-        if (t >= 72) return Theme.tertiary
+        if (pill.active) return "#1a1004"
+        if (t >= 84) return "#ff5252"
+        if (t >= 72) return Theme.gold
         return Theme.text
     }
-    readonly property color icColor: pill.active ? Theme.textOnPrimary : Theme.primary
 
-    BarText { text: "󰻠"; color: pill.icColor; font.pixelSize: Theme.fontSize + 1 }
+    UiKit.PixelIcon { anchors.verticalCenter: parent.verticalCenter; name: "heart"; size: 16 }
     BarText {
+        anchors.verticalCenter: parent.verticalCenter
         text: pill.cpuTemp > 0 ? (pill.cpuTemp + "°") : (pill.cpuUsage + "%")
-        color: pill.cpuTemp > 0 ? pill.tempColor(pill.cpuTemp) : (pill.active ? Theme.textOnPrimary : Theme.text)
+        color: pill.cpuTemp > 0 ? pill.tempColor(pill.cpuTemp) : (pill.active ? "#1a1004" : Theme.text)
+        font.weight: Font.Bold
+    }
+
+    UiKit.PixelIcon {
+        visible: Sysmon.gpuReady
+        anchors.verticalCenter: parent.verticalCenter
+        name: "flame_potion"
+        size: 16
     }
     BarText {
         visible: Sysmon.gpuReady
-        text: "·"
-        color: pill.active ? Theme.alpha(Theme.textOnPrimary, 0.5) : Theme.textDim
-    }
-    BarText { visible: Sysmon.gpuReady; text: "󰢮"; color: pill.icColor; font.pixelSize: Theme.fontSize + 1 }
-    BarText {
-        visible: Sysmon.gpuReady
+        anchors.verticalCenter: parent.verticalCenter
         text: pill.gpuTemp + "°"
         color: pill.tempColor(pill.gpuTemp)
+        font.weight: Font.Bold
     }
+
+    UiKit.PixelIcon { anchors.verticalCenter: parent.verticalCenter; name: "mana_star"; size: 16 }
     BarText {
-        text: "·"
-        color: pill.active ? Theme.alpha(Theme.textOnPrimary, 0.5) : Theme.textDim
-    }
-    BarText { text: "󰍛"; color: pill.icColor; font.pixelSize: Theme.fontSize + 1 }
-    BarText {
+        anchors.verticalCenter: parent.verticalCenter
         text: pill.ramPct + "%"
-        color: pill.active ? Theme.textOnPrimary : (pill.ramPct >= 90 ? Theme.danger : Theme.text)
+        color: pill.active ? "#1a1004" : (pill.ramPct >= 90 ? "#ff5252" : "#9be7ff")
+        font.weight: Font.Bold
     }
 }

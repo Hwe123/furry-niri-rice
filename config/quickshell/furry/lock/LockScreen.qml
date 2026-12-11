@@ -51,16 +51,16 @@ Item {
     }
     Rectangle { anchors.fill: parent; color: Theme.alpha("#000000", 0.25) }
 
-    // ── clock ──
+    // ── clock + ominous Terraria boss quote ──
     Column {
-        anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: parent.height * 0.12 }
-        spacing: 4
+        anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: parent.height * 0.08 }
+        spacing: 6
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: Qt.formatTime(root.now, "HH:mm")
-            color: Theme.text
-            font { family: Theme.font; pixelSize: 128; weight: Font.Bold }
-            style: Text.Raised; styleColor: Theme.alpha("#000000", 0.4)
+            color: Theme.goldBright
+            font { family: Theme.font; pixelSize: 120; weight: Font.Bold }
+            style: Text.Outline; styleColor: Theme.pixelDark
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -68,19 +68,27 @@ Item {
             text: day.charAt(0).toUpperCase() + day.slice(1) + ", " + root.now.getDate() + " " + root.ru.monthName(root.now.getMonth(), Locale.LongFormat)
             color: Theme.textDim
             font { family: Theme.font; pixelSize: 22 }
+            style: Text.Outline; styleColor: Theme.pixelDark
+        }
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: "⚔ " + Terraria.boss.quote
+            color: Terraria.boss.accent
+            font { family: Theme.font; pixelSize: 15; weight: Font.Bold }
+            style: Text.Outline; styleColor: Theme.pixelDark
         }
     }
 
-    // ── card with avatar + password ──
+    // ── card with Terraria Boss guardian + password ──
     Rectangle {
         id: card
         anchors.centerIn: parent
-        anchors.verticalCenterOffset: parent.height * 0.1
-        width: 420; height: 300
-        radius: 28
-        color: Theme.alpha(Theme.surface, 0.72)
-        border.width: 1
-        border.color: Theme.alpha(Theme.primary, 0.6)
+        anchors.verticalCenterOffset: parent.height * 0.12
+        width: 440; height: 320
+        radius: 0
+        color: Theme.alpha(Theme.panelBlue, 0.9)
+        border.width: 2
+        border.color: Theme.gold
 
         // shake on a wrong password
         property real shift: 0
@@ -103,41 +111,36 @@ Item {
             spacing: 14
             width: parent.width - 56
 
-            // avatar: ~/.face or the paw
-            Rectangle {
+            // Terraria Boss Guardian sprite (animated hover!)
+            Item {
+                id: bossBox
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: 96; height: 96; radius: 48
-                color: Theme.alpha(Theme.primary, 0.25)
-                border.width: 3; border.color: Theme.primary
-                clip: true
+                width: 110; height: 110
+                property bool frame2: false
+                Timer { interval: 650; running: true; repeat: true; onTriggered: bossBox.frame2 = !bossBox.frame2 }
                 Image {
-                    id: avatar
-                    anchors.fill: parent; anchors.margins: 3
-                    source: root.hasFace ? "file://" + root.face : ""
-                    fillMode: Image.PreserveAspectCrop
-                    visible: false
+                    anchors.centerIn: parent
+                    width: 104; height: 104
+                    source: Theme.sprite(bossBox.frame2 ? Terraria.boss.s2 : Terraria.boss.s1)
+                    fillMode: Image.PreserveAspectFit
+                    smooth: false
+                    mipmap: false
                 }
-                MultiEffect {
-                    anchors.fill: avatar; source: avatar
-                    visible: avatar.status === Image.Ready
-                    maskEnabled: true; maskSource: avatarMask
-                }
-                Item { id: avatarMask; anchors.fill: avatar; layer.enabled: true; visible: false; Rectangle { anchors.fill: parent; radius: width / 2 } }
-                Text { anchors.centerIn: parent; visible: avatar.status !== Image.Ready; text: "󰏩"; color: Theme.primary; font { family: Theme.font; pixelSize: 48 } }
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: Quickshell.env("USER") || ""
-                color: Theme.text
+                text: (Quickshell.env("USER") || "") + "  ·  " + Terraria.boss.name
+                color: Theme.goldBright
                 font { family: Theme.font; pixelSize: 18; weight: Font.Bold }
+                style: Text.Outline; styleColor: Theme.pixelDark
             }
 
             // password
             Rectangle {
-                width: parent.width; height: 52; radius: 26
-                color: Theme.alpha(Theme.surfaceHigh, 0.9)
-                border.width: field.activeFocus ? 2 : 1
-                border.color: LockState.error ? Theme.danger : (field.activeFocus ? Theme.primary : Theme.outline)
+                width: parent.width; height: 50; radius: 0
+                color: Theme.alpha(Theme.slotBlue, 0.95)
+                border.width: 2
+                border.color: LockState.error ? Theme.hpRed : (field.activeFocus ? Theme.gold : Theme.pixelDark)
 
                 Text {
                     id: lockIcon

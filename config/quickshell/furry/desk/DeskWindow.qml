@@ -5,8 +5,9 @@ import Quickshell.Services.Mpris
 import Quickshell.Widgets
 import qs.services
 
-// 🐾 one desktop widget = one small layer window under the windows (layer Bottom).
-// niri blurs the wallpaper behind it (layer-rule "furry-desk-card"), so the card is frosted glass.
+// ⚔ Terraria Pixel v4.0 Desktop Widget Window:
+// Crisp Terraria Inventory Panel cards with 2px dark outer pixel border,
+// inner bevel highlights, and corner gold rivets (bare widgets like Boss / Visualizer stay frameless).
 PanelWindow {
     id: win
     required property var modelData
@@ -15,9 +16,7 @@ PanelWindow {
 
     screen: Quickshell.screens.find(sc => sc.name === w.output) || Quickshell.screens[0]
 
-    // place: the file keeps the center (cx, cy) in a 1920×1080-like "placement" space
     readonly property var geo: Desk.geoOf(w, screen)
-
     readonly property bool glass: (s.background_opacity ?? 0.5) > 0
     readonly property bool idleHidden:
         (w.type === "audio_visualizer" && !s.show_when_idle && !Cava.playing) ||
@@ -34,26 +33,53 @@ PanelWindow {
     WlrLayershell.namespace: glass ? "furry-desk-card" : "furry-desk-bare"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
-    // ClippingRectangle: the content (the player's blurred cover) is cut to the rounded corners too
     ClippingRectangle {
         anchors.fill: parent
         contentUnderBorder: true
-        radius: win.s.background_radius ?? 22
-        color: Theme.alpha(Theme.surface, win.s.background_opacity ?? 0.5)
-        border.width: win.glass ? 1 : 0
-        border.color: Theme.alpha(Theme.primary, 0.35)
+        radius: 0
+        color: win.glass ? Theme.alpha(Theme.panelBlue, Math.max(0.72, win.s.background_opacity ?? 0.78)) : "transparent"
+        border.width: win.glass ? 2 : 0
+        border.color: Theme.pixelDark
+
+        // Authentic Terraria inner pixel bevel & corner rivets on framed cards
+        Rectangle {
+            visible: win.glass
+            anchors { top: parent.top; left: parent.left; right: parent.right; margins: 2 }
+            height: 2; color: Theme.bevelLight
+        }
+        Rectangle {
+            visible: win.glass
+            anchors { top: parent.top; left: parent.left; bottom: parent.bottom; margins: 2 }
+            width: 2; color: Theme.bevelLight
+        }
+        Rectangle {
+            visible: win.glass
+            anchors { bottom: parent.bottom; left: parent.left; right: parent.right; margins: 2 }
+            height: 2; color: Theme.bevelShadow
+        }
+        Rectangle {
+            visible: win.glass
+            anchors { top: parent.top; right: parent.right; bottom: parent.bottom; margins: 2 }
+            width: 2; color: Theme.bevelShadow
+        }
+        Rectangle { visible: win.glass; width: 4; height: 4; x: 2; y: 2; color: Theme.gold }
+        Rectangle { visible: win.glass; width: 4; height: 4; x: parent.width - 6; y: 2; color: Theme.gold }
+        Rectangle { visible: win.glass; width: 4; height: 4; x: 2; y: parent.height - 6; color: Theme.goldDark }
+        Rectangle { visible: win.glass; width: 4; height: 4; x: parent.width - 6; y: parent.height - 6; color: Theme.goldDark }
 
         Loader {
             anchors.fill: parent
-            anchors.margins: win.s.background_padding ?? 16
+            anchors.margins: win.s.background_padding ?? 14
             source: ({
                 clock: "ClockW.qml", weather: "WeatherW.qml", media_player: "MediaW.qml",
                 audio_visualizer: "VisualizerW.qml", label: "LabelW.qml", sticker: "StickerW.qml",
-                sysmon: "SysmonW.qml", calendar: "CalendarW.qml", volume: "VolumeW.qml"
+                sysmon: "SysmonW.qml", calendar: "CalendarW.qml", volume: "VolumeW.qml",
+                boss: "BossW.qml", boss_bar: "BossBarW.qml"
             })[win.w.type] || "LabelW.qml"
             onLoaded: item.s = Qt.binding(() => win.s)
         }
-        // 🖱 right click on a widget: the desktop menu, with "take this one away" (left clicks reach the widget)
+
+        // Right-click opens desktop widget menu (add/remove/move)
         MouseArea {
             anchors.fill: parent
             acceptedButtons: Qt.RightButton

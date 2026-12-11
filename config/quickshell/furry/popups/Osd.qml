@@ -3,22 +3,22 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import qs.services
+import qs.ui
 
-// 🐾 on-screen display under the bar: volume, microphone, brightness, keyboard language.
-// (Caps/Num/Scroll Lock are not shown: the language switch used to light Scroll Lock.)
+// ⚔ Terraria pixel-art OSD (volume / brightness / keyboard layout)
 PanelWindow {
     id: osd
-    property string icon: ""
+    property string spriteIcon: "harp"
     property string text: ""
-    property real value: -1          // 0..1 shows a bar, -1 only text
-    property bool armed: false       // no pop-up for the values read at start
+    property real value: -1
+    property bool armed: false
 
     screen: Ui.focusedScreen
     anchors.top: true
     margins.top: Theme.barHeight + Theme.barMargin * 3
     exclusionMode: ExclusionMode.Ignore
-    implicitWidth: 300
-    implicitHeight: 56
+    implicitWidth: 320
+    implicitHeight: 54
     color: "transparent"
     visible: false
     WlrLayershell.namespace: "furry-osd"
@@ -26,9 +26,9 @@ PanelWindow {
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     mask: Region {}
 
-    function show(ic, txt, v) {
+    function show(sp, txt, v) {
         if (!armed) return
-        icon = ic; text = txt; value = v
+        spriteIcon = sp; text = txt; value = v
         visible = true; hide.restart()
         card.opacity = 1
     }
@@ -38,63 +38,63 @@ PanelWindow {
 
     Connections {
         target: Audio
-        function onVolumeChanged() { osd.show(Audio.icon, "", Audio.volume) }
-        function onMutedChanged() { osd.show(Audio.icon, Audio.muted ? "Звук выключен" : "", Audio.muted ? -1 : Audio.volume) }
-        function onMicMutedChanged() { osd.show(Audio.micMuted ? "󰍭" : "󰍬", Audio.micMuted ? "Микрофон выключен" : "Микрофон включён", -1) }
+        function onVolumeChanged() { osd.show(Audio.muted ? "harp_muted" : "harp", "", Audio.volume) }
+        function onMutedChanged() { osd.show(Audio.muted ? "harp_muted" : "harp", Audio.muted ? "Звук выключен" : "", Audio.muted ? -1 : Audio.volume) }
+        function onMicMutedChanged() { osd.show(Audio.micMuted ? "peace_candle" : "harp", Audio.micMuted ? "Микрофон выключен" : "Микрофон включён", -1) }
     }
     Connections {
         target: Brightness
-        function onChangedByUser() { osd.show("󰃠", "", Brightness.value) }
+        function onChangedByUser() { osd.show("sun", "", Brightness.value) }
     }
     Connections {
         target: Niri
         function onLayoutIndexChanged() {
             const n = Niri.layouts[Niri.layoutIndex] || ""
-            osd.show("󰌌", Niri.layoutShort + (n ? "  ·  " + n : ""), -1)
+            osd.show("book", Niri.layoutShort + (n ? "  ·  " + n : ""), -1)
         }
     }
 
     Rectangle {
         id: card
         anchors.fill: parent
-        radius: height / 2
-        color: Theme.alpha(Theme.surface, 0.88)
-        border.width: 1
-        border.color: Theme.primary
-        Behavior on opacity { NumberAnimation { duration: 120 } }
+        radius: 0
+        color: Theme.alpha(Theme.panelBlue, 0.94)
+        border.width: 2
+        border.color: Theme.gold
+        Behavior on opacity { NumberAnimation { duration: 110 } }
+
+        Rectangle { anchors { top: parent.top; left: parent.left; right: parent.right; margins: 2 } height: 2; color: Theme.bevelLight }
+        Rectangle { anchors { bottom: parent.bottom; left: parent.left; right: parent.right; margins: 2 } height: 2; color: Theme.bevelShadow }
 
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 18
-            anchors.rightMargin: 18
+            anchors.leftMargin: 16
+            anchors.rightMargin: 16
             spacing: 12
-            Text {
-                text: osd.icon
-                color: Theme.primary
-                font { family: Theme.font; pixelSize: 22 }
-            }
+            PixelIcon { name: osd.spriteIcon; size: 24 }
             Rectangle {
                 visible: osd.value >= 0
                 Layout.fillWidth: true
-                height: 8; radius: 4
-                color: Theme.alpha(Theme.surfaceHigh, 0.9)
+                height: 12; radius: 0
+                color: "#0e1226"
+                border.width: 2; border.color: Theme.pixelDark
                 Rectangle {
-                    width: parent.width * Math.min(1, Math.max(0, osd.value)); height: parent.height; radius: 4
-                    Behavior on width { NumberAnimation { duration: 90 } }
-                    gradient: Gradient {
-                        orientation: Gradient.Horizontal
-                        GradientStop { position: 0; color: Theme.primary }
-                        GradientStop { position: 1; color: Theme.secondary }
-                    }
+                    x: 2; y: 2
+                    width: Math.max(0, Math.round((parent.width - 4) * Math.min(1, Math.max(0, osd.value))))
+                    height: parent.height - 4; radius: 0
+                    color: Theme.gold
+                    Behavior on width { NumberAnimation { duration: 80 } }
+                    Rectangle { anchors { top: parent.top; left: parent.left; right: parent.right } height: 2; color: Theme.goldBright }
                 }
             }
             Text {
                 Layout.fillWidth: osd.value < 0
                 text: osd.value >= 0 ? Math.round(osd.value * 100) + "%" : osd.text
-                color: Theme.text
+                color: Theme.goldBright
                 elide: Text.ElideRight
                 horizontalAlignment: osd.value < 0 ? Text.AlignHCenter : Text.AlignRight
-                font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold }
+                font { family: Theme.font; pixelSize: 15; weight: Font.Bold }
+                style: Text.Outline; styleColor: Theme.pixelDark
             }
         }
     }

@@ -1,80 +1,95 @@
 import QtQuick
 import qs.services
+import qs.ui
 
-// workspaces of this monitor: dots (brighter when they have windows), and one glowing pill that flows
-// to the active one — its front edge runs ahead, the back edge catches up, like a drop of paint.
-// The dots stay the same items while niri reports changes, so every move is animated.
-Pill {
+// ⚔ Terraria Inventory Hotbar (slots 1..N):
+// Active slot = bright Terraria Gold frame + flickering Torch;
+// Occupied workspaces = sparkling Terraria Gems; empty = quiet royal-blue slot.
+Item {
     id: ws
     required property string output
-    onWheel: down => Niri.scrollWorkspace(down)
 
     readonly property var list: Niri.workspacesOn(output)
     readonly property int count: list.length
     readonly property int cur: Math.max(0, list.findIndex(w => w.is_active))
-    readonly property int dot: 10
-    readonly property int wide: 30
-    readonly property int gap: 7
-    function slotX(i) { return i * (dot + gap) + (i > cur ? wide - dot : 0) }
+    readonly property int slotSize: Theme.barHeight - 10
+    readonly property int gap: 4
+    readonly property var gems: ["gem_emerald", "gem_ruby", "gem_sapphire", "gem_amber", "gem_amethyst"]
 
-    Item {
-        id: track
-        width: ws.count ? (ws.count - 1) * (ws.dot + ws.gap) + ws.wide : 0
-        height: ws.dot
+    implicitWidth: count > 0 ? count * slotSize + (count - 1) * gap : 0
+    implicitHeight: slotSize
+
+    MouseArea {
+        anchors.fill: parent
+        z: -1
+        onWheel: e => Niri.scrollWorkspace(e.angleDelta.y < 0)
+    }
+
+    Row {
+        anchors.centerIn: parent
+        spacing: ws.gap
 
         Repeater {
             model: ws.count
             delegate: Rectangle {
-                id: d
+                id: slot
                 required property int index
                 readonly property var w: ws.list[index] || ({})
                 readonly property bool busy: w.id !== undefined && Niri.windowCount(w.id) > 0
                 readonly property bool on: index === ws.cur
-                x: ws.slotX(index) + (on ? (ws.wide - ws.dot) / 2 : 0)
-                width: ws.dot; height: ws.dot; radius: ws.dot / 2
-                color: w.is_urgent ? Theme.danger : Theme.alpha(Theme.text, busy ? 0.75 : 0.28)
-                opacity: on ? 0 : 1
-                scale: ma.containsMouse && !on ? 1.25 : 1
-                Behavior on x { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
-                Behavior on opacity { NumberAnimation { duration: 180 } }
-                Behavior on scale { NumberAnimation { duration: 120 } }
-                Behavior on color { ColorAnimation { duration: 160 } }
+                readonly property bool urgent: !!w.is_urgent
+
+                width: ws.slotSize
+                height: ws.slotSize
+                radius: 0
+                color: urgent ? Theme.hpRed
+                     : on ? Theme.alpha("#d9a21b", 0.94)
+                     : Theme.alpha(ma.containsMouse ? Theme.mix(Theme.slotBlue, Theme.gold, 0.25) : Theme.slotBlue, busy ? 0.92 : 0.72)
+                border.width: 2
+                border.color: urgent ? "#ff8fa3"
+                            : on ? Theme.goldBright
+                            : (ma.containsMouse ? Theme.gold : Theme.pixelDark)
+
+                // Crisp pixel bevel inside each hotbar slot
+                Rectangle {
+                    anchors { top: parent.top; left: parent.left; right: parent.right; margins: 2 }
+                    height: 2
+                    color: slot.on ? "#fff5b8" : Theme.bevelLight
+                }
+                Rectangle {
+                    anchors { bottom: parent.bottom; left: parent.left; right: parent.right; margins: 2 }
+                    height: 2
+                    color: slot.on ? Theme.goldDark : Theme.bevelShadow
+                }
+
+                // Hotbar slot index (1, 2, 3...) in the top-left corner, just like Terraria!
+                Text {
+                    anchors { top: parent.top; left: parent.left; topMargin: 2; leftMargin: 4 }
+                    text: String(slot.index + 1)
+                    color: slot.on ? "#1a1004" : (slot.busy ? Theme.gold : Theme.textDim)
+                    font { family: Theme.font; pixelSize: 10; weight: Font.Bold }
+                    style: slot.on ? Text.Normal : Text.Outline
+                    styleColor: Theme.pixelDark
+                }
+
+                // Active slot shows a Terraria Torch; occupied inactive slot shows a sparkling Gem
+                PixelIcon {
+                    anchors { centerIn: parent; verticalCenterOffset: 2; horizontalCenterOffset: 2 }
+                    visible: slot.on || slot.busy
+                    name: slot.on ? "torch" : ws.gems[slot.index % ws.gems.length]
+                    size: slot.on ? 18 : 16
+                    opacity: slot.on ? 1.0 : 0.92
+                }
 
                 MouseArea {
                     id: ma
                     anchors.fill: parent
-                    anchors.margins: -4
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: Niri.focusWorkspace(d.w)
+                    onClicked: Niri.focusWorkspace(slot.w)
+                    onWheel: e => Niri.scrollWorkspace(e.angleDelta.y < 0)
                 }
             }
-        }
-
-        // the pill: two edges that move at different speeds
-        Rectangle {
-            id: pill
-            property real l: ws.slotX(ws.cur)
-            property real r: ws.slotX(ws.cur) + ws.wide
-            property bool goingRight: true
-            x: l; width: Math.max(ws.dot, r - l)
-            height: ws.dot; radius: ws.dot / 2
-            color: (ws.list[ws.cur] || {}).is_urgent ? Theme.danger : Theme.primary
-            Behavior on l { NumberAnimation { duration: pill.goingRight ? 340 : 200; easing.type: Easing.OutCubic } }
-            Behavior on r { NumberAnimation { duration: pill.goingRight ? 200 : 340; easing.type: Easing.OutCubic } }
-            Behavior on color { ColorAnimation { duration: 160 } }
-
-            // a soft glow under it
-            Rectangle {
-                z: -1
-                anchors.centerIn: parent
-                width: parent.width + 8; height: parent.height + 8; radius: height / 2
-                color: Theme.alpha(Theme.primary, 0.22)
-            }
-        }
-        Connections {
-            target: ws
-            function onCurChanged() { pill.goingRight = ws.slotX(ws.cur) >= pill.x }
         }
     }
 }

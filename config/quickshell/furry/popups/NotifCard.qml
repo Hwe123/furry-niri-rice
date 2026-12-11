@@ -12,29 +12,21 @@ Rectangle {
     property bool popup: false
     signal done()
     implicitHeight: col.implicitHeight + 24
-    radius: 18
+    radius: 0
     readonly property bool critical: notif && notif.urgency === NotificationUrgency.Critical
-    // the accent of the card: wallpaper color, red for critical ones
-    readonly property color accent: critical ? Theme.danger : Theme.primary
+    readonly property color accent: critical ? Theme.hpRed : Theme.gold
     clip: true
-    gradient: Gradient {
-        orientation: Gradient.Horizontal
-        GradientStop { position: 0; color: Theme.alpha(Qt.tint(Theme.surface, Theme.alpha(nc.accent, 0.4)), nc.popup ? 0.95 : 0.7) }
-        GradientStop { position: 1; color: Theme.alpha(Qt.tint(Theme.surface, Theme.alpha(Theme.secondary, 0.22)), nc.popup ? 0.92 : 0.62) }
-    }
-    border.width: hover.hovered || critical ? 2 : 1
-    border.color: Theme.alpha(nc.accent, hover.hovered || critical ? 1 : 0.55)
+    color: Theme.alpha(Theme.panelBlue, nc.popup ? 0.96 : 0.86)
+    border.width: 2
+    border.color: hover.hovered || critical ? nc.accent : Theme.pixelDark
     HoverHandler { id: hover }
 
-    // colored stripe on the left
+    // colored pixel stripe on the left
     Rectangle {
-        anchors { left: parent.left; top: parent.top; bottom: parent.bottom; margins: 1 }
-        width: 5
-        radius: 2.5
-        gradient: Gradient {
-            GradientStop { position: 0; color: nc.accent }
-            GradientStop { position: 1; color: nc.critical ? nc.accent : Theme.secondary }
-        }
+        anchors { left: parent.left; top: parent.top; bottom: parent.bottom; margins: 2 }
+        width: 4
+        radius: 0
+        color: nc.accent
     }
 
     readonly property int timeout: notif && notif.expireTimeout > 0 ? Math.max(3000, notif.expireTimeout) : 6000
@@ -76,9 +68,9 @@ Rectangle {
                 Layout.preferredWidth: 44; Layout.preferredHeight: 44
                 Layout.alignment: Qt.AlignTop
                 ClippingRectangle {
-                    anchors.fill: parent; radius: 12
-                    color: Theme.alpha(nc.accent, 0.22)
-                    border.width: 1; border.color: Theme.alpha(nc.accent, 0.45)
+                    anchors.fill: parent; radius: 0
+                    color: Theme.alpha(Theme.slotBlue, 0.9)
+                    border.width: 2; border.color: Theme.pixelDark
                     Image {
                         id: pic
                         anchors.fill: parent

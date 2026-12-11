@@ -161,6 +161,14 @@ ShellRoot {
         }
         // lock screen (unlocks only with the password)
         function lock(): void { LockState.lock() }
+        // ⚔ Terraria v4.0 Boss control: next | prev | hit | eoc | slime | skeletron | moonlord | queenbee | empress | wof
+        function boss(how: string): string {
+            if (how === "next" || how === "") Terraria.nextBoss()
+            else if (how === "prev") Terraria.prevBoss()
+            else if (how === "hit") Terraria.hitBoss()
+            else if (how !== "status") Terraria.setBoss(how)
+            return Terraria.boss.id + " (" + Terraria.boss.name + ")"
+        }
         // desktop widgets: on | off | toggle | edit | done
         // ▦ desktop widgets: pick | swap (all away / back) | "layout 0|2|4|5|6|8|10|11" | "one <id>"
         //   | edit | done | on | off | toggle (hide for now)

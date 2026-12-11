@@ -4,12 +4,16 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// 🐾 Colors of the whole shell. Noctalia writes them from the wallpaper (template "furry_qml_colors")
-// into ~/.cache/furry-rice/qml-colors.json; this file follows every change live.
+// ⚔ Terraria Pixel v4.0 — colors, pixel fonts, sprites and Terraria UI palette.
+// Still follows Noctalia's dynamic wallpaper palette (~/.cache/furry-rice/qml-colors.json),
+// blended with authentic Terraria inventory-panel bevels and golden hotbar highlights.
 Singleton {
     id: root
 
-    readonly property string cacheDir: (Quickshell.env("XDG_CACHE_HOME") || (Quickshell.env("HOME") + "/.cache")) + "/furry-rice"
+    readonly property string home: Quickshell.env("HOME")
+    readonly property string cfgDir: Quickshell.env("XDG_CONFIG_HOME") || (home + "/.config")
+    readonly property string cacheDir: (Quickshell.env("XDG_CACHE_HOME") || (home + "/.cache")) + "/furry-rice"
+    readonly property string spriteDir: "file://" + cfgDir + "/quickshell/furry/assets/terraria/"
 
     readonly property color primary: c.primary
     readonly property color textOnPrimary: c.text_on_primary
@@ -22,18 +26,37 @@ Singleton {
     readonly property color textDim: c.text_dim
     readonly property color outline: c.outline_variant
 
-    // look of the bar (same as the Noctalia bar of the rice)
-    readonly property int barHeight: 38
-    readonly property int barMargin: 6
-    readonly property int barRadius: 16
-    readonly property real barOpacity: 0.38
-    readonly property real pillOpacity: 0.62
-    readonly property string font: "JetBrainsMono Nerd Font"
-    readonly property int fontSize: 13
-    // the 🐾 emoji is always drawn blue: text from other programs gets the paw glyph, which takes the wallpaper colour
-    function paw(s) { return s ? String(s).replace(/🐾/g, "󰏩") : s }
+    // ⚔ Terraria Pixel UI palette (beveled royal indigo + golden hotbar + life/mana accents)
+    readonly property bool pixelMode: true
+    readonly property color gold: "#f5c842"
+    readonly property color goldBright: "#fff099"
+    readonly property color goldDark: "#9e6b10"
+    readonly property color hpRed: "#ef233c"
+    readonly property color manaBlue: "#29b6f6"
+    readonly property color emerald: "#4caf50"
+    readonly property color pixelDark: "#0b0f1e"
+    readonly property color panelBlue: mix(Qt.rgba(0.16, 0.21, 0.42, 1), surface, 0.35)
+    readonly property color slotBlue: mix(Qt.rgba(0.22, 0.28, 0.54, 1), surfaceHigh, 0.32)
+    readonly property color bevelLight: alpha(mix(Qt.rgba(0.55, 0.68, 1.0, 1), primary, 0.35), 0.55)
+    readonly property color bevelShadow: alpha("#060814", 0.72)
 
+    // ⚔ Pixel HUD bar dimensions (sharp pixel corners, zero rounded blur pills)
+    readonly property int barHeight: 42
+    readonly property int barMargin: 6
+    readonly property int barRadius: 0
+    readonly property real barOpacity: 0.84
+    readonly property real pillOpacity: 0.88
+
+    // ⚔ Authentic pixel fonts with Cyrillic + Nerd Font fallback
+    readonly property string font: "Pixelify Sans"
+    readonly property string fontPixel: "Press Start 2P"
+    readonly property string fontMono: "Terminess Nerd Font"
+    readonly property int fontSize: 14
+
+    function sprite(name) { return spriteDir + name + ".png" }
+    function paw(s) { return s ? String(s).replace(/🐾/g, "⚔") : s }
     function alpha(col, a) { return Qt.rgba(col.r, col.g, col.b, a) }
+    function mix(a, b, k) { return Qt.rgba(a.r + (b.r - a.r) * k, a.g + (b.g - a.g) * k, a.b + (b.b - a.b) * k, 1) }
 
     FileView {
         path: root.cacheDir + "/qml-colors.json"
@@ -43,18 +66,17 @@ Singleton {
 
         JsonAdapter {
             id: c
-            // Furry fallback until Noctalia has written the wallpaper colors.
-            // (no key may start with "on": QML reads such names as signal handlers and they stay black)
-            property string primary: "#ff7ab8"
-            property string text_on_primary: "#2b0718"
-            property string secondary: "#b46bff"
-            property string tertiary: "#7ad7ff"
-            property string error: "#ff4d6d"
-            property string surface: "#160d1a"
-            property string surface_container_high: "#2a1d30"
-            property string text: "#f4e9ff"
-            property string text_dim: "#d7c6ee"
-            property string outline_variant: "#4d3a55"
+            // Terraria Forest Twilight fallback until Noctalia writes wallpaper colors
+            property string primary: "#f5c842"
+            property string text_on_primary: "#1a1204"
+            property string secondary: "#4caf50"
+            property string tertiary: "#29b6f6"
+            property string error: "#ef233c"
+            property string surface: "#141a33"
+            property string surface_container_high: "#222c54"
+            property string text: "#f4f6ff"
+            property string text_dim: "#b8c4e8"
+            property string outline_variant: "#4a5c99"
         }
     }
 }

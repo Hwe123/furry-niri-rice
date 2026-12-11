@@ -45,6 +45,7 @@ Popup {
             ["󰿎", "Выбрать видео", "все живые обои с картинками / вперемешку", "live", "видео живые обои коллекция live"],
             ["󰐗", "Свои обои", "видео или картинка с компьютера", () => { Ui.close(); Live.add("") }, "добавить свои файл картинка"],
             ["󰕮", "Виджеты", "на столе: " + DeskLayouts.active.length + " — выбрать раскладку", "widgets", "виджеты стол часы погода плеер widgets desktop"],
+            ["󰖴", "Босс: " + Terraria.boss.name, "нажми — сменить босса (7 боссов Terraria)", () => Terraria.nextBoss(), "босс террария глаз ктулху слизень скелетрон лунный лорд boss terraria"],
             ["󰊗", "Игровой режим", Game.active ? "ВКЛ — всё лишнее выключено" : "выкл · Mod+G", () => Game.toggle(), "игры гейммод фпс game fps gamemode"],
             ["󰚩", "Авто-игры", Game.auto ? "сам включается при запуске игры" : "только вручную", () => Game.setAuto(!Game.auto), "авто игры game auto"],
             ["󰈈", "Убрать / вернуть", "все виджеты с рабочего стола", () => DeskLayouts.toggleAll(), "скрыть убрать вернуть виджеты"],
@@ -89,17 +90,18 @@ Popup {
             spacing: 2
             Text {
                 Layout.alignment: Qt.AlignHCenter
-                text: "󰏩  F U R R Y   R I C E  󰏩"
-                color: Theme.primary
+                text: "⚔  T E R R A R I A   R I C E  ·  v 4 . 0  ⚔"
+                color: Theme.goldBright
                 font { family: Theme.font; pixelSize: 26; weight: Font.Black; letterSpacing: 2 }
+                style: Text.Outline; styleColor: Theme.pixelDark
             }
             Text {
                 Layout.alignment: Qt.AlignHCenter
                 readonly property var d: new Date()
                 text: (d.getMonth() === 11 && d.getDate() === 31) || (d.getMonth() === 0 && d.getDate() === 1)
-                      ? "С Новым годом, пушистик!" : "STAY SOFT · STAY WILD"
+                      ? "С Новым годом, искатель приключений!" : "PIXEL WORLD · " + Terraria.boss.name.toUpperCase()
                 color: Theme.textDim
-                font { family: Theme.font; pixelSize: 13; letterSpacing: 4 }
+                font { family: Theme.font; pixelSize: 13; letterSpacing: 3 }
             }
         }
 
@@ -107,10 +109,10 @@ Popup {
         Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: 150
-            radius: 18
-            color: Theme.alpha(Theme.surfaceHigh, 0.7)
-            border.width: 1
-            border.color: Theme.alpha(Theme.outline, 0.9)
+            radius: 0
+            color: Theme.alpha(Theme.slotBlue, 0.85)
+            border.width: 2
+            border.color: Theme.pixelDark
 
             RowLayout {
                 anchors.fill: parent
@@ -120,9 +122,11 @@ Popup {
                 Rectangle {
                     Layout.preferredWidth: 224
                     Layout.preferredHeight: 126
-                    radius: 12
+                    radius: 0
                     clip: true
-                    color: Theme.surface
+                    color: Theme.pixelDark
+                    border.width: 2
+                    border.color: Theme.gold
                     Image {
                         anchors.fill: parent
                         source: RiceState.wallpaper ? "file://" + RiceState.wallpaper : ""
@@ -187,10 +191,10 @@ Popup {
         Rectangle {
             Layout.fillWidth: true
             implicitHeight: 40
-            radius: 20
-            color: Theme.alpha(Theme.surfaceHigh, 0.78)
-            border.width: 1
-            border.color: hubSearch.activeFocus ? Theme.primary : Theme.outline
+            radius: 0
+            color: Theme.alpha(Theme.slotBlue, 0.92)
+            border.width: 2
+            border.color: hubSearch.activeFocus ? Theme.gold : Theme.pixelDark
 
             RowLayout {
                 anchors { fill: parent; leftMargin: 16; rightMargin: 12 }

@@ -3,8 +3,9 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
 import qs.services
+import qs.ui
 
-// 🐾 app launcher (Mod+Space, 󰀻 on the bar): type to search, ↑↓ Enter, Esc
+// ⚔ Terraria Chest App Launcher (Mod+Space): type to search, ↑↓ Enter, Esc
 Popup {
     id: la
     name: "launcher"
@@ -39,16 +40,15 @@ Popup {
         Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: 48
-            radius: 24
-            color: Theme.alpha(Theme.surfaceHigh, 0.85)
-            border.width: 1
-            border.color: input.activeFocus ? Theme.primary : Theme.outline
-            Text {
+            radius: 0
+            color: Theme.alpha(Theme.slotBlue, 0.92)
+            border.width: 2
+            border.color: input.activeFocus ? Theme.gold : Theme.pixelDark
+            PixelIcon {
                 id: lens
-                anchors { left: parent.left; leftMargin: 18; verticalCenter: parent.verticalCenter }
-                text: "󰏩"
-                color: Theme.primary
-                font { family: Theme.font; pixelSize: 20 }
+                anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
+                name: "chest"
+                size: 24
             }
             TextInput {
                 id: input
@@ -83,7 +83,7 @@ Popup {
             spacing: 4
             boundsBehavior: Flickable.StopAtBounds
             highlightMoveDuration: 90
-            highlight: Rectangle { radius: 14; color: Theme.alpha(Theme.primary, 0.22); border.width: 1; border.color: Theme.primary }
+            highlight: Rectangle { radius: 0; color: Theme.alpha(Theme.gold, 0.24); border.width: 2; border.color: Theme.gold }
             delegate: Item {
                 required property var modelData
                 required property int index

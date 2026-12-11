@@ -2,12 +2,13 @@ import QtQuick
 import Quickshell
 import Quickshell.Services.UPower
 import qs.services
+import qs.ui as UiKit
 
-// laptop battery; hidden on a desktop. Click = power profile (power-saver → balanced → performance)
+// ⚔ Terraria Life Fruit Golden Heart battery indicator (hidden on desktop)
 Pill {
+    id: root
     readonly property var dev: UPower.displayDevice
     readonly property bool present: dev && dev.isLaptopBattery
-    // UPower gives 0..1 in new Quickshell and 0..100 in old: take both
     readonly property int pct: !dev ? 0 : Math.round(dev.percentage <= 1 ? dev.percentage * 100 : dev.percentage)
     readonly property bool charging: dev && (dev.state === UPowerDeviceState.Charging || dev.state === UPowerDeviceState.FullyCharged)
     readonly property bool low: !charging && pct <= 15
@@ -16,12 +17,14 @@ Pill {
 
     onClicked: Quickshell.execDetached(["noctalia", "msg", "power-cycle"])
 
-    BarText {
-        accent: !low
-        color: low ? Theme.textOnPrimary : Theme.primary
-        font.pixelSize: Theme.fontSize + 3
-        text: charging ? "󰂄"
-            : ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"][Math.min(10, Math.floor(pct / 10))]
+    UiKit.PixelIcon {
+        anchors.verticalCenter: parent.verticalCenter
+        name: root.low ? "heart" : "heart_gold"
+        size: 16
     }
-    BarText { text: pct + "%"; color: low ? Theme.textOnPrimary : Theme.text }
+    BarText {
+        anchors.verticalCenter: parent.verticalCenter
+        text: (root.charging ? "+" : "") + root.pct + "%"
+        color: root.low ? "#1a1004" : Theme.goldBright
+    }
 }

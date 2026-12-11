@@ -53,10 +53,11 @@ Item {
                 required property int index
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: modelData
-                color: index === 0 ? Theme.text : Theme.textDim
-                font { family: Theme.font; pixelSize: index === 0 ? Math.min(58, root.height * 0.52) : 16; weight: index === 0 ? Font.Bold : Font.Normal }
-                style: root.s.shadow ? Text.Raised : Text.Normal
-                styleColor: Theme.alpha("#000000", 0.45)
+                color: index === 0 ? Theme.goldBright : Theme.textDim
+                font { family: Theme.font; pixelSize: index === 0 ? Math.min(58, root.height * 0.54) : 16; weight: index === 0 ? Font.Bold : Font.Normal }
+                style: Text.Outline
+                styleColor: Theme.pixelDark
+                renderType: Text.NativeRendering
             }
         }
     }

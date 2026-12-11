@@ -3,114 +3,132 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import qs.services
+import qs.ui as UiKit
 
-// 🐾 the Furry Rice bar: floating glass, wallpaper colors, one per monitor
+// ⚔ Terraria Pixel v4.0 HUD Bar: crisp pixel borders, Terraria items on every slot,
+// authentic numbered inventory hotbar workspaces, Day/Night watch, Life/Fire/Mana sysmon.
 PanelWindow {
     id: bar
     required property var modelData
     screen: modelData
 
     anchors { top: true; left: true; right: true }
-    margins { top: Theme.barMargin; left: 12; right: 12 }
+    margins { top: Theme.barMargin; left: 10; right: 10 }
     implicitHeight: Theme.barHeight
     exclusiveZone: Theme.barHeight + Theme.barMargin
     color: "transparent"
-    WlrLayershell.namespace: "furry-bar"   // niri: glass blur + rounded corners (cfg/rules.kdl)
+    WlrLayershell.namespace: "furry-bar"
     WlrLayershell.layer: WlrLayer.Top
 
     function run(...cmd) { Quickshell.execDetached(cmd) }
     readonly property string bin: Quickshell.env("HOME") + "/.local/bin/"
 
     Rectangle {
-        id: glass
+        id: frame
         anchors.fill: parent
-        radius: Theme.barRadius
-        color: Theme.alpha(Theme.surface, Theme.barOpacity)
-        border.width: 1
-        border.color: Theme.primary
+        radius: 0
+        color: Theme.alpha(Theme.panelBlue, Theme.barOpacity)
+        border.width: 2
+        border.color: Theme.pixelDark
 
-        // ── left: 🐾 hub, launcher, language, workspaces, window title ──
+        // Outer Terraria pixel bevel (top/left highlight, bottom/right shadow)
+        Rectangle {
+            anchors { top: parent.top; left: parent.left; right: parent.right; margins: 2 }
+            height: 2; color: Theme.bevelLight
+        }
+        Rectangle {
+            anchors { bottom: parent.bottom; left: parent.left; right: parent.right; margins: 2 }
+            height: 2; color: Theme.bevelShadow
+        }
+        // Subtle pixel gold corner rivets
+        Rectangle { width: 4; height: 4; x: 2; y: 2; color: Theme.gold }
+        Rectangle { width: 4; height: 4; x: parent.width - 6; y: 2; color: Theme.gold }
+        Rectangle { width: 4; height: 4; x: 2; y: parent.height - 6; color: Theme.goldDark }
+        Rectangle { width: 4; height: 4; x: parent.width - 6; y: parent.height - 6; color: Theme.goldDark }
+
+        // ── left: Terraria Tree (Hub), Gold Chest (Launcher), Spell Tome (Lang), Hotbar Workspaces, Active Window ──
         RowLayout {
-            anchors { left: parent.left; leftMargin: 6; verticalCenter: parent.verticalCenter }
-            spacing: 6
+            anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
+            spacing: 5
 
             Pill {
                 onClicked: Ui.toggle("hub")
                 onRightClicked: Game.toggle()
-                BarText { text: "󰏩"; accent: true; font.pixelSize: Theme.fontSize + 6 }   // a paw glyph (not the emoji): takes the wallpaper colour
+                UiKit.PixelIcon { anchors.verticalCenter: parent.verticalCenter; name: "tree"; size: 20 }
             }
             Pill {
                 onClicked: Ui.toggle("launcher")
-                BarText { text: "󰀻"; accent: true; font.pixelSize: Theme.fontSize + 3 }
+                UiKit.PixelIcon { anchors.verticalCenter: parent.verticalCenter; name: "chest"; size: 19 }
             }
             Pill {
                 visible: Niri.layouts.length > 1
                 onClicked: Ui.toggle("lang")
                 onRightClicked: Niri.nextLayout()
                 onWheel: Niri.nextLayout()
-                BarText { text: "󰌌"; accent: true }
-                BarText { text: Niri.layoutShort }
+                UiKit.PixelIcon { anchors.verticalCenter: parent.verticalCenter; name: "book"; size: 17 }
+                BarText { anchors.verticalCenter: parent.verticalCenter; text: Niri.layoutShort; color: Theme.goldBright; font.weight: Font.Bold }
             }
             Workspaces { output: bar.modelData.name }
             Pill {
                 id: titlePill
-                // never reaches the clock in the middle
-                readonly property real room: Math.max(120, bar.width / 2 - 470)
+                readonly property real room: Math.max(100, bar.width / 2 - 490)
                 visible: Niri.focusedWindow !== null
-                implicitWidth: Math.min(title.implicitWidth, room - 20) + 20
+                implicitWidth: Math.min(title.implicitWidth + 24, room - 16) + 18
                 Layout.preferredWidth: implicitWidth
+                UiKit.PixelIcon { anchors.verticalCenter: parent.verticalCenter; name: "slime_mini"; size: 16 }
                 BarText {
                     id: title
+                    anchors.verticalCenter: parent.verticalCenter
                     text: Niri.focusedWindow ? Niri.focusedWindow.title : ""
-                    width: Math.min(implicitWidth, titlePill.room - 20)
+                    width: Math.max(40, Math.min(implicitWidth, titlePill.room - 42))
                 }
             }
         }
 
-        // ── center: clock ──
+        // ── center: Terraria Day/Night Watch ──
         Clock { anchors.centerIn: parent }
 
-        // ── right: game mode, night/dnd status, sysmon, tray, update, battery, sound, control center, power ──
+        // ── right: Terra Blade (Game), Torch (Night), Peace Candle (DND), Life/Fire/Mana Sysmon, Tray, Fallen Star (Update), Battery, Harp (Volume), Wrench (Control), Tombstone (Power) ──
         RowLayout {
-            anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
-            spacing: 6
+            anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+            spacing: 5
 
             Pill {
                 visible: Game.active
                 active: true
                 onClicked: Game.toggle()
                 onRightClicked: Ui.toggle("hub")
-                BarText { text: "󰊴"; color: Theme.textOnPrimary; font.pixelSize: Theme.fontSize + 2 }
-                BarText { text: "Игры"; color: Theme.textOnPrimary; font.weight: Font.Bold }
+                UiKit.PixelIcon { anchors.verticalCenter: parent.verticalCenter; name: "terra_blade"; size: 18 }
+                BarText { anchors.verticalCenter: parent.verticalCenter; text: "ИГРЫ"; color: "#1a1004"; font.weight: Font.Bold; style: Text.Normal }
             }
             Pill {
                 visible: NightLight.active
                 onClicked: NightLight.toggle()
                 onRightClicked: Ui.toggle("control")
-                BarText { text: "󰖔"; accent: true; font.pixelSize: Theme.fontSize + 2 }
+                UiKit.PixelIcon { anchors.verticalCenter: parent.verticalCenter; name: "torch"; size: 18 }
             }
             Pill {
                 visible: Notifs.dnd
                 onClicked: Notifs.setDnd(false)
                 onRightClicked: Ui.toggle("control")
-                BarText { text: "󰂛"; accent: true; font.pixelSize: Theme.fontSize + 2 }
+                UiKit.PixelIcon { anchors.verticalCenter: parent.verticalCenter; name: "peace_candle"; size: 18 }
             }
             SysmonPill {}
             Tray { barWindow: bar }
             Pill {
                 onClicked: Ui.toggle("update")
                 onRightClicked: { Ui.show("update"); Updates.check() }
-                BarText { text: "󰚰"; accent: true; font.pixelSize: Theme.fontSize + 3 }
+                UiKit.PixelIcon { anchors.verticalCenter: parent.verticalCenter; name: "fallen_star"; size: 18 }
             }
             Battery {}
             Volume {}
             Pill {
                 onClicked: Ui.toggle("control")
-                BarText { text: "󰒓"; accent: true; font.pixelSize: Theme.fontSize + 3 }
+                UiKit.PixelIcon { anchors.verticalCenter: parent.verticalCenter; name: "wrench"; size: 18 }
             }
             Pill {
                 onClicked: Ui.toggle("power")
-                BarText { text: "⏻"; color: Theme.danger; font.pixelSize: Theme.fontSize + 2 }
+                UiKit.PixelIcon { anchors.verticalCenter: parent.verticalCenter; name: "tombstone"; size: 18 }
             }
         }
     }

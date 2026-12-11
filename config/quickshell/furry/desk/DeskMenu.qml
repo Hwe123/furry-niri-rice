@@ -28,13 +28,13 @@ PanelWindow {
         property bool dim: false
         signal hit()
         Layout.fillWidth: true
-        height: 30; radius: 9
-        color: ma.containsMouse ? Theme.alpha(Theme.primary, 0.2) : "transparent"
+        height: 28; radius: 0
+        color: ma.containsMouse ? Theme.alpha(Theme.gold, 0.24) : "transparent"
         Text {
             anchors { left: parent.left; leftMargin: 10; right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
             text: (it.on ? "✓ " : "") + it.text
             elide: Text.ElideRight
-            color: it.dim ? Theme.textDim : it.on ? Theme.primary : Theme.text
+            color: it.dim ? Theme.textDim : it.on ? Theme.goldBright : Theme.text
             font { family: Theme.font; pixelSize: 13 }
         }
         MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: it.hit() }
@@ -53,10 +53,10 @@ PanelWindow {
         height: col.implicitHeight + 16
         x: dm.m ? Math.max(8, Math.min(dm.width - width - 8, dm.m.x)) : 0
         y: dm.m ? Math.max(8, Math.min(dm.height - height - 8, dm.m.y)) : 0
-        radius: 16
-        color: Theme.alpha(Theme.surface, 0.92)
-        border.width: 1
-        border.color: Theme.primary
+        radius: 0
+        color: Theme.alpha(Theme.panelBlue, 0.96)
+        border.width: 2
+        border.color: Theme.gold
         MouseArea { anchors.fill: parent }
 
         ColumnLayout {
@@ -86,6 +86,7 @@ PanelWindow {
                 }
             }
             Rectangle { Layout.fillWidth: true; Layout.margins: 4; height: 1; color: Theme.outline }
+            MenuRow { text: "⚔  Сменить босса: " + Terraria.boss.name; onHit: dm.act(() => Terraria.nextBoss()) }
             MenuRow { text: "✥  Передвинуть виджеты"; visible: Desk.widgets.length > 0; onHit: dm.act(() => Desk.setEditing(true)) }
             MenuRow { text: "▦  Готовые наборы виджетов"; onHit: dm.act(() => Ui.toggle("widgets")) }
             MenuRow { text: "🖼  Сменить обои"; onHit: dm.act(() => Ui.toggle("walls")) }

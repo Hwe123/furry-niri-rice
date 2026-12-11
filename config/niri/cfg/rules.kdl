@@ -1,7 +1,7 @@
 // ────────────── Window & Layer Rules (cachyos-niri-noctalia) ──────────────
 
 window-rule {
-    geometry-corner-radius 16
+    geometry-corner-radius 0
     clip-to-geometry true
 }
 
@@ -128,17 +128,17 @@ layer-rule {
 // blur only under the card themselves (ext-background-effect), so the windows around stay visible.
 layer-rule {
     match namespace="^furry-(bar|osd|desk-card)$"
-    geometry-corner-radius 16
+    geometry-corner-radius 0
     background-effect {
         blur true
         xray true
     }
 }
 
-// 🐾 desktop widgets of the QML shell: glass cards (radius = background_radius 22), bare equalizer / paw without a box
+// ⚔ Terraria pixel desktop widgets: sharp 0px pixel corners
 layer-rule {
     match namespace="^furry-desk-card$"
-    geometry-corner-radius 22
+    geometry-corner-radius 0
 }
 
 layer-rule {
@@ -152,7 +152,7 @@ layer-rule {
 // 🪟 Frosted-glass blur on desktop widget cards (cached xray blur = low GPU load, matches background_radius = 22.0)
 layer-rule {
     match namespace="^noctalia-desktop-widget-(clock|weather|calendar|media_player|sysmon|volume|button|label)-"
-    geometry-corner-radius 22
+    geometry-corner-radius 0
     background-effect {
         blur true
         xray true

@@ -1,7 +1,7 @@
 import QtQuick
 import qs.services
 
-// 🐾 a line of text (the "🐾 F U R R Y · R I C E 🐾" banner)
+// ⚔ Crisp pixel-art Terraria banner text
 Item {
     id: root
     property var s: ({})
@@ -10,10 +10,11 @@ Item {
         width: parent.width
         horizontalAlignment: Text.AlignHCenter
         elide: Text.ElideRight
-        text: Theme.paw(root.s.title || root.s.text) || "󰏩"
-        color: Theme.primary
-        font { family: Theme.font; pixelSize: Math.min(20, root.height * 0.8); weight: Font.Bold; letterSpacing: 1 }
-        style: root.s.shadow ? Text.Raised : Text.Normal
-        styleColor: Theme.alpha("#000000", 0.5)
+        text: Theme.paw(root.s.title || root.s.text) || "⚔ TERRARIA v4.0 ⚔"
+        color: Theme.goldBright
+        font { family: Theme.fontPixel; pixelSize: Math.min(15, root.height * 0.48); weight: Font.Bold; letterSpacing: 1 }
+        style: Text.Outline
+        styleColor: Theme.pixelDark
+        renderType: Text.NativeRendering
     }
 }

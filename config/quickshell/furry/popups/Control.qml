@@ -65,22 +65,15 @@ Popup {
         focus: true
         Keys.onEscapePressed: Ui.close()
 
-        // ── cozy furry header with fox-ear paw emblem ──
+        // ── Terraria Pixel v4.0 header with Boss Head medallion ──
         Rectangle {
             Layout.fillWidth: true
             implicitHeight: 62
-            radius: 18
-            color: Theme.alpha(Theme.surfaceHigh, 0.65)
-            border.width: 1
-            border.color: Theme.alpha(Theme.primary, 0.45)
+            radius: 0
+            color: Theme.alpha(Theme.slotBlue, 0.88)
+            border.width: 2
+            border.color: Theme.gold
             clip: true
-
-            // soft diagonal primary accent glow in the corner
-            Rectangle {
-                width: 150; height: 150; radius: 75
-                x: -45; y: -55
-                color: Theme.alpha(Theme.primary, 0.14)
-            }
 
             RowLayout {
                 anchors.fill: parent
@@ -88,48 +81,20 @@ Popup {
                 anchors.rightMargin: 10
                 spacing: 10
 
-                // cute furry emblem: fox/cat ears + paw circle
-                Item {
-                    Layout.preferredWidth: 46
-                    Layout.preferredHeight: 46
-
-                    Canvas {
-                        anchors.fill: parent
-                        property color colOuter: Theme.primary
-                        property color colInner: Theme.secondary
-                        onColOuterChanged: requestPaint()
-                        onColInnerChanged: requestPaint()
-                        onPaint: {
-                            const ctx = getContext("2d")
-                            ctx.reset()
-                            const drawEar = (x1, y1, x2, y2, x3, y3, col) => {
-                                ctx.beginPath()
-                                ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(x3, y3); ctx.closePath()
-                                ctx.fillStyle = col; ctx.fill()
-                            }
-                            // left & right outer ears
-                            drawEar(6, 20, 9, 2, 21, 12, colOuter)
-                            drawEar(40, 20, 37, 2, 25, 12, colOuter)
-                            // soft inner ears
-                            drawEar(9, 17, 11, 6, 18, 12, colInner)
-                            drawEar(37, 17, 35, 6, 28, 12, colInner)
-                        }
+                // Terraria Boss Head medallion (click = switch boss!)
+                Rectangle {
+                    Layout.preferredWidth: 44
+                    Layout.preferredHeight: 44
+                    radius: 0
+                    color: Theme.alpha("#141a33", 0.95)
+                    border.width: 2
+                    border.color: Theme.goldBright
+                    PixelIcon {
+                        anchors.centerIn: parent
+                        name: Terraria.boss.head
+                        size: 32
                     }
-
-                    Rectangle {
-                        width: 36; height: 36; radius: 18
-                        anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 2 }
-                        color: Theme.surface
-                        border.width: 1.5
-                        border.color: Theme.primary
-                        Text {
-                            anchors.centerIn: parent
-                            text: "󰏩"
-                            color: Theme.primary
-                            font { family: Theme.font; pixelSize: 20 }
-                        }
-                    }
-                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Ui.show("hub") }
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Terraria.nextBoss() }
                 }
 
                 ColumnLayout {
@@ -139,30 +104,31 @@ Popup {
                         spacing: 6
                         Text {
                             text: Quickshell.env("USER")
-                            color: Theme.text
+                            color: Theme.goldBright
                             font { family: Theme.font; pixelSize: 15; weight: Font.Bold }
+                            style: Text.Outline; styleColor: Theme.pixelDark
                         }
                         Rectangle {
                             anchors.verticalCenter: parent.verticalCenter
-                            width: verTxt.implicitWidth + 10; height: 17; radius: 8
-                            color: Theme.alpha(Theme.primary, 0.22)
-                            border.width: 1; border.color: Theme.alpha(Theme.primary, 0.5)
+                            width: verTxt.implicitWidth + 10; height: 18; radius: 0
+                            color: Theme.alpha(Theme.gold, 0.25)
+                            border.width: 1; border.color: Theme.gold
                             Text {
                                 id: verTxt
                                 anchors.centerIn: parent
-                                text: RiceState.version || "furry"
-                                color: Theme.primary
-                                font { family: Theme.font; pixelSize: 9; weight: Font.Bold }
+                                text: RiceState.version || "v4.0.0"
+                                color: Theme.goldBright
+                                font { family: Theme.font; pixelSize: 10; weight: Font.Bold }
                             }
                         }
                     }
                     Text {
-                        text: Game.active ? "󰊴 Игровой режим"
-                              : NightLight.active ? ("󰖔 Ночной свет · " + NightLight.temp + "K")
-                              : Notifs.dnd ? "󰂛 Тихий режим"
-                              : "󰏩  stay soft · stay wild"
+                        text: Game.active ? "⚔ Игровой режим"
+                              : NightLight.active ? ("🔥 Ночной свет · " + NightLight.temp + "K")
+                              : Notifs.dnd ? "🕯 Тихий режим"
+                              : ("⚔ " + Terraria.boss.name)
                         color: Theme.textDim
-                        font { family: Theme.font; pixelSize: 10 }
+                        font { family: Theme.font; pixelSize: 11 }
                     }
                 }
 
@@ -176,10 +142,10 @@ Popup {
         Rectangle {
             Layout.fillWidth: true
             implicitHeight: sliders.implicitHeight + 14
-            radius: 16
-            color: Theme.alpha(Theme.surfaceHigh, 0.58)
-            border.width: 1
-            border.color: Theme.alpha(Theme.outline, 0.55)
+            radius: 0
+            color: Theme.alpha(Theme.slotBlue, 0.78)
+            border.width: 2
+            border.color: Theme.pixelDark
             ColumnLayout {
                 id: sliders
                 anchors { left: parent.left; right: parent.right; top: parent.top; margins: 7; leftMargin: 10; rightMargin: 10 }
