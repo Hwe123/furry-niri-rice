@@ -44,7 +44,7 @@ Popup {
             Rectangle {
                 width: 46; height: 46; radius: 23
                 color: Theme.alpha(Theme.primary, 0.25); border.width: 1; border.color: Theme.primary
-                Text { anchors.centerIn: parent; text: "🐾"; font.pixelSize: 22 }
+                Text { anchors.centerIn: parent; text: "󰏩"; color: Theme.primary; font { family: Theme.font; pixelSize: 24 } }
             }
             ColumnLayout {
                 spacing: 0
@@ -181,7 +181,7 @@ Popup {
             Text {
                 anchors.centerIn: parent
                 visible: Notifs.history.length === 0
-                text: "🐾  Тихо и уютно — новых нет"
+                text: "󰏩  Тихо и уютно — новых нет"
                 color: Theme.textDim
                 font { family: Theme.font; pixelSize: 13 }
             }

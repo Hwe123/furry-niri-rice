@@ -41,12 +41,12 @@ kill_all_sober() {
     done < <(flatpak ps --columns=instance,application 2>/dev/null || true)
 }
 
-if flatpak ps --columns=application 2>/dev/null | grep -qx "org.vinegarhq.Sober"; then
+if grep -qx "org.vinegarhq.Sober" <<<"$(flatpak ps --columns=application 2>/dev/null)"; then
     if [ "$HAS_URI" -eq 1 ]; then
         # If joining a specific server URI and Sober is already running, stop old Sober first so it doesn't crash
         kill_all_sober
         for _ in $(seq 1 50); do
-            flatpak ps --columns=application 2>/dev/null | grep -qx "org.vinegarhq.Sober" || break
+            grep -qx "org.vinegarhq.Sober" <<<"$(flatpak ps --columns=application 2>/dev/null)" || break
             sleep 0.1
         done
     else

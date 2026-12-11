@@ -37,7 +37,7 @@ PanelWindow {
             Pill {
                 onClicked: Ui.toggle("hub")
                 onRightClicked: Game.toggle()
-                BarText { text: "🐾"; accent: true; font.pixelSize: Theme.fontSize + 4; font.weight: Font.Black }
+                BarText { text: "󰏩"; accent: true; font.pixelSize: Theme.fontSize + 6 }   // a paw glyph (not the emoji): takes the wallpaper colour
             }
             Pill {
                 onClicked: Ui.toggle("launcher")

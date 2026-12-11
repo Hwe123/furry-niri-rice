@@ -117,7 +117,7 @@ Singleton {
             if [ -n "$prev" ] && [ -e "$prev" ] && pgrep -x noctalia >/dev/null; then
                 w=$(noctalia msg wallpaper-get); [ -n "$w" ] && [ "$(dirname "$w")" != "$1" ] && noctalia msg wallpaper-set "$prev"
             fi; true`, st, walls])
-        if (!quiet) notify("🖼 Анимация обоев выключена", "Включить снова: 🎞 в 🐾 Hub или Mod+Ctrl+V")
+        if (!quiet) notify("🖼 Анимация обоев выключена", "Включить снова: 🎞 в 󰏩 Hub или Mod+Ctrl+V")
     }
 
     // ── 🎞 on / off for the wallpaper you have now ──
@@ -253,7 +253,7 @@ Singleton {
             const p = root.addedVideo; root.addedVideo = ""
             shuffleTimer.stop(); root.state = p
             root.play(p, true)
-            root.notify("🎞 Твоё видео на обоях: " + root.pretty(p), "Оно теперь всегда в 📼 Живых обоях (🐾 Hub)")
+            root.notify("🎞 Твоё видео на обоях: " + root.pretty(p), "Оно теперь всегда в 📼 Живых обоях (󰏩 Hub)")
         }
     }
     // a picture as the wallpaper: it stays in 🖼 Обои and the slideshow; a playing video stops
@@ -261,7 +261,7 @@ Singleton {
         if (on) { shuffleTimer.stop(); state = ""; cur = "" }
         Quickshell.execDetached(["sh", "-c", `rm -f "$0/live" "$0/live-prev-wallpaper"; ${stopScript()}; ${automation(true)}
             noctalia msg wallpaper-set "$1"`, st, path])
-        notify("🖼 Твоя картинка на обоях: " + pretty(path), "Она теперь всегда в 🖼 Обои (🐾 Hub) и в автосмене обоев")
+        notify("🖼 Твоя картинка на обоях: " + pretty(path), "Она теперь всегда в 🖼 Обои (󰏩 Hub) и в автосмене обоев")
     }
 
     // ── at login (and after a reload of the shell): bring the last choice back ──

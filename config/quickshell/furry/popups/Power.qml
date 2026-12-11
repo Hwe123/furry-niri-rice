@@ -27,7 +27,7 @@ Popup {
         spacing: 18
         Text {
             Layout.alignment: Qt.AlignHCenter
-            text: "🐾  Пока-пока?"
+            text: "󰏩  Пока-пока?"
             color: Theme.primary
             font { family: Theme.font; pixelSize: 20; weight: Font.Bold }
         }

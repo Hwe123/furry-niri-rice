@@ -23,7 +23,7 @@ Singleton {
         {"id": "calendar", "label": "Календарь", "type": "calendar", "box": [216.0, 598.0, 384.0, 272.0], "settings": {"show_events": false, "show_week_numbers": false, "background_color": "#100b10", "background_opacity": 0.52, "background_radius": 22.0, "background_padding": 20.0}},
         {"id": "media", "label": "Плеер (размытая обложка + эквалайзер)", "type": "media_player", "box": [216.0, 840.0, 384.0, 180.0], "settings": {"layout": "horizontal", "album_art_background": true, "album_art_blur": 24, "audio_visualizer": true, "hide_when_no_media": false, "shadow": true, "background_color": "#100b10", "background_opacity": 0.52, "background_radius": 22.0, "background_padding": 20.0}},
         {"id": "volume", "label": "Громкость (алый ползунок)", "type": "volume", "box": [216.0, 994.0, 384.0, 96.0], "settings": {"show_device": true, "track_color": "#ff1f3d", "background_color": "#100b10", "background_opacity": 0.52, "background_radius": 22.0, "background_padding": 12.0}},
-        {"id": "banner", "label": "Надпись FURRY RICE (🐾 F U R R Y · R I C E 🐾)", "type": "label", "box": [960.0, 1032.0, 380.0, 44.0], "settings": {"title": "🐾  F U R R Y · R I C E  🐾", "color": "#ff2442", "shadow": true, "background_color": "#100b10", "background_opacity": 0.42, "background_radius": 22.0, "background_padding": 10.0}},
+        {"id": "banner", "label": "Надпись FURRY RICE (󰏩 F U R R Y · R I C E 󰏩)", "type": "label", "box": [960.0, 1032.0, 380.0, 44.0], "settings": {"title": "󰏩  F U R R Y · R I C E  󰏩", "color": "#ff2442", "shadow": true, "background_color": "#100b10", "background_opacity": 0.42, "background_radius": 22.0, "background_padding": 10.0}},
         {"id": "crest", "label": "Лапка (эмблема по центру)", "type": "sticker", "box": [960.0, 768.0, 132.0, 132.0], "settings": {"image_path": "@CFG@/noctalia/stickers/furry-paw.png", "opacity": 0.96, "background_opacity": 0.0, "background_padding": 0.0}},
         {"id": "visualizer", "label": "Эквалайзер вокруг надписи FURRY RICE", "type": "audio_visualizer", "box": [960.0, 978.0, 520.0, 64.0], "settings": {"mirrored": true, "show_wave": false, "show_when_idle": false, "background_opacity": 0.0, "background_padding": 0.0}},
         {"id": "cpu", "label": "CPU график + температура", "type": "sysmon", "box": [1732.0, 170.0, 328.0, 192.0], "settings": {"display": "graph", "stat": "cpu_usage", "stat2": "cpu_temp", "highlight_color": "#ff1f3d", "background_color": "#100b10", "background_opacity": 0.52, "background_radius": 22.0, "background_padding": 20.0}},
@@ -91,7 +91,7 @@ Singleton {
             order.splice(order.indexOf("banner"), 0, "visualizer")
         }
         const names = order.map((w, i) => "furry-" + w + "-" + i + "@" + out)
-        const L = ["# 🐾 Furry Rice — paw desktop widgets", "# Сменить раскладку: ПКМ по ▦ на панели или Mod+Ctrl+D", "# Передвинуть вручную: Mod+Ctrl+E", "",
+        const L = ["# 󰏩 Furry Rice — paw desktop widgets", "# Сменить раскладку: ПКМ по ▦ на панели или Mod+Ctrl+D", "# Передвинуть вручную: Mod+Ctrl+E", "",
                    "[desktop_widgets]", "enabled = false   # Noctalia's own widgets stay off: the QML shell draws them",
                    "shell_enabled = " + (order.length ? "true" : "false"), "schema_version = 2"]
         if (names.length) { L.push("widget_order = ["); for (const n of names) L.push('    "' + n + '",'); L.push("]") }
@@ -114,7 +114,7 @@ Singleton {
         tomlOut.setText(text)
         Desk.parse(text)                 // our own write does not come back as a file change
         stateOut.setText(JSON.stringify({ preset: presetName || "custom", widgets: order }, null, 2) + "\n")
-        if (!quiet) Quickshell.execDetached(["notify-send", "-a", "Furry Rice", "-i", Ui.icon, "🐾 Виджеты рабочего стола обновлены",
+        if (!quiet) Quickshell.execDetached(["notify-send", "-a", "Furry Rice", "-i", Ui.icon, "󰏩 Виджеты рабочего стола обновлены",
                                              "Активно виджетов: " + order.length + (presetName ? " (" + presetName + ")" : "")])
     }
 
@@ -175,7 +175,7 @@ Singleton {
         if (active.length) {
             lastView.setText(JSON.stringify({ widgets: active }))
             write([], {}, "0 шт.", true)
-            Quickshell.execDetached(["notify-send", "-a", "Furry Rice", "-i", Ui.icon, "🐾 Виджеты убраны", "Вернуть — ЛКМ по кнопке ▦ на панели, выбрать другие — ПКМ"])
+            Quickshell.execDetached(["notify-send", "-a", "Furry Rice", "-i", Ui.icon, "󰏩 Виджеты убраны", "Вернуть — ЛКМ по кнопке ▦ на панели, выбрать другие — ПКМ"])
             return
         }
         let last = []

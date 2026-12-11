@@ -117,7 +117,7 @@ Popup {
                 Layout.fillWidth: true
                 spacing: 10
                 Pill { text: "🔍 Проверить"; enabled: !Updates.busy; onClicked: Updates.check() }
-                Pill { text: "🐾 Обновить райс"; accent: true; enabled: !Updates.busy; onClicked: Updates.applyRice() }
+                Pill { text: "󰏩 Обновить райс"; accent: true; enabled: !Updates.busy; onClicked: Updates.applyRice() }
                 Pill { text: "⬆ Обновить всё"; enabled: !Updates.busy; onClicked: Updates.all() }
                 Item { Layout.fillWidth: true }
             }
@@ -227,14 +227,14 @@ Popup {
                     x: 16; y: 14; width: parent.width - 32
                     spacing: 6
                     Text {
-                        text: "🐾 " + card.modelData.version + "   ·   " + (card.modelData.date || "").slice(0, 16) + "   ·   " + (card.modelData.how || "")
+                        text: "󰏩 " + card.modelData.version + "   ·   " + (card.modelData.date || "").slice(0, 16) + "   ·   " + (card.modelData.how || "")
                         color: Theme.primary
                         font { family: Theme.font; pixelSize: 14; weight: Font.Bold }
                     }
                     Text {
                         Layout.fillWidth: true
                         visible: card.rel !== null && card.rel.body !== ""
-                        text: card.rel ? card.rel.body : ""
+                        text: card.rel ? Theme.paw(card.rel.body) : ""
                         textFormat: Text.MarkdownText
                         wrapMode: Text.Wrap
                         color: Theme.text

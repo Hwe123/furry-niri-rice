@@ -41,7 +41,7 @@ stop_sandbox_apps() {
 
     # Wait briefly for Flatpak apps and supervisor processes to exit cleanly
     for _ in $(seq 1 30); do
-        if ! flatpak ps --columns=application 2>/dev/null | grep -qxE 'com\.revolutionmacro\.RevolutionMacro|org\.vinegarhq\.Sober'; then
+        if ! grep -qxE 'com\.revolutionmacro\.RevolutionMacro|org\.vinegarhq\.Sober' <<<"$(flatpak ps --columns=application 2>/dev/null)"; then
             break
         fi
         sleep 0.1

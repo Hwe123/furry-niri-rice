@@ -14,7 +14,7 @@ Popup {
 
     property var files: []
     property string filter: ""
-    readonly property var shown: filter ? files.filter(f => f.toLowerCase().includes(filter.toLowerCase())) : files
+    readonly property var found: filter ? files.filter(f => f.toLowerCase().includes(filter.toLowerCase())) : files
     focusItem: grid
     onOpened: { RiceState.refresh(); lister.running = true; search.text = ""; grid.forceActiveFocus() }
 
@@ -24,7 +24,7 @@ Popup {
         command: ["sh", "-c", "find \"$HOME/Pictures/Wallpapers\" -maxdepth 2 -type f \\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \\) ! -path '*/Live/*' | sort"]
         onStarted: acc = []
         stdout: SplitParser { onRead: l => lister.acc.push(l) }
-        onExited: { wp.files = lister.acc; const i = wp.shown.indexOf(RiceState.wallpaper); if (i >= 0) grid.currentIndex = i }
+        onExited: { wp.files = lister.acc; const i = wp.found.indexOf(RiceState.wallpaper); if (i >= 0) grid.currentIndex = i }
     }
     function pick(f) {
         if (!f) return
@@ -66,7 +66,7 @@ Popup {
                 color: rm.containsMouse ? Theme.primary : Theme.alpha(Theme.surfaceHigh, 0.85)
                 Text { anchors.centerIn: parent; text: "🎲 Случайные"; color: rm.containsMouse ? Theme.textOnPrimary : Theme.text; font { family: Theme.font; pixelSize: 12 } }
                 MouseArea { id: rm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                            onClicked: wp.pick(wp.shown[Math.floor(Math.random() * wp.shown.length)]) }
+                            onClicked: wp.pick(wp.found[Math.floor(Math.random() * wp.found.length)]) }
             }
         }
 
@@ -77,10 +77,10 @@ Popup {
             clip: true
             cellWidth: width / 4
             cellHeight: cellWidth * 0.62
-            model: wp.shown
+            model: wp.found
             keyNavigationEnabled: true
             boundsBehavior: Flickable.StopAtBounds
-            Keys.onReturnPressed: wp.pick(wp.shown[currentIndex])
+            Keys.onReturnPressed: wp.pick(wp.found[currentIndex])
             Keys.onEscapePressed: Ui.close()
             delegate: Item {
                 required property var modelData
@@ -115,7 +115,7 @@ Popup {
                             width: parent.width - 12
                             horizontalAlignment: Text.AlignHCenter
                             elide: Text.ElideRight
-                            text: (frame.cur ? "🐾 " : "") + wp.pretty(modelData)
+                            text: (frame.cur ? "󰏩 " : "") + wp.pretty(modelData)
                             color: Theme.text
                             font { family: Theme.font; pixelSize: 11 }
                         }
@@ -127,7 +127,7 @@ Popup {
         }
         Text {
             Layout.alignment: Qt.AlignHCenter
-            text: wp.shown.length + " обоев   ·   стрелки + Enter   ·   живые обои и эффекты — в Hub"
+            text: wp.found.length + " обоев   ·   стрелки + Enter   ·   живые обои и эффекты — в Hub"
             color: Theme.alpha(Theme.textDim, 0.8)
             font { family: Theme.font; pixelSize: 11 }
         }

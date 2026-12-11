@@ -11,13 +11,13 @@ Popup {
     cardHeight: 620
 
     property string query: ""
-    readonly property var shown: {
+    readonly property var items: {
         const q = query.toLowerCase()
         return q ? Clip.items.filter(i => !i.image && i.text.toLowerCase().includes(q)) : Clip.items
     }
     focusItem: input
     onOpened: { Clip.refresh(); input.text = ""; list.currentIndex = 0; input.forceActiveFocus() }
-    function pick(i, paste) { const it = shown[i]; if (!it) return; Ui.close(); Clip.use(it, paste) }
+    function pick(i, paste) { const it = items[i]; if (!it) return; Ui.close(); Clip.use(it, paste) }
 
     ColumnLayout {
         anchors.fill: parent
@@ -45,7 +45,7 @@ Popup {
                     Keys.onUpPressed: list.decrementCurrentIndex()
                     Keys.onReturnPressed: e => cb.pick(list.currentIndex, !(e.modifiers & Qt.ShiftModifier))
                     Keys.onEnterPressed: e => cb.pick(list.currentIndex, !(e.modifiers & Qt.ShiftModifier))
-                    Keys.onDeletePressed: { const it = cb.shown[list.currentIndex]; if (it) Clip.remove(it) }
+                    Keys.onDeletePressed: { const it = cb.items[list.currentIndex]; if (it) Clip.remove(it) }
                     Keys.onEscapePressed: Ui.close()
                     Text { visible: !input.text; anchors.verticalCenter: parent.verticalCenter
                            text: "Буфер обмена — поиск…"; color: Theme.textDim; font: input.font }
@@ -65,7 +65,7 @@ Popup {
             Layout.fillHeight: true
             clip: true
             spacing: 6
-            model: cb.shown
+            model: cb.items
             boundsBehavior: Flickable.StopAtBounds
             highlightMoveDuration: 80
             highlight: Rectangle { radius: 14; color: Theme.alpha(Theme.primary, 0.22); border.width: 1; border.color: Theme.primary }
@@ -116,8 +116,8 @@ Popup {
             }
             Text {
                 anchors.centerIn: parent
-                visible: cb.shown.length === 0
-                text: "🐾  Пусто — скопируй что-нибудь"
+                visible: cb.items.length === 0
+                text: "󰏩  Пусто — скопируй что-нибудь"
                 color: Theme.textDim
                 font { family: Theme.font; pixelSize: 13 }
             }

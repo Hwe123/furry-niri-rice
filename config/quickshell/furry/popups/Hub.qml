@@ -22,37 +22,37 @@ Popup {
         Ui.launch(cmd)
     }
 
-    readonly property var modes: [["normal", "🐾 Обычный"], ["film", "🎬 Кино"], ["night", "🌙 Ночь"], ["focus", "🧘 Фокус"]]
+    readonly property var modes: [["normal", "󰏩  Обычный"], ["film", "󰎁  Кино"], ["night", "󰖔  Ночь"], ["focus", "󱅻  Фокус"]]
 
     readonly property var tiles: {
         const s = RiceState
         const other = s.channel === "stable" ? "dev" : "stable"
         const t = [
-            ["🖼", "Обои", s.wallName, "walls"],
-            ["✨", "Студия обоев", "любые обои + эффекты, фильтры, анимация", [b("furry-rice-wallfx")]],
-            ["🎞", "Живые обои", Live.on ? "включены — нажми, чтобы выключить" : "выключены — нажми, чтобы включить", () => Live.toggle()],
-            ["📼", "Выбрать видео", "все живые обои с картинками / вперемешку", "live"],
-            ["➕", "Свои обои", "видео или картинка с компьютера", () => { Ui.close(); Live.add("") }],
-            ["▦", "Виджеты", "на столе: " + DeskLayouts.active.length + " — выбрать раскладку", "widgets"],
-            ["🎮", "Игровой режим", Game.active ? "ВКЛ — всё лишнее выключено" : "выкл · Mod+G", () => Game.toggle()],
-            ["🤖", "Авто-игры", Game.auto ? "сам включается при запуске игры" : "только вручную", () => Game.setAuto(!Game.auto)],
-            ["👁", "Убрать / вернуть", "все виджеты с рабочего стола", () => DeskLayouts.toggleAll()],
-            ["🎨", "Цвет системы", Colors.custom ? "свой: " + Colors.custom : "из обоев · любой цвет, пипетка", "color"],
-            ["💧", "Пипетка", "взять цвет системы прямо с обоев", () => Colors.pick()],
-            ["☁", "Погода", "свой город, °C / °F, прогноз", "weather"],
-            ["📶", "Wi-Fi", "выбор сети, пароль, сигнал", "wifi"],
-            ["🌐", "Языки", Keyboard.layouts.map(c => c.split(":")[0].toUpperCase()).join(" · ") + " · " + Keyboard.switchLabel, "lang"],
-            ["⌨", "Клавиши", "шпаргалка всех горячих клавиш", ["niri", "msg", "action", "show-hotkey-overlay"]],
-            ["🪟", "Окна", s.solid ? "обычные — нажми для стекла" : "стеклянные — нажми для обычных", [b("furry-rice-glass"), "toggle"]],
-            ["📅", "Обои дня", Daily.on ? "вкл — каждый день новые" : "выкл — нажми, чтобы включить", () => Daily.setOn(!Daily.on)],
-            ["🐾", "Интро", s.intro ? "заставка-лапка при входе: вкл" : "заставка-лапка при входе: выкл", [b("furry-rice-intro"), s.intro ? "off" : "on"]],
-            ["🩺", "Проверка системы", "службы, диск, клавиши, ядро, батарея", ["kitty", "--hold", "--title", "Проверка системы", b("system-check")]],
-            ["⬆", "Обновления", s.version + " · канал " + s.channel, "update"],
-            ["🚀", "Обновить всё", "райс + pacman + AUR + flatpak, со снапшотом", () => { Ui.show("update"); Updates.all() }],
-            ["🔀", "Канал: " + s.channel, "нажми — " + other + (other === "stable" ? " (только релизы)" : " (каждый коммит)"), [b("furry-rice-update"), "--channel", other]],
-            ["↶", "Откатить", "вернуть прошлую версию райса", "update"],
+            ["󰋩", "Обои", s.wallName, "walls"],
+            ["󰙴", "Студия обоев", "любые обои + эффекты, фильтры, анимация", [b("furry-rice-wallfx")]],
+            ["󰈰", "Живые обои", Live.on ? "включены — нажми, чтобы выключить" : "выключены — нажми, чтобы включить", () => Live.toggle()],
+            ["󰿎", "Выбрать видео", "все живые обои с картинками / вперемешку", "live"],
+            ["󰐗", "Свои обои", "видео или картинка с компьютера", () => { Ui.close(); Live.add("") }],
+            ["󰕮", "Виджеты", "на столе: " + DeskLayouts.active.length + " — выбрать раскладку", "widgets"],
+            ["󰊗", "Игровой режим", Game.active ? "ВКЛ — всё лишнее выключено" : "выкл · Mod+G", () => Game.toggle()],
+            ["󰚩", "Авто-игры", Game.auto ? "сам включается при запуске игры" : "только вручную", () => Game.setAuto(!Game.auto)],
+            ["󰈈", "Убрать / вернуть", "все виджеты с рабочего стола", () => DeskLayouts.toggleAll()],
+            ["󰏘", "Цвет системы", Colors.custom ? "свой: " + Colors.custom : "из обоев · любой цвет, пипетка", "color"],
+            ["󰈊", "Пипетка", "взять цвет системы прямо с обоев", () => Colors.pick()],
+            ["󰖐", "Погода", "свой город, °C / °F, прогноз", "weather"],
+            ["󰖩", "Wi-Fi", "выбор сети, пароль, сигнал", "wifi"],
+            ["󰖟", "Языки", Keyboard.layouts.map(c => c.split(":")[0].toUpperCase()).join(" · ") + " · " + Keyboard.switchLabel, "lang"],
+            ["󰌌", "Клавиши", "шпаргалка всех горячих клавиш", ["niri", "msg", "action", "show-hotkey-overlay"]],
+            ["󰖲", "Окна", s.solid ? "обычные — нажми для стекла" : "стеклянные — нажми для обычных", [b("furry-rice-glass"), "toggle"]],
+            ["󰃶", "Обои дня", Daily.on ? "вкл — каждый день новые" : "выкл — нажми, чтобы включить", () => Daily.setOn(!Daily.on)],
+            ["󰏩", "Интро", s.intro ? "заставка-лапка при входе: вкл" : "заставка-лапка при входе: выкл", [b("furry-rice-intro"), s.intro ? "off" : "on"]],
+            ["󰗶", "Проверка системы", "службы, диск, клавиши, ядро, батарея", ["kitty", "--hold", "--title", "Проверка системы", b("system-check")]],
+            ["󰁟", "Обновления", s.version + " · канал " + s.channel, "update"],
+            ["󱓞", "Обновить всё", "райс + pacman + AUR + flatpak, со снапшотом", () => { Ui.show("update"); Updates.all() }],
+            ["󰘬", "Канал: " + s.channel, "нажми — " + other + (other === "stable" ? " (только релизы)" : " (каждый коммит)"), [b("furry-rice-update"), "--channel", other]],
+            ["󰕍", "Откатить", "вернуть прошлую версию райса", "update"],
         ]
-        if (s.owner) t.push(["📤", "Опубликовать", "отправить мои изменения на GitHub", [b("furry-rice-publish"), "--auto"]])
+        if (s.owner) t.push(["󰅧", "Опубликовать", "отправить мои изменения на GitHub", [b("furry-rice-publish"), "--auto"]])
         return t
     }
 
@@ -66,7 +66,7 @@ Popup {
             spacing: 2
             Text {
                 Layout.alignment: Qt.AlignHCenter
-                text: "🐾  F U R R Y   R I C E  🐾"
+                text: "󰏩  F U R R Y   R I C E  󰏩"
                 color: Theme.primary
                 font { family: Theme.font; pixelSize: 26; weight: Font.Black; letterSpacing: 2 }
             }
@@ -114,7 +114,8 @@ Popup {
                     Layout.fillWidth: true
                     spacing: 10
                     Text {
-                        text: "🖼  " + RiceState.wallName
+                        text: "<font color=\"" + Theme.primary + "\">󰋩</font>  " + RiceState.wallName
+                        textFormat: Text.StyledText
                         color: Theme.text
                         font { family: Theme.font; pixelSize: 16; weight: Font.Bold }
                         elide: Text.ElideRight
@@ -196,7 +197,8 @@ Popup {
                         spacing: 10
                         Text {
                             text: modelData[0]
-                            font.pixelSize: 24
+                            color: Theme.primary          // Nerd Font glyphs, not emoji: they take the wallpaper colour
+                            font { family: Theme.font; pixelSize: 26 }
                             Layout.preferredWidth: 32
                             horizontalAlignment: Text.AlignHCenter
                         }

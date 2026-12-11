@@ -46,8 +46,9 @@ Popup {
             Text {
                 id: lens
                 anchors { left: parent.left; leftMargin: 18; verticalCenter: parent.verticalCenter }
-                text: "🐾"
-                font.pixelSize: 18
+                text: "󰏩"
+                color: Theme.primary
+                font { family: Theme.font; pixelSize: 20 }
             }
             TextInput {
                 id: input

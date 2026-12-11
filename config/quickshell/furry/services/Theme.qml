@@ -30,6 +30,8 @@ Singleton {
     readonly property real pillOpacity: 0.62
     readonly property string font: "JetBrainsMono Nerd Font"
     readonly property int fontSize: 13
+    // the 🐾 emoji is always drawn blue: text from other programs gets the paw glyph, which takes the wallpaper colour
+    function paw(s) { return s ? String(s).replace(/🐾/g, "󰏩") : s }
 
     function alpha(col, a) { return Qt.rgba(col.r, col.g, col.b, a) }
 

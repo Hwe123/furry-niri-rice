@@ -80,10 +80,13 @@ PanelWindow {
 
         scale: 0.96
         opacity: 0
+        transform: Translate { id: slide }
         ParallelAnimation {
             id: fade
             NumberAnimation { target: card; property: "opacity"; from: 0; to: 1; duration: 150 }
-            NumberAnimation { target: card; property: "scale"; from: 0.96; to: 1; duration: 180; easing.type: Easing.OutCubic }
+            NumberAnimation { target: card; property: "scale"; from: 0.96; to: 1; duration: 220; easing.type: Easing.OutCubic }
+            // panels under the bar slide down a little, the others rise
+            NumberAnimation { target: slide; property: "y"; from: popup.side ? -14 : 10; to: 0; duration: 240; easing.type: Easing.OutCubic }
         }
     }
 }

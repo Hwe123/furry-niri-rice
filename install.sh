@@ -303,8 +303,8 @@ if ((LAPTOP)); then
   # power profiles (Noctalia's ⚡ button) — unless TLP / auto-cpufreq already run power, they fight each other
   pacman -Q tlp auto-cpufreq >/dev/null 2>&1 || PKGS+=(power-profiles-daemon)
   # NVIDIA + built-in GPU: `prime-run game` starts a program on the NVIDIA card
-  if lspci 2>/dev/null | grep -iE 'vga|3d|display' | grep -qi nvidia \
-     && lspci 2>/dev/null | grep -iE 'vga|3d|display' | grep -qiE 'intel|amd|ati'; then PKGS+=(nvidia-prime); fi
+  if grep -qi nvidia <<<"$(grep -iE 'vga|3d|display' <<<"$(lspci 2>/dev/null)")" \
+     && grep -qiE 'intel|amd|ati' <<<"$(grep -iE 'vga|3d|display' <<<"$(lspci 2>/dev/null)")"; then PKGS+=(nvidia-prime); fi
 fi
 if ((DO_PKGS)); then
   mapfile -t MISSING < <(pacman -T "${PKGS[@]}" || true)

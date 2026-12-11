@@ -102,7 +102,7 @@ Rectangle {
                     Layout.fillWidth: true
                     Text {
                         Layout.fillWidth: true
-                        text: nc.notif ? (nc.notif.appName || "Уведомление") : ""
+                        text: nc.notif ? Theme.paw(nc.notif.appName || "Уведомление") : ""
                         color: nc.critical ? Theme.danger : Theme.primary
                         elide: Text.ElideRight
                         font { family: Theme.font; pixelSize: 11; weight: Font.Bold }
@@ -116,7 +116,7 @@ Rectangle {
                 }
                 Text {
                     Layout.fillWidth: true
-                    text: nc.notif ? nc.notif.summary : ""
+                    text: nc.notif ? Theme.paw(nc.notif.summary) : ""
                     color: Theme.text
                     wrapMode: Text.Wrap
                     maximumLineCount: 2
@@ -126,7 +126,7 @@ Rectangle {
                 Text {
                     Layout.fillWidth: true
                     visible: text !== ""
-                    text: nc.notif ? nc.notif.body : ""
+                    text: nc.notif ? Theme.paw(nc.notif.body) : ""
                     textFormat: Text.StyledText
                     color: Theme.textDim
                     wrapMode: Text.Wrap

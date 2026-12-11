@@ -16,7 +16,7 @@ exec 9>"$LOCK_FILE"
 flock -x 9
 
 # Never start a second Revolution Macro instance (two instances fight over Sober input & hotkeys)
-if flatpak ps --columns=application 2>/dev/null | grep -qx "com.revolutionmacro.RevolutionMacro" \
+if grep -qx "com.revolutionmacro.RevolutionMacro" <<<"$(flatpak ps --columns=application 2>/dev/null)" \
    || pgrep -u "$USER" -x "revolution-macro.bin" >/dev/null 2>&1; then
     if command -v notify-send >/dev/null 2>&1; then
         timeout 2 notify-send -a "Revolution Macro" "Revolution Macro уже запущен" "Используйте Alt+Tab или меню «Открытые окна» внутри песочницы" >/dev/null 2>&1 &

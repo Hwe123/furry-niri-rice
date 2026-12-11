@@ -41,6 +41,7 @@ ShellRoot {
     Launcher {}
     Power {}
     Control {}
+    CalendarPanel {}
     Walls {}
     WifiPanel {}
     WeatherPanel {}
@@ -59,7 +60,7 @@ ShellRoot {
 
     IpcHandler {
         target: "furry"
-        // hub | launcher | power | control | walls | wifi | weather | clip | min | color | update | lang | widgets | live
+        // hub | launcher | power | control | walls | wifi | weather | clip | min | color | update | lang | widgets | live | calendar
         function toggle(name: string): void { Ui.toggle(name) }
         function close(): void { Ui.close() }
         // 🎨 system colour: menu | "#rrggbb" | pick | wallpaper | apply | "follow <wallpaper path>"

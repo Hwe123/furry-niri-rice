@@ -97,7 +97,7 @@ layer-rule {
         Quickshell.execDetached(["sh", "-c", `rm -f "${root.flag}" "${root.rt}/furry-rice-live.game"
             for p in $(pgrep -f furry-rice-animate); do pkill -CONT -P "$p"; kill -CONT "$p"; done; true`])   // Live brings the video back itself
         if (Modes.mode !== "film" && Modes.mode !== "focus") Desk.setHidden("on")   // those modes keep widgets hidden
-        if (!quiet) notify("🐾 Игровой режим выключен", "Всё вернулось как было")
+        if (!quiet) notify("󰏩 Игровой режим выключен", "Всё вернулось как было")
     }
 
     function toggle() { active ? disable(false) : enable("manual", false) }

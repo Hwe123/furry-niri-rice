@@ -65,7 +65,7 @@ PanelWindow {
                     id: tag
                     anchors.centerIn: parent
                     text: ({ clock: "󰥔 часы", weather: "󰖐 погода", media_player: "󰝚 плеер", audio_visualizer: "󰎈 эквалайзер",
-                             label: "󰗴 надпись", sticker: "🐾 лапка", sysmon: "󰍛 график", calendar: "󰃭 календарь", volume: "󰕾 звук" })[box.modelData.type] || box.modelData.type
+                             label: "󰗴 надпись", sticker: "󰏩 лапка", sysmon: "󰍛 график", calendar: "󰃭 календарь", volume: "󰕾 звук" })[box.modelData.type] || box.modelData.type
                     color: Theme.textOnPrimary
                     font { family: Theme.font; pixelSize: 12; weight: Font.Bold }
                 }

@@ -123,7 +123,7 @@ Item {
                     maskEnabled: true; maskSource: avatarMask
                 }
                 Item { id: avatarMask; anchors.fill: avatar; layer.enabled: true; visible: false; Rectangle { anchors.fill: parent; radius: width / 2 } }
-                Text { anchors.centerIn: parent; visible: avatar.status !== Image.Ready; text: "🐾"; font.pixelSize: 44 }
+                Text { anchors.centerIn: parent; visible: avatar.status !== Image.Ready; text: "󰏩"; color: Theme.primary; font { family: Theme.font; pixelSize: 48 } }
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
