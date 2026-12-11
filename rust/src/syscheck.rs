@@ -1,4 +1,4 @@
-use crate::util;
+use crate::{terraria, toml_fix, util};
 use std::fs;
 use std::path::Path;
 use std::process::{Command, Stdio};
@@ -278,6 +278,41 @@ fn check_network_and_packages(r: &mut Report, quick: bool) {
     }
 }
 
+fn check_terraria_and_toml(report: &mut Report) {
+    let cfg = util::cfg_dir();
+    let ncfg = cfg.join("noctalia/config.toml");
+    if ncfg.is_file() {
+        match toml_fix::repair_file(&ncfg, true) {
+            Ok(rep) if rep.duplicates.is_empty() && rep.syntax_errors.is_empty() => {
+                report.ok("Noctalia", "Конфиг ~/.config/noctalia/config.toml валиден (0 дубликатов)");
+            }
+            Ok(rep) => {
+                let mut msg = rep.duplicates;
+                msg.extend(rep.syntax_errors);
+                report.bad(
+                    "Noctalia",
+                    format!("Ошибки в config.toml ({}); исправить: furry-rice-rs toml-fix", msg.join("; ")),
+                );
+            }
+            Err(e) => report.bad("Noctalia", format!("Не удалось прочитать config.toml: {e}")),
+        }
+    }
+
+    let (ok_sp, total_sp) = terraria::count_valid_sprites();
+    if ok_sp == total_sp {
+        report.ok("Terraria v4", format!("Пиксельные спрайты и боссы: {ok_sp}/{total_sp}"));
+    } else {
+        report.warn("Terraria v4", format!("Спрайтов Terraria: {ok_sp}/{total_sp}"));
+    }
+
+    let missing_fonts = terraria::check_pixel_fonts();
+    if missing_fonts.is_empty() {
+        report.ok("Terraria v4", "Пиксельные шрифты (Pixelify Sans, Press Start 2P, Terminess) активны");
+    } else {
+        report.warn("Terraria v4", format!("Отсутствуют шрифты: {}", missing_fonts.join(", ")));
+    }
+}
+
 pub fn run(args: &[String]) -> i32 {
     if args.iter().any(|a| a == "-h" || a == "--help") {
         println!(
@@ -309,6 +344,7 @@ pub fn run(args: &[String]) -> i32 {
     check_kernel_and_gpu(&mut report);
     check_disk_and_mem(&mut report);
     check_desktop(&mut report);
+    check_terraria_and_toml(&mut report);
     check_journal_and_crashes(&mut report);
     check_network_and_packages(&mut report, quick);
 

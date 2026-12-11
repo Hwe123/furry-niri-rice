@@ -64,7 +64,22 @@ Singleton {
     }
 
     function setKeys(section, values) {
-        const lines = conf.text().split("\n")
+        // Strip any duplicate occurrences of [section] first so Noctalia TOML never fails with duplicate table errors
+        const rawLines = conf.text().split("\n")
+        const lines = []
+        let seenSection = false, skippingDup = false
+        for (let i = 0; i < rawLines.length; i++) {
+            const h = rawLines[i].match(/^\s*\[([^\]]+)\]/)
+            if (h && !rawLines[i].trim().startsWith("[[")) {
+                if (h[1].trim() === section) {
+                    if (seenSection) { skippingDup = true; continue }
+                    seenSection = true; skippingDup = false
+                } else {
+                    skippingDup = false
+                }
+            }
+            if (!skippingDup) lines.push(rawLines[i])
+        }
         let start = -1, end = lines.length
         for (let i = 0; i < lines.length; i++) {
             const h = lines[i].match(/^\s*\[([^\]]+)\]/)
@@ -86,7 +101,7 @@ Singleton {
             if (!done) { lines.splice(start + 1, 0, line); end++ }
         }
         conf.setText(lines.join("\n") + (lines[lines.length - 1] === "" ? "" : "\n"))
-        Quickshell.execDetached(["sh", "-c", "pgrep -x noctalia >/dev/null && noctalia msg config-reload"])
+        Quickshell.execDetached(["sh", "-c", "\"$HOME/.local/bin/furry-rice-rs\" toml-fix >/dev/null 2>&1; pgrep -x noctalia >/dev/null && noctalia msg config-reload"])
     }
     // the exact place picked from the suggestions: "name<TAB>lat<TAB>lon", so a same-named town elsewhere never wins
     property string placeText: ""

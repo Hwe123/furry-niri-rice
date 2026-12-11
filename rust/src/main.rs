@@ -3,6 +3,9 @@ mod clip_sync;
 mod fastfetch;
 mod state_clean;
 mod syscheck;
+mod terraria;
+mod theme_sync;
+mod toml_fix;
 mod update;
 mod util;
 mod voice;
@@ -15,9 +18,12 @@ use std::process::ExitCode;
 fn print_help() {
     println!(
         "\
-🐾 furry-rice-rs — native Rust backend for Furry Rice
+⚔ furry-rice-rs v4.0 — native Rust backend for Terraria / Furry Rice
 
 Subcommands (also works via symlink/argv[0] multicall):
+  terraria <doctor|verify|boss ...>  Terraria v4.0 validator, auto-fixer & boss control
+  theme-sync                         Native Rust wallpaper/palette sync (replaces Python hook)
+  toml-fix [--check] [files...]      Validate & deduplicate TOML table headers atomically
   update [flags...]                  Updater (releases, channels, 3-way merge, rollback, --all)
   voice [setup]                      Offline Russian voice dictation daemon (PipeWire + QML bubble)
   clip-sync                          Wayland <-> Sober sandbox bidirectional clipboard sync
@@ -29,7 +35,7 @@ Subcommands (also works via symlink/argv[0] multicall):
   fastfetch-ansi-logo [img] [out]    2x3 sextant / 2x2 quadrant ANSI wallpaper renderer
   fastfetch-photo [img]              708x600 rounded-fade PNG renderer for Kitty fastfetch
   system-check [--quick] [--json] [--notify]
-                                     Native system health diagnostics"
+                                     Native system & Terraria v4.0 health diagnostics"
     );
 }
 
@@ -52,6 +58,8 @@ fn main() -> ExitCode {
         "fastfetch-ansi-logo" => ("fastfetch-ansi-logo", &args[1..]),
         "fastfetch-photo" => ("fastfetch-photo", &args[1..]),
         "system-check" => ("system-check", &args[1..]),
+        "noctalia-fastfetch-sync" => ("theme-sync", &args[1..]),
+        "terraria-doctor" => ("terraria", &args[1..]),
         _ => {
             if args.len() < 2 {
                 print_help();
@@ -62,6 +70,9 @@ fn main() -> ExitCode {
     };
 
     let code = match cmd {
+        "terraria" => terraria::run(rest),
+        "theme-sync" => theme_sync::run(rest),
+        "toml-fix" => toml_fix::run(rest),
         "update" => update::run(rest),
         "voice" => voice::run(rest),
         "clip-sync" => clip_sync::run(rest),
