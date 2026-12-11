@@ -94,15 +94,16 @@ Item {
             antialiasing: true
             transform: Rotation { origin.x: width / 2; origin.y: height - width; angle: deg }
         }
-        Hand { len: 0.5; width: 6; color: Theme.text; deg: (root.now.getHours() % 12) * 30 + root.now.getMinutes() / 2 }
-        Hand { len: 0.72; width: 4; color: Theme.text; deg: root.now.getMinutes() * 6 + root.now.getSeconds() / 10 }
-        Hand { visible: root.s.show_seconds === true; len: 0.82; width: 2; color: Theme.primary; deg: root.now.getSeconds() * 6 }
-        Rectangle { anchors.centerIn: parent; width: 12; height: 12; radius: 6; color: Theme.primary; border.width: 2; border.color: Theme.text }
         Text {
+            visible: root.s.show_date === true
             anchors { horizontalCenter: parent.horizontalCenter; top: parent.verticalCenter; topMargin: parent.r * 0.34 }
             text: root.strftime("%a %d", root.now)
             color: Theme.textDim
             font { family: Theme.font; pixelSize: 13 }
         }
+        Hand { len: 0.5; width: 6; color: Theme.text; deg: (root.now.getHours() % 12) * 30 + root.now.getMinutes() / 2 }
+        Hand { len: 0.72; width: 4; color: Theme.text; deg: root.now.getMinutes() * 6 + root.now.getSeconds() / 10 }
+        Hand { visible: root.s.show_seconds === true; len: 0.82; width: 2; color: Theme.primary; deg: root.now.getSeconds() * 6 }
+        Rectangle { anchors.centerIn: parent; width: 12; height: 12; radius: 6; color: Theme.primary; border.width: 2; border.color: Theme.text }
     }
 }
