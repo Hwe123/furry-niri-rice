@@ -33,7 +33,7 @@ Popup {
             Layout.alignment: Qt.AlignHCenter
             text: Qt.formatDateTime(clock.date, "HH:mm:ss")
             color: Theme.primary
-            font { family: Theme.font; pixelSize: 44; weight: Font.Bold }
+            font { family: Theme.fontPixel; pixelSize: 32 }   // crisp pixel digits
         }
         Text {
             Layout.alignment: Qt.AlignHCenter

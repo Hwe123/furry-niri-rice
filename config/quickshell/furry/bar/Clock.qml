@@ -22,14 +22,17 @@ Pill {
     BarText {
         anchors.verticalCenter: parent.verticalCenter
         text: Qt.formatDateTime(clock.date, "HH:mm")
-        font.pixelSize: Theme.fontSize + 2
-        font.weight: Font.Bold
+        // Press Start 2P at a multiple of 8 px: crisp digits (bold Pixelify drew 2 like 8)
+        font.family: Theme.fontPixel
+        font.pixelSize: 16
+        font.weight: Font.Normal
         color: Theme.goldBright
     }
     BarText {
         anchors.verticalCenter: parent.verticalCenter
         text: clock.date.toLocaleString(Qt.locale(), "ddd d MMM")
         color: Theme.textDim
-        font.pixelSize: Theme.fontSize - 1
+        font.family: Theme.fontMono
+        font.pixelSize: Theme.fontSize + 1
     }
 }
