@@ -95,8 +95,7 @@ layer-rule {
         active = false; how = ""
         rules.setText(idleRules)          // kept (empty), so niri never warns about a missing include
         Quickshell.execDetached(["sh", "-c", `rm -f "${root.flag}" "${root.rt}/furry-niri-live.game"
-            for p in $(pgrep -f furry-niri-animate); do pkill -CONT -P "$p"; kill -CONT "$p"; done
-            [ -e "${root.cfg}/furry-niri/live" ] && setsid -f "$HOME/.local/bin/furry-niri-live" reload >/dev/null 2>&1; true`])
+            for p in $(pgrep -f furry-niri-animate); do pkill -CONT -P "$p"; kill -CONT "$p"; done; true`])   // Live brings the video back itself
         if (Modes.mode !== "film" && Modes.mode !== "focus") Desk.setHidden("on")   // those modes keep widgets hidden
         if (!quiet) notify("🐾 Игровой режим выключен", "Всё вернулось как было")
     }

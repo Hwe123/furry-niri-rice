@@ -129,8 +129,8 @@ tooltip     = "Анимация обоев: ЛКМ — вкл/выкл, ПКМ �
 icon_color  = "primary"
 
     [widget.livewall.actions]
-    left  = "exec @HOME@/.local/bin/furry-niri-live toggle"
-    right = "exec @HOME@/.local/bin/furry-niri-live"
+    left  = "exec qs -c furry ipc call furry live toggle"
+    right = "exec qs -c furry ipc call furry live menu"
 
 # 🐾 Furry Hub: one window for the whole rice (Mod+X)
 [widget.hub]

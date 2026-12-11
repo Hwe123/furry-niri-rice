@@ -29,6 +29,8 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     WlrLayershell.namespace: "furry-popup-" + name
+    // glass only under the card: the rest of the screen is dimmed, the windows stay visible
+    BackgroundEffect.blurRegion: Region { item: card; radius: card.radius }
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: shown ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 

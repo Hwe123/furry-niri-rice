@@ -88,17 +88,34 @@ Singleton {
         conf.setText(lines.join("\n") + (lines[lines.length - 1] === "" ? "" : "\n"))
         Quickshell.execDetached(["sh", "-c", "pgrep -x noctalia >/dev/null && noctalia msg config-reload"])
     }
-    function setCity(name) {
+    // the exact place picked from the suggestions: "name<TAB>lat<TAB>lon", so a same-named town elsewhere never wins
+    property string placeText: ""
+    readonly property string coords: {   // "lat,lon" for `city`, or "" (look the name up)
+        const f = placeText.trim().split("\t")
+        return f.length === 3 && f[0] === city ? f[1] + "," + f[2] : ""
+    }
+    FileView {
+        id: placeView
+        path: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/furry-niri/weather-place"
+        printErrors: false
+        blockLoading: true
+        onLoaded: root.placeText = text()
+    }
+    function setCity(name, lat, lon) {
         name = name.trim()
         if (!name) return
+        const exact = lat !== undefined && lon !== undefined && lat !== null && lon !== null
+        placeText = exact ? name + "\t" + lat + "\t" + lon : ""
+        placeView.setText(placeText + "\n")
         setKeys("location", { address: name, auto_locate: false })
         recent = [name].concat(recent.filter(c => c.toLowerCase() !== name.toLowerCase())).slice(0, 8)
         recentView.setText(recent.join("\n") + "\n")
-        city = name; autoLocate = false; ok = false
+        city = name; autoLocate = false; ok = false; place = name; error = ""
         refresh()
     }
     function setAuto() {
         setKeys("location", { address: "", auto_locate: true })
+        placeText = ""
         city = ""; autoLocate = true; ok = false
         refresh()
     }
@@ -122,14 +139,16 @@ Singleton {
         id: searchProc
         property string query: ""
         environment: ({ Q: query })
-        command: ["sh", "-c", "curl -fsS -m 10 \"https://geocoding-api.open-meteo.com/v1/search?count=6&language=ru&name=$(printf %s \"$Q\" | jq -sRr @uri)\" | jq -c '[.results[]? | {name, country: (.country // \"\"), admin: (.admin1 // \"\")}]'"]
+        command: ["sh", "-c", "curl -fsS -m 10 \"https://geocoding-api.open-meteo.com/v1/search?count=6&language=ru&name=$(printf %s \"$Q\" | jq -sRr @uri)\" | jq -c '[.results[]? | {name, country: (.country // \"\"), admin: (.admin1 // \"\"), lat: .latitude, lon: .longitude}]'"]
         stdout: SplitParser { onRead: l => { try { root.found = JSON.parse(l) } catch (e) { root.found = [] } } }
         onExited: root.searching = false
     }
 
+    property bool again: false
     function refresh() {
-        if (!(Desk.wantWeather || Ui.open === "weather") || !hasPlace || fetch.running) return
+        if (!(Desk.wantWeather || Ui.open === "weather") || !hasPlace) return
         busy = true
+        if (fetch.running) { again = true; return }      // a new city while the old one still loads: load again right after
         fetch.running = true
     }
 
@@ -139,10 +158,12 @@ Singleton {
     // geocode the city (or ask ipapi for it), then the forecast; prints PLACE=… and the forecast JSON
     Process {
         id: fetch
-        environment: ({ CITY: root.city, AUTO: root.autoLocate ? "1" : "", UNIT: root.imperial ? "fahrenheit" : "celsius" })
+        environment: ({ CITY: root.city, COORDS: root.coords, AUTO: root.autoLocate ? "1" : "", UNIT: root.imperial ? "fahrenheit" : "celsius" })
         command: ["sh", "-c", `
             enc() { printf %s "$1" | jq -sRr @uri; }
-            if [ -n "$CITY" ]; then
+            if [ -n "$COORDS" ]; then
+                lat=\${COORDS%,*}; lon=\${COORDS#*,}; name=$CITY
+            elif [ -n "$CITY" ]; then
                 g=$(curl -fsS -m 15 "https://geocoding-api.open-meteo.com/v1/search?count=1&language=ru&name=$(enc "$CITY")") || exit 2
                 lat=$(printf %s "$g" | jq -r '.results[0].latitude // empty'); lon=$(printf %s "$g" | jq -r '.results[0].longitude // empty')
                 name=$(printf %s "$g" | jq -r '.results[0].name // empty')
@@ -169,6 +190,7 @@ Singleton {
             }
         }
         onExited: code => {
+            if (root.again) { root.again = false; fetch.running = true; return }
             root.busy = false
             if (code === 3) root.error = "Город не найден"
             else if (code !== 0) root.error = "Нет связи с сервером погоды"

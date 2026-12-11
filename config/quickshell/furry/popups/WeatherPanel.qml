@@ -13,7 +13,11 @@ Popup {
     focusItem: input
     onOpened: { input.text = ""; Weather.found = []; Weather.refresh() }
 
-    function pick(name) { Weather.setCity(name); input.text = ""; Weather.found = [] }
+    function pick(m) {
+        if (typeof m === "string") Weather.setCity(m)
+        else Weather.setCity(m.name, m.lat, m.lon)
+        input.text = ""; Weather.found = []
+    }
 
     ColumnLayout {
         anchors.fill: parent
@@ -88,7 +92,7 @@ Popup {
                 font { family: Theme.font; pixelSize: 15 }
                 clip: true
                 onTextChanged: Weather.search(text)
-                onAccepted: wp.pick(Weather.found.length ? Weather.found[0].name : text)
+                onAccepted: wp.pick(Weather.found.length ? Weather.found[0] : text)
                 Keys.onEscapePressed: Ui.close()
                 Text { anchors.verticalCenter: parent.verticalCenter; visible: !input.text; text: "Город: Москва, Sofia, Київ…"; color: Theme.textDim; font: input.font }
             }
@@ -133,7 +137,7 @@ Popup {
                 MouseArea {
                     id: rm
                     anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                    onClicked: row.modelData.auto ? Weather.setAuto() : wp.pick(row.modelData.name)
+                    onClicked: row.modelData.auto ? Weather.setAuto() : wp.pick(row.modelData.recent ? row.modelData.name : row.modelData)
                 }
             }
             Text {

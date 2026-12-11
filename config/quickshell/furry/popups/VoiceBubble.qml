@@ -83,6 +83,7 @@ Scope {
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
             WlrLayershell.namespace: "furry-voice"
+            BackgroundEffect.blurRegion: Region { item: pill; radius: pill.radius }
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 

@@ -13,8 +13,8 @@ import qs.popups
 import qs.services
 
 ShellRoot {
-    // services that must run from the start: game auto-detection, wallpaper of the day, mode
-    Component.onCompleted: { Game.ready; Daily.on; Modes.mode }
+    // services that must run from the start: game auto-detection, wallpaper of the day, mode, live wallpaper, colour
+    Component.onCompleted: { Game.ready; Daily.on; Modes.mode; Live.ready; Colors.style }
     Variants {
         model: Quickshell.screens
         delegate: Bar {}
@@ -44,6 +44,7 @@ ShellRoot {
     ColorPicker {}
     LangPanel {}
     WidgetPicker {}
+    LivePicker {}
     UpdateCenter { id: updates }
     TrayMenu {}
     Clipboard {}
@@ -52,7 +53,7 @@ ShellRoot {
 
     IpcHandler {
         target: "furry"
-        // hub | launcher | power | control | walls | wifi | weather | clip | min | color | update | lang | widgets
+        // hub | launcher | power | control | walls | wifi | weather | clip | min | color | update | lang | widgets | live
         function toggle(name: string): void { Ui.toggle(name) }
         function close(): void { Ui.close() }
         // 🎨 system colour: menu | "#rrggbb" | pick | wallpaper | apply | "follow <wallpaper path>"
@@ -66,6 +67,18 @@ ShellRoot {
             else if (cmd === "key" && arg) Keyboard.setSwitchKey(arg)
             else if (cmd === "repeat" && arg) Keyboard.setRepeat(arg)
             else Ui.toggle("lang")
+        }
+        // 🎞 live wallpapers: menu | toggle | off | shuffle | reload | add | "add <file>" | "follow <wallpaper>" | <video or picture path>
+        function live(how: string): void {
+            const sp = how.indexOf(" "), cmd = sp < 0 ? how : how.slice(0, sp), arg = sp < 0 ? "" : how.slice(sp + 1)
+            if (cmd === "menu" || cmd === "") Ui.toggle("live")
+            else if (cmd === "toggle") Live.toggle()
+            else if (cmd === "off") Live.off(false)
+            else if (cmd === "shuffle") Live.shuffle(false)
+            else if (cmd === "reload") Live.reload()
+            else if (cmd === "add") Live.add(arg)
+            else if (cmd === "follow") Live.follow(arg)
+            else if (how.startsWith("/")) Live.open(how)   // a video plays, a picture becomes the wallpaper
         }
         // 🎙 the dictation bubble (called by furry-niri-voice)
         function voice(wav: string, state: string): void { voiceBubble.start(wav, state) }

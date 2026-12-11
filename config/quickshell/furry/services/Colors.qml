@@ -161,13 +161,13 @@ Singleton {
     // Noctalia's wallpaper_changed hook: the style follows the new wallpaper, a chosen colour stays
     function follow(wall) {
         if (!wall) return
+        Live.follow(wall)
         follower.environment = { WALL: wall }
         follower.running = true
     }
     Process {
         id: follower
         command: ["sh", "-c", `S="\${XDG_CONFIG_HOME:-$HOME/.config}/furry-niri"
-            [ -e "$S/live" ] && setsid -f "$HOME/.local/bin/furry-niri-live" follow "$WALL" >/dev/null 2>&1
             [ "$(cat "$S/last-wallpaper" 2>/dev/null)" = "$WALL" ] && exit 0     # Noctalia start / reload: same wallpaper
             mkdir -p "$S"; printf '%s\\n' "$WALL" > "$S/last-wallpaper"
             echo CHANGED`]

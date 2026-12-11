@@ -6,7 +6,7 @@
 spawn-sh-at-startup "[ -e ~/.config/furry-niri/intro-off ] || for i in $(seq 30); do niri msg layers | grep -q furry-intro && break; sleep 0.1; done; exec noctalia"
 
 // 🎞 live (video) wallpaper, if one was chosen
-spawn-sh-at-startup "~/.local/bin/furry-niri-live restore"
+// (the QML shell brings the last live wallpaper back itself)
 
 // 🎮 game mode and the wallpaper of the day: the QML shell (qs -c furry) does them itself
 

@@ -730,12 +730,8 @@ if ((!DRY)) && ((LIVE)); then setsid -f "$BIN/furry-niri-animate" >/dev/null 2>&
 ((DRY)) || { [[ -S "${NIRI_SOCKET:-}" ]] && : > "${XDG_RUNTIME_DIR:-/tmp}/furry-niri-intro.shown"; } || true
 # 🎮 v2.8: the QML shell watches for games itself; stop the old Python watcher
 ((DRY)) || pkill -f "furry-niri-game [w]atch" >/dev/null 2>&1 || true
-# 🎞 clean up any stacked/zombie mpvpaper and restart live-wallpaper guard with the new code
-if ((!DRY)) && [[ -S "${NIRI_SOCKET:-}" ]] && [[ -f "$STATE_DIR/live" ]]; then
-  pkill -f "furry-niri-live guard" >/dev/null 2>&1 || true
-  setsid -f "$BIN/furry-niri-live" reload >/dev/null 2>&1 < /dev/null || true
-  setsid -f "$BIN/furry-niri-live" guard >/dev/null 2>&1 < /dev/null || true
-fi
+# 🎞 v2.9: the QML shell guards the live wallpaper itself; stop the old Python guard and shuffle loop
+((DRY)) || pkill -f "furry-niri-live (guard|shuffle-loop)" >/dev/null 2>&1 || true
 
 # ── login into niri when there is no login screen (installed from a TTY / minimal CachyOS) ──
 DM_ON=0

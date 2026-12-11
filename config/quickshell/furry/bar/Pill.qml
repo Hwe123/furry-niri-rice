@@ -26,8 +26,10 @@ Rectangle {
         spacing: 7
     }
 
+    // under the content: a button inside the capsule (a tray icon) gets its own clicks first
     MouseArea {
         id: mouse
+        z: -1
         anchors.fill: parent
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.RightButton

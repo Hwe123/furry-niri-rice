@@ -123,9 +123,11 @@ layer-rule {
     }
 }
 
-// 🐾 QML shell bar: frosted glass with rounded corners (same as the Noctalia bar)
+// 🐾 QML shell bar, OSD and widget cards: frosted glass with rounded corners over the whole surface.
+// The pop-ups (Hub, tray menu, control center…) and the dictation bubble are bigger than their card: they ask for
+// blur only under the card themselves (ext-background-effect), so the windows around stay visible.
 layer-rule {
-    match namespace="^furry-"
+    match namespace="^furry-(bar|osd|desk-card)$"
     geometry-corner-radius 16
     background-effect {
         blur true
