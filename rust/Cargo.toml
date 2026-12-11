@@ -1,11 +1,12 @@
 [package]
 name = "furry-rice-rs"
-version = "3.3.0"
+version = "3.4.0"
 edition = "2021"
-description = "Native Rust CLI backend for Furry Rice (WallFX, Animate, Fastfetch image renderers, State Clean, System Check)"
+description = "Native Rust CLI backend for Furry Rice (Updater, Voice, Clip-Sync, WallFX, Animate, Fastfetch, State Clean, System Check)"
 
 [dependencies]
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "bmp"] }
+serde_json = "1"
 
 [profile.release]
 opt-level = 3

@@ -541,7 +541,7 @@ if ((!DRY)) && ((ROBLOX)); then
   mkdir -p "$CFG/labwc/sober-sandbox" "$CFG/labwc/scripts"
   for f in "$SRC"/config/labwc/sober-sandbox/*; do sed "s#@HOME@#$HOME#g" "$f" > "$CFG/labwc/sober-sandbox/$(basename "$f")"; done
   for f in "$SRC"/config/labwc/scripts/*; do sed "s#@HOME@#$HOME#g" "$f" > "$CFG/labwc/scripts/$(basename "$f")"; done
-  chmod +x "$CFG"/labwc/sober-sandbox/*.sh "$CFG"/labwc/sober-sandbox/*.py "$CFG"/labwc/sober-sandbox/autostart "$CFG"/labwc/scripts/sober-*.sh
+  chmod +x "$CFG"/labwc/sober-sandbox/*.sh "$CFG"/labwc/sober-sandbox/autostart "$CFG"/labwc/scripts/sober-*.sh
 fi
 if ((!DRY)) && ((SOBER)) && command -v flatpak >/dev/null; then
   log "Sober (Roblox) из Flathub…"

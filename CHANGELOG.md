@@ -1,5 +1,14 @@
 # Changelog
 
+## v3.4.0
+
+**🦀 0% Python в репозитории — полный переход бэкенда на Rust (`furry-rice-rs`) + QML**
+
+- **`furry-rice-update` переписан на Rust** (`rust/src/update.rs`): релизы, каналы `stable`/`dev`, `staging`, `niri validate`, 3-way merge пользовательских правок, откат, watchdog на 60 с, `--all` и JSON-статус для `UpdateCenter.qml`.
+- **`furry-rice-voice` переписан на Rust** (`rust/src/voice.rs`): Unix-сокет, `pw-record`, QML-пузырёк `VoiceBubble`, ввод через `wtype`/`wl-copy` и автоустановка Whisper/Vosk.
+- **`clip-sync` для песочницы Roblox (Sober) переписан на Rust** (`rust/src/clip_sync.rs`): двусторонний буфер обмена Wayland ↔ `wayland-sober` работает с ~2–3 МБ ОЗУ вместо фонового процесса Python (~25 МБ).
+- Все скрипты репозитория теперь на **QML + Rust + POSIX sh** (**0.0% Python**).
+
 ## v3.3.0
 
 **🦀 + 🐾 Большой перенос с Python на QML и Rust (`furry-rice-rs`)**

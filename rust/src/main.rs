@@ -1,8 +1,11 @@
 mod animate;
+mod clip_sync;
 mod fastfetch;
 mod state_clean;
 mod syscheck;
+mod update;
 mod util;
+mod voice;
 mod wallfx;
 
 use std::env;
@@ -15,6 +18,9 @@ fn print_help() {
 🐾 furry-rice-rs — native Rust backend for Furry Rice
 
 Subcommands (also works via symlink/argv[0] multicall):
+  update [flags...]                  Updater (releases, channels, 3-way merge, rollback, --all)
+  voice [setup]                      Offline Russian voice dictation daemon (PipeWire + QML bubble)
+  clip-sync                          Wayland <-> Sober sandbox bidirectional clipboard sync
   wallfx <preview|static|live> ...   Wallpaper & effects FFmpeg renderer
   animate [--force] [--quiet] [--only NAME]
                                      Batch live-wallpaper animator
@@ -37,6 +43,9 @@ fn main() -> ExitCode {
 
     // Multicall dispatch when invoked via symlink name
     let (cmd, rest): (&str, &[String]) = match prog {
+        "furry-rice-update" => ("update", &args[1..]),
+        "furry-rice-voice" => ("voice", &args[1..]),
+        "clip-sync" => ("clip-sync", &args[1..]),
         "furry-rice-wallfx" => ("wallfx", &args[1..]),
         "furry-rice-animate" => ("animate", &args[1..]),
         "furry-rice-state-clean" => ("state-clean", &args[1..]),
@@ -53,6 +62,9 @@ fn main() -> ExitCode {
     };
 
     let code = match cmd {
+        "update" => update::run(rest),
+        "voice" => voice::run(rest),
+        "clip-sync" => clip_sync::run(rest),
         "wallfx" => wallfx::run(rest),
         "animate" => animate::run(rest),
         "state-clean" => state_clean::run(rest),

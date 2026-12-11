@@ -26,10 +26,10 @@ if [ -n "$SANDBOX_XDISP" ]; then
     printf '%s\n' "$SANDBOX_XDISP" > "${SANDBOX_DIR}/xdisplay"
 fi
 
-# Bidirectional text clipboard sync between main desktop (niri / host) and sandbox (wayland-sober)
+# Bidirectional text clipboard sync between main desktop (niri / host) and sandbox (wayland-sober) — native Rust
 if command -v wl-copy >/dev/null 2>&1 && command -v wl-paste >/dev/null 2>&1; then
     HOST_WAYLAND_DISPLAY="${SOBER_HOST_WAYLAND:-wayland-1}" SANDBOX_WAYLAND_DISPLAY="wayland-sober" \
-        @HOME@/.config/labwc/sober-sandbox/clip-sync.py >/dev/null 2>&1 &
+        @HOME@/.local/bin/furry-rice-rs clip-sync >/dev/null 2>&1 &
 fi
 
 # Launch Sober inside the sandbox's XWayland display (gamepad/evdev 100% blocked)
