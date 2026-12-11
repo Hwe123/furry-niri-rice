@@ -1,6 +1,7 @@
 # 🐾 Paw desktop widgets (сменить сколько: Mod+Ctrl+D / 🧩, двигать: Mod+Ctrl+E)
 [desktop_widgets]
-enabled = true
+enabled = false   # Noctalia's own widgets stay off: the QML shell draws them
+shell_enabled = true
 schema_version = 2
 widget_order = [
     "furry-clock_analog-0@@OUTPUT@",

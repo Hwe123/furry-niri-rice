@@ -1,0 +1,95 @@
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Wayland
+import qs.services
+
+// 🖱 right click on the desktop or on a widget: add a widget right where you clicked, take this one away,
+// move them, ready-made sets, wallpapers. Esc or a click outside closes it.
+PanelWindow {
+    id: dm
+    readonly property var m: Desk.menu
+    readonly property string here: m ? DeskLayouts.idOf(m.id) : ""
+
+    visible: m !== null
+    screen: m ? m.screen : Quickshell.screens[0]
+    anchors { top: true; bottom: true; left: true; right: true }
+    exclusionMode: ExclusionMode.Ignore
+    color: "transparent"
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.namespace: "furry-popup-deskmenu"
+    WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    BackgroundEffect.blurRegion: Region { item: card; radius: card.radius }
+
+    component MenuRow: Rectangle {
+        id: it
+        property string text
+        property bool on: false
+        property bool dim: false
+        signal hit()
+        Layout.fillWidth: true
+        height: 30; radius: 9
+        color: ma.containsMouse ? Theme.alpha(Theme.primary, 0.2) : "transparent"
+        Text {
+            anchors { left: parent.left; leftMargin: 10; right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+            text: (it.on ? "✓ " : "") + it.text
+            elide: Text.ElideRight
+            color: it.dim ? Theme.textDim : it.on ? Theme.primary : Theme.text
+            font { family: Theme.font; pixelSize: 13 }
+        }
+        MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: it.hit() }
+    }
+
+    function close() { Desk.menu = null }
+    function act(f) { const mm = m; close(); f(mm) }
+
+    MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onClicked: dm.close() }
+
+    Rectangle {
+        id: card
+        focus: dm.visible
+        Keys.onEscapePressed: dm.close()
+        width: 300
+        height: col.implicitHeight + 16
+        x: dm.m ? Math.max(8, Math.min(dm.width - width - 8, dm.m.x)) : 0
+        y: dm.m ? Math.max(8, Math.min(dm.height - height - 8, dm.m.y)) : 0
+        radius: 16
+        color: Theme.alpha(Theme.surface, 0.92)
+        border.width: 1
+        border.color: Theme.primary
+        MouseArea { anchors.fill: parent }
+
+        ColumnLayout {
+            id: col
+            x: 8; y: 8; width: parent.width - 16
+            spacing: 2
+
+            MenuRow {
+                visible: dm.here !== ""
+                text: "✕  Убрать: " + (DeskLayouts.byId[dm.here] ? DeskLayouts.short[dm.here] : "")
+                onHit: dm.act(() => DeskLayouts.remove(dm.here))
+            }
+            Text {
+                Layout.leftMargin: 10; Layout.topMargin: 4
+                text: dm.here ? "Добавить рядом:" : "➕ Добавить сюда виджет:"
+                color: Theme.textDim; font { family: Theme.font; pixelSize: 11 }
+            }
+            Repeater {
+                model: DeskLayouts.catalog
+                delegate: MenuRow {
+                    required property var modelData
+                    readonly property bool has: DeskLayouts.active.includes(modelData.id)
+                    text: modelData.label.replace(/\s*\(.*\)$/, "")
+                    on: has
+                    onHit: dm.act(mm => has ? DeskLayouts.remove(modelData.id)
+                                            : DeskLayouts.addAt(modelData.id, mm.x, mm.y, mm.screen.width, mm.screen.height))
+                }
+            }
+            Rectangle { Layout.fillWidth: true; Layout.margins: 4; height: 1; color: Theme.outline }
+            MenuRow { text: "✥  Передвинуть виджеты"; visible: Desk.widgets.length > 0; onHit: dm.act(() => Desk.setEditing(true)) }
+            MenuRow { text: "▦  Готовые наборы виджетов"; onHit: dm.act(() => Ui.toggle("widgets")) }
+            MenuRow { text: "🖼  Сменить обои"; onHit: dm.act(() => Ui.toggle("walls")) }
+            MenuRow { text: "🎞  Живые обои"; onHit: dm.act(() => Ui.toggle("live")) }
+        }
+    }
+}

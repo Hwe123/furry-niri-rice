@@ -443,6 +443,12 @@ for DW in "$CFG/noctalia/desktop-widgets.toml" "$CFG/noctalia/owner-settings.tom
     fi
   fi
 done
+# v2.10: Noctalia's own desktop widgets stay off (they were drawn on top of the shell's, with square corners);
+# the shell keeps its on/off in shell_enabled
+DW="$CFG/noctalia/desktop-widgets.toml"
+if ((!DRY)) && [[ -f "$DW" ]] && ! grep -q '^shell_enabled' "$DW"; then
+  sed -i -E '0,/^enabled = (true|false)/s//enabled = false   # Noctalia'"'"'s own widgets stay off: the QML shell draws them\nshell_enabled = \1/' "$DW"
+fi
 if ((!DRY)) && [[ -n "$OLD_PLACE" ]]; then
   printf '\n%s\n' "$OLD_PLACE" >> "$CFG/noctalia/config.toml"
 fi

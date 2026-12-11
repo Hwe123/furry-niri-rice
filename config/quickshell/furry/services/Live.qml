@@ -306,7 +306,12 @@ Singleton {
             return s && active.has(w.workspace_id) && sizes.includes(Math.round(s[0]) + "x" + Math.round(s[1]))
         })
     }
-    readonly property bool blocked: Game.active || Game.gameOpen || fullscreen
+    // a game in the background (another workspace) does not stop it: only one you can see, or game mode
+    readonly property bool gameVisible: {
+        const active = new Set(Niri.workspaces.filter(w => w.is_active).map(w => w.id))
+        return Object.values(Niri.windows).some(w => active.has(w.workspace_id) && Game.isGame(w))
+    }
+    readonly property bool blocked: Game.active || gameVisible || fullscreen
     onBlockedChanged: guardNow()
     function guardNow() {
         if (!ready || !on) return

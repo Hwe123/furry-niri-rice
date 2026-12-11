@@ -113,7 +113,8 @@ Singleton {
             ;(tables[key] = tables[key] || {})[k] = value(v)
         }
         const top = tables["desktop_widgets"] || {}
-        root.enabled = top.enabled !== false
+        // the QML shell's own switch; `enabled` belongs to Noctalia and stays false (else it draws its cards on top)
+        root.enabled = top.shell_enabled !== undefined ? top.shell_enabled !== false : top.enabled !== false
         const g = tables["desktop_widgets\u0001grid"] || {}
         root.grid = g.cell_size || 16
         const order = top.widget_order || []
@@ -131,6 +132,10 @@ Singleton {
         root.widgets = list
         root.moved = ({})
     }
+
+    // 🖱 the right-click menu on the desktop: { x, y, screen, id } (id: the widget clicked, or "") or null
+    property var menu: null
+    function openMenu(x, y, screen, id) { menu = { x: x, y: y, screen: screen, id: id || "" } }
 
     // ── edit mode: places being dragged, in screen pixels { x, y, w, h, sw, sh } ──
     property var moved: ({})

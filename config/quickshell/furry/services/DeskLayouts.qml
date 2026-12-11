@@ -92,7 +92,8 @@ Singleton {
         }
         const names = order.map((w, i) => "furry-" + w + "-" + i + "@" + out)
         const L = ["# 🐾 Furry Niri Rice — paw desktop widgets", "# Сменить раскладку: ПКМ по ▦ на панели или Mod+Ctrl+D", "# Передвинуть вручную: Mod+Ctrl+E", "",
-                   "[desktop_widgets]", "enabled = " + (order.length ? "true" : "false"), "schema_version = 2"]
+                   "[desktop_widgets]", "enabled = false   # Noctalia's own widgets stay off: the QML shell draws them",
+                   "shell_enabled = " + (order.length ? "true" : "false"), "schema_version = 2"]
         if (names.length) { L.push("widget_order = ["); for (const n of names) L.push('    "' + n + '",'); L.push("]") }
         else L.push("widget_order = []")
         L.push("", "    [desktop_widgets.grid]", "    cell_size = 16", "    major_interval = 4", "    visible = true")
@@ -125,6 +126,37 @@ Singleton {
         return true
     }
 
+    // where the widgets stand now (moved by hand too), in the 1920×1080 placement space: kept when one is added or removed
+    function currentBoxes() {
+        const over = {}
+        for (const w of Desk.widgets) {
+            const m = String(w.id).match(/^furry-([a-z0-9_]+)-\d+@/)
+            if (m && byId[m[1]]) over[m[1]] = [w.cx * 1920 / w.pw, w.cy * 1080 / w.ph, w.w, w.h]
+        }
+        return over
+    }
+    function idOf(widgetId) { const m = String(widgetId).match(/^furry-([a-z0-9_]+)-\d+@/); return m ? m[1] : "" }
+
+    // 🖱 right click on the desktop → this widget right here (x, y: the click on a screen of sw × sh)
+    function addAt(id, x, y, sw, sh) {
+        const c = byId[id]
+        if (!c) return
+        const over = currentBoxes()
+        let cur = active.filter(i => i !== id)
+        if (id === "clock") cur = cur.filter(i => i !== "clock_analog")
+        if (id === "clock_analog") cur = cur.filter(i => i !== "clock")
+        const w = c.box[2], h = c.box[3]
+        const cx = Math.max(w / 2 + 8, Math.min(1920 - w / 2 - 8, x * 1920 / sw))
+        const cy = Math.max(h / 2 + 8, Math.min(1080 - h / 2 - 8, y * 1080 / sh))
+        over[id] = [Math.round(cx), Math.round(cy), w, h]
+        cur.push(id)
+        write(catalog.map(k => k.id).filter(k => cur.includes(k)), over, "свой набор · " + cur.length + " шт.", true)
+    }
+    function remove(id) {
+        const cur = active.filter(i => i !== id)
+        write(catalog.map(k => k.id).filter(k => cur.includes(k)), currentBoxes(), "свой набор · " + cur.length + " шт.", true)
+    }
+
     // one widget on / off (the two clocks never together)
     function toggleOne(id) {
         let cur = active.slice()
@@ -135,7 +167,7 @@ Singleton {
             cur.push(id)
         }
         const ordered = catalog.map(c => c.id).filter(x => cur.includes(x))
-        write(ordered, {}, "свой набор · " + ordered.length + " шт.", true)
+        write(ordered, currentBoxes(), "свой набор · " + ordered.length + " шт.", true)
     }
 
     // ▦ on the bar, left click: take every widget away / bring the last set back

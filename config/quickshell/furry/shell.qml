@@ -29,6 +29,12 @@ ShellRoot {
         model: Quickshell.screens
         delegate: EditOverlay {}
     }
+    // 🖱 right click on the empty desktop or a widget → add / remove widgets
+    Variants {
+        model: Quickshell.screens
+        delegate: DeskClicks {}
+    }
+    DeskMenu {}
 
     Lock {}
     Hub {}

@@ -51,5 +51,11 @@ PanelWindow {
             })[win.w.type] || "LabelW.qml"
             onLoaded: item.s = Qt.binding(() => win.s)
         }
+        // 🖱 right click on a widget: the desktop menu, with "take this one away" (left clicks reach the widget)
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.RightButton
+            onClicked: m => { const p = mapToItem(null, m.x, m.y); Desk.openMenu(p.x + win.geo.x, p.y + win.geo.y, win.screen, win.w.id) }
+        }
     }
 }
