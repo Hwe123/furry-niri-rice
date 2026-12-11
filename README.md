@@ -7,6 +7,7 @@
 <a href="https://github.com/Hwe123/furry-rice/releases"><img alt="release" src="https://img.shields.io/github/v/release/Hwe123/furry-rice?style=flat-square&labelColor=1a0f1f&color=ff3d7f"></a>
 <img alt="niri 26.04" src="https://img.shields.io/badge/niri-26.04-b46bff?style=flat-square&labelColor=1a0f1f">
 <img alt="Quickshell" src="https://img.shields.io/badge/оболочка-QML%20·%20Quickshell-7ad7ff?style=flat-square&labelColor=1a0f1f">
+<img alt="Rust CLI" src="https://img.shields.io/badge/бэкенд-Rust%20·%200%25%20Python-ff7a45?style=flat-square&labelColor=1a0f1f">
 <img alt="CachyOS / Arch" src="https://img.shields.io/badge/CachyOS%20%2F%20Arch-3dffb0?style=flat-square&labelColor=1a0f1f">
 <img alt="4K" src="https://img.shields.io/badge/обои-4K-ffb03d?style=flat-square&labelColor=1a0f1f">
 
@@ -56,8 +57,20 @@ cd furry-rice
 
 <table>
 <tr>
-<td width="50%"><img src="docs/img/hub.jpg" alt="Hub"><br><b>Hub</b> <code>Mod+X</code> — обои, режимы, все настройки плитками</td>
-<td width="50%"><img src="docs/img/control.jpg" alt="Центр управления"><br><b>Центр управления</b> <code>Mod+S</code> — звук, яркость, Wi-Fi, Bluetooth, музыка, уведомления</td>
+<td width="50%"><img src="docs/img/hub.jpg" alt="Hub"><br><b>Hub</b> <code>Mod+X</code> — живой поиск по функциям, обои, режимы, все настройки плитками</td>
+<td width="50%"><img src="docs/img/control.jpg" alt="Центр управления"><br><b>Центр управления</b> — компактный фурри-стиль с ушками, ночной свет (2500K–5500K), тишина, музыка</td>
+</tr>
+<tr>
+<td><img src="docs/img/keybinds.jpg" alt="Бинды и клавиши"><br><b>Бинды и клавиши</b> — все горячие клавиши по 8 категориям с кейкапами и живым поиском</td>
+<td><img src="docs/img/wallfx.jpg" alt="Студия обоев и эффектов"><br><b>Студия обоев</b> <code>Mod+Ctrl+A</code> — 39 живых эффектов, 30 фильтров с превью, 12 пресетов (QML + Rust)</td>
+</tr>
+<tr>
+<td><img src="docs/img/sysmon.jpg" alt="Монитор системы"><br><b>Монитор системы</b> — мини-пилюля в баре и живые графики CPU, NVIDIA GPU/VRAM, RAM и сети</td>
+<td><img src="docs/img/downloader.jpg" alt="Загрузчик видео"><br><b>Загрузчик видео</b> <code>Mod+Alt+D</code> — YouTube, Twitch, HLS и команды ffmpeg на QML</td>
+</tr>
+<tr>
+<td><img src="docs/img/syscheck.jpg" alt="Проверка системы"><br><b>Проверка системы</b> <code>Mod+Ctrl+Shift+D</code> — нативная диагностика на Rust с фильтрами</td>
+<td><img src="docs/img/defaults.jpg" alt="Приложения по умолчанию"><br><b>По умолчанию</b> — браузер, терминал, файлы, фото, видео и редактор в один клик</td>
 </tr>
 <tr>
 <td><img src="docs/img/launcher.jpg" alt="Запуск программ"><br><b>Программы</b> <code>Mod+Space</code> — печатай сразу, Enter запускает</td>
@@ -75,9 +88,11 @@ cd furry-rice
 
 Часы стрелочные и цифровые, погода с прогнозом, календарь, плеер с размытой обложкой, эквалайзер, громкость, живые графики CPU, GPU (NVIDIA), RAM и сети. Набор выбирается в `Mod+Ctrl+D`: там картинка каждой раскладки поверх твоих обоев и переключатели по одному, а `Mod+Ctrl+E` включает режим, где карточки можно тащить мышкой и тянуть за угол. В игре и в режимах «Кино» и «Фокус» виджеты прячутся сами.
 
-## 🎞 Живые обои
+## 🎞 Живые обои и демо-видео
 
-<img src="docs/img/live.webp" alt="Живые обои: лисы у костра, летят искры" width="100%">
+<img src="docs/img/live.webp" alt="Демо Furry Rice: живые обои, Hub, бинды, студия обоев, центр управления и монитор системы" width="100%">
+
+<p align="center"><a href="docs/img/furry-rice-demo.mp4">▶ Скачать / открыть полное демо-видео 1080p 30fps (MP4)</a></p>
 
 На каждой картинке своё движение: дождь, снег, светлячки, искры, лепестки, пепел. Закрыл стол окнами — анимация на паузе и не ест процессор, запустил игру — видео выгружается. Обои меняются сами каждые 10 минут.
 

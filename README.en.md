@@ -7,6 +7,7 @@
 <a href="https://github.com/Hwe123/furry-rice/releases"><img alt="release" src="https://img.shields.io/github/v/release/Hwe123/furry-rice?style=flat-square&labelColor=1a0f1f&color=ff3d7f"></a>
 <img alt="niri 26.04" src="https://img.shields.io/badge/niri-26.04-b46bff?style=flat-square&labelColor=1a0f1f">
 <img alt="Quickshell" src="https://img.shields.io/badge/shell-QML%20·%20Quickshell-7ad7ff?style=flat-square&labelColor=1a0f1f">
+<img alt="Rust CLI" src="https://img.shields.io/badge/backend-Rust%20·%200%25%20Python-ff7a45?style=flat-square&labelColor=1a0f1f">
 <img alt="CachyOS / Arch" src="https://img.shields.io/badge/CachyOS%20%2F%20Arch-3dffb0?style=flat-square&labelColor=1a0f1f">
 <img alt="4K" src="https://img.shields.io/badge/wallpapers-4K-ffb03d?style=flat-square&labelColor=1a0f1f">
 
@@ -56,8 +57,20 @@ Bar, menus, windows and widgets are written from scratch in [Quickshell](https:/
 
 <table>
 <tr>
-<td width="50%"><img src="docs/img/hub.jpg" alt="Hub"><br><b>Hub</b> <code>Mod+X</code> — wallpaper, modes, every setting as a tile</td>
-<td width="50%"><img src="docs/img/control.jpg" alt="Control center"><br><b>Control center</b> <code>Mod+S</code> — sound, brightness, Wi-Fi, Bluetooth, music, notifications</td>
+<td width="50%"><img src="docs/img/hub.jpg" alt="Hub"><br><b>Hub</b> <code>Mod+X</code> — live search across all features, wallpapers, modes, tile menu</td>
+<td width="50%"><img src="docs/img/control.jpg" alt="Control center"><br><b>Control center</b> — compact furry style with fox ears, night light (2500K–5500K), DND, media</td>
+</tr>
+<tr>
+<td><img src="docs/img/keybinds.jpg" alt="Keybinds"><br><b>Keybinds Explorer</b> — all hotkeys across 8 categories with styled keycaps &amp; live search</td>
+<td><img src="docs/img/wallfx.jpg" alt="Wallpaper &amp; Effects Studio"><br><b>Wallpaper Studio</b> <code>Mod+Ctrl+A</code> — 39 live effects, 30 filters with instant preview, 12 presets (QML + Rust)</td>
+</tr>
+<tr>
+<td><img src="docs/img/sysmon.jpg" alt="System Monitor"><br><b>System Monitor</b> — compact bar pill &amp; live CPU, NVIDIA GPU/VRAM, RAM and network graphs</td>
+<td><img src="docs/img/downloader.jpg" alt="Video Downloader"><br><b>Video Downloader</b> <code>Mod+Alt+D</code> — YouTube, Twitch, HLS streams &amp; pasted ffmpeg commands in QML</td>
+</tr>
+<tr>
+<td><img src="docs/img/syscheck.jpg" alt="System Check"><br><b>System Check</b> <code>Mod+Ctrl+Shift+D</code> — native Rust diagnostics with category filters</td>
+<td><img src="docs/img/defaults.jpg" alt="Default Applications"><br><b>Default Apps</b> — switch browser, terminal, file manager, media &amp; editor in one click</td>
 </tr>
 <tr>
 <td><img src="docs/img/launcher.jpg" alt="Launcher"><br><b>Launcher</b> <code>Mod+Space</code> — type right away, Enter starts</td>
@@ -75,9 +88,11 @@ Also QML: power menu, Wi-Fi with password, clipboard with images (`Mod+V`), noti
 
 Analog and digital clock, weather with forecast, calendar, player with a blurred cover, equalizer, volume, live CPU, GPU (NVIDIA), RAM and network graphs. Pick a set with `Mod+Ctrl+D`; `Mod+Ctrl+E` lets you drag cards and resize them by the corner. In games and in the Film and Focus modes widgets hide themselves.
 
-## 🎞 Live wallpapers
+## 🎞 Live wallpapers &amp; demo video
 
-<img src="docs/img/live.webp" alt="Live wallpaper: foxes at a campfire, sparks flying" width="100%">
+<img src="docs/img/live.webp" alt="Furry Rice live showcase: animated wallpaper, Hub, keybinds, WallFX studio, furry control center and system monitor" width="100%">
+
+<p align="center"><a href="docs/img/furry-rice-demo.mp4">▶ Download / open full 1080p 30fps demo video (MP4)</a></p>
 
 Every picture has its own motion: rain, snow, fireflies, sparks, petals, ash. Cover the desktop with windows and the animation pauses at 0 % CPU; start a game and the video is unloaded. Wallpapers change by themselves every 10 minutes.
 
